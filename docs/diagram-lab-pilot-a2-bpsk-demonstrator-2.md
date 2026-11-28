@@ -2,7 +2,7 @@
 
 **Status:** **Partial — sender reference complete** (28 Nov 2026). Math typography confirmed (multiplication dots, upright function names e.g. cosine). **Full sheet** pending: AWGN channel + BPSK receiver + BER block.  
 **Predecessor:** [BPSK demonstrator 1](diagram-lab-pilot-a2-bpsk-demonstrator.md) (accepted).  
-**Editor baseline:** P6 closed; [P7a](diagram-lab-pilot-a2-p7a-port-marker-visibility.md) + [P7b](diagram-lab-pilot-a2-p7b-movable-instance-name.md) implemented — **manual V1–V10 / N1–N8 still open**.  
+**Editor baseline:** P6 closed (`9b7026b`); [P7a](diagram-lab-pilot-a2-p7a-port-marker-visibility.md) **10/10**; [P7b](diagram-lab-pilot-a2-p7b-movable-instance-name.md) **8/8** — accepted on sender reference, 28 Nov 2026.  
 **Policy:** Feature freeze until this demonstrator is accepted; no further editor features unless acceptance-blocking.
 
 ---
@@ -61,8 +61,8 @@ Structured friction log from manual construction. Extend while finishing AWGN + 
 
 | Area | Observation | Severity | Package |
 | --- | --- | --- | --- |
-| P7a port markers | Interactive/Hidden during build | — | Verify V1–V10 |
-| P7b instance names | Centred titles above circles | — | Verify N1–N8 |
+| P7a port markers | Hidden on sender reference | — | **10/10** |
+| P7b instance names | Mixer title above circle | — | **8/8** |
 | P6 decorative frames | TX background transparency + dash | Low | Closed |
 | LaTeX display text | `×`, `\cos` upright | — | Confirmed |
 | Wire routing | (fill after channel) | — | — |
@@ -72,24 +72,38 @@ Add rows only for **repeatable** UX issues, not one-off content mistakes.
 
 ---
 
-## 4. Remaining build steps
+## 4. Scientific annotations (full system — target captions)
 
-1. Complete **P7a / P7b** manual acceptance on this sheet.
-2. Add **AWGN channel** (yellow decorative frame + noise / adder path per [findings §2](diagram-lab-pilot-a2-findings.md)).
-3. Add **BPSK receiver** + BER block — reuse demonstrator 1 topology as guide; apply BER caption erratum (`\operatorname{erfc}`, latin `b`).
-4. Check in JSON + PNG; update this doc status to **Accepted**.
-5. **D5d** performance work; **D5e** SVG export compares against PNG.
+| Region | Formula (LaTeX) |
+| --- | --- |
+| Symbol mapping | `a[k]=1-2b[k]` |
+| Transmitter | `s(t)=A\cdot a[k]\cdot\cos(2\pi f_c t)` *(on sender ref)* |
+| AWGN channel | `r(t)=s(t)+n(t)` |
+| Decision | `\hat b[k]=0` if `z[k]\geq0`, else `1` |
+| Theoretical BER | `P_b=\frac{1}{2}\operatorname{erfc}\left(\sqrt{\frac{E_b}{N_0}}\right)` |
+
+BER block: latin `b` subscripts; `\operatorname{erfc}` — same erratum as [demonstrator 1](diagram-lab-pilot-a2-bpsk-demonstrator.md).
 
 ---
 
-## 5. Acceptance (demonstrator 2)
+## 5. Remaining build steps
+
+1. ~~P7a / P7b on sender ref~~ — **done (18/18)**.
+2. Add **AWGN channel** (yellow decorative frame + noise / adder path per [findings §2](diagram-lab-pilot-a2-findings.md)).
+3. Add **coherent BPSK receiver** + BER block — demonstrator 1 topology as guide.
+4. Check in `…-full.json` + PNG; do **not** alter sender-only artefacts.
+5. After demonstrator 2 accept → **D5d**; **D5e** SVG vs PNG + JSON.
+
+---
+
+## 6. Acceptance (demonstrator 2)
 
 | ID | Criterion | Pass? |
 | --- | --- | --- |
-| D2-1 | Sender reference JSON opens and matches screenshot | |
+| D2-1 | Sender reference JSON opens and matches screenshot | ✓ |
 | D2-2 | Full link TX → AWGN → RX → BER (generic symbols only) | |
 | D2-3 | No regression vs P5c arrows, P4 labels, P6 layers | |
-| D2-4 | P7a + P7b checklists closed on this build | |
-| D2-5 | Artefacts in §2 checked in | |
+| D2-4 | P7a + P7b checklists closed on this build | ✓ |
+| D2-5 | Sender artefacts in §2 checked in (immutable) | ✓ |
 
 **After accept:** Resume roadmap — **D5d** → optional **P5e** impl → **D5e** SVG golden test from §2.

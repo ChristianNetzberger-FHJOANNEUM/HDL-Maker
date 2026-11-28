@@ -63,7 +63,8 @@ Earlier same-day baseline (D5b–D5c): [status-handoff-2026-11-26.md](status-han
 | D5d.0 performance campaign | **Not released** — after S5a/S5b | prep + generator docs |
 | **Canonical architecture (pilot)** | **Accepted** 28 Nov | `diagram-lab-canonical-architecture-policy.md` |
 | **A2-P6** Decorative graphics | **Closed / accepted** 28 Nov (P6d 8/8) | `diagram-lab-pilot-a2-p6-decorative-graphics.md` |
-| **BPSK demonstrator 2** | **Next** — manual build; **feature freeze** until done | `diagram-lab-pilot-a2-bpsk-demonstrator.md` |
+| **A2-P7a/P7b** | **Accepted** 18/18 (28 Nov) | `diagram-lab-pilot-a2-p7a-port-marker-visibility.md` |
+| **BPSK demonstrator 2** | Sender ref secured; **extend** AWGN + RX | `diagram-lab-pilot-a2-bpsk-demonstrator-2.md` |
 
 ---
 
@@ -169,4 +170,4 @@ Do **not** reopen S1/S2, D5c.7, edge/vertex-drag (“S5a.2”), or style work wi
 
 ## 9. One-line summary
 
-**P6 accepted** (P6d 8/8, 28 Nov 2026). **Next:** **BPSK demonstrator 2** (feature freeze) → **D5d** → P5e impl (gated). See [P6 close-out](diagram-lab-pilot-a2-p6-decorative-graphics.md).
+**P6** (`9b7026b`), **P7a/P7b** 18/18, **BPSK sender reference** in repo. **Next:** BPSK 2 full diagram (feature freeze) → **D5d** → P5e (gated). [Demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator-2.md).

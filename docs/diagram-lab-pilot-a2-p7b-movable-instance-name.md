@@ -1,6 +1,6 @@
 # A2-P7b — Movable instance name labels
 
-**Status:** Implemented (28 Nov 2026). **Automated:** `npm run selfcheck` + `npm run check`. **Manual:** N1–N8 below.  
+**Status:** **Closed / accepted** (28 Nov 2026). **Manual:** **N1–N8: 8/8 PASSED** (BPSK demonstrator 2 sender sheet). **Automated:** `npm run selfcheck` + `npm run check`.  
 **Related:** [P7a port markers](diagram-lab-pilot-a2-p7a-port-marker-visibility.md), [BPSK demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator.md), [canonical architecture policy](diagram-lab-canonical-architecture-policy.md).
 
 ---
@@ -50,14 +50,14 @@ Offsets are in diagram units, added via CSS `transform`. Block move translates n
 
 | ID | Step | Pass? |
 | --- | --- | --- |
-| N1 | Place circle mixer; drag name above centre. | |
-| N2 | Numeric offsets + Reset name position. | |
-| N3 | Name above circle, display text inside — independent. | |
-| N4 | Move block; resize — relative name position stable. | |
-| N5 | Toggle show name; rename in inspector. | |
-| N6 | Duplicate / copy-paste / Shift+duplicate — offsets kept. | |
-| N7 | Undo/redo; save/reload. | |
-| N8 | Ports, wires, lock, selection — no regression. | |
+| N1 | Place circle mixer; drag name above centre. | ✓ |
+| N2 | Numeric offsets + Reset name position. | ✓ |
+| N3 | Name above circle, display text inside — independent. | ✓ |
+| N4 | Move block; resize — relative name position stable. | ✓ |
+| N5 | Toggle show name; rename in inspector. | ✓ |
+| N6 | Duplicate / copy-paste / Shift+duplicate — offsets kept. | ✓ |
+| N7 | Undo/redo; save/reload. | ✓ |
+| N8 | Ports, wires, lock, selection — no regression. | ✓ | |
 
 ---
 
@@ -65,4 +65,4 @@ Offsets are in diagram units, added via CSS `transform`. Block move translates n
 
 Separate annotation type, per-name typography, unified text architecture refactor.
 
-**Next:** BPSK demonstrator 2 after N1–N8.
+**Next:** Complete [BPSK demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator-2.md) (channel + RX).

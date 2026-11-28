@@ -1,6 +1,6 @@
 # A2-P5 roadmap — BPSK follow-on packages (specification)
 
-**Status:** **P5d accepted**. **P6 closed** (28 Nov, P6d 8/8). **Current:** **BPSK demonstrator 2** — editor feature freeze. Then **D5d** → **P5e** impl (gated). **Policy:** [canonical architecture](diagram-lab-canonical-architecture-policy.md).  
+**Status:** **P5d**, **P6**, **P7a**, **P7b** accepted (28 Nov). **P7a 10/10**, **P7b 8/8** on sender ref. **Current:** **BPSK demonstrator 2** full sheet — editor feature freeze. Then **D5d** → **P5e** (gated). **Policy:** [canonical architecture](diagram-lab-canonical-architecture-policy.md).  
 **Trigger:** [BPSK demonstrator accepted](diagram-lab-pilot-a2-bpsk-demonstrator.md).  
 **Recommended order:** **P5a → P5b → Unique Net Naming → P5c → S5b.2 → P5d** — **P5d closed**.
 

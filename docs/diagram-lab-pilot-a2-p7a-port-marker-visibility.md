@@ -1,6 +1,6 @@
 # A2-P7a — Global port marker visibility
 
-**Status:** Implemented (28 Nov 2026). **Automated:** `npm run selfcheck` + `npm run check` green. **Manual:** V1–V10 below (user acceptance).  
+**Status:** **Closed / accepted** (28 Nov 2026). **Manual:** **V1–V10: 10/10 PASSED** (BPSK demonstrator 2 sender sheet). **Automated:** `npm run selfcheck` + `npm run check` green. **Impl:** commit `006405b`; **acceptance checkpoint:** see close-out commit message `P7a/P7b accepted and BPSK transmitter reference preserved`.  
 **Related:** [P6 close-out](diagram-lab-pilot-a2-p6-decorative-graphics.md), [BPSK demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator.md), [canonical architecture policy](diagram-lab-canonical-architecture-policy.md).  
 **Exception:** Allowed during BPSK-2-driven feature freeze — presentation only, no net or geometry changes.
 
@@ -66,16 +66,16 @@ Inspector: **Properties** (empty selection) → **Port marker visibility**, belo
 
 | ID | Step | Pass? |
 | --- | --- | --- |
-| V1 | **Always** — filled markers on all ports (default / after **New**). | |
-| V2 | **Interactive** — markers hidden on unselected blocks at rest. | |
-| V3 | **Interactive** — select block → all its markers; hover port → marker; wire tool → all markers while routing. | |
-| V4 | **Hidden** — clean sheet at rest; markers only on hover/selected port/snap while wiring. | |
-| V5 | Wire tool: complete new wire to guided + plain ports. | |
-| V6 | Snap & connect free endpoint to port (hidden/interactive). | |
-| V7 | Generic circle: radial leads visible with markers hidden. | |
-| V8 | Junctions, arrowheads, wire/port labels unchanged. | |
-| V9 | Change mode → **Undo** → prior mode. | |
-| V10 | Save → reload → mode preserved. | |
+| V1 | **Always** — filled markers on all ports (default / after **New**). | ✓ |
+| V2 | **Interactive** — markers hidden on unselected blocks at rest. | ✓ |
+| V3 | **Interactive** — select block → all its markers; hover port → marker; wire tool → all markers while routing. | ✓ |
+| V4 | **Hidden** — clean sheet at rest; markers only on hover/selected port/snap while wiring. | ✓ |
+| V5 | Wire tool: complete new wire to guided + plain ports. | ✓ |
+| V6 | Snap & connect free endpoint to port (hidden/interactive). | ✓ |
+| V7 | Generic circle: radial leads visible with markers hidden. | ✓ |
+| V8 | Junctions, arrowheads, wire/port labels unchanged. | ✓ |
+| V9 | Change mode → **Undo** → prior mode. | ✓ |
+| V10 | Save → reload → mode preserved. | ✓ |
 
 ---
 
@@ -87,4 +87,4 @@ Per-block overrides, marker colour/size/shape, opacity-as-hide, P5e, SVG export 
 
 ## Next
 
-After manual **V1–V10**, continue with [P7b instance name offset](diagram-lab-pilot-a2-p7b-movable-instance-name.md), then **BPSK demonstrator 2**.
+**Closed.** Continue [BPSK demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator-2.md) full system.
