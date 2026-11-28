@@ -67,7 +67,7 @@ Plain `BLOCK_TEMPLATES` remain available alongside symbols.
 | ID | Diagram | Intent |
 | --- | --- | --- |
 | **A1** | Synchronous 4-bit counter (clk, en, rst, Q) | **Formally closed** — [final](diagram-lab-pilot-a1-final-evaluation.md); findings [here](diagram-lab-pilot-a1-presentation-findings.md) |
-| **A2** | BPSK modulator + AWGN / coherent RX | **A2.1 accepted**; **P6 accepted** (`876f4f3`); **next: BPSK demonstrator 2** — [findings](diagram-lab-pilot-a2-findings.md), [P6](diagram-lab-pilot-a2-p6-decorative-graphics.md); A2.2–A2.3 optional |
+| **A2** | BPSK modulator + AWGN / coherent RX | **A2.1 accepted**; **P6 accepted** (`9b7026b`); **next: BPSK demonstrator 2** — [findings](diagram-lab-pilot-a2-findings.md), [P6](diagram-lab-pilot-a2-p6-decorative-graphics.md); A2.2–A2.3 optional |
 
 **Acceptance (practical):** Completing A1/A2 without dead-end edits; stubs/names/junctions usable; missing features logged as defects vs enhancements vs architecture limits.
 
