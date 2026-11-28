@@ -65,7 +65,7 @@ The committed baseline is `bd5defa` (`vivado integration step1`). It contains th
 | D5a.3 | Interactive port authoring | Accepted. D5a.3a–D5a.3c closed. D5a complete. No HDL. |
 | D5b | One undo history | Through **D5b.5** accepted (incl. 5a/5b). **D5b.6** locked. [d5b5-toolbar-icons-groups.md](d5b5-toolbar-icons-groups.md). |
 | D5c | Drawing tools and interaction | Through **D5c.6** accepted; **D5c.7** wire-copy **spec only** (deferred implement). [d5c7-wire-copy-spec.md](d5c7-wire-copy-spec.md). |
-| D5d | Large diagrams | Planned. Not started. |
+| D5d | Large diagrams | **Readiness** (28 Nov 2026). [d5d-large-diagrams-prep.md](d5d-large-diagrams-prep.md), [readiness report](d5d-readiness-report-2026-11-28.md). D5d.0-B–D not started; measure first. |
 | D5e | Diagram export and documentation | Planned. Not started. |
 | D5f | Vue 3 component library | Planned. Not started. |
 | CL0–CL7 | Component Library System | Strategic extension **accepted**. Planned; not started; not released for implementation. [component-library-system-architecture.md](component-library-system-architecture.md). |

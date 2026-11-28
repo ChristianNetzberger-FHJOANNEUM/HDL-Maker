@@ -1,6 +1,6 @@
 # D5d — Large diagrams & performance (final prep specification)
 
-**Status:** Specification complete for D5d.0 planning. **D5d.0-A (generator) released for implementation**; D5d.0-B–D not released.  
+**Status:** Specification complete. **D5d.0-A** implemented. **P5c-Fix close-out (28 Nov 2026):** [readiness report](d5d-readiness-report-2026-11-28.md) — D5d.0-B–D **not** released until benchmark package freigabe.  
 **Baseline:** `d68b185`.  
 **Not** a binding roadmap reorder until explicitly accepted into `roadmap.md` / `diagram-editor-roadmap.md`.
 

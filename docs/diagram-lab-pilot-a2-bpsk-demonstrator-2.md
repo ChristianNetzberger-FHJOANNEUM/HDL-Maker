@@ -1,6 +1,6 @@
 # A2 — BPSK demonstrator 2
 
-**Status:** **Closed / accepted** (28 Nov 2026). Sender reference + **full system** reference checked in. **Next:** [D5d](d5d-large-diagrams-prep.md) performance measurement (feature freeze until D5d root-cause campaign).  
+**Status:** **Closed / accepted** (28 Nov 2026). Sender reference **immutable**; full JSON **refreshed after P5c-Fix** (normalised LO geometry). **Next:** [D5d readiness](d5d-readiness-report-2026-11-28.md) — measure first.  
 **Predecessor:** [BPSK demonstrator 1](diagram-lab-pilot-a2-bpsk-demonstrator.md) (accepted).  
 **Editor baseline:** P6 (`9b7026b`); [P7a](diagram-lab-pilot-a2-p7a-port-marker-visibility.md) **10/10**; [P7b](diagram-lab-pilot-a2-p7b-movable-instance-name.md) **8/8**.  
 **Close-out commit chain:** impl `006405b` → sender `b6050c2` → acceptance `86e6b8d` → workflow `071b293` → full artefacts (see Git log).
@@ -31,8 +31,8 @@ First **reference illustration** built only from **generic catalogue symbols** �
 | --- | --- | --- |
 | Sender JSON | [`a2-bpsk-demonstrator-2-sender.diagram.json`](examples/a2-bpsk-demonstrator-2-sender.diagram.json) | **Immutable** |
 | Sender PNG | [`a2-bpsk-demonstrator-2-sender.png`](diagram-lab-demos/a2-bpsk-demonstrator-2-sender.png) | **Immutable** |
-| Full JSON | [`a2-bpsk-demonstrator-2-full.diagram.json`](examples/a2-bpsk-demonstrator-2-full.diagram.json) | **Checked in** — user export `BPSK-Demonstrator2.json` |
-| Full PNG | [`a2-bpsk-demonstrator-2-full.png`](diagram-lab-demos/a2-bpsk-demonstrator-2-full.png) | **Checked in** — grid off, port markers hidden |
+| Full JSON | [`a2-bpsk-demonstrator-2-full.diagram.json`](examples/a2-bpsk-demonstrator-2-full.diagram.json) | **Checked in** — P5c-Fix close-out: `refreshAll` + project export; LO `seg_d6d60a4a9ce8` **2** waypoints |
+| Full PNG | [`a2-bpsk-demonstrator-2-full.png`](diagram-lab-demos/a2-bpsk-demonstrator-2-full.png) | **Checked in** — grid off, port markers hidden; **optional** re-capture after P5c-Fix if pixel parity with JSON required |
 | Operations / workflow | §3, §7 | Closed |
 | Presets finding | [application-block-presets](diagram-lab-application-block-presets.md) | Gated |
 | SVG (D5e) | TBD | Deferred |

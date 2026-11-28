@@ -182,4 +182,4 @@ Preserve S-series gates and D5d priorities.
 
 ## 10. Stop for review
 
-**BPSK 2 closed** (28 Nov 2026). **D5d** measure-first. **P5e** / **presets** gated after D5d.
+**BPSK 2 closed**; **P5c-Fix 7/7** (28 Nov 2026). **D5d** released for readiness review — [report](d5d-readiness-report-2026-11-28.md). **P5e** / **presets** gated after D5d.0-D.

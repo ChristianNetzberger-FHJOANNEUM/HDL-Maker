@@ -404,7 +404,6 @@ function pinTerminal(points: Waypoint[], index: number, target: Point): void {
   const neighbor = index + inward
   points[index] = { ...points[index], x: target.x, y: target.y }
   if (neighbor < 0 || neighbor >= points.length) return
-  if (aligned(points[index], points[neighbor])) return
   const beyond = neighbor + inward
   if (beyond >= 0 && beyond < points.length) {
     const nextVertical = Math.abs(points[neighbor].x - points[beyond].x) <= 0.5
@@ -418,6 +417,8 @@ function pinTerminal(points: Waypoint[], index: number, target: Point): void {
       return
     }
   }
+  if (samePoint(points[index], points[neighbor])) return
+  if (aligned(points[index], points[neighbor])) return
   const elbow =
     Math.abs(target.x - points[neighbor].x) >= Math.abs(target.y - points[neighbor].y)
       ? { x: points[neighbor].x, y: target.y }
@@ -521,6 +522,50 @@ export function simplifyOrthogonal(points: Waypoint[]): Waypoint[] {
   return next
 }
 
+/**
+ * Remove degenerate terminal geometry on manual routes (P5c-Fix).
+ * Does not remove `fixed` user bend points or alter endpoints.
+ */
+export function normalizeManualWireGeometry(points: Waypoint[]): void {
+  if (points.length < 2) return
+  let stable = false
+  while (!stable) {
+    stable = true
+  for (let index = points.length - 1; index > 0; index -= 1) {
+    if (samePoint(points[index - 1]!, points[index]!)) {
+      points.splice(index, 1)
+      stable = false
+    }
+  }
+    if (points.length >= 3) {
+      const n = points.length
+      const penultimate = points[n - 2]!
+      if (!penultimate.fixed) {
+        const before = points[n - 3]!
+        const end = points[n - 1]!
+        const abx = penultimate.x - before.x
+        const aby = penultimate.y - before.y
+        const bcx = end.x - penultimate.x
+        const bcy = end.y - penultimate.y
+        if (Math.hypot(abx, aby) > 1e-6 && Math.hypot(bcx, bcy) > 1e-6 && abx * bcx + aby * bcy < 0) {
+          points.splice(n - 2, 1)
+          stable = false
+        }
+      }
+    }
+  }
+}
+
+/** Signed length of the terminal polyline edge (end) or first edge (start). */
+export function terminalEdgeDelta(points: Point[], which: 'start' | 'end'): number {
+  if (points.length < 2) return 0
+  if (which === 'end') {
+    const n = points.length
+    return points[n - 1]!.y - points[n - 2]!.y
+  }
+  return points[1]!.y - points[0]!.y
+}
+
 /** Keep ends on their ports and junctions. A manual route is not redrawn. */
 export function refreshSegment(doc: DiagramDocument, segment: Segment, origins?: Map<string, Point>): void {
   if (segment.points.length < 2) return
@@ -537,6 +582,7 @@ export function refreshSegment(doc: DiagramDocument, segment: Segment, origins?:
   const pts = segment.points.map((point) => ({ ...point }))
   if (start) pinTerminal(pts, 0, start)
   if (end) pinTerminal(pts, pts.length - 1, end)
+  normalizeManualWireGeometry(pts)
   segment.points = pts
   if (segment.start.kind === 'free') segment.start = { kind: 'free', x: pts[0].x, y: pts[0].y }
   if (segment.end.kind === 'free') segment.end = { kind: 'free', x: pts[pts.length - 1].x, y: pts[pts.length - 1].y }

@@ -499,11 +499,16 @@ export function setBlockFields(
   const geometry =
     fields.x !== undefined || fields.y !== undefined || fields.width !== undefined || fields.height !== undefined
   const before = geometry ? capturePortAnchors(doc, blockId) : null
+  const prevX = block.x
+  const prevY = block.y
+  const prevW = block.width
+  const prevH = block.height
   if (fields.name !== undefined) block.name = fields.name
   if (fields.x !== undefined) block.x = fields.x
   if (fields.y !== undefined) block.y = fields.y
   if (fields.width !== undefined) block.width = Math.max(MIN_BLOCK_SIZE, fields.width)
   if (fields.height !== undefined) block.height = Math.max(MIN_BLOCK_SIZE, fields.height)
+  const geometryChanged = block.x !== prevX || block.y !== prevY || block.width !== prevW || block.height !== prevH
   if (fields.showName !== undefined) {
     if (fields.showName) delete block.showName
     else block.showName = false
@@ -539,8 +544,10 @@ export function setBlockFields(
     else block.showDisplayText = false
   }
   // Per-port Δ so east/west (or north/south) stubs move independently on resize (S4).
-  if (before) translateAttachedStubsByPortDeltas(doc, portAnchorDeltas(doc, before))
-  refreshAll(doc)
+  if (before && geometryChanged) {
+    translateAttachedStubsByPortDeltas(doc, portAnchorDeltas(doc, before))
+    refreshAll(doc)
+  }
 }
 
 function clampStyleOpacity(value: number): number {

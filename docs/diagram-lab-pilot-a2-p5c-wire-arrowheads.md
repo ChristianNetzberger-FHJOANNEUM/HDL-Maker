@@ -1,8 +1,7 @@
 # A2-P5c — Wire arrowheads (implementation)
 
-**Status:** **Canonical semantics implemented** — manual **14/14 pending** (28 Nov 2026). Unique Net Naming closed 12/12. §6 resolved.  
-**Depends on:** [A2-P5b closed](diagram-lab-pilot-a2-p5b-port-direction.md).  
-**Status (28 Nov 2026):** **Accepted — 18/18** manual; P5c-DEL **10/10**; DEL10 regression **7/7**.  
+**Status:** **Accepted** — 18/18 manual; P5c-DEL **10/10**; DEL10 **7/7**. **[P5c-Fix](diagram-lab-pilot-a2-p5c-fix-terminal-geometry.md) accepted 7/7** (28 Nov 2026) — terminal geometry only; semantic vs SVG tangent distinction preserved.  
+**Depends on:** [A2-P5b closed](diagram-lab-pilot-a2-p5b-port-direction.md). Unique Net Naming closed 12/12. §6 resolved.  
 **Out of scope:** P5d (after S5b.2 + DEL10), bus width, HDL validation, D5e export, D5d perf work.
 
 ---
@@ -59,6 +58,8 @@ Evaluated on the **full canonical `netId`** (not per geometric fragment):
 Independent stubs on **different** net ids (Unique Net Naming) each get their own row in this table.
 
 Arrows render as `marker-start` / `marker-end` on the visible wire polyline (`orient="auto"`), diagram-unit markers in shared `<defs>`.
+
+**P5c-Fix (28 Nov 2026):** **Accepted.** Terminal backtracking on manual polylines — [fix doc](diagram-lab-pilot-a2-p5c-fix-terminal-geometry.md). Geometry in `geometry.ts`; arrows remain native `orient="auto"` at the receiver.
 
 ---
 

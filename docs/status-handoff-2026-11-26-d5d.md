@@ -171,4 +171,4 @@ Do **not** reopen S1/S2, D5c.7, edge/vertex-drag (“S5a.2”), or style work wi
 
 ## 9. One-line summary
 
-**BPSK 2** accepted (sender + full). **D5d** next — reconcile [§4.2 size ladder](d5d-large-diagrams-prep.md) before D5d.0-B resume. **Presets** gated. Editor freeze until D5d root-cause measurement.
+**BPSK 2** accepted; **P5c-Fix 7/7** + full JSON normalised. **D5d** — [readiness report](d5d-readiness-report-2026-11-28.md) done; await first benchmark package freigabe. **Presets** / **P5e** gated. Editor freeze until D5d.0-D.

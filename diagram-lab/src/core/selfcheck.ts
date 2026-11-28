@@ -35,9 +35,51 @@ import {
   simplifyOrthogonal,
   translateAttachedStubsByPortDeltas,
   translateSegmentGeometry,
+  refreshSegment,
+  refreshAll,
+  normalizeManualWireGeometry,
+  terminalEdgeDelta,
+  endpointPoint,
 } from './geometry'
 import { netFixture } from './fixture'
-import { addNameLabel, allocateUniqueNetName, commitWire, connectFreeEnd, crossings, createIndependentNet, deleteSegment, ensureNetByName, isNameLabel, labelText, labelTextFormat, mergeNets, mergeNetsByName, moveJunction, moveLabelAlong, nameCollisions, netsNamed, netPortIds, placeFreeEnd, placeLabelAt, placeSpan, probeConnectFreeEnd, probeWire, reconnectEnd, renameNet, removeSegmentNameLabels, resetLabelPosition, resetLabelTypography, setLabelDisplay, setLabelDisplayText, setLabelOffset, setLabelTextFormat, setLabelTypography, setRouted, snapTarget } from './nets'
+import {
+  addNameLabel,
+  allocateUniqueNetName,
+  commitWire,
+  connectFreeEnd,
+  crossings,
+  createIndependentNet,
+  deleteSegment,
+  ensureNetByName,
+  isNameLabel,
+  labelText,
+  labelTextFormat,
+  mergeNets,
+  mergeNetsByName,
+  moveJunction,
+  moveLabelAlong,
+  nameCollisions,
+  netsNamed,
+  netPortIds,
+  placeFreeEnd,
+  placeLabelAt,
+  placeSpan,
+  probeConnectFreeEnd,
+  probeWire,
+  reconnectEnd,
+  renameNet,
+  removeSegmentNameLabels,
+  resetLabelPosition,
+  resetLabelTypography,
+  setLabelDisplay,
+  setLabelDisplayText,
+  setLabelOffset,
+  setLabelTextFormat,
+  setLabelTypography,
+  setRouted,
+  snapTarget,
+  stampUserFixedVertices,
+} from './nets'
 import { countMathSegments, parseFormattedText } from './formattedTextParse'
 import { clearFormattedTextLayoutCache, renderFormattedText, renderPlainDisplayText } from './formattedTextRender'
 import {
@@ -7364,6 +7406,116 @@ $y(t)=x(t)+n(t)$ $n\sim\mathcal{N}(0,\sigma_n^2)$
     branch.segments.every((item) => item.points.length === pointsBefore.length || item.id !== segCross.id),
     'A2-P5c: direction change does not rewrite unrelated geometry',
   )
+
+  // --- P5c-Fix: terminal geometry normalisation ---
+  {
+    const nearFix = (a: number, b: number, tol = 0.5) => Math.abs(a - b) <= tol
+    const backtrack: import('./document').Waypoint[] = [
+      { x: 0, y: 100 },
+      { x: 5, y: 60, fixed: false },
+      { x: 5, y: 80 },
+    ]
+    normalizeManualWireGeometry(backtrack)
+    check(backtrack.length === 2 && nearFix(backtrack[0]!.y, 100) && nearFix(backtrack[1]!.y, 80), 'P5c-Fix: drops non-fixed terminal backtrack')
+    const u: import('./document').Waypoint[] = [
+      { x: 0, y: 0, fixed: true },
+      { x: 40, y: 0, fixed: true },
+      { x: 40, y: 40, fixed: true },
+      { x: 0, y: 40, fixed: true },
+      { x: 0, y: 50, fixed: true },
+      { x: 0, y: 60 },
+    ]
+    const uCopy = u.map((point) => ({ ...point }))
+    normalizeManualWireGeometry(uCopy)
+    check(uCopy.length === u.length, 'P5c-Fix: protected fixed U-route vertex count')
+    const twice = backtrack.map((point) => ({ ...point }))
+    normalizeManualWireGeometry(twice)
+    check(twice.length === backtrack.length && nearFix(twice[0]!.y, backtrack[0]!.y), 'P5c-Fix: normalisation idempotent')
+    const lo = emptyDocument()
+    const osc = placeTemplate(lo, BLOCK_TEMPLATES[1], false)
+    lo.blocks.find((block) => block.id === osc)!.y = 550
+    const mix = placeTemplate(lo, BLOCK_TEMPLATES[1], false)
+    lo.blocks.find((block) => block.id === mix)!.y = 430
+    const outP = addPortAt(lo, osc, 'top', 0.5)!
+    const inP = addPortAt(lo, mix, 'bottom', 0.5)!
+    setPortDirection(lo, outP, 'out')
+    setPortDirection(lo, inP, 'in')
+    const segId = createId('seg')
+    lo.segments.push({
+      id: segId,
+      netId: createIndependentNet(lo),
+      routed: 'manual',
+      start: { kind: 'port', portId: outP },
+      end: { kind: 'port', portId: inP },
+      points: [
+        { x: 140, y: 550 },
+        { x: 140.28, y: 523.6 },
+        { x: 140.28, y: 530 },
+      ],
+    })
+    refreshSegment(lo, lo.segments.find((item) => item.id === segId)!)
+    const loSeg = lo.segments.find((item) => item.id === segId)!
+    const flowY = endpointPoint(lo, loSeg.end)!.y - endpointPoint(lo, loSeg.start)!.y
+    check(flowY * terminalEdgeDelta(loSeg.points, 'end') >= 0, 'P5c-Fix: vertical out→in terminal tangent matches approach')
+    lo.blocks.find((block) => block.id === osc)!.y = 535
+    refreshAll(lo)
+    const loSegSweep = lo.segments.find((item) => item.id === segId)!
+    const flowSweep = endpointPoint(lo, loSegSweep.end)!.y - endpointPoint(lo, loSegSweep.start)!.y
+    check(flowSweep * terminalEdgeDelta(loSegSweep.points, 'end') >= 0, 'P5c-Fix: threshold sweep keeps terminal tangent aligned')
+    const counts: number[] = []
+    for (const y of [550, 520, 540, 530, 545, 515, 535, 550]) {
+      moveBlock(lo, osc, lo.blocks.find((block) => block.id === osc)!.x, y)
+      counts.push(lo.segments.find((item) => item.id === segId)!.points.length)
+    }
+    check(Math.max(...counts) <= 3 && counts.every((count) => count >= 2), 'P5c-Fix: oscillating move does not accumulate helper vertices')
+    const snapLo = serialize(lo)
+    const reloaded = parseDocument(snapLo)
+    refreshAll(reloaded)
+    const reloadedSeg = reloaded.segments.find((item) => item.id === segId)!
+    check(reloadedSeg.points.length === counts[counts.length - 1], 'P5c-Fix: save/load refresh does not change waypoint count')
+    const bent = emptyDocument()
+    const bOut = placeTemplate(bent, BLOCK_TEMPLATES[1], false)
+    const bIn = placeTemplate(bent, BLOCK_TEMPLATES[1], false)
+    bent.blocks.find((block) => block.id === bIn)!.x = 200
+    const pOut = addPortAt(bent, bOut, 'right', 0.5)!
+    const pIn = addPortAt(bent, bIn, 'left', 0.5)!
+    setPortDirection(bent, pOut, 'out')
+    setPortDirection(bent, pIn, 'in')
+    bent.segments.push({
+      id: createId('seg'),
+      netId: createIndependentNet(bent),
+      routed: 'manual',
+      start: { kind: 'port', portId: pOut },
+      end: { kind: 'port', portId: pIn },
+      points: [
+        { ...portAnchor(bent, pOut)! },
+        { x: portAnchor(bent, pOut)!.x + 30, y: portAnchor(bent, pOut)!.y, fixed: true },
+        { x: portAnchor(bent, pOut)!.x + 30, y: portAnchor(bent, pIn)!.y - 20, fixed: true },
+        { x: portAnchor(bent, pIn)!.x - 20, y: portAnchor(bent, pIn)!.y - 20, fixed: true },
+        { x: portAnchor(bent, pIn)!.x - 20, y: portAnchor(bent, pIn)!.y, fixed: true },
+        { ...portAnchor(bent, pIn)!, fixed: true },
+      ],
+    })
+    const bentSeg = bent.segments[0]!
+    const uLen = bentSeg.points.length
+    refreshSegment(bent, bentSeg)
+    check(bentSeg.points.length >= uLen - 1, 'P5c-Fix: intentional protected bends survive refresh')
+    const stampSeg: import('./document').Segment = {
+      id: 's',
+      netId: 'n',
+      routed: 'manual',
+      start: { kind: 'free', x: 0, y: 0 },
+      end: { kind: 'free', x: 10, y: 10 },
+      points: [
+        { x: 0, y: 0 },
+        { x: 50, y: 0 },
+        { x: 50, y: 10 },
+        { x: 10, y: 10 },
+      ],
+    }
+    stampUserFixedVertices(stampSeg, [{ x: 50, y: 0 }])
+    check(stampSeg.points[1]?.fixed === true, 'P5c-Fix: commit interior stamped fixed')
+  }
 
   // --- DEL10: preserve canonical net on multi-fragment delete ---
   function sharedClkStubs(count: 3 | 4 | 5): { doc: ReturnType<typeof emptyDocument>; netId: string; segmentIds: string[]; inIds: string[]; outId: string } {

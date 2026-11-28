@@ -1,6 +1,6 @@
 # A2-P5 roadmap — BPSK follow-on packages (specification)
 
-**Status:** **P5d**, **P6**, **P7a**, **P7b** accepted (28 Nov). **Current:** **D5d** performance campaign (feature freeze until D5d.0-D). **BPSK 2** closed. Then **P5e** → **[presets](diagram-lab-application-block-presets.md)** (gated). **Policy:** [canonical architecture](diagram-lab-canonical-architecture-policy.md).  
+**Status:** **P5d**, **P6**, **P7a**, **P7b**, **P5c-Fix** accepted (28 Nov). **Current:** **D5d** — [readiness](d5d-readiness-report-2026-11-28.md); feature freeze until D5d.0-D. **BPSK 2** closed. Then **P5e** → **[presets](diagram-lab-application-block-presets.md)** (gated). **Policy:** [canonical architecture](diagram-lab-canonical-architecture-policy.md).  
 **Trigger:** [BPSK demonstrator accepted](diagram-lab-pilot-a2-bpsk-demonstrator.md).  
 **Recommended order:** **P5a → P5b → Unique Net Naming → P5c → S5b.2 → P5d** — **P5d closed**.
 

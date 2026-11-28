@@ -334,6 +334,7 @@ export function commitWire(doc: DiagramDocument, points: Point[], start: SnapHit
     createdNet = true
   }
   const segmentId = createId('seg')
+  const userInterior = points.length > 2 ? points.slice(1, -1).map((point) => ({ ...point })) : []
   const routedPoints = simplifyOrthogonal(points.map((point) => ({ ...point })))
   if (routedPoints.length >= 1) routedPoints[0] = { ...routedPoints[0], ...resolvedStart.point }
   if (routedPoints.length >= 2) routedPoints[routedPoints.length - 1] = { ...routedPoints[routedPoints.length - 1], ...resolvedEnd.point }
@@ -346,7 +347,10 @@ export function commitWire(doc: DiagramDocument, points: Point[], start: SnapHit
     routed: 'manual',
   })
   const segment = doc.segments.find((item) => item.id === segmentId)
-  if (segment) refreshSegment(doc, segment)
+  if (segment) {
+    refreshSegment(doc, segment)
+    stampUserFixedVertices(segment, userInterior)
+  }
   addNameLabel(doc, segmentId, 0, 16, 14)
   return { ok: true, netId, segmentId, createdNet }
 }
@@ -634,6 +638,7 @@ export function moveSpan(doc: DiagramDocument, segmentId: string, edge: number, 
   }
   segment.points = simplifyOrthogonal([...head, ...left, ...right, ...tail])
   refreshSegment(doc, segment)
+  markInteriorSpanFixed(segment, edge)
   if (segment.points.length !== previous.length) reanchor(doc, segment.id, previous, segment.points)
 }
 
@@ -649,6 +654,7 @@ export function addCorner(doc: DiagramDocument, segmentId: string, edge: number,
   const middle = [...going, ...back.slice(1)]
   segment.points = simplifyOrthogonal([...segment.points.slice(0, edge), ...middle, ...segment.points.slice(edge + 2)])
   refreshSegment(doc, segment)
+  for (let index = 1; index < segment.points.length - 1; index += 1) segment.points[index]!.fixed = true
   reanchor(doc, segment.id, previous, segment.points)
 }
 
@@ -948,6 +954,27 @@ function bound(end: Endpoint): boolean {
 
 function copyPoint(point: Waypoint): Waypoint {
   return { x: point.x, y: point.y, ...(point.fixed ? { fixed: true } : {}) }
+}
+
+/** Mark waypoints that match explicit user bends from wire commit (P5c-Fix vertex policy). */
+export function stampUserFixedVertices(segment: Segment, interior: Point[]): void {
+  if (interior.length === 0) return
+  const pending = [...interior]
+  for (const waypoint of segment.points) {
+    for (let index = pending.length - 1; index >= 0; index -= 1) {
+      if (samePoint(waypoint, pending[index]!, 0.5)) {
+        waypoint.fixed = true
+        pending.splice(index, 1)
+      }
+    }
+  }
+}
+
+function markInteriorSpanFixed(segment: Segment, edge: number): void {
+  const last = segment.points.length - 1
+  for (const index of [edge, edge + 1]) {
+    if (index > 0 && index < last) segment.points[index]!.fixed = true
+  }
 }
 
 function shifted(point: Waypoint, dx: number, dy: number): Waypoint {
