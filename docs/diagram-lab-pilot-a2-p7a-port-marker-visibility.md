@@ -1,6 +1,6 @@
 # A2-P7a — Global port marker visibility
 
-**Status:** **Closed / accepted** (28 Nov 2026). **Manual:** **V1–V10: 10/10 PASSED** (BPSK demonstrator 2 sender sheet). **Automated:** `npm run selfcheck` + `npm run check` green. **Impl:** commit `006405b`; **acceptance checkpoint:** see close-out commit message `P7a/P7b accepted and BPSK transmitter reference preserved`.  
+**Status:** **Closed / accepted** (28 Nov 2026). **Manual:** **V1–V10: 10/10 PASSED** (BPSK demonstrator 2 sender sheet). **Automated:** `npm run selfcheck` + `npm run check` green. **Impl:** `006405b`; sender JSON `b6050c2`; **acceptance:** `86e6b8d` — *P7a/P7b accepted and BPSK transmitter reference preserved*.  
 **Related:** [P6 close-out](diagram-lab-pilot-a2-p6-decorative-graphics.md), [BPSK demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator.md), [canonical architecture policy](diagram-lab-canonical-architecture-policy.md).  
 **Exception:** Allowed during BPSK-2-driven feature freeze — presentation only, no net or geometry changes.
 
