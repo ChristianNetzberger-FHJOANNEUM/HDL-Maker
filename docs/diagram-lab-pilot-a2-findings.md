@@ -7,6 +7,8 @@
 **Focus:** Symbol definitions, primitives, import/export, instance behaviour, persistence, reuse — **not** new drawing features.  
 **Later (not this pilot):** the same BPSK sketch is a candidate for an executable Python dataflow prototype — [Python ADR](adr-executable-python-block-diagrams.md) — only after a separate freigabe; A2 stays graphics/library-first.
 
+**A2-P6 decorative graphics (28 Nov 2026):** **Closed** — P6b–P6d accepted (P6d **8/8**); Fix1/Fix2; P6e waived — [P6 close-out](diagram-lab-pilot-a2-p6-decorative-graphics.md). [Canonical pilot policy](diagram-lab-canonical-architecture-policy.md). **Deferred:** remove `flushBody` after catalogue hygiene. **Feature freeze** until **BPSK demonstrator 2** manual evaluation; then **D5d**; **P5e** impl still gated.
+
 **A2.1 presentation limits (user):** port–graphic gaps; missing scientific math — [investigation](diagram-lab-pilot-a2-scientific-presentation-investigation.md). **A2-P1 + A2-P2 closed** — [p1](diagram-lab-pilot-a2-p1-symbol-connections.md), [p2](diagram-lab-pilot-a2-p2-display-labels.md). **A2-P3/P3a** LaTeX **closed** (wire 14/14; block aggregate regression) — [p3](diagram-lab-pilot-a2-p3-latex-labels.md), [p3a](diagram-lab-pilot-a2-p3a-block-latex.md). **A2-P4 closed** — [p4](diagram-lab-pilot-a2-p4-markdown-math.md) (Markdown+Math, visual accept). Object Snap deferred.
 
 ---
@@ -216,4 +218,4 @@ A2 execution kit + **A2-P1…P4 closed**. Library Manager, Symbol Designer, poly
 
 ## 9. Stop
 
-**P5c 18/18**, **P5c-DEL 10/10**, **DEL10 R1–R7**, **S5b.2 12/12**, **P5d 14/14**, **P5d-F3 9/9** accepted (28 Nov 2026) — [p5d](diagram-lab-pilot-a2-p5d-generic-circle.md), [fix3](diagram-lab-p5d-fix3-port-ownership-investigation.md). **[P5e](diagram-lab-multi-object-property-editing.md)** architecture approved; impl gated. **Next:** BPSK demonstrator 2 (incl. workflow efficiency), then D5d.
+**P5c 18/18**, **P5c-DEL 10/10**, **DEL10 R1–R7**, **S5b.2 12/12**, **P5d 14/14**, **P5d-F3 9/9**, **P6 full package** accepted (28 Nov 2026). **[P5e](diagram-lab-multi-object-property-editing.md)** architecture approved; impl gated. **Next:** **BPSK demonstrator 2** (manual build + UX) → **D5d** → P5e after freigabe.

@@ -17,6 +17,15 @@ function rect(x = 10, y = 10, width = W - 20, height = H - 20, rx?: number): Sym
   return { kind: 'rect', x, y, width, height, ...(rx ? { rx } : {}) }
 }
 
+/** P6c-Fix1 — port-less General primitives fill the symbol box (decorative frames). */
+function rectFull(rx?: number): SymbolShape {
+  return { kind: 'rect', x: 0, y: 0, width: W, height: H, ...(rx ? { rx } : {}) }
+}
+
+function ellipseFull(): SymbolShape {
+  return { kind: 'ellipse', x: 0, y: 0, width: W, height: H }
+}
+
 function symbol(
   libraryId: string,
   version: number,
@@ -122,9 +131,9 @@ function generalLibrary(): SymbolLibrary {
   const id = 'lib_general'
   const category = 'cat_general'
   return library(id, 'General', 'Plain drawing symbols.', [{ id: category, name: 'General' }], [
-    symbol(id, 1, category, 'sym_rectangle', 'Rectangle', [rect()], []),
-    symbol(id, 1, category, 'sym_roundrect', 'Rounded rectangle', [rect(10, 10, W - 20, H - 20, 14)], []),
-    symbol(id, 1, category, 'sym_ellipse', 'Ellipse', [{ kind: 'ellipse', x: 10, y: 12, width: W - 20, height: H - 24 }], []),
+    symbol(id, 1, category, 'sym_rectangle', 'Rectangle', [rectFull()], [], [], W, H, 2),
+    symbol(id, 1, category, 'sym_roundrect', 'Rounded rectangle', [rectFull(14)], [], [], W, H, 2),
+    symbol(id, 1, category, 'sym_ellipse', 'Ellipse', [ellipseFull()], [], [], W, H, 2),
     // A2-P1: 160×80 so centred side ports land on g=20 (W,H multiples of 40).
     symbol(
       id,
@@ -139,7 +148,8 @@ function generalLibrary(): SymbolLibrary {
       80,
       2,
     ),
-    symbol(id, 1, category, 'sym_textbox', 'Text box', [rect()], [], [text('lbl_textbox', 'Text', 28, 36)]),
+    // P6c-Fix2: caption via instance displayText only — no embedded symbol label artwork.
+    symbol(id, 1, category, 'sym_textbox', 'Text box', [rectFull()], [], [], W, H, 3),
     genericCircleSymbol(id, category),
   ])
 }

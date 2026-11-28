@@ -1,6 +1,6 @@
 # A2-P5 roadmap — BPSK follow-on packages (specification)
 
-**Status:** **P5d accepted 14/14** (28 Nov 2026). **[P5e architecture approved](diagram-lab-multi-object-property-editing.md)** (impl **locked**). **Current:** BPSK demonstrator 2 → **D5d** → P5e impl after freigabe.  
+**Status:** **P5d accepted**. **P6 closed** (28 Nov, P6d 8/8). **Current:** **BPSK demonstrator 2** — editor feature freeze. Then **D5d** → **P5e** impl (gated). **Policy:** [canonical architecture](diagram-lab-canonical-architecture-policy.md).  
 **Trigger:** [BPSK demonstrator accepted](diagram-lab-pilot-a2-bpsk-demonstrator.md).  
 **Recommended order:** **P5a → P5b → Unique Net Naming → P5c → S5b.2 → P5d** — **P5d closed**.
 
@@ -152,6 +152,16 @@ Inspected 28 Nov 2026 — implementers must **extend** these surfaces, not dupli
 
 ---
 
+## 5c. A2-P6 — Decorative graphics & layering
+
+**Investigation:** [diagram-lab-pilot-a2-p6-decorative-graphics.md](diagram-lab-pilot-a2-p6-decorative-graphics.md) — background/foreground blocks, extended `BlockStyle`, lock + marquee pass-through; **reuse `Block`** (not a second graphic type).
+
+**Phases:** P6a–P6d ✓ (P6e waived). **Active:** BPSK 2 manual pilot → D5d.
+
+**Order:** **P6 before BPSK 2**.
+
+---
+
 ## 6. Relation to legacy “A2-P5” label
 
 [Scientific investigation §5.2](diagram-lab-pilot-a2-scientific-presentation-investigation.md) used **A2-P5** for “shared formatted-text component” (symbol-internal labels, annotations). That work is **still valid** but **not urgent** after P4:
@@ -169,4 +179,4 @@ Inspected 28 Nov 2026 — implementers must **extend** these surfaces, not dupli
 - No Symbol Designer, Library Manager, or full CommonMark in P5a–P5d.  
 - No commit/push from this roadmap doc.
 
-**Next:** **BPSK demonstrator 2** → **D5d** → **P5e** (after freigabe).
+**Next:** **P6** (after impl approval) → **BPSK demonstrator 2** → **D5d** → **P5e** (after freigabe).

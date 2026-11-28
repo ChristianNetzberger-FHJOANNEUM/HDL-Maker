@@ -2,7 +2,7 @@
 
 **Status:** **Accepted.** A2-P1 **closed** (guides + grid-compatible catalog construction). See [a2-p1-symbol-connections](diagram-lab-pilot-a2-p1-symbol-connections.md). Polygon guides, Designer UI, Object Snap, and later SD stages remain future work.  
 **Context:** A2.1 port–artwork gaps; superseded interim static catalog leads; desire for a general Symbol Designer rather than Adder/Multiplier-only fixes.  
-**Related:** [a2-p1-symbol-connections](diagram-lab-pilot-a2-p1-symbol-connections.md), [scientific presentation investigation](diagram-lab-pilot-a2-scientific-presentation-investigation.md), [a2-preparation](diagram-lab-pilot-a2-preparation.md), [strategic vision](diagram-lab-strategic-vision.md), [geometry/style ADR](adr-diagram-geometry-routing-style.md).
+**Related:** [a2-p1-symbol-connections](diagram-lab-pilot-a2-p1-symbol-connections.md), [scientific presentation investigation](diagram-lab-pilot-a2-scientific-presentation-investigation.md), [a2-preparation](diagram-lab-pilot-a2-preparation.md), [strategic vision](diagram-lab-strategic-vision.md), [geometry/style ADR](adr-diagram-geometry-routing-style.md), [canonical architecture policy](diagram-lab-canonical-architecture-policy.md) (pilot phase).
 
 ---
 

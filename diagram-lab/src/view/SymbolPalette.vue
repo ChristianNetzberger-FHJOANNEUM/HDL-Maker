@@ -11,7 +11,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  place: [symbol: SymbolDefinition, client: { x: number; y: number } | null]
+  place: [symbol: SymbolDefinition, client: { x: number; y: number } | null, options?: { asBackgroundFrame?: boolean }]
   edit: [symbol: SymbolDefinition]
   copy: [symbol: SymbolDefinition]
   remove: [symbolId: string]
@@ -23,7 +23,7 @@ const libraryId = ref(props.libraries[0]?.id ?? '')
 const categoryId = ref('all')
 const query = ref('')
 const ghost = ref<{ name: string; x: number; y: number } | null>(null)
-let drag: { symbol: SymbolDefinition; x: number; y: number; moved: boolean } | null = null
+let drag: { symbol: SymbolDefinition; x: number; y: number; moved: boolean; shift: boolean } | null = null
 
 const selectedLibrary = computed(() => props.libraries.find((item) => item.id === libraryId.value) ?? props.libraries[0])
 
@@ -73,7 +73,7 @@ function onLibrary(event: Event): void {
 
 function onDown(symbol: SymbolDefinition, event: PointerEvent): void {
   if (event.button !== 0) return
-  drag = { symbol, x: event.clientX, y: event.clientY, moved: false }
+  drag = { symbol, x: event.clientX, y: event.clientY, moved: false, shift: event.shiftKey }
   try {
     ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
   } catch {
@@ -94,7 +94,8 @@ function onUp(event: PointerEvent): void {
   drag = null
   ghost.value = null
   if (!current) return
-  emit('place', current.symbol, current.moved ? { x: event.clientX, y: event.clientY } : null)
+  const frame = current.shift && current.symbol.ports.length === 0
+  emit('place', current.symbol, current.moved ? { x: event.clientX, y: event.clientY } : null, frame ? { asBackgroundFrame: true } : undefined)
 }
 </script>
 
@@ -116,6 +117,7 @@ function onUp(event: PointerEvent): void {
     </label>
     <label>Search <input v-model="query" type="search" /></label>
     <p class="hint">{{ selectedLibrary?.description }}</p>
+    <p class="hint">Shift+click or Shift+drag a portless symbol to place it as a background frame (decorative).</p>
     <div
       v-for="symbol in visible"
       :key="symbol.id"

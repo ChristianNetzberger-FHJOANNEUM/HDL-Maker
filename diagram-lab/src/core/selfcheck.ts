@@ -1,3 +1,13 @@
+import {
+  blockIdAtPoint,
+  blockPaintRank,
+  paintZIndex,
+  reorderBlockInLayer,
+  setBlockDiagramRole,
+  setBlockLocked,
+  setBlockRenderLayer,
+  sortedBlockIdsForPaint,
+} from './arrangement'
 import { createId, parseDocument, serialize } from './document'
 import {
   autoRoute,
@@ -6178,6 +6188,201 @@ function isPortFreeLike(segment: { start: { kind: string }; end: { kind: string 
   check(!emb.ports.some((port) => port.id === wiredId), 'P5d: wired symbol pin removed from definition')
   check(sheet.ports.some((port) => port.id === wiredInst.id), 'P5d: wired instance port survives removal')
   check(symbolDiagnostics(sheet).some((item) => item.kind === 'missing-port'), 'P5d: diagnostic for missing symbol pin with wire')
+}
+
+{
+  // --- P6b: render layers and stack order ---
+  const gen = builtinLibraries().find((item) => item.id === 'lib_general')
+  const round = gen?.symbols.find((item) => item.id === 'sym_roundrect')
+  const addDef = builtinLibraries().find((item) => item.id === 'lib_signal')?.symbols.find((item) => item.id === 'sym_adder')
+  let layerDoc = emptyDocument()
+  const legacyRound = placeLibrarySymbol(layerDoc, round!, { x: 0, y: 0 }, 'Legacy')
+  check(legacyRound.ok, 'P6b: place roundrect')
+  const legacyBlock = layerDoc.blocks[0]!
+  check(legacyBlock.renderLayer === undefined && legacyBlock.diagramRole === undefined, 'P6b: legacy placement omits arrangement fields')
+  const frame = placeLibrarySymbol(layerDoc, round!, { x: 200, y: 0 }, 'Frame', [], {
+    diagramRole: 'decorative',
+    renderLayer: 'background',
+  })
+  if (!legacyRound.ok || !frame.ok) throw new Error('P6b round placement failed')
+  check(layerDoc.blocks.find((item) => item.id === frame.blockId)?.diagramRole === 'decorative', 'P6b: decorative placement')
+  const func = placeLibrarySymbol(layerDoc, addDef!, { x: 100, y: 100 }, 'Gain', [])
+  const func2 = placeLibrarySymbol(layerDoc, addDef!, { x: 280, y: 100 }, 'Gain 2', [])
+  if (!func.ok || !func2.ok) throw new Error('P6b functional place failed')
+  const ids = sortedBlockIdsForPaint(layerDoc)
+  const bg = frame.blockId
+  const fn = func.blockId
+  const fn2 = func2.blockId
+  check(ids.indexOf(bg) < ids.indexOf(fn), 'P6b: background paints before normal functional block')
+  check(paintZIndex(layerDoc, bg) < paintZIndex(layerDoc, fn), 'P6b: z-index reflects order')
+  check(addPortAt(layerDoc, bg, 'left', 0.5) === null, 'P6b: decorative block rejects addPortAt')
+  const wired = setBlockDiagramRole(layerDoc, fn, 'decorative')
+  check(!wired.ok, 'P6b: functional block with ports cannot become decorative')
+  reorderBlockInLayer(layerDoc, fn2, 'front')
+  check(
+    sortedBlockIdsForPaint(layerDoc).indexOf(fn) < sortedBlockIdsForPaint(layerDoc).indexOf(fn2),
+    'P6b: bring forward within normal layer',
+  )
+  setBlockRenderLayer(layerDoc, legacyBlock.id, 'foreground')
+  check(sortedBlockIdsForPaint(layerDoc).at(-1) === legacyBlock.id, 'P6b: foreground on top among blocks')
+  const dup = duplicateBlocks(layerDoc, [bg], 20, 0)
+  const dupId = dup.get(bg)!
+  check(layerDoc.blocks.find((item) => item.id === dupId)?.diagramRole === 'decorative', 'P6b: duplicate copies role')
+  const session = new EditSession(
+    () => layerDoc,
+    (next) => {
+      layerDoc = next
+    },
+  )
+  const before = sortedBlockIdsForPaint(layerDoc).indexOf(fn2)
+  session.execute((draft) => {
+    reorderBlockInLayer(draft, fn2, 'back')
+  })
+  const after = sortedBlockIdsForPaint(layerDoc).indexOf(fn2)
+  check(after < before, 'P6b: undoable stack order changes paint rank')
+  session.undo()
+  check(sortedBlockIdsForPaint(layerDoc).indexOf(fn2) === before, 'P6b: undo restores stack')
+  const roundTrip = parseDocument(serialize(layerDoc))
+  const restored = roundTrip.blocks.find((item) => item.id === bg)
+  check(restored?.renderLayer === 'background' && restored.diagramRole === 'decorative', 'P6b: arrangement survives save/load')
+  check(blockPaintRank(legacyBlock, 0) > blockPaintRank(roundTrip.blocks.find((item) => item.id === bg)!, 1), 'P6b: rank model stable')
+}
+
+{
+  // --- P6c: decorative appearance (opacity / stroke) ---
+  let doc = emptyDocument()
+  const gen = builtinLibraries().find((item) => item.id === 'lib_general')
+  const round = gen?.symbols.find((item) => item.id === 'sym_roundrect')
+  const placed = placeLibrarySymbol(doc, round!, { x: 0, y: 0 }, 'Frame', [], {
+    diagramRole: 'decorative',
+    renderLayer: 'background',
+  })
+  check(placed.ok, 'P6c: place roundrect')
+  if (!placed.ok) throw new Error('P6c place failed')
+  const blockId = placed.blockId
+  setBlockStyle(doc, blockId, { fill: '#8ec5ff', fillOpacity: 0.18, stroke: '#243140', strokeWidth: 1.5, strokePattern: 'dashed' })
+  const styled = doc.blocks.find((item) => item.id === blockId)!
+  check(styled.style?.fillOpacity === 0.18 && styled.style?.strokePattern === 'dashed', 'P6c: style fields persist')
+  const session = new EditSession(
+    () => doc,
+    (next) => {
+      doc = next
+    },
+  )
+  const segCountBefore = doc.segments.length
+  session.execute((draft) => setBlockStyle(draft, blockId, { fillOpacity: 0.42 }))
+  check(doc.segments.length === segCountBefore, 'P6c: fillOpacity alone does not refreshAll')
+  session.undo()
+  setBlockStyle(doc, blockId, { fillTransparent: true, fillOpacity: 0.5 })
+  const mix = doc.blocks.find((item) => item.id === blockId)!
+  check(mix.style?.fillTransparent === true && mix.style?.fillOpacity === 0.5, 'P6c: transparent fill with opacity field')
+  setBlockStyle(doc, blockId, { strokePattern: 'none' })
+  check(doc.blocks.find((item) => item.id === blockId)?.style?.strokePattern === 'none', 'P6c: stroke suppressed')
+  const saved = parseDocument(serialize(doc))
+  const roundTrip = saved.blocks.find((item) => item.id === blockId)!
+  check(
+    roundTrip.style?.fillOpacity === 0.5 && roundTrip.style?.strokePattern === 'none' && roundTrip.style?.fillTransparent === true,
+    'P6c: appearance survives save/load',
+  )
+}
+
+{
+  // --- P6c-Fix1: General library full-bleed geometry ---
+  const gen = builtinLibraries().find((item) => item.id === 'lib_general')!
+  const rectSym = gen.symbols.find((item) => item.id === 'sym_rectangle')!
+  const roundSym = gen.symbols.find((item) => item.id === 'sym_roundrect')!
+  const ellipseSym = gen.symbols.find((item) => item.id === 'sym_ellipse')!
+  const textSym = gen.symbols.find((item) => item.id === 'sym_textbox')!
+  const blockSym = gen.symbols.find((item) => item.id === 'sym_block')!
+  const circleSym = gen.symbols.find((item) => item.id === 'sym_generic_circle')!
+  for (const item of [rectSym, roundSym, ellipseSym, textSym]) {
+    const body = item.shapes[0]
+    check(
+      (body?.kind === 'rect' || body?.kind === 'ellipse') && body.x === 0 && body.y === 0 && body.width === item.width && body.height === item.height,
+      `P6c-Fix1: ${item.id} full-bleed artwork`,
+    )
+  }
+  for (const item of [rectSym, roundSym, ellipseSym]) {
+    check(item.revision === 2, `P6c-Fix1: ${item.id} catalog revision 2`)
+  }
+  check(textSym.revision === 3 && textSym.labels.length === 0, 'P6c-Fix2: text box revision 3 without embedded label')
+  const blockBody = blockSym.shapes[0]
+  check(blockBody?.kind === 'rect' && blockBody.x === 10 && blockBody.width === 140, 'P6c-Fix1: generic block inset unchanged')
+  const circleBody = circleSym.shapes[0]
+  check(circleBody?.kind === 'ellipse' && circleBody.x === 20 && circleBody.width === 80, 'P6c-Fix1: generic circle body unchanged')
+
+  let fresh = emptyDocument()
+  const placedText = placeLibrarySymbol(fresh, textSym, { x: 0, y: 0 }, 'Caption')
+  check(placedText.ok, 'P6c-Fix2: place text box')
+  if (placedText.ok) {
+    const embText = fresh.symbols.find((item) => item.id === 'sym_textbox')!
+    check(embText.labels.length === 0, 'P6c-Fix2: embedded text box definition has no labels')
+    setBlockFields(fresh, placedText.blockId, { displayText: 'Hello' })
+    const tb = fresh.blocks.find((item) => item.id === placedText.blockId)!
+    check(tb.displayText === 'Hello' && tb.showDisplayText !== false, 'P6c-Fix2: displayText is caption source')
+  }
+  const placedRect = placeLibrarySymbol(fresh, rectSym, { x: 0, y: 0 })
+  check(placedRect.ok, 'P6c-Fix1: place rectangle')
+  if (!placedRect.ok) throw new Error('Fix1 place rect failed')
+  const blk = fresh.blocks.find((item) => item.id === placedRect.blockId)!
+  const emb = fresh.symbols.find((item) => item.id === 'sym_rectangle')!
+  const fitted = fitSymbolShapes(emb.shapes, emb.labels, emb.width, emb.height, blk.width, blk.height)
+  const drawn = fitted.shapes[0]
+  check(
+    drawn?.kind === 'rect' &&
+      drawn.x === 0 &&
+      drawn.y === 0 &&
+      drawn.width === blk.width &&
+      drawn.height === blk.height &&
+      roundSym.shapes[0]?.kind === 'rect' &&
+      (roundSym.shapes[0] as { rx?: number }).rx === 14,
+    'P6c-Fix1: instance artwork matches block bounds; rx stays 14 in definition',
+  )
+
+  const saved = parseDocument(serialize(fresh))
+  const savedEmb = saved.symbols.find((item) => item.id === 'sym_rectangle')!
+  check(savedEmb.shapes[0]?.kind === 'rect' && savedEmb.shapes[0].x === 0, 'P6c-Fix1: full-bleed survives save/load')
+}
+
+{
+  // --- P6d: lock and selection ---
+  const gen = builtinLibraries().find((item) => item.id === 'lib_general')!
+  const round = gen.symbols.find((item) => item.id === 'sym_roundrect')!
+  const addDef = builtinLibraries().find((item) => item.id === 'lib_signal')?.symbols.find((item) => item.id === 'sym_adder')
+  let doc = emptyDocument()
+  const frame = placeLibrarySymbol(doc, round, { x: 0, y: 0 }, 'Frame', [], { diagramRole: 'decorative', renderLayer: 'background' })
+  const func = addDef ? placeLibrarySymbol(doc, addDef, { x: 50, y: 50 }, 'Gain') : null
+  if (!frame.ok || !func?.ok) throw new Error('P6d setup failed')
+  setBlockLocked(doc, frame.blockId, true)
+  check(doc.blocks.find((item) => item.id === frame.blockId)?.locked === true, 'P6d: lock flag set')
+  const centre = { x: func.blockId ? doc.blocks.find((b) => b.id === func.blockId)!.x + 20 : 70, y: 70 }
+  const marqueeHit = doc.blocks.filter(
+    (block) =>
+      block.locked !== true &&
+      block.x < centre.x + 40 &&
+      block.x + block.width > centre.x - 40 &&
+      block.y < centre.y + 40 &&
+      block.y + block.height > centre.y - 40,
+  )
+  check(marqueeHit.some((item) => item.id === func.blockId) && !marqueeHit.some((item) => item.id === frame.blockId), 'P6d: marquee policy excludes locked')
+  check(blockIdAtPoint(doc, { x: 10, y: 10 }, { lockedOnly: true }) === frame.blockId, 'P6d: alt pick locked at point')
+  const session = new EditSession(
+    () => doc,
+    (next) => {
+      doc = next
+    },
+  )
+  session.execute((draft) => {
+    setBlockLocked(draft, frame.blockId, false)
+  })
+  check(doc.blocks.find((item) => item.id === frame.blockId)?.locked !== true, 'P6d: unlock')
+  session.undo()
+  check(doc.blocks.find((item) => item.id === frame.blockId)?.locked === true, 'P6d: undo restores locked')
+  const dup = duplicateBlocks(doc, [frame.blockId], 10, 0)
+  const dupId = dup.get(frame.blockId)!
+  check(doc.blocks.find((item) => item.id === dupId)?.locked === true, 'P6d: duplicate copies lock')
+  const saved = parseDocument(serialize(doc))
+  check(saved.blocks.find((item) => item.id === frame.blockId)?.locked === true, 'P6d: lock survives save/load')
 }
 
 {

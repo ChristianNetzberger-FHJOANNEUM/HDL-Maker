@@ -1,3 +1,5 @@
+import type { BlockPlacementHints } from './arrangement'
+import { applyPlacementHints } from './arrangement'
 import { imageAssetIds, storeAsset, type AssetDraft } from './assets'
 import { symbolFingerprint } from './compare'
 import { createId, type DiagramDocument, type Point, type SymbolDefinition, type SymbolPort, type SymbolShape } from './document'
@@ -59,11 +61,17 @@ export function releaseUnboundSymbolPorts(doc: DiagramDocument, blockId: string)
 }
 
 /** A new block. Its pins get new ids and keep the definition's pin ids. */
-export function instantiateSymbol(doc: DiagramDocument, symbolId: string, at: Point, name: string): string | null {
+export function instantiateSymbol(
+  doc: DiagramDocument,
+  symbolId: string,
+  at: Point,
+  name: string,
+  placement?: BlockPlacementHints,
+): string | null {
   const symbol = doc.symbols.find((item) => item.id === symbolId)
   if (!symbol) return null
   const id = createId('blk')
-  doc.blocks.push({
+  const block = {
     id,
     name,
     x: at.x,
@@ -71,7 +79,9 @@ export function instantiateSymbol(doc: DiagramDocument, symbolId: string, at: Po
     width: symbol.width,
     height: symbol.height,
     symbolId,
-  })
+  }
+  applyPlacementHints(block, placement)
+  doc.blocks.push(block)
   for (const pin of symbol.ports) {
     doc.ports.push({
       id: createId('prt'),

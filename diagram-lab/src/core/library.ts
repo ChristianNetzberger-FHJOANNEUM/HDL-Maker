@@ -1,3 +1,4 @@
+import type { BlockPlacementHints } from './arrangement'
 import { imageAssetIds } from './assets'
 import { symbolFingerprint } from './compare'
 import { createId, type DiagramDocument, type ImageAsset, type ImageMime, type Point, type PortSide, type SymbolDefinition, type SymbolShape } from './document'
@@ -280,11 +281,12 @@ export function placeLibrarySymbol(
   at: Point,
   name?: string,
   sourceAssets: ImageAsset[] = [],
+  placement?: BlockPlacementHints,
 ): { ok: true; blockId: string } | { ok: false; message: string } {
   const adopted = adoptLibrarySymbol(doc, source, sourceAssets)
   if (!adopted.ok) return adopted
   const count = doc.blocks.filter((block) => block.symbolId === source.id).length
-  const blockId = instantiateSymbol(doc, source.id, at, name ?? source.name)
+  const blockId = instantiateSymbol(doc, source.id, at, name ?? source.name, placement)
   if (!blockId) return { ok: false, message: 'The symbol could not be placed.' }
   if (count > 0) {
     const block = doc.blocks.find((item) => item.id === blockId)

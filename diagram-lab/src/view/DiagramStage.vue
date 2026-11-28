@@ -3,7 +3,17 @@ import { VueFlow, type NodeDragEvent, type ViewportTransform } from '@vue-flow/c
 import { getStroke } from 'perfect-freehand'
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { adoptWire, addStroke, removeStroke } from '../core/commands'
-import { parseDocument, serialize, type DiagramDocument, type Point, type Port, type PortSide, type SymbolDefinition } from '../core/document'
+import {
+  blockIdAtPoint,
+  paintZIndex,
+  reorderBlockInLayer,
+  setBlockDiagramRole,
+  setBlockLocked,
+  setBlockRenderLayer,
+  sortedBlockIdsForPaint,
+  type StackOp,
+} from '../core/arrangement'
+import { parseDocument, serialize, type DiagramDocument, type Point, type Port, type PortSide, type RenderLayer, type SymbolDefinition } from '../core/document'
 import {
   BLOCK_TEMPLATES,
   type BlockTemplate,
@@ -564,9 +574,14 @@ function edits(): EditSession {
   return sheetSession
 }
 
-const flowNodes = computed(() =>
-  doc.value.blocks.map((block) => {
+const flowNodes = computed(() => {
+  const paintOrder = sortedBlockIdsForPaint(doc.value)
+  const blocksById = new Map(doc.value.blocks.map((block) => [block.id, block]))
+  return paintOrder.flatMap((blockId) => {
+    const block = blocksById.get(blockId)
+    if (!block) return []
     const symbol = block.symbolId ? doc.value.symbols.find((item) => item.id === block.symbolId) : undefined
+    const zIndex = paintZIndex(doc.value, block.id)
     return {
     id: block.id,
     type: 'block',
@@ -636,16 +651,29 @@ const flowNodes = computed(() =>
       labels: symbol ? symbol.labels : [],
       assets: doc.value.assets,
       selected: selected.value.has(block.id),
-      handles: selected.value.size === 1 && selected.value.has(block.id) && tool.value === 'select',
+      handles:
+        selected.value.size === 1 &&
+        selected.value.has(block.id) &&
+        tool.value === 'select' &&
+        block.locked !== true,
+      locked: block.locked === true,
       portsLive: tool.value === 'select',
       selectedPort: selectedPort.value,
     },
-    draggable: tool.value === 'select' && !resizing.value && portDrag === null,
+    draggable: tool.value === 'select' && !resizing.value && portDrag === null && block.locked !== true,
     connectable: false,
-    style: { width: `${block.width}px`, height: `${block.height}px`, padding: 0, border: 'none', background: 'transparent', overflow: 'visible' },
+    style: {
+      width: `${block.width}px`,
+      height: `${block.height}px`,
+      padding: 0,
+      border: 'none',
+      background: 'transparent',
+      overflow: 'visible',
+      zIndex,
+    },
   }
-  }),
-)
+  })
+})
 
 const netArrowAnalyses = computed(() => buildNetArrowAnalyses(doc.value))
 
@@ -1803,7 +1831,11 @@ function libraryFor(symbol: SymbolDefinition) {
   )
 }
 
-function placeFromPalette(symbol: SymbolDefinition, client: Point | null): void {
+function placeFromPalette(
+  symbol: SymbolDefinition,
+  client: Point | null,
+  options?: { asBackgroundFrame?: boolean },
+): void {
   if (client && !insideStage(client)) {
     status.value = 'Drop the symbol on the sheet.'
     return
@@ -1816,13 +1848,84 @@ function placeFromPalette(symbol: SymbolDefinition, client: Point | null): void 
   }
   const at = client ? clientToWorldPoint(client) : nextSymbolSlot()
   let id = ''
+  const placement =
+    options?.asBackgroundFrame && symbol.ports.length === 0
+      ? { diagramRole: 'decorative' as const, renderLayer: 'background' as const }
+      : undefined
   edits().execute((draft) => {
-    const result = placeLibrarySymbol(draft, symbol, at, undefined, library?.assets ?? [])
+    const result = placeLibrarySymbol(draft, symbol, at, undefined, library?.assets ?? [], placement)
     if (result.ok) id = result.blockId
   })
   if (id) selected.value = new Set([id])
   refreshHistory()
-  status.value = id ? `${symbol.name} placed. Its definition is stored in this document.` : 'The symbol was not placed.'
+  status.value = id
+    ? placement
+      ? `${symbol.name} placed as a background frame (Shift).`
+      : `${symbol.name} placed. Its definition is stored in this document.`
+    : 'The symbol was not placed.'
+}
+
+function stackTargets(): string[] {
+  return [...selected.value]
+}
+
+function runStackOrder(op: StackOp): void {
+  const ids = stackTargets()
+  if (ids.length === 0) return
+  let changed = false
+  edits().execute((draft) => {
+    for (const blockId of ids) {
+      if (reorderBlockInLayer(draft, blockId, op)) changed = true
+    }
+  })
+  if (changed) {
+    refreshHistory()
+    status.value = 'Stack order updated.'
+  }
+}
+
+function commitBlockRenderLayer(event: Event): void {
+  const block = oneBlock.value
+  if (!block) return
+  const layer = (event.target as HTMLSelectElement).value as RenderLayer
+  const current = block.renderLayer ?? 'normal'
+  if (layer === current) return
+  edits().execute((draft) => {
+    setBlockRenderLayer(draft, block.id, layer)
+  })
+  refreshHistory()
+  status.value = `Render layer: ${layer}.`
+}
+
+function commitBlockDiagramRole(event: Event): void {
+  const block = oneBlock.value
+  if (!block) return
+  const value = (event.target as HTMLSelectElement).value as 'functional' | 'decorative'
+  const current = block.diagramRole === 'decorative' ? 'decorative' : 'functional'
+  if (value === current) return
+  let message = ''
+  edits().execute((draft) => {
+    const result = setBlockDiagramRole(draft, block.id, value)
+    if (!result.ok) message = result.message
+  })
+  if (message) {
+    status.value = message
+    return
+  }
+  refreshHistory()
+  status.value = value === 'decorative' ? 'Block role: decorative.' : 'Block role: functional.'
+}
+
+function commitBlockLocked(event: Event): void {
+  const block = oneBlock.value
+  if (!block) return
+  const locked = (event.target as HTMLInputElement).checked
+  if (Boolean(block.locked) === locked) return
+  edits().execute((draft) => {
+    setBlockLocked(draft, block.id, locked)
+  })
+  refreshHistory()
+  status.value = locked ? 'Block locked.' : 'Block unlocked.'
 }
 
 function editFromPalette(symbol: SymbolDefinition): void {
@@ -2831,6 +2934,9 @@ function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchE
   selectedSegment.value = null
   selectedStroke.value = null
   const id = payload.node.id
+  const block = doc.value.blocks.find((item) => item.id === id)
+  const alt = payload.event instanceof MouseEvent && payload.event.altKey
+  if (block?.locked && !alt) return
   const shift = payload.event instanceof MouseEvent && payload.event.shiftKey
   if (shift) {
     const next = new Set(selected.value)
@@ -2846,7 +2952,7 @@ function onResizeStart(blockId: string, handle: ResizeHandle, event: PointerEven
   if (tool.value !== 'select' || event.button !== 0 || selected.value.size !== 1) return
   if (edits().isGesturing) cancelActiveDocumentGesture()
   const block = doc.value.blocks.find((item) => item.id === blockId)
-  if (!block) return
+  if (!block || block.locked) return
   selected.value = new Set([blockId])
   resizeDrag = {
     blockId,
@@ -2928,6 +3034,8 @@ function onDragStart(event: NodeDragEvent): void {
   if (tool.value !== 'select') return
   if (edits().isGesturing) cancelActiveDocumentGesture()
   const id = event.node.id
+  const dragged = doc.value.blocks.find((item) => item.id === id)
+  if (dragged?.locked) return
   const shift = event.event instanceof MouseEvent && event.event.shiftKey
   const mode = blockDragMode(shift)
   // Shift+drag on a block duplicates; do not treat as marquee (marquee starts on empty canvas).
@@ -2935,7 +3043,7 @@ function onDragStart(event: NodeDragEvent): void {
   const origin = new Map<string, Point>()
   for (const blockId of selected.value) {
     const block = doc.value.blocks.find((item) => item.id === blockId)
-    if (block) origin.set(blockId, { x: block.x, y: block.y })
+    if (block && !block.locked) origin.set(blockId, { x: block.x, y: block.y })
   }
   const base = origin.get(id)
   if (!base) return
@@ -3020,7 +3128,7 @@ function onNudge(id: string, dx: number, dy: number): void {
   edits().execute((draft) => {
     for (const blockId of ids) {
       const block = draft.blocks.find((item) => item.id === blockId)
-      if (!block) continue
+      if (!block || block.locked) continue
       moveBlock(draft, blockId, snapValue(block.x + dx, activeSnapEnabled(), activeSnapSpacing()), snapValue(block.y + dy, activeSnapEnabled(), activeSnapSpacing()))
     }
   })
@@ -3851,6 +3959,74 @@ function resetBlockAppearance(): void {
   status.value = 'Appearance reset.'
 }
 
+function blockFillOpacityPercent(block: { style?: { fillOpacity?: number } }): number {
+  const o = block.style?.fillOpacity
+  return Math.round((typeof o === 'number' ? o : 1) * 100)
+}
+
+function blockStrokeOpacityPercent(block: { style?: { strokeOpacity?: number } }): number {
+  const o = block.style?.strokeOpacity
+  return Math.round((typeof o === 'number' ? o : 1) * 100)
+}
+
+function blockStrokeWidthValue(block: { style?: { strokeWidth?: number } }): number {
+  return typeof block.style?.strokeWidth === 'number' && block.style.strokeWidth > 0 ? block.style.strokeWidth : 1.5
+}
+
+function blockStrokePatternValue(block: { style?: { strokePattern?: string } }): string {
+  return block.style?.strokePattern ?? 'solid'
+}
+
+function commitBlockFillOpacity(event: Event): void {
+  const block = oneBlock.value
+  if (!block) return
+  const raw = Number((event.target as HTMLInputElement).value)
+  const opacity = Math.min(1, Math.max(0, raw / 100))
+  const current = block.style?.fillOpacity ?? 1
+  if (Math.abs(current - opacity) < 0.005) return
+  edits().execute((draft) => setBlockStyle(draft, block.id, { fillOpacity: opacity }))
+  refreshHistory()
+  status.value = 'Fill opacity updated.'
+}
+
+function commitBlockStrokeOpacity(event: Event): void {
+  const block = oneBlock.value
+  if (!block) return
+  const raw = Number((event.target as HTMLInputElement).value)
+  const opacity = Math.min(1, Math.max(0, raw / 100))
+  const current = block.style?.strokeOpacity ?? 1
+  if (Math.abs(current - opacity) < 0.005) return
+  edits().execute((draft) => setBlockStyle(draft, block.id, { strokeOpacity: opacity }))
+  refreshHistory()
+  status.value = 'Border opacity updated.'
+}
+
+function commitBlockStrokeWidth(event: Event): void {
+  const block = oneBlock.value
+  if (!block) return
+  const width = Number((event.target as HTMLInputElement).value)
+  if (!Number.isFinite(width) || width <= 0) return
+  const current = blockStrokeWidthValue(block)
+  if (Math.abs(current - width) < 0.01) return
+  edits().execute((draft) => setBlockStyle(draft, block.id, { strokeWidth: width }))
+  refreshHistory()
+  status.value = 'Border width updated.'
+}
+
+function commitBlockStrokePattern(event: Event): void {
+  const block = oneBlock.value
+  if (!block) return
+  const value = (event.target as HTMLSelectElement).value
+  const pattern = value === 'dashed' || value === 'dotted' || value === 'none' ? value : 'solid'
+  const current = blockStrokePatternValue(block)
+  if (current === pattern) return
+  edits().execute((draft) =>
+    setBlockStyle(draft, block.id, { strokePattern: pattern as 'solid' | 'dashed' | 'dotted' | 'none' }),
+  )
+  refreshHistory()
+  status.value = 'Border pattern updated.'
+}
+
 function commitSegmentLabelsVisible(event: Event): void {
   const segmentId = selectedSegment.value
   if (!segmentId) return
@@ -3903,10 +4079,20 @@ function portNearWorld(point: Point, reach = 14): { blockId: string; portId: str
 
 function onStagePointerDown(event: PointerEvent): void {
   if (!allowMarquee(tool.value, spaceHeld.value, event.button) || marquee.value) return
+  const start = clientToWorld(event)
+  if (event.altKey) {
+    const lockedId = blockIdAtPoint(doc.value, start, { lockedOnly: true })
+    if (lockedId) {
+      selected.value = new Set([lockedId])
+      selectedPort.value = null
+      selectedSegment.value = null
+      selectedStroke.value = null
+      return
+    }
+  }
   const target = event.target
   if (!(target instanceof Element)) return
   if (target.closest('.vue-flow__node, .bend, .bend-hit, .free-end, .free-end-hit, .ink, .hit, .junction, .label-group, .label-hit, .props, button, input')) return
-  const start = clientToWorld(event)
   marquee.value = { x: start.x, y: start.y, width: 0, height: 0, shift: event.shiftKey }
 }
 
@@ -3939,7 +4125,14 @@ function onStagePointerUp(): void {
   const x2 = Math.max(box.x, box.x + box.width)
   const y2 = Math.max(box.y, box.y + box.height)
   const hits = doc.value.blocks
-    .filter((block) => block.x < x2 && block.x + block.width > x1 && block.y < y2 && block.y + block.height > y1)
+    .filter(
+      (block) =>
+        block.locked !== true &&
+        block.x < x2 &&
+        block.x + block.width > x1 &&
+        block.y < y2 &&
+        block.y + block.height > y1,
+    )
     .map((block) => block.id)
   selected.value = box.shift ? new Set([...selected.value, ...hits]) : new Set(hits)
   if (hits.length > 0 || !box.shift) {
@@ -5367,6 +5560,7 @@ defineExpose({ roundTrip, doc })
             :display-text-offset-x="nodeProps.data.displayTextOffsetX"
             :display-text-offset-y="nodeProps.data.displayTextOffsetY"
             :appearance="nodeProps.data.appearance"
+            :locked="nodeProps.data.locked"
             @nudge="onNudge"
             @context="onBlockContext"
             @resize-start="onResizeStart"
@@ -5839,6 +6033,33 @@ defineExpose({ roundTrip, doc })
       </template>
       <template v-else-if="oneBlock">
         <label>Name <input :value="oneBlock.name" data-block-name @change="commitName" /></label>
+        <p class="hint">Arrangement (P6)</p>
+        <label>
+          Layer
+          <select data-block-render-layer :value="oneBlock.renderLayer ?? 'normal'" @change="commitBlockRenderLayer">
+            <option value="background">Background</option>
+            <option value="normal">Normal</option>
+            <option value="foreground">Foreground</option>
+          </select>
+        </label>
+        <label>
+          Role
+          <select data-block-diagram-role :value="oneBlock.diagramRole === 'decorative' ? 'decorative' : 'functional'" @change="commitBlockDiagramRole">
+            <option value="functional">Functional</option>
+            <option value="decorative">Decorative</option>
+          </select>
+        </label>
+        <div class="stack-actions">
+          <button type="button" data-stack-front @click="runStackOrder('front')">Bring to front</button>
+          <button type="button" data-stack-forward @click="runStackOrder('forward')">Forward</button>
+          <button type="button" data-stack-backward @click="runStackOrder('backward')">Backward</button>
+          <button type="button" data-stack-back @click="runStackOrder('back')">Send to back</button>
+        </div>
+        <p class="hint">Stack commands apply within the current layer. Shift+place a portless symbol as a background frame.</p>
+        <label class="check">
+          <input data-block-locked type="checkbox" :checked="oneBlock.locked === true" @change="commitBlockLocked" />
+          Lock position (Alt+click to select when locked)
+        </label>
         <label class="check">
           <input data-block-show-name type="checkbox" :checked="oneBlock.showName !== false" @change="commitBlockVisibility('showName', $event)" />
           Show instance name
@@ -6008,6 +6229,52 @@ defineExpose({ roundTrip, doc })
           Border colour
           <input data-block-stroke type="color" :value="blockStrokePickerValue(oneBlock)" @change="commitBlockStroke" />
         </label>
+        <label>
+          Fill opacity %
+          <input
+            data-block-fill-opacity
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            :value="blockFillOpacityPercent(oneBlock)"
+            :disabled="oneBlock.style?.fillTransparent === true"
+            @change="commitBlockFillOpacity"
+          />
+        </label>
+        <label>
+          Border opacity %
+          <input
+            data-block-stroke-opacity
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            :value="blockStrokeOpacityPercent(oneBlock)"
+            @change="commitBlockStrokeOpacity"
+          />
+        </label>
+        <label>
+          Border width (px)
+          <input
+            data-block-stroke-width
+            type="number"
+            min="0.25"
+            max="24"
+            step="0.25"
+            :value="blockStrokeWidthValue(oneBlock)"
+            @change="commitBlockStrokeWidth"
+          />
+        </label>
+        <label>
+          Border pattern
+          <select data-block-stroke-pattern :value="blockStrokePatternValue(oneBlock)" @change="commitBlockStrokePattern">
+            <option value="solid">Solid</option>
+            <option value="dashed">Dashed</option>
+            <option value="dotted">Dotted</option>
+            <option value="none">None</option>
+          </select>
+        </label>
         <label class="colour">
           Text colour
           <input data-block-text-colour type="color" :value="blockTextPickerValue(oneBlock)" @change="commitBlockTextColour" />
@@ -6073,6 +6340,11 @@ defineExpose({ roundTrip, doc })
       <div class="context-menu" data-context-menu :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }" @pointerdown.stop>
         <template v-if="contextMenu.kind === 'block'">
           <button type="button" data-context-action @click="runContextAction">{{ blockOpenKind(contextMenu.blockId) === 'diagram' ? 'Open implementation' : 'Open as…' }}</button>
+          <p class="hint">Arrange</p>
+          <button type="button" data-stack-front @click="selected = new Set([contextMenu.blockId]); runStackOrder('front'); contextMenu = null">Bring to front</button>
+          <button type="button" data-stack-forward @click="selected = new Set([contextMenu.blockId]); runStackOrder('forward'); contextMenu = null">Bring forward</button>
+          <button type="button" data-stack-backward @click="selected = new Set([contextMenu.blockId]); runStackOrder('backward'); contextMenu = null">Send backward</button>
+          <button type="button" data-stack-back @click="selected = new Set([contextMenu.blockId]); runStackOrder('back'); contextMenu = null">Send to back</button>
         </template>
         <template v-else>
           <button type="button" data-context-action="paste" @click="runStageContextPaste">Paste</button>

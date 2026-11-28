@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { assetDataUrl } from '../core/assets'
+import type { ClosedBodyPaint } from '../core/blockStylePaint'
 import type { ImageAsset, Point, PortSide, SymbolLabel, SymbolShape } from '../core/document'
 import { fitSymbolShapes } from '../core/geometry'
 
@@ -56,6 +57,8 @@ const props = defineProps<{
   bodyFill?: string | null
   /** P3 instance stroke for closed shapes. `undefined` = CSS default. */
   bodyStroke?: string
+  /** A2-P6c — opacity, width, dash (fill/stroke separated from text). */
+  bodyPaint?: ClosedBodyPaint
 }>()
 
 const emit = defineEmits<{
@@ -94,12 +97,35 @@ function hrefFor(assetId: string): string | null {
   return asset ? assetDataUrl(asset) : null
 }
 
+/** P6c-Fix1: constant diagram-unit rx; SVG clamps to half the smaller side. */
+function cornerRadius(shape: { width: number; height: number; rx?: number }): number {
+  if (!shape.rx || shape.rx <= 0) return 0
+  const limit = Math.min(Math.abs(shape.width), Math.abs(shape.height)) / 2
+  return Math.min(shape.rx, limit)
+}
+
 /** Inline style beats `.sym-shape { fill: none }` (presentation attrs lose to CSS). */
 const closedPaintStyle = computed(() => {
+  const p = props.bodyPaint
   const style: Record<string, string> = {}
   if (props.bodyFill === null) style.fill = 'none'
   else if (typeof props.bodyFill === 'string') style.fill = props.bodyFill
-  if (typeof props.bodyStroke === 'string') style.stroke = props.bodyStroke
+  else if (p?.fill === null) style.fill = 'none'
+  else if (typeof p?.fill === 'string') style.fill = p.fill
+
+  if (p?.fillOpacity !== undefined && style.fill !== 'none') style['fill-opacity'] = String(p.fillOpacity)
+
+  if (p?.hideStroke) style.stroke = 'none'
+  else if (typeof props.bodyStroke === 'string') style.stroke = props.bodyStroke
+  else if (typeof p?.stroke === 'string') style.stroke = p.stroke
+
+  if (p?.strokeOpacity !== undefined && style.stroke !== 'none') style['stroke-opacity'] = String(p.strokeOpacity)
+  if (p?.strokeWidth !== undefined) {
+    style['stroke-width'] = String(p.strokeWidth)
+    style['vector-effect'] = 'non-scaling-stroke'
+  }
+  if (p?.strokeDasharray) style['stroke-dasharray'] = p.strokeDasharray
+  if (p?.strokeLinecap) style['stroke-linecap'] = p.strokeLinecap
   return Object.keys(style).length > 0 ? style : undefined
 })
 
@@ -133,8 +159,8 @@ function nameAt(pin: FacePin): { x: number; y: number; anchor: 'start' | 'middle
         :y="shape.y"
         :width="shape.width"
         :height="shape.height"
-        :rx="shape.rx ?? 0"
-        :ry="shape.rx ?? 0"
+        :rx="cornerRadius(shape)"
+        :ry="cornerRadius(shape)"
         :style="closedPaintStyle"
       />
       <ellipse

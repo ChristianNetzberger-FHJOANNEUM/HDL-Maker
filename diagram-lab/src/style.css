@@ -724,6 +724,16 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/** A2-P6d: locked decorations pass clicks to blocks and wires below. */
+.block.locked {
+  pointer-events: none;
+}
+
+.block.locked.selected {
+  pointer-events: auto;
+  outline-style: dashed;
+}
+
 .resize-handle {
   position: absolute;
   z-index: 6;

@@ -1,3 +1,4 @@
+import { isDecorativeBlock } from './arrangement'
 import {
   createId,
   type Block,
@@ -187,6 +188,7 @@ export function portNameTaken(names: string[], name: string, except?: string): b
 export function addPortAt(doc: DiagramDocument, blockId: string, side: Port['side'], t: number): string | null {
   const block = doc.blocks.find((item) => item.id === blockId)
   if (!block) return null
+  if (isDecorativeBlock(block)) return null
   const symbol = block.symbolId ? doc.symbols.find((item) => item.id === block.symbolId) : undefined
   const ring = symbol ? symbolGuidedPortRing(symbol) : null
   if (symbol && ring) {
@@ -541,13 +543,34 @@ export function setBlockFields(
   refreshAll(doc)
 }
 
+function clampStyleOpacity(value: number): number {
+  return Math.min(1, Math.max(0, value))
+}
+
+const STROKE_PATTERNS = new Set(['solid', 'dashed', 'dotted', 'none'])
+
 function pruneBlockStyle(style: BlockStyle): BlockStyle | undefined {
   const next: BlockStyle = {}
   if (typeof style.fill === 'string' && style.fill.length > 0) next.fill = style.fill
   if (style.fillTransparent === true) next.fillTransparent = true
+  if (typeof style.fillOpacity === 'number' && style.fillOpacity < 1) next.fillOpacity = clampStyleOpacity(style.fillOpacity)
   if (typeof style.stroke === 'string' && style.stroke.length > 0) next.stroke = style.stroke
+  if (typeof style.strokeOpacity === 'number' && style.strokeOpacity < 1) next.strokeOpacity = clampStyleOpacity(style.strokeOpacity)
+  if (typeof style.strokeWidth === 'number' && style.strokeWidth > 0) next.strokeWidth = style.strokeWidth
+  if (typeof style.strokePattern === 'string' && style.strokePattern !== 'solid' && STROKE_PATTERNS.has(style.strokePattern)) {
+    next.strokePattern = style.strokePattern
+  }
   if (typeof style.text === 'string' && style.text.length > 0) next.text = style.text
   return Object.keys(next).length > 0 ? next : undefined
+}
+
+function stylePatchNeedsGeometryRefresh(patch: BlockStyle): boolean {
+  return (
+    patch.fill !== undefined ||
+    patch.fillTransparent !== undefined ||
+    patch.stroke !== undefined ||
+    patch.text !== undefined
+  )
 }
 
 /**
@@ -579,10 +602,26 @@ export function setBlockStyle(doc: DiagramDocument, blockId: string, patch: Bloc
     if (patch.text.length === 0) delete merged.text
     else merged.text = patch.text
   }
+  if (patch.fillOpacity !== undefined) {
+    if (!Number.isFinite(patch.fillOpacity) || patch.fillOpacity >= 1) delete merged.fillOpacity
+    else merged.fillOpacity = clampStyleOpacity(patch.fillOpacity)
+  }
+  if (patch.strokeOpacity !== undefined) {
+    if (!Number.isFinite(patch.strokeOpacity) || patch.strokeOpacity >= 1) delete merged.strokeOpacity
+    else merged.strokeOpacity = clampStyleOpacity(patch.strokeOpacity)
+  }
+  if (patch.strokeWidth !== undefined) {
+    if (!Number.isFinite(patch.strokeWidth) || patch.strokeWidth <= 0) delete merged.strokeWidth
+    else merged.strokeWidth = patch.strokeWidth
+  }
+  if (patch.strokePattern !== undefined) {
+    if (patch.strokePattern === 'solid' || patch.strokePattern.length === 0) delete merged.strokePattern
+    else if (STROKE_PATTERNS.has(patch.strokePattern)) merged.strokePattern = patch.strokePattern
+  }
   const pruned = pruneBlockStyle(merged)
   if (pruned) block.style = pruned
   else delete block.style
-  refreshAll(doc)
+  if (stylePatchNeedsGeometryRefresh(patch)) refreshAll(doc)
 }
 
 /** Clear P3 colour overrides only (atomic reset appearance). */

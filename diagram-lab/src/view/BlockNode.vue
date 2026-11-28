@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { closedBodyPaintFromStyle, cssColorWithAlpha } from '../core/blockStylePaint'
 import type { BlockStyle, ImageAsset, Port, SymbolLabel, SymbolShape } from '../core/document'
 import type { FormattedTextResult } from '../core/formattedTextRender'
 import type { MathRenderResult } from '../core/mathRender'
@@ -45,6 +46,8 @@ const props = defineProps<{
   displayTextOffsetY?: number
   /** P3: optional instance appearance overrides. */
   appearance?: BlockStyle | null
+  /** A2-P6d — pass-through hits; no drag/resize when true. */
+  locked?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -112,6 +115,8 @@ const bodyStroke = computed(() => {
   return typeof stroke === 'string' && stroke.length > 0 ? stroke : undefined
 })
 
+const bodyPaint = computed(() => closedBodyPaintFromStyle(appearance.value))
+
 const displayColor = computed(() => {
   const text = appearance.value?.text
   return typeof text === 'string' && text.length > 0 ? text : undefined
@@ -138,18 +143,37 @@ const drawnShapes = computed((): SymbolShape[] | null => {
   return [{ kind: 'rect', x: 0, y: 0, width: props.width, height: props.height, rx: 4 }]
 })
 
-/** Plain CSS box (no SymbolFace): background / border from P3. */
+/** Plain CSS box (no SymbolFace): background / border from P3 + P6c. */
 const plainBoxStyle = computed(() => {
   if (drawnShapes.value !== null) return {}
   const style = appearance.value
-  if (!style) return {}
+  const p = bodyPaint.value
+  if (!style && Object.keys(p).length === 0) return {}
   const css: Record<string, string> = {}
-  if (style.fillTransparent) css.background = 'transparent'
-  else if (typeof style.fill === 'string' && style.fill.length > 0) css.background = style.fill
-  if (typeof style.stroke === 'string' && style.stroke.length > 0) css.borderColor = style.stroke
+  if (p.fill === null) css.background = 'transparent'
+  else if (typeof p.fill === 'string') {
+    css.background = p.fillOpacity !== undefined ? cssColorWithAlpha(p.fill, p.fillOpacity) : p.fill
+  } else if (p.fillOpacity !== undefined) {
+    css.background = cssColorWithAlpha('#ffffff', p.fillOpacity)
+  } else if (style?.fillTransparent) css.background = 'transparent'
+  else if (typeof style?.fill === 'string' && style.fill.length > 0) css.background = style.fill
+
+  if (p.hideStroke) css.border = 'none'
+  else {
+    const borderColour = p.stroke ?? (typeof style?.stroke === 'string' ? style.stroke : undefined)
+    if (typeof borderColour === 'string') css.borderColor = borderColour
+    else if (p.strokeOpacity !== undefined) css.borderColor = cssColorWithAlpha('#243140', p.strokeOpacity)
+    if (p.strokeWidth !== undefined) css.borderWidth = `${p.strokeWidth}px`
+    if (p.borderStyle) css.borderStyle = p.borderStyle
+  }
   return css
 })
 
+/**
+ * Legacy renderer workaround: many catalog symbols still use inset rects; this stretches a lone
+ * rect body to the instance box when ports exist. Artwork extent should live in the symbol definition
+ * (canonical policy — see docs/diagram-lab-canonical-architecture-policy.md). Not port-dependent long term.
+ */
 const flushBody = computed(() => drawnShapes.value?.length === 1 && drawnShapes.value[0].kind === 'rect' && props.ports.length > 0)
 
 const symbolPins = computed<FacePin[]>(() =>
@@ -241,7 +265,7 @@ function onKey(event: KeyboardEvent): void {
 <template>
   <div
     class="block"
-    :class="{ selected, symbol: drawnShapes !== null }"
+    :class="{ selected, symbol: drawnShapes !== null, locked: locked === true }"
     role="group"
     tabindex="0"
     :aria-label="name"
@@ -303,6 +327,7 @@ function onKey(event: KeyboardEvent): void {
         :show-port-names="showPortNames !== false"
         :body-fill="bodyFill"
         :body-stroke="bodyStroke"
+        :body-paint="bodyPaint"
         @port-down="onPortDown"
       />
     </svg>

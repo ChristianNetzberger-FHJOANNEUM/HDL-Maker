@@ -61,6 +61,9 @@ Earlier same-day baseline (D5b–D5c): [status-handoff-2026-11-26.md](status-han
 | A2 BPSK + AWGN (symbol library) | **Unique Net Naming closed**; **P5c canonical semantics implemented** — manual 14/14 pending | `diagram-lab-pilot-a2-p5c-wire-arrowheads.md` |
 | Vertex-handle / edge / vertex drag (“S5a.2”) | Discussed only — **not** an open work package | needs separate freigabe |
 | D5d.0 performance campaign | **Not released** — after S5a/S5b | prep + generator docs |
+| **Canonical architecture (pilot)** | **Accepted** 28 Nov | `diagram-lab-canonical-architecture-policy.md` |
+| **A2-P6** Decorative graphics | **Closed / accepted** 28 Nov (P6d 8/8) | `diagram-lab-pilot-a2-p6-decorative-graphics.md` |
+| **BPSK demonstrator 2** | **Next** — manual build; **feature freeze** until done | `diagram-lab-pilot-a2-bpsk-demonstrator.md` |
 
 ---
 
@@ -166,4 +169,4 @@ Do **not** reopen S1/S2, D5c.7, edge/vertex-drag (“S5a.2”), or style work wi
 
 ## 9. One-line summary
 
-**P5d accepted** 14/14 + F3 9/9 (28 Nov 2026) — [p5d](diagram-lab-pilot-a2-p5d-generic-circle.md). [P5e](diagram-lab-multi-object-property-editing.md) architecture approved; impl after D5d. **Next:** BPSK demonstrator 2, then D5d.
+**P6 accepted** (P6d 8/8, 28 Nov 2026). **Next:** **BPSK demonstrator 2** (feature freeze) → **D5d** → P5e impl (gated). See [P6 close-out](diagram-lab-pilot-a2-p6-decorative-graphics.md).

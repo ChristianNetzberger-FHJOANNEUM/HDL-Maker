@@ -11,13 +11,30 @@ export type Waypoint = Point & { fixed?: boolean }
  * Optional instance presentation overrides (P3). Absent object ⇒ application defaults.
  * `fillTransparent: true` is an explicit no-fill, distinct from omitting `fill`.
  */
+/** A2-P6b — logical paint tier (not electrical hierarchy). Omitted ≡ `normal`. */
+export type RenderLayer = 'background' | 'normal' | 'foreground'
+
+/** A2-P6 — functional blocks may have ports; decorative blocks must not. Omitted ≡ `functional`. */
+export type DiagramRole = 'functional' | 'decorative'
+
+/** A2-P6c — instance stroke outline pattern (body only). */
+export type StrokePattern = 'solid' | 'dashed' | 'dotted' | 'none'
+
 export type BlockStyle = {
   /** CSS colour for closed body shapes / plain-block background. */
   fill?: string
   /** When true, body has no fill (grid may show through). */
   fillTransparent?: boolean
+  /** A2-P6c — 0…1; affects fill only (not text or stroke). */
+  fillOpacity?: number
   /** CSS colour for plain-block border or closed-shape stroke. */
   stroke?: string
+  /** A2-P6c — 0…1; border / body stroke only. */
+  strokeOpacity?: number
+  /** A2-P6c — diagram px; SVG `stroke-width` with non-scaling stroke. */
+  strokeWidth?: number
+  /** A2-P6c — `none` hides body stroke independently of fill. */
+  strokePattern?: StrokePattern
   /** CSS colour for P2 display text. */
   text?: string
 }
@@ -77,6 +94,14 @@ export type Block = {
   textAlign?: 'left' | 'center' | 'right'
   /** Instance-level appearance overrides (P3). Does not alter the symbol library. */
   style?: BlockStyle
+  /** A2-P6b — paint order tier. Wires/labels stay in the world SVG above Vue Flow blocks. */
+  renderLayer?: RenderLayer
+  /** Order within `renderLayer`. Omitted ≡ 0. Tie-break: document position. */
+  stackOrder?: number
+  /** A2-P6 — decorative instances must not gain ports or connectivity. */
+  diagramRole?: DiagramRole
+  /** A2-P6d — when true: no drag/resize; pointer pass-through; excluded from marquee. */
+  locked?: boolean
 }
 
 export type PortSide = 'left' | 'right' | 'top' | 'bottom'
