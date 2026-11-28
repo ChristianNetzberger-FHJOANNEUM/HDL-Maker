@@ -644,6 +644,20 @@ export function setDisplayTextOffset(doc: DiagramDocument, blockId: string, offs
 }
 
 /**
+ * Set instance name offset from the default name anchor (A2-P7b).
+ * Pass `null` or `{ x: 0, y: 0 }` to restore the default anchor (deletes the field).
+ */
+export function setNameOffset(doc: DiagramDocument, blockId: string, offset: Point | null): void {
+  const block = doc.blocks.find((item) => item.id === blockId)
+  if (!block) return
+  if (!offset || (offset.x === 0 && offset.y === 0)) {
+    delete block.nameOffset
+  } else {
+    block.nameOffset = { x: offset.x, y: offset.y }
+  }
+}
+
+/**
  * Show or hide labels anchored on one segment only (P1).
  * Other segments on the same named net are unchanged. Net name and connectivity stay put.
  * @returns true when at least one label visibility actually changed.

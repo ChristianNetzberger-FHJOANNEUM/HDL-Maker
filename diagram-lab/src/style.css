@@ -457,6 +457,7 @@ button:disabled {
   height: 16px;
   padding: 0;
   font-size: 12px;
+  transform: none;
 }
 
 .vue-flow__node {
@@ -748,14 +749,34 @@ button:disabled {
 
 .block-name {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(100%, 28em);
+  padding: 0 2px;
   border: 0;
   background: transparent;
   font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  color: #1c2430;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.block-name.movable {
+  pointer-events: auto;
   cursor: grab;
+  outline: 1px dashed rgba(36, 49, 64, 0.35);
+  outline-offset: 2px;
+}
+
+.block-name.movable:active {
+  cursor: grabbing;
 }
 
 /* P2/P3a: multiline caption at block centre + optional offset; hit only when selected. */
@@ -885,6 +906,11 @@ button:disabled {
 
 .port.selected::after {
   background: #1d6fd6;
+}
+
+.port.mark-hidden::after,
+.sym-pin-mark.mark-hidden {
+  opacity: 0;
 }
 
 footer {

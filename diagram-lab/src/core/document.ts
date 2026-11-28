@@ -81,6 +81,12 @@ export type Block = {
    */
   displayTextOffset?: Point
   /**
+   * Offset of the instance name from its default anchor, in diagram units (A2-P7b).
+   * Symbol instances: anchor at top-left above the box (`left: 0`, `top: -16px`).
+   * Plain boxes: anchor at block centre. Omitted or zero = default placement.
+   */
+  nameOffset?: Point
+  /**
    * How to interpret `displayText` for the centred caption (A2-P3a).
    * Omitted ≡ plain. LaTeX applies only when `displayText` is set.
    */
@@ -358,6 +364,8 @@ export type Stroke = {
 export type DiagramPresentation = {
   /** Default wire arrowhead mode. Omitted ≡ none (legacy appearance). */
   arrowheadDefault?: 'none' | 'automatic'
+  /** A2-P7a — filled port marker visibility. Omitted ≡ always (legacy). */
+  portMarkerVisibility?: 'always' | 'interactive' | 'hidden'
 }
 
 /** A group is a set of block ids. It has no geometry of its own. */

@@ -44,11 +44,22 @@ const props = defineProps<{
   /** P3a: offset from block centre in diagram units; omit/0 = centred. */
   displayTextOffsetX?: number
   displayTextOffsetY?: number
+  /** A2-P7b: offset from default instance-name anchor; omit/0 = default. */
+  nameOffsetX?: number
+  nameOffsetY?: number
   /** P3: optional instance appearance overrides. */
   appearance?: BlockStyle | null
   /** A2-P6d — pass-through hits; no drag/resize when true. */
   locked?: boolean
+  /** A2-P7a — port ids with visible markers; undefined = all. */
+  visiblePortMarks?: string[]
 }>()
+
+function portMarkShown(portId: string): boolean {
+  const list = props.visiblePortMarks
+  if (list === undefined) return true
+  return list.includes(portId)
+}
 
 const emit = defineEmits<{
   nudge: [id: string, dx: number, dy: number]
@@ -58,7 +69,10 @@ const emit = defineEmits<{
   resizeEnd: []
   resizeCancel: []
   portDown: [blockId: string, portId: string, event: PointerEvent]
+  portHover: [portId: string]
+  portHoverEnd: [portId: string]
   displayTextDown: [blockId: string, event: PointerEvent]
+  nameDown: [blockId: string, event: PointerEvent]
 }>()
 
 const handleLayout: Record<ResizeHandle, { x: string; y: string; cursor: string }> = {
@@ -132,6 +146,25 @@ const displayStyle = computed(() => {
   if (displayColor.value) css.color = displayColor.value
   return css
 })
+
+/** Same anchor family as `.block.symbol .block-name` (top-left above box). */
+const symbolNameAnchor = computed(() => drawnShapes.value !== null)
+
+const nameStyle = computed(() => {
+  const ox = props.nameOffsetX ?? 0
+  const oy = props.nameOffsetY ?? 0
+  if (symbolNameAnchor.value) {
+    return { transform: `translate(${ox}px, ${oy}px)` }
+  }
+  return { transform: `translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))` }
+})
+
+function onNameDown(event: PointerEvent): void {
+  if (!props.selected || props.locked || props.showName === false) return
+  event.stopPropagation()
+  event.preventDefault()
+  emit('nameDown', props.blockId, event)
+}
 
 /**
  * Blocks without a symbol (Boundary, and plain blocks that gained ports) draw through SymbolFace.
@@ -242,6 +275,14 @@ function onPortDown(portId: string, event: PointerEvent): void {
   emit('portDown', props.blockId, portId, event)
 }
 
+function onPortHover(portId: string): void {
+  emit('portHover', portId)
+}
+
+function onPortHoverEnd(portId: string): void {
+  emit('portHoverEnd', portId)
+}
+
 /** Selected-only: nodrag/nopan + stop so Vue Flow does not start a block drag (P3a). */
 function onDisplayTextDown(event: PointerEvent): void {
   if (!props.selected || !hasDisplayContent.value) return
@@ -273,7 +314,14 @@ function onKey(event: KeyboardEvent): void {
     @contextmenu="onContext"
     @keydown="onKey"
   >
-    <button v-show="showName !== false" type="button" class="block-name">{{ name }}</button>
+    <button
+      v-show="showName !== false"
+      type="button"
+      class="block-name nodrag nopan"
+      :class="{ movable: selected && locked !== true }"
+      :style="nameStyle"
+      @pointerdown="onNameDown"
+    >{{ name }}</button>
     <div
       v-if="hasDisplayContent"
       class="block-display nodrag nopan"
@@ -328,7 +376,10 @@ function onKey(event: KeyboardEvent): void {
         :body-fill="bodyFill"
         :body-stroke="bodyStroke"
         :body-paint="bodyPaint"
+        :visible-pin-marks="visiblePortMarks"
         @port-down="onPortDown"
+        @pin-hover="onPortHover"
+        @pin-hover-end="onPortHoverEnd"
       />
     </svg>
     <button
@@ -358,12 +409,14 @@ function onKey(event: KeyboardEvent): void {
       :key="port.id"
       type="button"
       class="port nodrag nopan"
-      :class="{ selected: port.id === selectedPort }"
+      :class="{ selected: port.id === selectedPort, 'mark-hidden': !portMarkShown(port.id) }"
       :data-port="port.id"
       :aria-label="port.name"
       :title="port.name"
       :style="{ left: `${port.left ?? 0}px`, top: `${port.top ?? top(port)}px`, width: `${hitPx}px`, height: `${hitPx}px` }"
       @pointerdown="onPortDown(port.id, $event)"
+      @pointerenter="onPortHover(port.id)"
+      @pointerleave="onPortHoverEnd(port.id)"
       @click.stop
       @dblclick.stop
     />

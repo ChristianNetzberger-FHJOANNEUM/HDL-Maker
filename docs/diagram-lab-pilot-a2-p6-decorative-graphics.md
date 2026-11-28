@@ -1,6 +1,6 @@
 # A2-P6 — Decorative graphics & layering
 
-**Status:** **Closed / accepted** (28 Nov 2026). **P6d 8/8** (S1–S4 + Z1–Z4). **P6e waived.** [Canonical policy](diagram-lab-canonical-architecture-policy.md). **Deferred debt:** `flushBody` removal after catalogue normalization. **Next:** [BPSK demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator.md) — feature freeze until complete (findings only).  
+**Status:** **Closed / accepted** (28 Nov 2026). **P6d 8/8** (S1–S4 + Z1–Z4). **P6e waived.** [Canonical policy](diagram-lab-canonical-architecture-policy.md). **Deferred debt:** `flushBody` removal after catalogue normalization. **Next:** [A2-P7a port markers](diagram-lab-pilot-a2-p7a-port-marker-visibility.md) (BPSK exception) → [BPSK demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator.md).  
 **Checkpoint:** `9b7026b` — `P6 decorative graphics and layering accepted`.  
 **Related:** [P5 roadmap](diagram-lab-pilot-a2-p5-roadmap.md), [geometry/style ADR](adr-diagram-geometry-routing-style.md), [animation ADR](adr-diagram-animation-runtime.md), [P5e multi-object properties](diagram-lab-multi-object-property-editing.md) (gated), [D5e export](diagram-editor-roadmap.md) (future).  
 **Id:** **P6** — slices **P6a…P6e** (not D5e SVG export).

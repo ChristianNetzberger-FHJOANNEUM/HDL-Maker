@@ -59,10 +59,14 @@ const props = defineProps<{
   bodyStroke?: string
   /** A2-P6c — opacity, width, dash (fill/stroke separated from text). */
   bodyPaint?: ClosedBodyPaint
+  /** A2-P7a — pin ids whose filled marker circles should paint; omitted = all. */
+  visiblePinMarks?: string[]
 }>()
 
 const emit = defineEmits<{
   portDown: [id: string, event: PointerEvent]
+  pinHover: [id: string]
+  pinHoverEnd: [id: string]
 }>()
 
 function onPinDown(pin: FacePin, event: PointerEvent): void {
@@ -231,11 +235,21 @@ function nameAt(pin: FacePin): { x: number; y: number; anchor: 'start' | 'middle
       :class="{ selected: selectedPin === pin.id, missing: pin.missing, live: interactivePins }"
       :data-port="pin.id"
       @pointerdown="onPinDown(pin, $event)"
+      @pointerenter="emit('pinHover', pin.id)"
+      @pointerleave="emit('pinHoverEnd', pin.id)"
       @click.stop
       @dblclick.stop
     >
       <circle v-if="interactivePins" class="sym-pin-hit" :cx="pin.x" :cy="pin.y" :r="hitRadius ?? 8" />
-      <circle class="sym-pin-mark" :cx="pin.x" :cy="pin.y" :r="markRadius ?? 4" />
+      <circle
+        class="sym-pin-mark"
+        :class="{
+          'mark-hidden': visiblePinMarks && !visiblePinMarks.includes(pin.id),
+        }"
+        :cx="pin.x"
+        :cy="pin.y"
+        :r="markRadius ?? 4"
+      />
       <text
         v-if="showPortNames !== false"
         :x="nameAt(pin).x"

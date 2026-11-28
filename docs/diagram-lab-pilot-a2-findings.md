@@ -218,4 +218,4 @@ A2 execution kit + **A2-P1…P4 closed**. Library Manager, Symbol Designer, poly
 
 ## 9. Stop
 
-**P5c 18/18**, **P5c-DEL 10/10**, **DEL10 R1–R7**, **S5b.2 12/12**, **P5d 14/14**, **P5d-F3 9/9**, **P6 full package** accepted (28 Nov 2026). **[P5e](diagram-lab-multi-object-property-editing.md)** architecture approved; impl gated. **Next:** **BPSK demonstrator 2** (manual build + UX) → **D5d** → P5e after freigabe.
+**P5c 18/18**, **P5c-DEL 10/10**, **DEL10 R1–R7**, **S5b.2 12/12**, **P5d 14/14**, **P5d-F3 9/9**, **P6 full package** accepted (28 Nov 2026). **[P5e](diagram-lab-multi-object-property-editing.md)** architecture approved; impl gated. **Next:** **BPSK demonstrator 2** — sender reference captured (28 Nov); [status + artefacts](diagram-lab-pilot-a2-bpsk-demonstrator-2.md) → AWGN/RX → **D5d** → P5e after freigabe.

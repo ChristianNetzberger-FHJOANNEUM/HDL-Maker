@@ -94,6 +94,7 @@ import {
   setBlockStyle,
   resetBlockStyle,
   setDisplayTextOffset,
+  setNameOffset,
   setSegmentLabelsVisible,
   addPortAt,
   borderPlacement,
@@ -137,6 +138,11 @@ import {
   SPACING_MIN,
 } from './preferences'
 import { addPort } from './commands'
+import {
+  diagramPortMarkerVisibility,
+  setDiagramPortMarkerVisibility,
+  shouldShowPortMarker,
+} from './portMarkerVisibility'
 import { EditSession } from './session'
 import { JsonRecordStorage } from './storage'
 import { isOrthogonal, orthogonalize } from './orthogonalize'
@@ -6383,6 +6389,133 @@ function isPortFreeLike(segment: { start: { kind: string }; end: { kind: string 
   check(doc.blocks.find((item) => item.id === dupId)?.locked === true, 'P6d: duplicate copies lock')
   const saved = parseDocument(serialize(doc))
   check(saved.blocks.find((item) => item.id === frame.blockId)?.locked === true, 'P6d: lock survives save/load')
+}
+
+{
+  // --- A2-P7a: port marker visibility ---
+  check(diagramPortMarkerVisibility(emptyDocument()) === 'always', 'P7a: default always')
+  let vis = emptyDocument()
+  check(setDiagramPortMarkerVisibility(vis, 'hidden'), 'P7a: set hidden')
+  check(diagramPortMarkerVisibility(vis) === 'hidden', 'P7a: hidden stored')
+  check(
+    !shouldShowPortMarker({
+      mode: 'hidden',
+      blockSelected: true,
+      portId: 'p1',
+      selectedPortId: null,
+      hoveredPortId: null,
+      wiringReveal: false,
+      snapPortId: null,
+      draggedPortId: null,
+    }),
+    'P7a: hidden ignores block selection for markers',
+  )
+  check(
+    shouldShowPortMarker({
+      mode: 'interactive',
+      blockSelected: true,
+      portId: 'p1',
+      selectedPortId: null,
+      hoveredPortId: null,
+      wiringReveal: false,
+      snapPortId: null,
+      draggedPortId: null,
+    }),
+    'P7a: interactive shows on selected block',
+  )
+  check(
+    shouldShowPortMarker({
+      mode: 'interactive',
+      blockSelected: false,
+      portId: 'p1',
+      selectedPortId: null,
+      hoveredPortId: null,
+      wiringReveal: true,
+      snapPortId: null,
+      draggedPortId: null,
+    }),
+    'P7a: interactive wiring reveals all',
+  )
+  setDiagramPortMarkerVisibility(vis, 'always')
+  const roundTrip = parseDocument(serialize(vis))
+  check(diagramPortMarkerVisibility(roundTrip) === 'always', 'P7a: always clears presentation field')
+  vis.presentation = { portMarkerVisibility: 'interactive' }
+  const saved = parseDocument(serialize(vis))
+  check(saved.presentation?.portMarkerVisibility === 'interactive', 'P7a: presentation save/load')
+  const session = new EditSession(
+    () => vis,
+    (next) => {
+      vis = next
+    },
+  )
+  session.execute((draft) => {
+    setDiagramPortMarkerVisibility(draft, 'hidden')
+  })
+  session.undo()
+  check(diagramPortMarkerVisibility(vis) === 'interactive', 'P7a: undo visibility')
+}
+
+{
+  // --- A2-P7b: instance name offset ---
+  let sheet = emptyDocument()
+  const id = createId('blk')
+  sheet.blocks.push({ id, name: 'Mixer', x: 40, y: 40, width: 80, height: 80 })
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset === undefined, 'P7b: default anchor omits offset')
+  const p7b = new EditSession(
+    () => sheet,
+    (next) => {
+      sheet = next
+    },
+  )
+  p7b.execute((draft) => setNameOffset(draft, id, { x: 48, y: -12 }))
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset?.x === 48, 'P7b: offset x stored')
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset?.y === -12, 'P7b: offset y stored')
+  p7b.execute((draft) => setBlockFields(draft, id, { width: 120, height: 100 }))
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset?.x === 48, 'P7b: resize preserves offset')
+  p7b.begin()
+  p7b.preview((draft) => setNameOffset(draft, id, { x: 50, y: -10 }))
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset?.x === 50, 'P7b: gesture preview')
+  p7b.cancel()
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset?.x === 48, 'P7b: gesture cancel')
+  p7b.begin()
+  p7b.preview((draft) => setNameOffset(draft, id, { x: 48, y: -12 }))
+  p7b.commit()
+  const noop = sheet.blocks.find((item) => item.id === id)?.nameOffset
+  check(noop?.x === 48 && noop?.y === -12, 'P7b: noop commit')
+  p7b.begin()
+  p7b.preview((draft) => setNameOffset(draft, id, { x: 60, y: 0 }))
+  p7b.commit()
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset?.x === 60, 'P7b: drag commit')
+  p7b.undo()
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset?.x === 48, 'P7b: undo offset')
+  p7b.redo()
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset?.x === 60, 'P7b: redo offset')
+  const round = parseDocument(serialize(sheet))
+  check(round.blocks.find((item) => item.id === id)?.nameOffset?.y === 0, 'P7b: save/load y')
+  const map = duplicateBlocks(sheet, [id], 30, 20)
+  const dup = map.get(id)!
+  check(sheet.blocks.find((item) => item.id === dup)?.nameOffset?.x === 60, 'P7b: duplicate copies offset')
+  p7b.execute((draft) => setNameOffset(draft, id, null))
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset === undefined, 'P7b: reset clears')
+  p7b.execute((draft) => setNameOffset(draft, id, { x: 0, y: 0 }))
+  check(sheet.blocks.find((item) => item.id === id)?.nameOffset === undefined, 'P7b: zero deletes field')
+  p7b.execute((draft) => setNameOffset(draft, id, { x: 10, y: 2 }))
+  const frag = captureFragment(sheet, [id])
+  const pasted = pasteFragment(sheet, frag, 20, 20)
+  const pastedId = pasted[0]!
+  check(sheet.blocks.find((item) => item.id === pastedId)?.nameOffset?.x === 10, 'P7b: paste keeps offset')
+  const legacy = parseDocument(
+    JSON.stringify({
+      schemaVersion: 1,
+      id: 'p7b_legacy',
+      blocks: [{ id: 'legacy_blk', name: 'Legacy', x: 0, y: 0, width: 80, height: 60 }],
+      ports: [],
+      nets: [],
+      segments: [],
+      labels: [],
+    }),
+  )
+  check(legacy.blocks[0]!.nameOffset === undefined, 'P7b: legacy omits nameOffset')
 }
 
 {

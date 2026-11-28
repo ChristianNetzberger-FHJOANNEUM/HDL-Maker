@@ -46,6 +46,7 @@ import {
   setBlockStyle,
   resetBlockStyle,
   setDisplayTextOffset,
+  setNameOffset,
   setSegmentLabelsVisible,
   snapBlocks,
   snapValue,
@@ -142,6 +143,12 @@ import {
   type ArrowheadDiagramDefault,
   type ArrowheadSegmentOverride,
 } from '../core/wireArrowheads'
+import {
+  diagramPortMarkerVisibility,
+  setDiagramPortMarkerVisibility,
+  shouldShowPortMarker,
+  type PortMarkerVisibility,
+} from '../core/portMarkerVisibility'
 import { finishFree, undoWireStep, wireClick, type WireDraft } from '../core/wiretool'
 import { orthogonalize } from '../core/orthogonalize'
 import { sampleDocument } from '../core/sample'
@@ -344,6 +351,7 @@ const interfaceSide = ref<PortSide>('left')
 const fitToken = ref(0)
 const wireDraft = ref<WireDraft | null>(null)
 const wireHover = ref<Point>({ x: 0, y: 0 })
+const hoveredPortId = ref<string | null>(null)
 /** Client-space stamp for free-space double-press stub finish (PointerEvent.detail is always 0). */
 let wireFreePress: PressStamp | null = null
 const selectedSegment = ref<string | null>(null)
@@ -399,6 +407,8 @@ let portDrag: {
   /** Guided-port drag baseline (A2-P1); absent for side/free placement. */
   guided?: { lastU: number; guideU: number | undefined }
 } | null = null
+/** Reactive handle for port-drag marker visibility (portDrag is non-reactive). */
+const portDragPortId = ref<string | null>(null)
 let bendDrag: BendDrag | null = null
 let spanDrag: SpanDrag | null = null
 let freeEndDrag: FreeEndDrag | null = null
@@ -416,6 +426,15 @@ let labelDrag: {
 } | null = null
 /** P3a: drag of the P2 display-text group relative to the block centre. */
 let displayTextDrag: {
+  blockId: string
+  originX: number
+  originY: number
+  startClientX: number
+  startClientY: number
+  cancelled: boolean
+} | null = null
+/** A2-P7b: drag instance name relative to default anchor. */
+let nameDrag: {
   blockId: string
   originX: number
   originY: number
@@ -604,6 +623,8 @@ const flowNodes = computed(() => {
       showDisplayText: block.showDisplayText !== false,
       displayTextOffsetX: block.displayTextOffset?.x ?? 0,
       displayTextOffsetY: block.displayTextOffset?.y ?? 0,
+      nameOffsetX: block.nameOffset?.x ?? 0,
+      nameOffsetY: block.nameOffset?.y ?? 0,
       appearance: block.style ?? null,
       ports: doc.value.ports
         .filter((port) => port.blockId === block.id)
@@ -659,6 +680,7 @@ const flowNodes = computed(() => {
       locked: block.locked === true,
       portsLive: tool.value === 'select',
       selectedPort: selectedPort.value,
+      visiblePortMarks: visiblePortMarkIds(block.id),
     },
     draggable: tool.value === 'select' && !resizing.value && portDrag === null && block.locked !== true,
     connectable: false,
@@ -1131,6 +1153,36 @@ const selectedWireSegment = computed(() =>
 )
 
 const diagramArrowDefault = computed((): ArrowheadDiagramDefault => diagramArrowheadDefault(doc.value))
+const diagramPortMarkerMode = computed((): PortMarkerVisibility => diagramPortMarkerVisibility(doc.value))
+const wiringPortReveal = computed(
+  () => tool.value === 'wire' || tool.value === 'port' || portDragPortId.value !== null || wireDraft.value !== null,
+)
+const wireSnapPortId = computed((): string | null => {
+  if (!wiringPortReveal.value) return null
+  const hit = snapTarget(doc.value, wireHover.value)
+  return hit.kind === 'port' ? hit.portId : null
+})
+
+function visiblePortMarkIds(blockId: string): string[] | undefined {
+  const mode = diagramPortMarkerMode.value
+  if (mode === 'always') return undefined
+  const blockSelected = selected.value.has(blockId)
+  const modeCtx = {
+    mode,
+    blockSelected,
+    selectedPortId: selectedPort.value,
+    hoveredPortId: hoveredPortId.value,
+    wiringReveal: wiringPortReveal.value,
+    snapPortId: wireSnapPortId.value,
+    draggedPortId: portDragPortId.value,
+  }
+  const ids: string[] = []
+  for (const port of doc.value.ports) {
+    if (port.blockId !== blockId) continue
+    if (shouldShowPortMarker({ ...modeCtx, portId: port.id })) ids.push(port.id)
+  }
+  return ids
+}
 
 const selectedSegmentArrowOverride = computed((): ArrowheadSegmentOverride => {
   const segment = selectedWireSegment.value
@@ -2265,11 +2317,13 @@ function clearUiGestureState(): void {
   if (drag) drag.cancelled = true
   if (labelDrag) labelDrag.cancelled = true
   if (displayTextDrag) displayTextDrag.cancelled = true
+  if (nameDrag) nameDrag.cancelled = true
   portPreview.value = null
   freeEndSnapPort.value = null
   resizing.value = false
   resizeDrag = null
   portDrag = null
+  portDragPortId.value = null
   drag = null
   bendDrag = null
   spanDrag = null
@@ -2277,9 +2331,11 @@ function clearUiGestureState(): void {
   junctionDrag = null
   labelDrag = null
   displayTextDrag = null
+  nameDrag = null
   gestureSnap = null
   stopLabelListeners()
   stopDisplayTextListeners()
+  stopNameListeners()
 }
 
 /**
@@ -2298,6 +2354,7 @@ function cancelActiveDocumentGesture(message?: string): boolean {
       junctionDrag ||
       labelDrag ||
       displayTextDrag ||
+      nameDrag ||
       wireDraft.value ||
       drawing.value,
   )
@@ -3346,6 +3403,17 @@ function commitPortT(event: Event): void {
   status.value = 'Port moved.'
 }
 
+function commitDiagramPortMarkerVisibility(event: Event): void {
+  const value = (event.target as HTMLSelectElement).value as PortMarkerVisibility
+  let mutated = false
+  edits().execute((draft) => {
+    mutated = setDiagramPortMarkerVisibility(draft, value)
+  })
+  if (!mutated) return
+  refreshHistory()
+  status.value = `Port markers: ${value}.`
+}
+
 function commitDiagramArrowDefault(event: Event): void {
   const value = (event.target as HTMLSelectElement).value as ArrowheadDiagramDefault
   const expected: ArrowheadDiagramDefault = value === 'automatic' ? 'automatic' : 'none'
@@ -3469,6 +3537,7 @@ function onPortDown(blockId: string, portId: string, event: PointerEvent): void 
   focusPortSelection(portId)
   const guided = guidedPortContext(port)
   const baselineU = guided ? (port.guideU ?? guided.pin.u ?? 0) : undefined
+  portDragPortId.value = portId
   portDrag = {
     portId,
     side: port.side,
@@ -3522,9 +3591,11 @@ function onPortEnd(): void {
   const current = portDrag
   if (!current || current.cancelled || gestureLatch.isClosing) {
     portDrag = null
+    portDragPortId.value = null
     return
   }
   portDrag = null
+  portDragPortId.value = null
   const lossAtStart = focusLossToken
   const snapshot = { ...current, guided: current.guided ? { ...current.guided } : undefined }
   requestAnimationFrame(() => {
@@ -3741,6 +3812,101 @@ function resetDisplayTextPosition(): void {
   edits().execute((draft) => setDisplayTextOffset(draft, block.id, null))
   refreshHistory()
   status.value = 'Display text centred.'
+}
+
+function stopNameListeners(): void {
+  window.removeEventListener('pointermove', onNameMove)
+  window.removeEventListener('pointerup', onNameEnd)
+  window.removeEventListener('pointercancel', onNameCancel)
+}
+
+function onNameDown(blockId: string, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0 || spaceHeld.value) return
+  const block = doc.value.blocks.find((item) => item.id === blockId)
+  if (!block || block.showName === false || block.locked === true) return
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  nameDrag = {
+    blockId,
+    originX: block.nameOffset?.x ?? 0,
+    originY: block.nameOffset?.y ?? 0,
+    startClientX: event.clientX,
+    startClientY: event.clientY,
+    cancelled: false,
+  }
+  beginDocumentGesture()
+  window.addEventListener('pointermove', onNameMove)
+  window.addEventListener('pointerup', onNameEnd)
+  window.addEventListener('pointercancel', onNameCancel)
+}
+
+function onNameMove(event: PointerEvent): void {
+  const current = nameDrag
+  if (!current || current.cancelled || gestureLatch.isClosing) return
+  const zoom = viewport.value.zoom > 0 ? viewport.value.zoom : 1
+  const dx = (event.clientX - current.startClientX) / zoom
+  const dy = (event.clientY - current.startClientY) / zoom
+  const next = { x: Math.round(current.originX + dx), y: Math.round(current.originY + dy) }
+  edits().preview((draft) => {
+    setNameOffset(draft, current.blockId, next)
+  })
+}
+
+function onNameEnd(): void {
+  stopNameListeners()
+  const current = nameDrag
+  if (!current || current.cancelled || gestureLatch.isClosing) {
+    nameDrag = null
+    return
+  }
+  nameDrag = null
+  const lossAtStart = focusLossToken
+  const snapshot = { ...current }
+  requestAnimationFrame(() => {
+    if (gestureLatch.isClosing || lossAtStart !== focusLossToken) {
+      if (edits().isGesturing) cancelActiveDocumentGesture('Instance name move cancelled.')
+      return
+    }
+    if (!document.hasFocus() || document.visibilityState === 'hidden') {
+      cancelActiveDocumentGesture('Instance name move cancelled.')
+      return
+    }
+    if (!edits().isGesturing) return
+    const block = doc.value.blocks.find((item) => item.id === snapshot.blockId)
+    const ox = block?.nameOffset?.x ?? 0
+    const oy = block?.nameOffset?.y ?? 0
+    const changed = Math.abs(ox - snapshot.originX) > 1e-6 || Math.abs(oy - snapshot.originY) > 1e-6
+    commitDocumentGesture()
+    if (changed) status.value = 'Instance name moved.'
+  })
+}
+
+function onNameCancel(): void {
+  if (!nameDrag || gestureLatch.isClosing) return
+  cancelActiveDocumentGesture('Instance name move cancelled.')
+}
+
+function commitNameOffsetAxis(axis: 'x' | 'y', event: Event): void {
+  const block = oneBlock.value
+  if (!block) return
+  const input = event.target as HTMLInputElement
+  const parsed = Number(input.value)
+  if (!Number.isFinite(parsed)) return
+  const currentX = block.nameOffset?.x ?? 0
+  const currentY = block.nameOffset?.y ?? 0
+  const next = axis === 'x' ? { x: parsed, y: currentY } : { x: currentX, y: parsed }
+  if (Math.abs(next.x - currentX) < 1e-9 && Math.abs(next.y - currentY) < 1e-9) return
+  edits().execute((draft) => setNameOffset(draft, block.id, next))
+  refreshHistory()
+  input.blur()
+  status.value = 'Instance name position updated.'
+}
+
+function resetNamePosition(): void {
+  const block = oneBlock.value
+  if (!block?.nameOffset) return
+  edits().execute((draft) => setNameOffset(draft, block.id, null))
+  refreshHistory()
+  status.value = 'Instance name at default anchor.'
 }
 
 function commitName(event: Event): void {
@@ -4417,7 +4583,7 @@ function onLostPointerCapture(): void {
   // Expected after a normal commit that released capture — latch ignores duplicates.
   // Do not cancel on isGesturing alone: deferred commit clears UI drag state first (label/resize/port).
   if (gestureLatch.isClosing) return
-  if (bendDrag || spanDrag || freeEndDrag || junctionDrag || resizeDrag || portDrag || labelDrag || displayTextDrag) {
+  if (bendDrag || spanDrag || freeEndDrag || junctionDrag || resizeDrag || portDrag || labelDrag || displayTextDrag || nameDrag) {
     cancelActiveDocumentGesture('Gesture cancelled.')
   }
 }
@@ -4768,7 +4934,7 @@ function confirmPreview(): void {
 
 function undo(): void {
   symbolEditor.value?.abandonGesture()
-  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag) {
+  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag || nameDrag) {
     // First Undo during a gesture only cancels — no history step.
     cancelActiveDocumentGesture('Gesture cancelled.')
     preview.value = null
@@ -4787,7 +4953,7 @@ function undo(): void {
 
 function redo(): void {
   symbolEditor.value?.abandonGesture()
-  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag) {
+  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag || nameDrag) {
     // D5b.4: redo refuses while gesturing; history and gesture stay as they are.
     void actionForRedoWhileGesturing()
     status.value = 'Finish or cancel the drag before redo.'
@@ -4815,7 +4981,7 @@ function download(filename: string, text: string): void {
 
 async function save(): Promise<void> {
   // D5b.4: cancel any open gesture so a preview is never marked saved.
-  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag) {
+  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag || nameDrag) {
     cancelActiveDocumentGesture()
   }
   const current = project.value
@@ -4969,7 +5135,8 @@ function onKey(event: KeyboardEvent): void {
         freeEndDrag ||
         junctionDrag ||
         labelDrag ||
-        displayTextDrag,
+        displayTextDrag ||
+        nameDrag,
     )
     const hasSelection =
       selected.value.size > 0 ||
@@ -4987,10 +5154,13 @@ function onKey(event: KeyboardEvent): void {
       const wasPort = portDrag !== null
       const wasLabel = labelDrag !== null
       const wasDisplayText = displayTextDrag !== null
+      const wasName = nameDrag !== null
       cancelActiveDocumentGesture(
-        wasDisplayText
-          ? 'Display text move cancelled.'
-          : wasLabel
+        wasName
+          ? 'Instance name move cancelled.'
+          : wasDisplayText
+            ? 'Display text move cancelled.'
+            : wasLabel
             ? 'Label move cancelled.'
             : wasPort
               ? 'Port move cancelled.'
@@ -5150,7 +5320,7 @@ function onWindowBlur(): void {
   spaceHeld.value = false
   spacePanMoved = false
   viewPan = null
-  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag) {
+  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag || nameDrag) {
     cancelActiveDocumentGesture('Gesture cancelled.')
   }
 }
@@ -5559,9 +5729,14 @@ defineExpose({ roundTrip, doc })
             :show-display-text="nodeProps.data.showDisplayText"
             :display-text-offset-x="nodeProps.data.displayTextOffsetX"
             :display-text-offset-y="nodeProps.data.displayTextOffsetY"
+            :name-offset-x="nodeProps.data.nameOffsetX"
+            :name-offset-y="nodeProps.data.nameOffsetY"
             :appearance="nodeProps.data.appearance"
             :locked="nodeProps.data.locked"
+            :visible-port-marks="nodeProps.data.visiblePortMarks"
             @nudge="onNudge"
+            @port-hover="hoveredPortId = $event"
+            @port-hover-end="(id) => { if (hoveredPortId === id) hoveredPortId = null }"
             @context="onBlockContext"
             @resize-start="onResizeStart"
             @resize-move="onResizeMove"
@@ -5569,6 +5744,7 @@ defineExpose({ roundTrip, doc })
             @resize-cancel="onResizeCancel"
             @port-down="onPortDown"
             @display-text-down="onDisplayTextDown"
+            @name-down="onNameDown"
           />
         </template>
         <FlowBridge ref="flowBridge" :port-count="doc.ports.length" :ids="doc.blocks.map((block) => block.id)" :fit-token="fitToken" :pin-key="pinKey" :zoom-token="zoomToken" :frame="frame" @viewport="onViewport" />
@@ -5767,6 +5943,16 @@ defineExpose({ roundTrip, doc })
           </select>
         </label>
         <p class="hint">You can set Automatic anytime. Arrows appear once a net has one out and at least one in port. Legacy sheets default to None.</p>
+        <p class="hint">Port markers (P7a)</p>
+        <label>
+          Port marker visibility
+          <select data-diagram-port-marker-visibility :value="diagramPortMarkerMode" @change="commitDiagramPortMarkerVisibility">
+            <option value="always">Always</option>
+            <option value="interactive">Interactive</option>
+            <option value="hidden">Hidden</option>
+          </select>
+        </label>
+        <p class="hint">Hides filled port circles only — hit areas, leads, junctions and wires are unchanged.</p>
       </template>
       <template v-if="selectedNet && !activePort && !oneBlock">
         <p data-wire-inspector>Wire</p>
@@ -6064,6 +6250,37 @@ defineExpose({ roundTrip, doc })
           <input data-block-show-name type="checkbox" :checked="oneBlock.showName !== false" @change="commitBlockVisibility('showName', $event)" />
           Show instance name
         </label>
+        <label>
+          Name offset X
+          <input
+            data-block-name-offset-x
+            type="number"
+            step="1"
+            :value="oneBlock.nameOffset?.x ?? 0"
+            :disabled="oneBlock.showName === false"
+            @change="commitNameOffsetAxis('x', $event)"
+          />
+        </label>
+        <label>
+          Name offset Y
+          <input
+            data-block-name-offset-y
+            type="number"
+            step="1"
+            :value="oneBlock.nameOffset?.y ?? 0"
+            :disabled="oneBlock.showName === false"
+            @change="commitNameOffsetAxis('y', $event)"
+          />
+        </label>
+        <button
+          type="button"
+          data-block-reset-name-position
+          :disabled="!oneBlock.nameOffset"
+          @click="resetNamePosition"
+        >
+          Reset name position
+        </button>
+        <p class="hint">Drag instance name on a selected block to reposition.</p>
         <label>
           Text format
           <select data-block-text-format :value="selectedBlockTextFormat" @change="commitBlockTextFormat">
