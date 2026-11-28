@@ -7,7 +7,7 @@
 **Focus:** Symbol definitions, primitives, import/export, instance behaviour, persistence, reuse — **not** new drawing features.  
 **Later (not this pilot):** the same BPSK sketch is a candidate for an executable Python dataflow prototype — [Python ADR](adr-executable-python-block-diagrams.md) — only after a separate freigabe; A2 stays graphics/library-first.
 
-**A2-P6 decorative graphics (28 Nov 2026):** **Closed** — P6b–P6d accepted (P6d **8/8**); Fix1/Fix2; P6e waived — [P6 close-out](diagram-lab-pilot-a2-p6-decorative-graphics.md) (`9b7026b`). **A2-P7a/P7b (28 Nov 2026):** **18/18** on sender reference — [P7a](diagram-lab-pilot-a2-p7a-port-marker-visibility.md), [P7b](diagram-lab-pilot-a2-p7b-movable-instance-name.md). [Canonical pilot policy](diagram-lab-canonical-architecture-policy.md). **Feature freeze** until **BPSK demonstrator 2** full sheet; then **D5d**; **P5e** impl gated.
+**A2-P6 decorative graphics (28 Nov 2026):** **Closed** — P6b–P6d accepted (P6d **8/8**); Fix1/Fix2; P6e waived — [P6 close-out](diagram-lab-pilot-a2-p6-decorative-graphics.md) (`9b7026b`). **A2-P7a/P7b (28 Nov 2026):** **18/18** on sender reference — [P7a](diagram-lab-pilot-a2-p7a-port-marker-visibility.md), [P7b](diagram-lab-pilot-a2-p7b-movable-instance-name.md). **Future architecture:** [Application & block presets](diagram-lab-application-block-presets.md) (gated; finding from BPSK 2 workflow). [Canonical pilot policy](diagram-lab-canonical-architecture-policy.md). **Feature freeze** until **BPSK demonstrator 2** full sheet; then **D5d**; **P5e** impl gated.
 
 **A2.1 presentation limits (user):** port–graphic gaps; missing scientific math — [investigation](diagram-lab-pilot-a2-scientific-presentation-investigation.md). **A2-P1 + A2-P2 closed** — [p1](diagram-lab-pilot-a2-p1-symbol-connections.md), [p2](diagram-lab-pilot-a2-p2-display-labels.md). **A2-P3/P3a** LaTeX **closed** (wire 14/14; block aggregate regression) — [p3](diagram-lab-pilot-a2-p3-latex-labels.md), [p3a](diagram-lab-pilot-a2-p3a-block-latex.md). **A2-P4 closed** — [p4](diagram-lab-pilot-a2-p4-markdown-math.md) (Markdown+Math, visual accept). Object Snap deferred.
 
@@ -218,4 +218,4 @@ A2 execution kit + **A2-P1…P4 closed**. Library Manager, Symbol Designer, poly
 
 ## 9. Stop
 
-**P6** (`9b7026b`), **P7a 10/10**, **P7b 8/8** (28 Nov 2026). **BPSK 2 sender reference** secured — [artefacts](diagram-lab-pilot-a2-bpsk-demonstrator-2.md). **[P5e](diagram-lab-multi-object-property-editing.md)** architecture approved; impl gated. **Next:** BPSK 2 **full system** (AWGN + RX) — feature freeze; then **D5d** → P5e after freigabe.
+**P6** (`9b7026b`), **P7a 10/10**, **P7b 8/8** (28 Nov 2026). **BPSK 2** — sender secured; full sheet + workflow notes — [d2](diagram-lab-pilot-a2-bpsk-demonstrator-2.md). **P5e** approved; **presets** finding only. **Next:** finish D2 polish → check-in full ref → **D5d** → P5e → presets (gated).

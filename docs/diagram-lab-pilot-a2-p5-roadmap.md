@@ -1,6 +1,6 @@
 # A2-P5 roadmap — BPSK follow-on packages (specification)
 
-**Status:** **P5d**, **P6**, **P7a**, **P7b** accepted (28 Nov). **P7a 10/10**, **P7b 8/8** on sender ref. **Current:** **BPSK demonstrator 2** full sheet — editor feature freeze. Then **D5d** → **P5e** (gated). **Policy:** [canonical architecture](diagram-lab-canonical-architecture-policy.md).  
+**Status:** **P5d**, **P6**, **P7a**, **P7b** accepted (28 Nov). **Current:** **BPSK demonstrator 2** full sheet — editor feature freeze. Then **D5d** → **P5e** → **[Application & block presets](diagram-lab-application-block-presets.md)** (gated finding). **Policy:** [canonical architecture](diagram-lab-canonical-architecture-policy.md).  
 **Trigger:** [BPSK demonstrator accepted](diagram-lab-pilot-a2-bpsk-demonstrator.md).  
 **Recommended order:** **P5a → P5b → Unique Net Naming → P5c → S5b.2 → P5d** — **P5d closed**.
 
@@ -149,6 +149,14 @@ Inspected 28 Nov 2026 — implementers must **extend** these surfaces, not dupli
 **Architecture:** [diagram-lab-multi-object-property-editing.md](diagram-lab-multi-object-property-editing.md) — **approved** 28 Nov 2026 (placeholder swatch, indeterminate checkboxes, typography gate). **Implementation not released.**
 
 **Order:** BPSK 2 → D5d (incl. `setBlockStyle` / `refreshAll` hypothesis) → P5e implementation after explicit freigabe. **Not** D5e export.
+
+---
+
+## 5d. Application and block presets (gated finding)
+
+**Doc:** [diagram-lab-application-block-presets.md](diagram-lab-application-block-presets.md) — architecture finding from BPSK 2 **qualitative** workflow (28 Nov 2026). **No implementation** during demonstrator freeze.
+
+**Order:** After **P5e** (or parallel spec only if explicitly freigegeben). Complements P5e: presets at create/place time; P5e for batch edits afterward.
 
 ---
 

@@ -182,4 +182,4 @@ Preserve S-series gates and D5d priorities.
 
 ## 10. Stop for review
 
-**A2-P1 → P7b closed** (P7a 10/10, P7b 8/8, 28 Nov 2026). **BPSK 2 sender** secured. **Next:** full BPSK 2 → **D5d**. **P5e** gated.
+**A2-P1 → P7b closed** (P7a 10/10, P7b 8/8, 28 Nov 2026). **BPSK 2** sender secured; full sheet + [workflow eval](diagram-lab-pilot-a2-bpsk-demonstrator-2.md). **Presets** [finding](diagram-lab-application-block-presets.md) (gated). **Next:** D2 → **D5d** → **P5e** → presets.

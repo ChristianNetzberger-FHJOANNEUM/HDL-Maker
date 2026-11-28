@@ -170,4 +170,4 @@ Do **not** reopen S1/S2, D5c.7, edge/vertex-drag (“S5a.2”), or style work wi
 
 ## 9. One-line summary
 
-**P6** (`9b7026b`), **P7a/P7b** 18/18, **BPSK sender reference** in repo. **Next:** BPSK 2 full diagram (feature freeze) → **D5d** → P5e (gated). [Demonstrator 2](diagram-lab-pilot-a2-bpsk-demonstrator-2.md).
+**P6** (`9b7026b`), **P7a/P7b** 18/18, **BPSK 2** sender in repo; full sheet in progress — [workflow §7](diagram-lab-pilot-a2-bpsk-demonstrator-2.md). **Presets** finding: [application-block-presets](diagram-lab-application-block-presets.md) (gated). **Next:** D2 polish → **D5d** → P5e → presets. Feature freeze.

@@ -2,7 +2,7 @@
 
 **Status:** **Architecture approved** (28 Nov 2026). **Implementation not released** — after **D5d** baseline + separate freigabe.  
 **Id:** **P5e** (do not confuse with **D5e** SVG export on the product roadmap).  
-**Related:** [P5 roadmap](diagram-lab-pilot-a2-p5-roadmap.md), [P5d generic circle](diagram-lab-pilot-a2-p5d-generic-circle.md), [D5d prep](d5d-large-diagrams-prep.md) §2.1 (perf hypotheses), `diagram-lab/src/core/transaction.ts` (D5b), `BlockStyle` in `diagram-lab/src/core/document.ts` (P3).
+**Related:** [P5 roadmap](diagram-lab-pilot-a2-p5-roadmap.md), [P5d generic circle](diagram-lab-pilot-a2-p5d-generic-circle.md), [application & block presets](diagram-lab-application-block-presets.md) (gated — after placement vs P5e batch), [D5d prep](d5d-large-diagrams-prep.md) §2.1 (perf hypotheses), `diagram-lab/src/core/transaction.ts` (D5b), `BlockStyle` in `diagram-lab/src/core/document.ts` (P3).
 
 ---
 
