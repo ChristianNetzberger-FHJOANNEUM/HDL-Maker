@@ -67,7 +67,7 @@ Plain `BLOCK_TEMPLATES` remain available alongside symbols.
 | ID | Diagram | Intent |
 | --- | --- | --- |
 | **A1** | Synchronous 4-bit counter (clk, en, rst, Q) | **Formally closed** — [final](diagram-lab-pilot-a1-final-evaluation.md); findings [here](diagram-lab-pilot-a1-presentation-findings.md) |
-| **A2** | BPSK modulator + AWGN / coherent RX | **A2.1** accepted; **P6** (`9b7026b`); **P7a/P7b** 18/18; **BPSK 2 sender ref** — [d2](diagram-lab-pilot-a2-bpsk-demonstrator-2.md); extend full system → **D5d**; A2.2–A2.3 optional |
+| **A2** | BPSK modulator + AWGN / coherent RX | **A2.1** + **BPSK 2** accepted — [d2](diagram-lab-pilot-a2-bpsk-demonstrator-2.md); **D5d** next; A2.2–A2.3 optional |
 
 **Acceptance (practical):** Completing A1/A2 without dead-end edits; stubs/names/junctions usable; missing features logged as defects vs enhancements vs architecture limits.
 
@@ -182,4 +182,4 @@ Preserve S-series gates and D5d priorities.
 
 ## 10. Stop for review
 
-**A2-P1 → P7b closed** (P7a 10/10, P7b 8/8, 28 Nov 2026). **BPSK 2** sender secured; full sheet + [workflow eval](diagram-lab-pilot-a2-bpsk-demonstrator-2.md). **Presets** [finding](diagram-lab-application-block-presets.md) (gated). **Next:** D2 → **D5d** → **P5e** → presets.
+**BPSK 2 closed** (28 Nov 2026). **D5d** measure-first. **P5e** / **presets** gated after D5d.

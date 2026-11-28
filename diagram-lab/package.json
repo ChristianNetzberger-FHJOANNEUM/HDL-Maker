@@ -8,7 +8,9 @@
     "build": "vue-tsc --noEmit && vite build",
     "check": "vue-tsc --noEmit",
     "selfcheck": "tsx src/core/selfcheck.ts",
-    "verify:sender-ref": "tsx scripts/verify-bpsk2-sender-ref.ts"
+    "verify:sender-ref": "tsx scripts/verify-bpsk2-sender-ref.ts",
+    "verify:full-ref": "tsx scripts/verify-bpsk2-full-ref.ts",
+    "verify:bpsk2-ref": "npm run verify:sender-ref && npm run verify:full-ref"
   },
   "dependencies": {
     "@vue-flow/core": "^1.48.2",

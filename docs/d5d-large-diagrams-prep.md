@@ -90,7 +90,23 @@ Rough density: **7.0 segments per block**, **0.8 nets per block**. Topology is r
 
 ### 4.2 Class B — Synthetic sizes and topologies
 
-**Sizes:** 50 / 100 / 250 / 500 / 1 000 blocks.  
+**Campaign sizes (28 Nov 2026 — planning supplement, not an implementation order):** measure before optimising; no premature Vue Flow / SVG / model rewrites until bottlenecks are quantified.
+
+| Blocks | Investigation intent |
+| --- | --- |
+| 10 | Small scientific diagrams (e.g. BPSK demonstrator 2 scale) |
+| 25 | Typical teaching examples |
+| 50 | Previously practical interactive size |
+| 75 | Transition band before degradation |
+| 100 | Medium HDL-oriented sheets |
+| 200 | Large systems |
+| 500 | Scalability stress |
+| 1 000 | Load / memory cliff (historically failed to open) |
+
+**Generator anchor sizes** (existing recipes — may subsume the ladder above): 50 / 100 / 250 / 500 / 1 000 blocks. Add **10, 25, 75, 200** to the harness when D5d.0-B/C are freigegeben.
+
+**Interaction metrics (each size class):** cold load, pan/zoom, block drag, multi-drag, resize, wire edit, undo/redo depth, peak memory (browser + Node harness where applicable).
+
 **Initial recipes** (generator targets, not exact measured equivalences):
 
 | Parameter | A — Regular | B — High Connectivity | C — HDL-derived |
@@ -117,7 +133,9 @@ Topology B parameters are **proposed stress values**, not library measurements. 
 
 Linear extrapolation of chosen density — **not** measured performance. A 1 000-block HDL-oriented sheet is a demanding DOM/SVG test size.
 
-**Preliminary interactive observations (D5d.0-A acceptance, not a quantified campaign):** ~50 blocks still usable for block drag; above ~50 drag feels insufficient; 1 000 blocks failed to load. Cause unknown (model / preview / Vue / SVG / Vue Flow / memory). Proposed later size densification for the campaign: add **10, 25, 75** between the existing steps. Details: [d5d0a-stub-block-move.md](d5d0a-stub-block-move.md).
+**Preliminary interactive observations (D5d.0-A acceptance, not a quantified campaign):** ~50 blocks still usable for block drag; above ~50 drag feels insufficient; 1 000 blocks failed to load. Cause unknown (model / preview / Vue / SVG / Vue Flow / memory). **Densified ladder** (10 → 1 000) is documented in the table above; reconcile with this spec before resuming D5d.0-B/C. Details: [d5d0a-stub-block-move.md](d5d0a-stub-block-move.md).
+
+**Feature-freeze note (A2 pilot):** Editor behaviour stays frozen through **D5d.0-D** root-cause measurement; only acceptance-blocking fixes or released D5d.0 packages.
 
 #### Generator documentation requirements (when implemented)
 

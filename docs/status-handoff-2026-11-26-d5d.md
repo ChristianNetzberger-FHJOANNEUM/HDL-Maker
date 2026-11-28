@@ -64,7 +64,8 @@ Earlier same-day baseline (D5b–D5c): [status-handoff-2026-11-26.md](status-han
 | **Canonical architecture (pilot)** | **Accepted** 28 Nov | `diagram-lab-canonical-architecture-policy.md` |
 | **A2-P6** Decorative graphics | **Closed / accepted** 28 Nov (P6d 8/8) | `diagram-lab-pilot-a2-p6-decorative-graphics.md` |
 | **A2-P7a/P7b** | **Accepted** 18/18 (28 Nov) | `diagram-lab-pilot-a2-p7a-port-marker-visibility.md` |
-| **BPSK demonstrator 2** | Sender ref secured; **extend** AWGN + RX | `diagram-lab-pilot-a2-bpsk-demonstrator-2.md` |
+| **BPSK demonstrator 2** | **Accepted** — sender + full refs | `diagram-lab-pilot-a2-bpsk-demonstrator-2.md` |
+| **D5d** | **Next** — size ladder 10–1000; measure first | `d5d-large-diagrams-prep.md` §4.2 |
 
 ---
 
@@ -170,4 +171,4 @@ Do **not** reopen S1/S2, D5c.7, edge/vertex-drag (“S5a.2”), or style work wi
 
 ## 9. One-line summary
 
-**P6** (`9b7026b`), **P7a/P7b** 18/18, **BPSK 2** sender in repo; full sheet in progress — [workflow §7](diagram-lab-pilot-a2-bpsk-demonstrator-2.md). **Presets** finding: [application-block-presets](diagram-lab-application-block-presets.md) (gated). **Next:** D2 polish → **D5d** → P5e → presets. Feature freeze.
+**BPSK 2** accepted (sender + full). **D5d** next — reconcile [§4.2 size ladder](d5d-large-diagrams-prep.md) before D5d.0-B resume. **Presets** gated. Editor freeze until D5d root-cause measurement.
