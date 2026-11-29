@@ -340,6 +340,10 @@ Accepted scope: isolated workspace; profiles Quick/Standard/Full/Custom; size/op
 
 **C2d.1 authorized:** viewport pan/zoom attribution (investigation only — no optimisations). Prior dev/Electron runs with **two samples** remain **exploratory** and do not establish causal performance attribution; primary C2d matrix uses production build, five measured samples, warm-up two.
 
+**Pan/zoom comparability:** C2c pan/zoom before C2d.1 used bench `setViewport` on the stage ref **without** FlowBridge. C2d.1+ uses `viewport-exec-flowbridge-v2` and `viewport-timing-v1` (`docs/d5d0c2d1-viewport-performance-attribution.md`). Do not compare pre-v2 pan/zoom JSON directly to C2d.1 timings as product before/after.
+
+**C2d.1 status:** ACCEPTED (29 Nov 2026). See `docs/d5d0c2d1-viewport-performance-attribution.md`. **C2d.2** render-pipeline attribution authorized; not started in spec until report lands.
+
 ## 21. Measurement insights (C2c acceptance run — prep for C2d)
 
 User analysis from a full Custom browser session (five sizes, 45 ops, correctness pass, ~145 s):

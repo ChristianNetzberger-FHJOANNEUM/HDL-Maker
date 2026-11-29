@@ -136,3 +136,29 @@ export function c2bNodeMatrixDefinitions(): EffectiveMeasurementDefinition[] {
     effectiveDefinitionFromProfile('c2b-node-matrix', recipe, { instrumentation: false }),
   )
 }
+
+const C2D1_SIZES = [10, 25, 50, 75, 100] as const
+const C2D1_VIEWPORTS: ViewportBenchMode[] = ['fit', 'zoom1']
+
+/** C2d.1 matrix: topology C, simple, stubs, seed 1 — fit and zoom 1.0 viewports. */
+export function c2d1ViewportMatrixDefinitions(instrumentation: boolean): EffectiveMeasurementDefinition[] {
+  const profileId = instrumentation ? 'c2d1-viewport-diagnostic' : 'c2d1-viewport-primary'
+  const rows: EffectiveMeasurementDefinition[] = []
+  for (const viewportMode of C2D1_VIEWPORTS) {
+    for (const blocks of C2D1_SIZES) {
+      rows.push({
+        definitionId: C2_CENTER_DEFINITION_ID,
+        profileId,
+        recipe: STUBS_C(blocks),
+        operations: ['installMount', 'pan', 'zoom'],
+        warmup: 2,
+        measuredSamples: 5,
+        previewSteps: 60,
+        viewportMode,
+        instrumentation,
+        generatorVersion: BENCHGEN_RECIPE_VERSION,
+      })
+    }
+  }
+  return rows
+}

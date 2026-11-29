@@ -30,6 +30,11 @@ export class EditSession {
     return this.gesture !== null
   }
 
+  /** Bench-only: undo stack depth without exposing document snapshots. */
+  historyCounts(): { past: number; future: number; gesturing: boolean } {
+    return { past: this.past.length, future: this.future.length, gesturing: this.gesture !== null }
+  }
+
   execute(apply: (doc: DiagramDocument) => void): void {
     if (this.gesture !== null) this.commit()
     this.past.push(serialize(this.current()))

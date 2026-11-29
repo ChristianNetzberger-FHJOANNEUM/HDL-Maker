@@ -1,0 +1,2699 @@
+{
+  "benchmarkDefinitionId": "d5d0c2d1-viewport-v1",
+  "viewportTimingAttributionId": "viewport-timing-v1",
+  "buildMode": "production",
+  "capturedAt": "2026-11-29T13:33:36.696Z",
+  "primary": {
+    "benchmarkDefinitionId": "d5d0c2-center-v1",
+    "generatorVersion": "d5d0a-5",
+    "statsAggregationId": "duration-linear-v2",
+    "runtime": "browser",
+    "profileId": "c2d1-viewport-primary",
+    "sessionStatus": "success",
+    "elapsedMs": 111500.6,
+    "environment": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "capturedAt": 111614.80000000447,
+      "browserViewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "diagramCanvasCss": {
+        "width": 1160,
+        "height": 692
+      },
+      "diagramTransform": {
+        "x": 81.34443603330811,
+        "y": 98.32096896290687,
+        "zoom": 1
+      },
+      "viewportMode": "fit",
+      "sidePanelsOpen": false,
+      "devicePixelRatio": 1,
+      "build": "production",
+      "statsAggregationId": "duration-linear-v2",
+      "benchViewport": {
+        "x": 81.34443603330811,
+        "y": 98.32096896290687,
+        "zoom": 1
+      }
+    },
+    "limits": {
+      "recipeTimeoutMs": 360000,
+      "note": "Cooperative cancel only; synchronous measurement loops cannot be interrupted mid-sample."
+    },
+    "recipes": [
+      {
+        "recipeKey": "C/10/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 10,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/10/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 10,
+          "segments": 75,
+          "ports": 150,
+          "nets": 85,
+          "serializedDocBytes": 46819,
+          "serializedProjectBytes": 46975,
+          "waypoints": 150,
+          "documentHash": "dd59b02605f6414995c9e36c6da317abfa801ad77a3fc1c9174e44f1588eed41"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 70.89999999850988,
+            "p95": 70.89999999850988,
+            "max": 70.89999999850988,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=10",
+              "segments=75",
+              "hash=dd59b02605f6"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.1000000014901,
+            "p95": 667.5599999979138,
+            "max": 667.7999999970198,
+            "samples": 5,
+            "perStepMedian": 16.652500000037254,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 5.799999937415123,
+              "rafWaitMedianMs": 660.5000000223517,
+              "frameIntervalMedianMs": 16.599999994039536,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 333.1000000014901,
+            "p95": 334.02000000178816,
+            "max": 334.1000000014901,
+            "samples": 5,
+            "perStepMedian": 16.655000000074505,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 2.8000000044703484,
+              "rafWaitMedianMs": 330.29999999701977,
+              "frameIntervalMedianMs": 16.69999999552965,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 4870.80000000447,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 7.38444924406042,
+            "y": 74.56047516198703,
+            "zoom": 1.1403887688984882
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/25/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 25,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/25/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 25,
+          "segments": 375,
+          "ports": 375,
+          "nets": 213,
+          "serializedDocBytes": 174134,
+          "serializedProjectBytes": 174290,
+          "waypoints": 750,
+          "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 207.70000000298023,
+            "p95": 207.70000000298023,
+            "max": 207.70000000298023,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=25",
+              "segments=375",
+              "hash=5ffaca86d50f"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.1000000014901,
+            "p95": 667.7800000026822,
+            "max": 667.8000000044703,
+            "samples": 5,
+            "perStepMedian": 16.652500000037254,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 5.89999994635582,
+              "rafWaitMedianMs": 660.2000000178814,
+              "frameIntervalMedianMs": 16.69999999552965,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 404.59999999403954,
+            "p95": 428.6399999991059,
+            "max": 430.3999999985099,
+            "samples": 5,
+            "perStepMedian": 20.229999999701977,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 3.2999999970197678,
+              "rafWaitMedianMs": 401.5000000074506,
+              "frameIntervalMedianMs": 19.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 12130.20000000298,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 63.94701986754967,
+            "y": 208.17218543046357,
+            "zoom": 0.8013245033112583
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/50/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 50,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/50/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 50,
+          "segments": 375,
+          "ports": 750,
+          "nets": 425,
+          "serializedDocBytes": 223285,
+          "serializedProjectBytes": 223441,
+          "waypoints": 750,
+          "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 368.3999999985099,
+            "p95": 368.3999999985099,
+            "max": 368.3999999985099,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=50",
+              "segments=375",
+              "hash=85c987a88d09"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.7000000029802,
+            "p95": 667.4999999955297,
+            "max": 667.5999999940395,
+            "samples": 5,
+            "perStepMedian": 16.667500000074504,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 7.500000081956387,
+              "rafWaitMedianMs": 658.4000000208616,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 600.1999999955297,
+            "p95": 609.6200000017882,
+            "max": 611.1000000014901,
+            "samples": 5,
+            "perStepMedian": 30.009999999776483,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.200000002980232,
+              "rafWaitMedianMs": 595.7999999895692,
+              "frameIntervalMedianMs": 29.150000002235174,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 20084.10000000149,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 77.36669874879692,
+            "y": 196.93358999037537,
+            "zoom": 0.465832531280077
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/75/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 75,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/75/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 75,
+          "segments": 1125,
+          "ports": 1125,
+          "nets": 638,
+          "serializedDocBytes": 520386,
+          "serializedProjectBytes": 520542,
+          "waypoints": 2250,
+          "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 1351,
+            "p95": 1351,
+            "max": 1351,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=75",
+              "segments=1125",
+              "hash=260263736a4b"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 1160.8999999985099,
+            "p95": 1214.580000001192,
+            "max": 1224.6000000014901,
+            "samples": 5,
+            "perStepMedian": 29.022499999962747,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 8.19999998062849,
+              "rafWaitMedianMs": 1152.4999999850988,
+              "frameIntervalMedianMs": 28.19999999552965,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 1478.2000000029802,
+            "p95": 1485.719999998808,
+            "max": 1486.8999999985099,
+            "samples": 5,
+            "perStepMedian": 73.91000000014901,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.399999998509884,
+              "rafWaitMedianMs": 1473.5000000074506,
+              "frameIntervalMedianMs": 68.94999999925494,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 34004.70000000298,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 79.59322033898309,
+            "y": 137.63389830508476,
+            "zoom": 0.4101694915254237
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/100/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 100,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/100/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 100,
+          "segments": 550,
+          "ports": 1500,
+          "nets": 850,
+          "serializedDocBytes": 378860,
+          "serializedProjectBytes": 379017,
+          "waypoints": 1100,
+          "documentHash": "ad0e502d39a3b2b1bad8ca03dbc7ac11ebffde73a028142ed8848bd48befb760"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 1491.8999999985099,
+            "p95": 1491.8999999985099,
+            "max": 1491.8999999985099,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=100",
+              "segments=550",
+              "hash=ad0e502d39a3"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 818.5,
+            "p95": 862.4000000014902,
+            "max": 866.6000000014901,
+            "samples": 5,
+            "perStepMedian": 20.4625,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 8.30000001937151,
+              "rafWaitMedianMs": 809.9999999776483,
+              "frameIntervalMedianMs": 20.049999997019768,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 1121.5,
+            "p95": 1289.2800000026823,
+            "max": 1319.7000000029802,
+            "samples": 5,
+            "perStepMedian": 56.075,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.699999995529652,
+              "rafWaitMedianMs": 1116.8000000044703,
+              "frameIntervalMedianMs": 55.599999997764826,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 51464.90000000596,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 81.34443603330811,
+            "y": 98.32096896290687,
+            "zoom": 0.3663890991672975
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/10/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 10,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/10/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 10,
+          "segments": 75,
+          "ports": 150,
+          "nets": 85,
+          "serializedDocBytes": 46819,
+          "serializedProjectBytes": 46975,
+          "waypoints": 150,
+          "documentHash": "dd59b02605f6414995c9e36c6da317abfa801ad77a3fc1c9174e44f1588eed41"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 116.30000000447035,
+            "p95": 116.30000000447035,
+            "max": 116.30000000447035,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=10",
+              "segments=75",
+              "hash=dd59b02605f6"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.1999999955297,
+            "p95": 667.0600000023842,
+            "max": 667.2000000029802,
+            "samples": 5,
+            "perStepMedian": 16.65499999988824,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 9.200000002980232,
+              "rafWaitMedianMs": 657.1999999955297,
+              "frameIntervalMedianMs": 16.5,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 332.80000000447035,
+            "p95": 333.25999999642374,
+            "max": 333.29999999701977,
+            "samples": 5,
+            "perStepMedian": 16.640000000223516,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 3.4000000059604645,
+              "rafWaitMedianMs": 329.29999999701977,
+              "frameIntervalMedianMs": 16.399999998509884,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 64403.60000000149,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 54.1857451403888,
+            "y": 78.38876889848814,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/25/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 25,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/25/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 25,
+          "segments": 375,
+          "ports": 375,
+          "nets": 213,
+          "serializedDocBytes": 174134,
+          "serializedProjectBytes": 174290,
+          "waypoints": 750,
+          "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 241.29999999701977,
+            "p95": 241.29999999701977,
+            "max": 241.29999999701977,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=25",
+              "segments=375",
+              "hash=5ffaca86d50f"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.1000000014901,
+            "p95": 667.619999998808,
+            "max": 667.8999999985099,
+            "samples": 5,
+            "perStepMedian": 16.652500000037254,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 6.600000008940697,
+              "rafWaitMedianMs": 659.2999999895692,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 432.59999999403954,
+            "p95": 435.8600000008941,
+            "max": 436.6000000014901,
+            "samples": 5,
+            "perStepMedian": 21.629999999701976,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 3.3000000193715096,
+              "rafWaitMedianMs": 429.4999999925494,
+              "frameIntervalMedianMs": 20.399999998509884,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 71744.10000000149,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 63.94701986754967,
+            "y": 208.17218543046357,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/50/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 50,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/50/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 50,
+          "segments": 375,
+          "ports": 750,
+          "nets": 425,
+          "serializedDocBytes": 223285,
+          "serializedProjectBytes": 223441,
+          "waypoints": 750,
+          "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 411,
+            "p95": 411,
+            "max": 411,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=50",
+              "segments=375",
+              "hash=85c987a88d09"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.5,
+            "p95": 667.2800000041723,
+            "max": 667.3000000044703,
+            "samples": 5,
+            "perStepMedian": 16.6625,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 7.200000040233135,
+              "rafWaitMedianMs": 658.9999999925494,
+              "frameIntervalMedianMs": 16.649999998509884,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 510.5,
+            "p95": 572.4599999964237,
+            "max": 580.5999999940395,
+            "samples": 5,
+            "perStepMedian": 25.525,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 3.800000011920929,
+              "rafWaitMedianMs": 507.1000000089407,
+              "frameIntervalMedianMs": 24.200000002980232,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 79946.30000000447,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 77.36669874879692,
+            "y": 196.93358999037537,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/75/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 75,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/75/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 75,
+          "segments": 1125,
+          "ports": 1125,
+          "nets": 638,
+          "serializedDocBytes": 520386,
+          "serializedProjectBytes": 520542,
+          "waypoints": 2250,
+          "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 1351.7000000029802,
+            "p95": 1351.7000000029802,
+            "max": 1351.7000000029802,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=75",
+              "segments=1125",
+              "hash=260263736a4b"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 941.5,
+            "p95": 1071.860000000894,
+            "max": 1076.6000000014901,
+            "samples": 5,
+            "perStepMedian": 23.5375,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 6.100000038743019,
+              "rafWaitMedianMs": 935.4999999925494,
+              "frameIntervalMedianMs": 23.399999998509884,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 1212.2000000029802,
+            "p95": 1224.7399999991057,
+            "max": 1226.8999999985099,
+            "samples": 5,
+            "perStepMedian": 60.610000000149014,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.199999988079071,
+              "rafWaitMedianMs": 1208.4000000059605,
+              "frameIntervalMedianMs": 56.849999997764826,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 92132.10000000149,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 79.59322033898309,
+            "y": 137.63389830508476,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/100/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 100,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-primary",
+          "recipeKey": "C/100/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 100,
+          "segments": 550,
+          "ports": 1500,
+          "nets": 850,
+          "serializedDocBytes": 378860,
+          "serializedProjectBytes": 379017,
+          "waypoints": 1100,
+          "documentHash": "ad0e502d39a3b2b1bad8ca03dbc7ac11ebffde73a028142ed8848bd48befb760"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 1226.5999999940395,
+            "p95": 1226.5999999940395,
+            "max": 1226.5999999940395,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=100",
+              "segments=550",
+              "hash=ad0e502d39a3"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.6999999955297,
+            "p95": 667.5599999964237,
+            "max": 667.6999999955297,
+            "samples": 5,
+            "perStepMedian": 16.667499999888243,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 7.299999877810478,
+              "rafWaitMedianMs": 659.0000000223517,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 715.2999999970198,
+            "p95": 743.2399999976158,
+            "max": 744.2999999970198,
+            "samples": 5,
+            "perStepMedian": 35.764999999850986,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.099999979138374,
+              "rafWaitMedianMs": 711.1000000163913,
+              "frameIntervalMedianMs": 34.900000005960464,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 106519,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 81.34443603330811,
+            "y": 98.32096896290687,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      }
+    ],
+    "limitations": [
+      "Browser blockDragPreview uses project EditSession/TransactionManager path (P4-class), not Node P3.",
+      "moveBlock (P1) and P3 probes are Node-only — not executed in this session.",
+      "Pan/zoom include rAF; not isolated from viewport paint costs.",
+      "Cancel/timeout only checked between recipes and operations.",
+      "blockDragCommit reports commitMs median; previewWallMs noted per sample before commit."
+    ]
+  },
+  "diagnostic": {
+    "benchmarkDefinitionId": "d5d0c2-center-v1",
+    "generatorVersion": "d5d0a-5",
+    "statsAggregationId": "duration-linear-v2",
+    "runtime": "browser",
+    "profileId": "c2d1-viewport-diagnostic",
+    "sessionStatus": "success",
+    "elapsedMs": 106800.6,
+    "environment": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "capturedAt": 218432.20000000298,
+      "browserViewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "diagramCanvasCss": {
+        "width": 1160,
+        "height": 692
+      },
+      "diagramTransform": {
+        "x": 81.34443603330811,
+        "y": 98.32096896290687,
+        "zoom": 1
+      },
+      "viewportMode": "fit",
+      "sidePanelsOpen": false,
+      "devicePixelRatio": 1,
+      "build": "production",
+      "statsAggregationId": "duration-linear-v2",
+      "benchViewport": {
+        "x": 81.34443603330811,
+        "y": 98.32096896290687,
+        "zoom": 1
+      }
+    },
+    "limits": {
+      "recipeTimeoutMs": 360000,
+      "note": "Cooperative cancel only; synchronous measurement loops cannot be interrupted mid-sample."
+    },
+    "recipes": [
+      {
+        "recipeKey": "C/10/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 10,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/10/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 10,
+          "segments": 75,
+          "ports": 150,
+          "nets": 85,
+          "serializedDocBytes": 46819,
+          "serializedProjectBytes": 46975,
+          "waypoints": 150,
+          "documentHash": "dd59b02605f6414995c9e36c6da317abfa801ad77a3fc1c9174e44f1588eed41"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 92.10000000149012,
+            "p95": 92.10000000149012,
+            "max": 92.10000000149012,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=10",
+              "segments=75",
+              "hash=dd59b02605f6"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.5,
+            "p95": 667.5000000029803,
+            "max": 667.7000000029802,
+            "samples": 5,
+            "perStepMedian": 16.6625,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.500000007450581,
+              "rafWaitMedianMs": 661.7000000104308,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 333.8999999985099,
+            "p95": 334.35999999940395,
+            "max": 334.3999999985099,
+            "samples": 5,
+            "perStepMedian": 16.694999999925493,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 2.399999998509884,
+              "rafWaitMedianMs": 331.10000002384186,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 116401,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 54.1857451403888,
+            "y": 78.38876889848814,
+            "zoom": 1.0453563714902807
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/25/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 25,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/25/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 25,
+          "segments": 375,
+          "ports": 375,
+          "nets": 213,
+          "serializedDocBytes": 174134,
+          "serializedProjectBytes": 174290,
+          "waypoints": 750,
+          "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 201.70000000298023,
+            "p95": 201.70000000298023,
+            "max": 201.70000000298023,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=25",
+              "segments=375",
+              "hash=5ffaca86d50f"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.7000000029802,
+            "p95": 667.4399999961257,
+            "max": 667.5999999940395,
+            "samples": 5,
+            "perStepMedian": 16.667500000074504,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 5.400000013411045,
+              "rafWaitMedianMs": 661.1999999955297,
+              "frameIntervalMedianMs": 16.700000002980232,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 417.30000000447035,
+            "p95": 429.6000000044703,
+            "max": 430.90000000596046,
+            "samples": 5,
+            "perStepMedian": 20.865000000223517,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 3.1000000163912773,
+              "rafWaitMedianMs": 414.2000000104308,
+              "frameIntervalMedianMs": 20.349999997764826,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 123641.5,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 63.94701986754967,
+            "y": 208.17218543046357,
+            "zoom": 0.8013245033112583
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/50/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 50,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/50/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 50,
+          "segments": 375,
+          "ports": 750,
+          "nets": 425,
+          "serializedDocBytes": 223285,
+          "serializedProjectBytes": 223441,
+          "waypoints": 750,
+          "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 346.8999999985099,
+            "p95": 346.8999999985099,
+            "max": 346.8999999985099,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=50",
+              "segments=375",
+              "hash=85c987a88d09"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.5,
+            "p95": 667.1400000020863,
+            "max": 667.2000000029802,
+            "samples": 5,
+            "perStepMedian": 16.6625,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 5.799999967217445,
+              "rafWaitMedianMs": 660.8000000342727,
+              "frameIntervalMedianMs": 16.799999997019768,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 533.2000000029802,
+            "p95": 603.3199999988079,
+            "max": 604.2999999970198,
+            "samples": 5,
+            "perStepMedian": 26.66000000014901,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 3.500000014901161,
+              "rafWaitMedianMs": 529.8999999985099,
+              "frameIntervalMedianMs": 26,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 131628,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 77.36669874879692,
+            "y": 196.93358999037537,
+            "zoom": 0.465832531280077
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/75/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 75,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/75/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 75,
+          "segments": 1125,
+          "ports": 1125,
+          "nets": 638,
+          "serializedDocBytes": 520386,
+          "serializedProjectBytes": 520542,
+          "waypoints": 2250,
+          "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 1263.6000000014901,
+            "p95": 1263.6000000014901,
+            "max": 1263.6000000014901,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=75",
+              "segments=1125",
+              "hash=260263736a4b"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 1130.6999999955297,
+            "p95": 1214.40000000149,
+            "max": 1220.1000000014901,
+            "samples": 5,
+            "perStepMedian": 28.26749999988824,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 7.600000016391277,
+              "rafWaitMedianMs": 1122.7999999821186,
+              "frameIntervalMedianMs": 27.399999998509884,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 1217.2999999970198,
+            "p95": 1263.520000000298,
+            "max": 1270.6000000014901,
+            "samples": 5,
+            "perStepMedian": 60.86499999985099,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.100000001490116,
+              "rafWaitMedianMs": 1213.0999999940395,
+              "frameIntervalMedianMs": 59.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 144851.90000000596,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 79.59322033898309,
+            "y": 137.63389830508476,
+            "zoom": 0.4101694915254237
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/100/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 100,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/100/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "fit",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 100,
+          "segments": 550,
+          "ports": 1500,
+          "nets": 850,
+          "serializedDocBytes": 378860,
+          "serializedProjectBytes": 379017,
+          "waypoints": 1100,
+          "documentHash": "ad0e502d39a3b2b1bad8ca03dbc7ac11ebffde73a028142ed8848bd48befb760"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 1133.5999999940395,
+            "p95": 1133.5999999940395,
+            "max": 1133.5999999940395,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=100",
+              "segments=550",
+              "hash=ad0e502d39a3"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 677.2999999970198,
+            "p95": 684.7600000023842,
+            "max": 686.2000000029802,
+            "samples": 5,
+            "perStepMedian": 16.932499999925493,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 7.300000011920929,
+              "rafWaitMedianMs": 670.2999999821186,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 941.8000000044703,
+            "p95": 987.859999999404,
+            "max": 992,
+            "samples": 5,
+            "perStepMedian": 47.09000000022352,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.400000013411045,
+              "rafWaitMedianMs": 937.3999999985099,
+              "frameIntervalMedianMs": 44.849999997764826,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 159503,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 81.34443603330811,
+            "y": 98.32096896290687,
+            "zoom": 0.3663890991672975
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/10/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 10,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/10/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 10,
+          "segments": 75,
+          "ports": 150,
+          "nets": 85,
+          "serializedDocBytes": 46819,
+          "serializedProjectBytes": 46975,
+          "waypoints": 150,
+          "documentHash": "dd59b02605f6414995c9e36c6da317abfa801ad77a3fc1c9174e44f1588eed41"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 106.59999999403954,
+            "p95": 106.59999999403954,
+            "max": 106.59999999403954,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=10",
+              "segments=75",
+              "hash=dd59b02605f6"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.1999999955297,
+            "p95": 667.2000000044703,
+            "max": 667.3000000044703,
+            "samples": 5,
+            "perStepMedian": 16.65499999988824,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.699999988079071,
+              "rafWaitMedianMs": 661.8999999910593,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 333.29999999701977,
+            "p95": 333.64000000208614,
+            "max": 333.70000000298023,
+            "samples": 5,
+            "perStepMedian": 16.664999999850988,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 3.099999964237213,
+              "rafWaitMedianMs": 330.00000002235174,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 170914.70000000298,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 54.1857451403888,
+            "y": 78.38876889848814,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/25/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 25,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/25/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 25,
+          "segments": 375,
+          "ports": 375,
+          "nets": 213,
+          "serializedDocBytes": 174134,
+          "serializedProjectBytes": 174290,
+          "waypoints": 750,
+          "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 197.19999999552965,
+            "p95": 197.19999999552965,
+            "max": 197.19999999552965,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=25",
+              "segments=375",
+              "hash=5ffaca86d50f"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.3999999985099,
+            "p95": 667.540000000596,
+            "max": 667.6000000014901,
+            "samples": 5,
+            "perStepMedian": 16.659999999962746,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 5.999999985098839,
+              "rafWaitMedianMs": 660.0999999940395,
+              "frameIntervalMedianMs": 16.600000001490116,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 362.8999999985099,
+            "p95": 371.97999999821184,
+            "max": 372.8999999985099,
+            "samples": 5,
+            "perStepMedian": 18.144999999925496,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 2.899999976158142,
+              "rafWaitMedianMs": 359.8000000268221,
+              "frameIntervalMedianMs": 17.19999999552965,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 178191,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 63.94701986754967,
+            "y": 208.17218543046357,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/50/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 50,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/50/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 50,
+          "segments": 375,
+          "ports": 750,
+          "nets": 425,
+          "serializedDocBytes": 223285,
+          "serializedProjectBytes": 223441,
+          "waypoints": 750,
+          "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 360.90000000596046,
+            "p95": 360.90000000596046,
+            "max": 360.90000000596046,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=50",
+              "segments=375",
+              "hash=85c987a88d09"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.3999999985099,
+            "p95": 666.920000000298,
+            "max": 667,
+            "samples": 5,
+            "perStepMedian": 16.659999999962746,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 5.200000002980232,
+              "rafWaitMedianMs": 661.1999999955297,
+              "frameIntervalMedianMs": 16.5,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 460.6000000014901,
+            "p95": 512.7199999988079,
+            "max": 512.8999999985099,
+            "samples": 5,
+            "perStepMedian": 23.030000000074505,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 3.4000000059604645,
+              "rafWaitMedianMs": 456.40000001341105,
+              "frameIntervalMedianMs": 21.950000002980232,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 185840.80000000447,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 77.36669874879692,
+            "y": 196.93358999037537,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/75/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 75,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/75/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 75,
+          "segments": 1125,
+          "ports": 1125,
+          "nets": 638,
+          "serializedDocBytes": 520386,
+          "serializedProjectBytes": 520542,
+          "waypoints": 2250,
+          "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 1234.7999999970198,
+            "p95": 1234.7999999970198,
+            "max": 1234.7999999970198,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=75",
+              "segments=1125",
+              "hash=260263736a4b"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 853.7000000029802,
+            "p95": 871.1599999994039,
+            "max": 873.8999999985099,
+            "samples": 5,
+            "perStepMedian": 21.342500000074505,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 5.8999999687075615,
+              "rafWaitMedianMs": 847.8000000119209,
+              "frameIntervalMedianMs": 20.700000002980232,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 1350.6000000014901,
+            "p95": 1405.139999999106,
+            "max": 1417.3999999985099,
+            "samples": 5,
+            "perStepMedian": 67.53000000007451,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.200000002980232,
+              "rafWaitMedianMs": 1346.4000000059605,
+              "frameIntervalMedianMs": 65.00000000372529,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 196519,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 79.59322033898309,
+            "y": 137.63389830508476,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/100/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 100,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d1-viewport-diagnostic",
+          "recipeKey": "C/100/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "zoom1",
+          "operationsKey": "installMount,pan,zoom"
+        },
+        "counts": {
+          "blocks": 100,
+          "segments": 550,
+          "ports": 1500,
+          "nets": 850,
+          "serializedDocBytes": 378860,
+          "serializedProjectBytes": 379017,
+          "waypoints": 1100,
+          "documentHash": "ad0e502d39a3b2b1bad8ca03dbc7ac11ebffde73a028142ed8848bd48befb760"
+        },
+        "operations": [
+          {
+            "operation": "installMount",
+            "median": 1524.7999999970198,
+            "p95": 1524.7999999970198,
+            "max": 1524.7999999970198,
+            "samples": 1,
+            "correctness": "pass",
+            "notes": [
+              "blocks=100",
+              "segments=550",
+              "hash=ad0e502d39a3"
+            ]
+          },
+          {
+            "operation": "pan",
+            "median": 666.5,
+            "p95": 667.0600000008941,
+            "max": 667.1000000014901,
+            "samples": 5,
+            "perStepMedian": 16.6625,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 6.399999938905239,
+              "rafWaitMedianMs": 660.1000000983477,
+              "frameIntervalMedianMs": 16.69999999552965,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=40 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          },
+          {
+            "operation": "zoom",
+            "median": 915.3999999985099,
+            "p95": 938.70000000149,
+            "max": 943.6000000014901,
+            "samples": 5,
+            "perStepMedian": 45.769999999925496,
+            "diagnostics": {
+              "timingAttributionId": "viewport-timing-v1",
+              "syncSetViewportMedianMs": 4.100000016391277,
+              "rafWaitMedianMs": 911.1999999806285,
+              "frameIntervalMedianMs": 42.45000000298023,
+              "refreshAllCallsMax": 0,
+              "refreshSegmentCallsMax": 0,
+              "refreshSegmentsProcessedMax": 0,
+              "documentHashUnchanged": true,
+              "blockPositionsUnchanged": true,
+              "historyPastUnchanged": true,
+              "historyFutureUnchanged": true,
+              "steps": 20
+            },
+            "correctness": "pass",
+            "notes": [
+              "steps=20 per sample",
+              "explicit rAF wait after each setViewport (scheduling, not paint duration)",
+              "viewport invariants pass"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 212184.5,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 81.34443603330811,
+            "y": 98.32096896290687,
+            "zoom": 1
+          },
+          "viewportMode": "zoom1",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      }
+    ],
+    "limitations": [
+      "Browser blockDragPreview uses project EditSession/TransactionManager path (P4-class), not Node P3.",
+      "moveBlock (P1) and P3 probes are Node-only — not executed in this session.",
+      "Pan/zoom include rAF; not isolated from viewport paint costs.",
+      "Cancel/timeout only checked between recipes and operations.",
+      "blockDragCommit reports commitMs median; previewWallMs noted per sample before commit."
+    ]
+  },
+  "limitations": [
+    "Attribution separates sync setViewport JavaScript from explicit rAF waits; rAF interval is not paint duration.",
+    "Browser style/layout/paint requires DevTools Performance trace — not automated in this package.",
+    "Diagnostic pass enables refreshAll/refreshSegment counters only; no per-frame logging inside the measured loop.",
+    "Pan uses 40 steps/sample; zoom uses 20 — canonical step counts unchanged.",
+    "setViewport syncs stage viewport ref and Vue Flow bridge (matches user pan path)."
+  ],
+  "gitRevision": "52fd7b791aa3d1294517069aead1b898ca4d61ef",
+  "gitDirty": true,
+  "playwright": true,
+  "previewUrl": "http://127.0.0.1:4174/",
+  "playwrightViewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

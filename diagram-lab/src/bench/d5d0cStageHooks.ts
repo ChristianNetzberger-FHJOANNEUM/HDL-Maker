@@ -21,6 +21,7 @@ export function attachD5d0cStageHooks(ctx: BenchmarkStageContext): void {
     measuredSamples: 5,
     previewSteps: PREVIEW_STEPS,
     instrumentation: false,
+    viewportMode: 'fit',
   })
 
   registerD5d0cBridge({

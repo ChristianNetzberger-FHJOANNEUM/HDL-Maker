@@ -21,7 +21,9 @@ import { setBlockFields, placePort } from '../core/edit'
 import { moveBlock } from '../core/geometry'
 import { durationStatsMs, type DurationStatsMs } from '../core/d5d0bStats'
 import type { EditSession } from '../core/session'
-import type { BenchmarkOperationId, BenchmarkRecipe } from './definitions'
+import type { BenchmarkOperationId, BenchmarkRecipe, ViewportBenchMode } from './definitions'
+import { VIEWPORT_TIMING_ATTRIBUTION_ID } from './definitions'
+import { blockPositionDigest, documentSerializedHash } from './viewportBench'
 import type { D5d0cGestureMetrics, D5d0cLoadMetrics } from './d5d0cBridge'
 
 export type ViewportTransform = { x: number; y: number; zoom: number }
@@ -37,11 +39,40 @@ export type BenchmarkStageContext = {
   fitViewport: () => void
 }
 
+export type ViewportMeasureDiagnostics = {
+  timingAttributionId: typeof VIEWPORT_TIMING_ATTRIBUTION_ID
+  syncSetViewportMs: DurationStatsMs
+  rafWaitMs: DurationStatsMs
+  frameIntervalMs: DurationStatsMs
+  refreshAllCallsMax: number
+  refreshSegmentCallsMax: number
+  refreshSegmentsProcessedMax: number
+  documentHashUnchanged: boolean
+  blockPositionsUnchanged: boolean
+  historyPastUnchanged: boolean
+  historyFutureUnchanged: boolean
+  gesturing: boolean
+  initialZoom: number
+  finalZoom: number
+}
+
+export type ViewportOperationTiming = {
+  steps: number
+  samples: number
+  medianMs: number
+  p95: number
+  max: number
+  minMs: number
+  perStepMs: DurationStatsMs
+  diagnostics?: ViewportMeasureDiagnostics
+}
+
 export type BrowserBenchSettings = {
   warmup: number
   measuredSamples: number
   previewSteps: number
   instrumentation: boolean
+  viewportMode: ViewportBenchMode
 }
 
 export type BrowserOperationTiming = {
@@ -58,8 +89,8 @@ export type BrowserBenchBridge = {
   measureBlockDragCommit(blockIndex?: number): Promise<D5d0cGestureMetrics>
   measureResizePreview(blockIndex?: number): Promise<D5d0cGestureMetrics>
   measurePortPreview(): Promise<D5d0cGestureMetrics>
-  measurePan(): Promise<{ steps: number; samples: number; medianMs: number; p95: number; max: number; minMs: number }>
-  measureZoom(): Promise<{ steps: number; samples: number; medianMs: number; p95: number; max: number; minMs: number }>
+  measurePan(): Promise<ViewportOperationTiming>
+  measureZoom(): Promise<ViewportOperationTiming>
   measureUndoRedo(): Promise<{ undoMs: DurationStatsMs; redoMs: DurationStatsMs }>
   verifyDragPreviewSemantics(blockIndex?: number): { ok: boolean; message: string }
 }
@@ -86,8 +117,16 @@ function gestureBlock(doc: DiagramDocument, index = 0) {
   return block
 }
 
+async function applyViewportBenchMode(ctx: BenchmarkStageContext, mode: ViewportBenchMode): Promise<void> {
+  if (mode === 'zoom1') {
+    const vp = ctx.getViewport()
+    ctx.setViewport({ x: vp.x, y: vp.y, zoom: 1 })
+    await settleFrames(2)
+  }
+}
+
 export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: BrowserBenchSettings): BrowserBenchBridge {
-  const { warmup, measuredSamples, previewSteps, instrumentation } = settings
+  const { warmup, measuredSamples, previewSteps, instrumentation, viewportMode } = settings
 
   async function runPreviewLoop(
     apply: (draft: DiagramDocument, step: number) => void,
@@ -124,6 +163,91 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
     return commits.slice(warmup)
   }
 
+  async function measureViewportSteps(
+    steps: number,
+    applyStep: (step: number, vp0: ViewportTransform) => ViewportTransform,
+  ): Promise<ViewportOperationTiming> {
+    const wallSamples: number[] = []
+    const syncSamples: number[] = []
+    const rafSamples: number[] = []
+    const frameDeltas: number[] = []
+    let maxRefreshAll = 0
+    let maxRefreshSeg = 0
+    let maxSegmentsProcessed = 0
+    const vp0 = { ...ctx.getViewport() }
+    const docHashBefore = documentSerializedHash(ctx.getDoc())
+    const blockDigestBefore = blockPositionDigest(ctx.getDoc())
+    const historyBefore = ctx.edits().historyCounts()
+
+    setBenchInstrumentation(instrumentation)
+
+    for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+      if (instrumentation) resetBenchInstrumentation()
+      ctx.setViewport({ ...vp0 })
+      const tWall0 = performance.now()
+      let syncAcc = 0
+      let rafAcc = 0
+      for (let step = 0; step < steps; step += 1) {
+        const target = applyStep(step, vp0)
+        const tSync = performance.now()
+        ctx.setViewport(target)
+        syncAcc += performance.now() - tSync
+        const tRaf = performance.now()
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        const afterRaf = performance.now()
+        const delta = afterRaf - tRaf
+        rafAcc += delta
+        frameDeltas.push(delta)
+      }
+      wallSamples.push(performance.now() - tWall0)
+      syncSamples.push(syncAcc)
+      rafSamples.push(rafAcc)
+      const snap = snapshotBenchInstrumentation()
+      maxRefreshAll = Math.max(maxRefreshAll, snap.refreshAllCalls)
+      maxRefreshSeg = Math.max(maxRefreshSeg, snap.refreshSegmentCalls)
+      maxSegmentsProcessed = Math.max(maxSegmentsProcessed, snap.segmentsProcessedOnRefreshAll)
+    }
+
+    const docHashAfter = documentSerializedHash(ctx.getDoc())
+    const blockDigestAfter = blockPositionDigest(ctx.getDoc())
+    const historyAfter = ctx.edits().historyCounts()
+    const finalVp = ctx.getViewport()
+    ctx.setViewport(vp0)
+    setBenchInstrumentation(false)
+
+    const measuredWall = wallSamples.slice(warmup)
+    const s = stats(measuredWall)
+    const perStep = stats(measuredWall.map((wall) => wall / Math.max(1, steps)))
+
+    const result: ViewportOperationTiming = {
+      steps,
+      samples: s.samples,
+      medianMs: s.median,
+      p95: s.p95,
+      max: s.max,
+      minMs: s.min,
+      perStepMs: perStep,
+      diagnostics: {
+        timingAttributionId: VIEWPORT_TIMING_ATTRIBUTION_ID,
+        syncSetViewportMs: stats(syncSamples.slice(warmup)),
+        rafWaitMs: stats(rafSamples.slice(warmup)),
+        frameIntervalMs: stats(frameDeltas),
+        refreshAllCallsMax: maxRefreshAll,
+        refreshSegmentCallsMax: maxRefreshSeg,
+        refreshSegmentsProcessedMax: maxSegmentsProcessed,
+        documentHashUnchanged: docHashBefore === docHashAfter,
+        blockPositionsUnchanged: blockDigestBefore === blockDigestAfter,
+        historyPastUnchanged: historyBefore.past === historyAfter.past,
+        historyFutureUnchanged: historyBefore.future === historyAfter.future,
+        gesturing: historyAfter.gesturing,
+        initialZoom: vp0.zoom,
+        finalZoom: finalVp.zoom,
+      },
+    }
+
+    return result
+  }
+
   function toGestureMetrics(previewWall: number[], commitTimes: number[], steps: number): D5d0cGestureMetrics {
     const wall = stats(previewWall)
     const commit = stats(commitTimes)
@@ -150,6 +274,7 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       const installMs = performance.now() - tInst0
       ctx.fitViewport()
       await nextTick()
+      await applyViewportBenchMode(ctx, viewportMode)
       const { settleMs } = await settleFrames(3)
       const valid = validateBenchDocument(ctx.getDoc())
       if (!valid.ok) throw new Error(valid.errors[0] ?? 'validate failed')
@@ -230,40 +355,19 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
     },
 
     async measurePan() {
-      const steps = 40
-      const samples: number[] = []
-      const vp0 = { ...ctx.getViewport() }
-      for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
-        ctx.setViewport({ ...vp0 })
-        const t0 = performance.now()
-        for (let step = 0; step < steps; step += 1) {
-          ctx.setViewport({ x: vp0.x + step * 4, y: vp0.y + step * 2, zoom: vp0.zoom })
-          await new Promise<void>((r) => requestAnimationFrame(() => r()))
-        }
-        samples.push(performance.now() - t0)
-      }
-      const s = stats(samples.slice(warmup))
-      ctx.setViewport(vp0)
-      return { steps, samples: s.samples, medianMs: s.median, p95: s.p95, max: s.max, minMs: s.min }
+      return measureViewportSteps(40, (step, vp0) => ({
+        x: vp0.x + step * 4,
+        y: vp0.y + step * 2,
+        zoom: vp0.zoom,
+      }))
     },
 
     async measureZoom() {
-      const steps = 20
-      const samples: number[] = []
-      const vp0 = { ...ctx.getViewport() }
-      for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
-        ctx.setViewport({ ...vp0 })
-        const t0 = performance.now()
-        for (let step = 0; step < steps; step += 1) {
-          const zoom = Math.min(2, Math.max(0.35, vp0.zoom + step * 0.02))
-          ctx.setViewport({ x: vp0.x, y: vp0.y, zoom })
-          await new Promise<void>((r) => requestAnimationFrame(() => r()))
-        }
-        samples.push(performance.now() - t0)
-      }
-      const s = stats(samples.slice(warmup))
-      ctx.setViewport(vp0)
-      return { steps, samples: s.samples, medianMs: s.median, p95: s.p95, max: s.max, minMs: s.min }
+      return measureViewportSteps(20, (step, vp0) => ({
+        x: vp0.x,
+        y: vp0.y,
+        zoom: Math.min(2, Math.max(0.35, vp0.zoom + step * 0.02)),
+      }))
     },
 
     async measureUndoRedo() {

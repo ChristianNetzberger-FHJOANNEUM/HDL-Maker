@@ -15,9 +15,23 @@ export const LEGACY_DEFINITION_IDS = {
 /** C2 center engine (correctness + future unified engine). */
 export const C2_CENTER_DEFINITION_ID = 'd5d0c2-center-v1' as const
 
+/** C2d.1 report schema — session payloads only; ops still run on C2 engine. */
+export const C2D1_VIEWPORT_ATTRIBUTION_ID = 'd5d0c2d1-viewport-v1' as const
+
+/** Pan/zoom wall vs sync vs rAF wait breakdown (v1). */
+export const VIEWPORT_TIMING_ATTRIBUTION_ID = 'viewport-timing-v1' as const
+
+/**
+ * Benchmark viewport application path (comparability).
+ * v1: stage ref only (legacy C2c exploratory pan/zoom — not comparable to v2).
+ * v2: stage ref + FlowBridge.setViewport (user pan path).
+ */
+export const VIEWPORT_EXECUTION_PATH_ID = 'viewport-exec-flowbridge-v2' as const
+
 export type BenchmarkDefinitionId =
   | (typeof LEGACY_DEFINITION_IDS)[keyof typeof LEGACY_DEFINITION_IDS]
   | typeof C2_CENTER_DEFINITION_ID
+  | typeof C2D1_VIEWPORT_ATTRIBUTION_ID
 
 export type BenchmarkOperationId =
   | 'generate'

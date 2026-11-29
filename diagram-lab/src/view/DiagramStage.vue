@@ -591,6 +591,11 @@ const projectSheetAdapter = {
   load(next: DiagramDocument): void {
     sheetSession.load(next)
   },
+  historyCounts(): { past: number; future: number; gesturing: boolean } {
+    const manager = transactions
+    if (!manager) return { past: 0, future: 0, gesturing: false }
+    return { past: manager.undoDepth, future: manager.redoDepth, gesturing: manager.isGesturing }
+  },
 }
 
 function edits(): EditSession {
@@ -5377,6 +5382,7 @@ onMounted(() => {
       getViewport: () => viewport.value,
       setViewport: (v) => {
         viewport.value = v
+        flowBridge.value?.setViewport(v)
       },
       getCanvasSize: () => ({
         width: stageEl.value?.clientWidth ?? 0,
@@ -5407,6 +5413,7 @@ function benchContext() {
     getViewport: () => viewport.value,
     setViewport: (v: { x: number; y: number; zoom: number }) => {
       viewport.value = v
+      flowBridge.value?.setViewport(v)
     },
     getCanvasSize: () => {
       const el = stageEl.value

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { runC2d1ViewportAttribution } from '../../bench/c2d1Autobench'
 import DiagramStage from '../DiagramStage.vue'
 import BenchmarkResultsChart from './BenchmarkResultsChart.vue'
 import { BENCHGEN_SIZES, type BenchTopology, type BenchGeometry, type BenchWiring } from '../../core/benchgen'
@@ -109,9 +110,33 @@ function operationsForRun(): BenchmarkOperationId[] {
   return [...preset.operations]
 }
 
-onMounted(() => {
+onMounted(async () => {
   applyProfilePreset(profileId.value)
   stageRef.value?.benchCleanup()
+  const params = new URLSearchParams(window.location.search)
+  if (params.get('c2d1') !== 'auto') return
+  document.body.dataset.c2d1Status = 'running'
+  await nextTick()
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    if (stageRef.value?.benchContext()) break
+    await new Promise((resolve) => setTimeout(resolve, 125))
+  }
+  const ctx = stageRef.value?.benchContext()
+  if (!ctx) {
+    document.body.dataset.c2d1Status = 'error'
+    ;(window as unknown as { __C2D1_RESULTS__?: { error: string } }).__C2D1_RESULTS__ = { error: 'bench context not ready' }
+    return
+  }
+  try {
+    const c2d1Report = await runC2d1ViewportAttribution(ctx)
+    ;(window as unknown as { __C2D1_RESULTS__?: unknown }).__C2D1_RESULTS__ = c2d1Report
+    document.body.dataset.c2d1Status = 'done'
+  } catch (errorValue) {
+    document.body.dataset.c2d1Status = 'error'
+    ;(window as unknown as { __C2D1_RESULTS__?: unknown }).__C2D1_RESULTS__ = {
+      error: errorValue instanceof Error ? errorValue.message : String(errorValue),
+    }
+  }
 })
 
 onUnmounted(() => {

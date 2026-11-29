@@ -43,6 +43,18 @@ export type BrowserRecipeRow = {
       previewWallP95Ms?: number
       commitMedianMs?: number
       previewSteps?: number
+      timingAttributionId?: string
+      syncSetViewportMedianMs?: number
+      rafWaitMedianMs?: number
+      frameIntervalMedianMs?: number
+      refreshAllCallsMax?: number
+      refreshSegmentCallsMax?: number
+      refreshSegmentsProcessedMax?: number
+      documentHashUnchanged?: boolean
+      blockPositionsUnchanged?: boolean
+      historyPastUnchanged?: boolean
+      historyFutureUnchanged?: boolean
+      steps?: number
     }
     correctness: 'pass' | 'fail' | 'skipped'
     notes: string[]
@@ -225,6 +237,7 @@ export async function runBrowserBenchmarkSession(options: RunBrowserSessionOptio
       measuredSamples: definition.measuredSamples,
       previewSteps: definition.previewSteps,
       instrumentation: definition.instrumentation,
+      viewportMode: definition.viewportMode,
     }
     const bridge = createBrowserBenchBridge(ctx, settings)
 
@@ -323,6 +336,17 @@ export async function runBrowserBenchmarkSession(options: RunBrowserSessionOptio
           const verify = bridge.verifyDragPreviewSemantics(0)
           correctness = verify.ok ? 'pass' : 'fail'
           if (!verify.ok) notes.push(verify.message)
+        } else if (operation === 'pan' || operation === 'zoom') {
+          const d = timing.diagnostics
+          const ok =
+            d?.documentHashUnchanged &&
+            d.blockPositionsUnchanged &&
+            d.historyPastUnchanged &&
+            d.historyFutureUnchanged &&
+            (d.refreshAllCallsMax ?? 0) === 0 &&
+            (d.refreshSegmentCallsMax ?? 0) === 0
+          correctness = ok ? 'pass' : 'fail'
+          if (!ok) notes.push('viewport correctness invariant failed')
         }
         row.operations.push({
           operation,
@@ -488,6 +512,15 @@ async function measureBrowserOperation(
     }
     case 'pan': {
       const g = await bridge.measurePan()
+      const d = g.diagnostics
+      const viewportOk =
+        d?.documentHashUnchanged &&
+        d.blockPositionsUnchanged &&
+        d.historyPastUnchanged &&
+        d.historyFutureUnchanged &&
+        !d.gesturing &&
+        (d.refreshAllCallsMax ?? 0) === 0 &&
+        (d.refreshSegmentCallsMax ?? 0) === 0
       return {
         durationMs: {
           samples: g.samples,
@@ -496,11 +529,41 @@ async function measureBrowserOperation(
           max: g.max,
           min: g.minMs,
         },
-        notes: [`steps=${g.steps} per sample (rAF)`],
+        perStepMs: g.perStepMs,
+        diagnostics: d
+          ? {
+              timingAttributionId: d.timingAttributionId,
+              syncSetViewportMedianMs: d.syncSetViewportMs.median,
+              rafWaitMedianMs: d.rafWaitMs.median,
+              frameIntervalMedianMs: d.frameIntervalMs.median,
+              refreshAllCallsMax: d.refreshAllCallsMax,
+              refreshSegmentCallsMax: d.refreshSegmentCallsMax,
+              refreshSegmentsProcessedMax: d.refreshSegmentsProcessedMax,
+              documentHashUnchanged: d.documentHashUnchanged,
+              blockPositionsUnchanged: d.blockPositionsUnchanged,
+              historyPastUnchanged: d.historyPastUnchanged,
+              historyFutureUnchanged: d.historyFutureUnchanged,
+              steps: g.steps,
+            }
+          : undefined,
+        notes: [
+          `steps=${g.steps} per sample`,
+          'explicit rAF wait after each setViewport (scheduling, not paint duration)',
+          viewportOk ? 'viewport invariants pass' : 'viewport invariant violation — see diagnostics',
+        ],
       }
     }
     case 'zoom': {
       const g = await bridge.measureZoom()
+      const d = g.diagnostics
+      const viewportOk =
+        d?.documentHashUnchanged &&
+        d.blockPositionsUnchanged &&
+        d.historyPastUnchanged &&
+        d.historyFutureUnchanged &&
+        !d.gesturing &&
+        (d.refreshAllCallsMax ?? 0) === 0 &&
+        (d.refreshSegmentCallsMax ?? 0) === 0
       return {
         durationMs: {
           samples: g.samples,
@@ -509,7 +572,28 @@ async function measureBrowserOperation(
           max: g.max,
           min: g.minMs,
         },
-        notes: [`steps=${g.steps} per sample (rAF)`],
+        perStepMs: g.perStepMs,
+        diagnostics: d
+          ? {
+              timingAttributionId: d.timingAttributionId,
+              syncSetViewportMedianMs: d.syncSetViewportMs.median,
+              rafWaitMedianMs: d.rafWaitMs.median,
+              frameIntervalMedianMs: d.frameIntervalMs.median,
+              refreshAllCallsMax: d.refreshAllCallsMax,
+              refreshSegmentCallsMax: d.refreshSegmentCallsMax,
+              refreshSegmentsProcessedMax: d.refreshSegmentsProcessedMax,
+              documentHashUnchanged: d.documentHashUnchanged,
+              blockPositionsUnchanged: d.blockPositionsUnchanged,
+              historyPastUnchanged: d.historyPastUnchanged,
+              historyFutureUnchanged: d.historyFutureUnchanged,
+              steps: g.steps,
+            }
+          : undefined,
+        notes: [
+          `steps=${g.steps} per sample`,
+          'explicit rAF wait after each setViewport (scheduling, not paint duration)',
+          viewportOk ? 'viewport invariants pass' : 'viewport invariant violation — see diagnostics',
+        ],
       }
     }
     case 'undo': {
