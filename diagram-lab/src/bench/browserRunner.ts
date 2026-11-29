@@ -56,6 +56,9 @@ export type BrowserRecipeRow = {
       historyFutureUnchanged?: boolean
       steps?: number
       renderPipelinePeak?: Record<string, number>
+      editingInstrumentationId?: string
+      editPreviewBaselineRestoresMax?: number
+      editCommitSerializeCallsMax?: number
     }
     correctness: 'pass' | 'fail' | 'skipped'
     notes: string[]
@@ -481,11 +484,29 @@ async function measureBrowserOperation(
       const g = await bridge.measureBlockDragPreview(0)
       const durationMs = { samples: g.samples, min: g.previewWallMs.median, ...g.previewWallMs }
       const per = durationStatsMs([g.previewWallMs.median / Math.max(1, g.previewSteps)])
-      return { durationMs, perStepMs: per, notes: [`previewSteps=${g.previewSteps}`, 'P4-class browser path'] }
+      const d = g.editingDiagnostics
+      return {
+        durationMs,
+        perStepMs: per,
+        diagnostics: d
+          ? {
+              previewSteps: d.previewSteps,
+              refreshAllCallsMax: d.refreshAllCallsMax,
+              refreshSegmentCallsMax: d.refreshSegmentCallsMax,
+              refreshSegmentsProcessedMax: d.refreshSegmentsProcessedMax,
+              editingInstrumentationId: d.editingInstrumentationId,
+              editPreviewBaselineRestoresMax: d.editPreviewBaselineRestoresMax,
+              editCommitSerializeCallsMax: d.editCommitSerializeCallsMax,
+              renderPipelinePeak: d.renderPipelinePeak,
+            }
+          : undefined,
+        notes: [`previewSteps=${g.previewSteps}`, 'P4-class browser path (EditSession)'],
+      }
     }
     case 'blockDragCommit': {
       const g = await bridge.measureBlockDragCommit(0)
       const durationMs = { samples: g.samples, min: g.commitMs.median, ...g.commitMs }
+      const d = g.editingDiagnostics
       return {
         durationMs,
         diagnostics: {
@@ -493,6 +514,13 @@ async function measureBrowserOperation(
           previewWallMedianMs: g.previewWallMs.median,
           previewWallP95Ms: g.previewWallMs.p95,
           previewSteps: g.previewSteps,
+          refreshAllCallsMax: d?.refreshAllCallsMax,
+          refreshSegmentCallsMax: d?.refreshSegmentCallsMax,
+          refreshSegmentsProcessedMax: d?.refreshSegmentsProcessedMax,
+          editingInstrumentationId: d?.editingInstrumentationId,
+          editPreviewBaselineRestoresMax: d?.editPreviewBaselineRestoresMax,
+          editCommitSerializeCallsMax: d?.editCommitSerializeCallsMax,
+          renderPipelinePeak: d?.renderPipelinePeak,
         },
         notes: [
           'metric=commitMs (median column is commit only)',
@@ -504,12 +532,44 @@ async function measureBrowserOperation(
     case 'resizeBlock': {
       const g = await bridge.measureResizePreview(0)
       const durationMs = { samples: g.samples, min: g.previewWallMs.median, ...g.previewWallMs }
-      return { durationMs, notes: [] }
+      const d = g.editingDiagnostics
+      return {
+        durationMs,
+        diagnostics: d
+          ? {
+              previewSteps: d.previewSteps,
+              commitMedianMs: g.commitMs.median,
+              refreshAllCallsMax: d.refreshAllCallsMax,
+              refreshSegmentCallsMax: d.refreshSegmentCallsMax,
+              refreshSegmentsProcessedMax: d.refreshSegmentsProcessedMax,
+              editingInstrumentationId: d.editingInstrumentationId,
+              editPreviewBaselineRestoresMax: d.editPreviewBaselineRestoresMax,
+              renderPipelinePeak: d.renderPipelinePeak,
+            }
+          : { commitMedianMs: g.commitMs.median, previewSteps: g.previewSteps },
+        notes: [`previewSteps=${g.previewSteps}`, 'resize preview metric is preview wall; commit in diagnostics'],
+      }
     }
     case 'placePort': {
       const g = await bridge.measurePortPreview()
       const durationMs = { samples: g.samples, min: g.previewWallMs.median, ...g.previewWallMs }
-      return { durationMs, notes: [] }
+      const d = g.editingDiagnostics
+      return {
+        durationMs,
+        diagnostics: d
+          ? {
+              previewSteps: d.previewSteps,
+              commitMedianMs: g.commitMs.median,
+              refreshAllCallsMax: d.refreshAllCallsMax,
+              refreshSegmentCallsMax: d.refreshSegmentCallsMax,
+              refreshSegmentsProcessedMax: d.refreshSegmentsProcessedMax,
+              editingInstrumentationId: d.editingInstrumentationId,
+              editPreviewBaselineRestoresMax: d.editPreviewBaselineRestoresMax,
+              renderPipelinePeak: d.renderPipelinePeak,
+            }
+          : { commitMedianMs: g.commitMs.median, previewSteps: g.previewSteps },
+        notes: [`previewSteps=${g.previewSteps}`],
+      }
     }
     case 'pan': {
       const g = await bridge.measurePan()

@@ -21,11 +21,13 @@ import {
   setBenchInstrumentation,
   snapshotBenchInstrumentation,
 } from '../core/benchInstrumentation'
+import { snapshotEditingInstrumentation } from '../core/editingInstrumentation'
 import type { BenchmarkOperationId } from './definitions'
 import {
   statsFromBatch,
   timeBatch,
   type CancellationKind,
+  type OperationInstrumentationPeak,
   type OperationMeasureContext,
   type OperationMeasureResult,
 } from './engine'
@@ -126,18 +128,48 @@ export function prepareRecipe(recipe: BenchGenConfig | BenchmarkRecipe): Prepare
   }
 }
 
+function instrumentationPeakFromSnapshots(): OperationInstrumentationPeak {
+  const bench = snapshotBenchInstrumentation()
+  const edit = snapshotEditingInstrumentation()
+  return {
+    refreshAllCallsPeak: bench.refreshAllCalls,
+    refreshSegmentCallsPeak: bench.refreshSegmentCalls,
+    segmentsProcessedPeak: bench.segmentsProcessedOnRefreshAll,
+    editPreviewBaselineRestoresPeak: edit.editPreviewBaselineRestores,
+    projectPreviewBaselineRestoresPeak: edit.projectPreviewBaselineRestores,
+    editCommitSerializeCallsPeak: edit.editCommitSerializeCalls,
+    projectCommitSerializeCallsPeak: edit.projectCommitSerializeCalls,
+  }
+}
+
+function mergeInstrumentationPeaks(
+  a: OperationInstrumentationPeak,
+  b: OperationInstrumentationPeak,
+): OperationInstrumentationPeak {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]) as Set<keyof OperationInstrumentationPeak>
+  const out: OperationInstrumentationPeak = {}
+  for (const key of keys) {
+    const left = a[key] ?? 0
+    const right = b[key] ?? 0
+    out[key] = Math.max(left, right)
+  }
+  return out
+}
+
 function verdictsToResult(
   operation: BenchmarkOperationId,
   batch: ReturnType<typeof timeBatch>,
   verdicts: ReturnType<typeof verifyRecipeLoad>,
   notes: string[],
   phases?: OperationMeasureResult['phases'],
+  instrumentationPeak?: OperationMeasureResult['instrumentationPeak'],
 ): OperationMeasureResult {
   const correctness = correctnessStatusFromVerdicts(verdicts)
   return {
     operation,
     durationMs: statsFromBatch(batch),
     phases,
+    instrumentationPeak,
     correctness,
     correctnessNotes: verdicts.filter((item) => !item.ok).map((item) => item.message),
     verdicts,
@@ -157,13 +189,17 @@ export function measureMoveBlockP1(prepared: PreparedRecipe, ctx: OperationMeasu
     const doc = parseDocument(snap)
     moveBlock(doc, recipeContext.block0Id, recipeContext.block0Home.x + delta.x, recipeContext.block0Home.y + delta.y)
   })
+  const instrumentationPeak = ctx.definition.instrumentation ? instrumentationPeakFromSnapshots() : undefined
   setBenchInstrumentation(false)
   const verdicts = [...verifyRecipeLoad(prepared.doc), ...verifyMoveBlockResult(recipeContext, delta)]
-  const ins = snapshotBenchInstrumentation()
-  return verdictsToResult('moveBlock', batch, verdicts, [
-    `probe=P1 moveBlock instrumentation=${ctx.definition.instrumentation}`,
-    `refreshAllCalls≈${ins.refreshAllCalls}`,
-  ])
+  return verdictsToResult(
+    'moveBlock',
+    batch,
+    verdicts,
+    [`probe=P1 moveBlock instrumentation=${ctx.definition.instrumentation}`],
+    undefined,
+    instrumentationPeak,
+  )
 }
 
 /** P3 — TransactionManager.preview loop (project path, 60 steps, cancel per sample like Pkg2 preview). */
@@ -260,6 +296,26 @@ export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: Operati
     tm.redo()
   }, redoTimes)
 
+  let instrumentationPeak: OperationInstrumentationPeak | undefined
+  if (ctx.definition.instrumentation) {
+    resetBenchInstrumentation()
+    const tmProbe = TransactionManager.holding(parseProject(snap))
+    tmProbe.begin('drag-probe')
+    for (let step = 0; step < steps; step += 1) {
+      tmProbe.preview((p) => moveBlock(documentById(p, p.rootDocumentId)!, blockId, baseX + step, baseY))
+    }
+    const previewPeak = instrumentationPeakFromSnapshots()
+    resetBenchInstrumentation()
+    const tmCommit = TransactionManager.holding(parseProject(snap))
+    tmCommit.begin('drag-probe-commit')
+    for (let step = 0; step < steps; step += 1) {
+      tmCommit.preview((p) => moveBlock(documentById(p, p.rootDocumentId)!, blockId, baseX + step, baseY))
+    }
+    tmCommit.commit()
+    const commitPeak = instrumentationPeakFromSnapshots()
+    instrumentationPeak = mergeInstrumentationPeaks(previewPeak, commitPeak)
+  }
+
   setBenchInstrumentation(false)
 
   const verdicts = [...verifyRecipeLoad(prepared.doc), ...verifyP3GestureSemantics(recipeContext, steps)]
@@ -281,6 +337,7 @@ export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: Operati
     operation: 'blockDragPreview',
     durationMs: previewStats,
     phases,
+    instrumentationPeak,
     correctness: correctnessStatusFromVerdicts(verdicts),
     correctnessNotes: verdicts.filter((item) => !item.ok).map((item) => item.message),
     verdicts,

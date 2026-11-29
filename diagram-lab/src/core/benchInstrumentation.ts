@@ -3,6 +3,7 @@
  * Does not alter document data, history, or geometry semantics.
  */
 
+import { resetEditingInstrumentation } from './editingInstrumentation'
 import { resetRenderPipelineInstrumentation } from './renderPipelineInstrumentation'
 
 export type BenchInstrumentationSnapshot = {
@@ -30,6 +31,7 @@ export function resetBenchInstrumentation(): void {
   refreshAllCalls = 0
   refreshSegmentCalls = 0
   segmentsProcessedOnRefreshAll = 0
+  resetEditingInstrumentation()
   resetRenderPipelineInstrumentation()
 }
 

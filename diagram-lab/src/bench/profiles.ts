@@ -168,3 +168,45 @@ export function c2d2RenderMatrixDefinitions(instrumentation: boolean): Effective
   const profileId = instrumentation ? 'c2d2-render-diagnostic' : 'c2d2-render-primary'
   return c2d1ViewportMatrixDefinitions(instrumentation).map((row) => ({ ...row, profileId }))
 }
+
+const C2D3_SIZES = [25, 50, 75] as const
+
+/** C2d.3 Node matrix — P1 moveBlock + P3 preview (topology C, stubs, seed 1). */
+export function c2d3NodeMatrixDefinitions(instrumentation: boolean): EffectiveMeasurementDefinition[] {
+  const profileId = instrumentation ? 'c2d3-editing-node-diagnostic' : 'c2d3-editing-node-primary'
+  return C2D3_SIZES.map((blocks) => ({
+    definitionId: C2_CENTER_DEFINITION_ID,
+    profileId,
+    recipe: STUBS_C(blocks),
+    operations: ['moveBlock', 'blockDragPreview'] as BenchmarkOperationId[],
+    warmup: 2,
+    measuredSamples: 5,
+    previewSteps: 60,
+    viewportMode: 'fit' as const,
+    instrumentation,
+    generatorVersion: BENCHGEN_RECIPE_VERSION,
+  }))
+}
+
+/** C2d.3 browser matrix — block drag, resize, port drag (production preview steps). */
+export function c2d3BrowserMatrixDefinitions(instrumentation: boolean): EffectiveMeasurementDefinition[] {
+  const profileId = instrumentation ? 'c2d3-editing-browser-diagnostic' : 'c2d3-editing-browser-primary'
+  return C2D3_SIZES.map((blocks) => ({
+    definitionId: C2_CENTER_DEFINITION_ID,
+    profileId,
+    recipe: STUBS_C(blocks),
+    operations: [
+      'installMount',
+      'blockDragPreview',
+      'blockDragCommit',
+      'resizeBlock',
+      'placePort',
+    ] as BenchmarkOperationId[],
+    warmup: 2,
+    measuredSamples: 5,
+    previewSteps: 60,
+    viewportMode: 'fit' as const,
+    instrumentation,
+    generatorVersion: BENCHGEN_RECIPE_VERSION,
+  }))
+}

@@ -1,0 +1,2459 @@
+{
+  "benchmarkDefinitionId": "d5d0c2d3-editing-v1",
+  "capturedAt": "2026-11-29T17:08:55.141Z",
+  "gitRevision": "a9e455ad94480d17ba632d5011f5ccc82e4883f6",
+  "gitDirty": true,
+  "parentCheckpoint": "a9e455ad94480d17ba632d5011f5ccc82e4883f6",
+  "nodePrimary": {
+    "benchmarkDefinitionId": "d5d0c2d3-editing-v1",
+    "generatorVersion": "d5d0a-5",
+    "profileId": "c2d3-editing-node-primary",
+    "environment": {
+      "nodeVersion": "v24.11.1",
+      "platform": "win32",
+      "arch": "x64",
+      "cpuModel": "Intel(R) Core(TM) Ultra 9 185H",
+      "cpuCount": 22,
+      "gitRevision": "a9e455ad94480d17ba632d5011f5ccc82e4883f6",
+      "gitDirty": true
+    },
+    "limits": {
+      "recipeTimeoutMs": 180000,
+      "note": "Timeouts and cancel are checked only at operation/preview-step boundaries — they cannot interrupt a running synchronous sample."
+    },
+    "recipes": [
+      {
+        "recipeKey": "C/25",
+        "recipe": {
+          "topology": "C",
+          "blocks": 25,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d3-editing-node-primary",
+          "recipeKey": "C/25/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "moveBlock,blockDragPreview"
+        },
+        "counts": {
+          "blocks": 25,
+          "segments": 375,
+          "ports": 375,
+          "nets": 213,
+          "serializedDocBytes": 174134,
+          "serializedProjectBytes": 174290,
+          "waypoints": 750,
+          "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+        },
+        "operations": [
+          {
+            "operation": "moveBlock",
+            "durationMs": {
+              "samples": 5,
+              "median": 1.6820999999999913,
+              "p95": 2.3258599999999885,
+              "max": 2.4850999999999885,
+              "min": 1.3868999999999687
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "recipe.moveBlock.position",
+                "ok": true,
+                "message": "block blk_0 at (52, 48)"
+              },
+              {
+                "id": "recipe.moveBlock.topology",
+                "ok": true,
+                "message": "topology ids unchanged"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P1 moveBlock instrumentation=false"
+            ]
+          },
+          {
+            "operation": "blockDragPreview",
+            "durationMs": {
+              "samples": 5,
+              "median": 122.84980000000007,
+              "p95": 124.38613999999988,
+              "max": 124.40999999999985,
+              "min": 120.9043999999999
+            },
+            "phases": {
+              "previewWallMs": {
+                "samples": 5,
+                "median": 122.84980000000007,
+                "p95": 124.38613999999988,
+                "max": 124.40999999999985,
+                "min": 120.9043999999999
+              },
+              "previewMsPerStep": {
+                "samples": 5,
+                "median": 2.047496666666668,
+                "p95": 2.073102333333331,
+                "max": 2.0734999999999975,
+                "min": 2.0150733333333317
+              },
+              "commitMs": {
+                "samples": 5,
+                "median": 121.80639999999994,
+                "p95": 122.75766000000013,
+                "max": 122.88830000000007,
+                "min": 120.60429999999997
+              },
+              "undoMs": {
+                "samples": 5,
+                "median": 125.33059999999978,
+                "p95": 126.48620000000001,
+                "max": 126.6866,
+                "min": 123.7215000000001
+              },
+              "redoMs": {
+                "samples": 5,
+                "median": 128.08650000000034,
+                "p95": 129.41500000000013,
+                "max": 129.6817000000001,
+                "min": 126.31669999999986
+              }
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "p3.preview.final-position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.cancel.restores",
+                "ok": true,
+                "message": "cancel restores project snapshot"
+              },
+              {
+                "id": "p3.commit.position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.undo",
+                "ok": true,
+                "message": "undo restores baseline"
+              },
+              {
+                "id": "p3.redo",
+                "ok": true,
+                "message": "redo restores committed"
+              },
+              {
+                "id": "p3.stub.free-end",
+                "ok": true,
+                "message": "free end of seg_0 at (139, 51)"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P3 TransactionManager.preview",
+              "previewSteps=60",
+              "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+              "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "cancellation": "none",
+        "errors": [],
+        "omitted": [],
+        "baselineAccepted": true,
+        "editTargets": {
+          "primary": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 15,
+            "segmentsTouchingBlock": 15,
+            "totalSegmentsInDocument": 375
+          },
+          "highConnectivity": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 15,
+            "segmentsTouchingBlock": 15,
+            "totalSegmentsInDocument": 375
+          },
+          "highConnectivityBlockIndex": 0
+        }
+      },
+      {
+        "recipeKey": "C/50",
+        "recipe": {
+          "topology": "C",
+          "blocks": 50,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d3-editing-node-primary",
+          "recipeKey": "C/50/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "moveBlock,blockDragPreview"
+        },
+        "counts": {
+          "blocks": 50,
+          "segments": 375,
+          "ports": 750,
+          "nets": 425,
+          "serializedDocBytes": 223285,
+          "serializedProjectBytes": 223441,
+          "waypoints": 750,
+          "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+        },
+        "operations": [
+          {
+            "operation": "moveBlock",
+            "durationMs": {
+              "samples": 5,
+              "median": 1.1950999999999112,
+              "p95": 1.3029199999999037,
+              "max": 1.3110999999998967,
+              "min": 1.1536000000005515
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "recipe.moveBlock.position",
+                "ok": true,
+                "message": "block blk_0 at (52, 48)"
+              },
+              {
+                "id": "recipe.moveBlock.topology",
+                "ok": true,
+                "message": "topology ids unchanged"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P1 moveBlock instrumentation=false"
+            ]
+          },
+          {
+            "operation": "blockDragPreview",
+            "durationMs": {
+              "samples": 5,
+              "median": 154.16480000000047,
+              "p95": 158.53186000000022,
+              "max": 159.3171000000002,
+              "min": 153.36669999999958
+            },
+            "phases": {
+              "previewWallMs": {
+                "samples": 5,
+                "median": 154.16480000000047,
+                "p95": 158.53186000000022,
+                "max": 159.3171000000002,
+                "min": 153.36669999999958
+              },
+              "previewMsPerStep": {
+                "samples": 5,
+                "median": 2.5694133333333413,
+                "p95": 2.6421976666666707,
+                "max": 2.6552850000000037,
+                "min": 2.5561116666666597
+              },
+              "commitMs": {
+                "samples": 5,
+                "median": 154.88450000000012,
+                "p95": 155.50659999999954,
+                "max": 155.55179999999928,
+                "min": 152.73170000000027
+              },
+              "undoMs": {
+                "samples": 5,
+                "median": 159.3871999999992,
+                "p95": 159.7617799999991,
+                "max": 159.8195999999989,
+                "min": 158.02559999999994
+              },
+              "redoMs": {
+                "samples": 5,
+                "median": 162.83039999999892,
+                "p95": 163.45936000000074,
+                "max": 163.60790000000088,
+                "min": 160.90710000000036
+              }
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "p3.preview.final-position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.cancel.restores",
+                "ok": true,
+                "message": "cancel restores project snapshot"
+              },
+              {
+                "id": "p3.commit.position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.undo",
+                "ok": true,
+                "message": "undo restores baseline"
+              },
+              {
+                "id": "p3.redo",
+                "ok": true,
+                "message": "redo restores committed"
+              },
+              {
+                "id": "p3.stub.free-end",
+                "ok": true,
+                "message": "free end of seg_0 at (139, 51)"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P3 TransactionManager.preview",
+              "previewSteps=60",
+              "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+              "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "cancellation": "none",
+        "errors": [],
+        "omitted": [],
+        "baselineAccepted": true,
+        "editTargets": {
+          "primary": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 4,
+            "segmentsTouchingBlock": 4,
+            "totalSegmentsInDocument": 375
+          },
+          "highConnectivity": {
+            "blockIndex": 1,
+            "blockId": "blk_1",
+            "portCount": 15,
+            "attachedStubSegmentCount": 11,
+            "segmentsTouchingBlock": 11,
+            "totalSegmentsInDocument": 375
+          },
+          "highConnectivityBlockIndex": 1
+        }
+      },
+      {
+        "recipeKey": "C/75",
+        "recipe": {
+          "topology": "C",
+          "blocks": 75,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d3-editing-node-primary",
+          "recipeKey": "C/75/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "moveBlock,blockDragPreview"
+        },
+        "counts": {
+          "blocks": 75,
+          "segments": 1125,
+          "ports": 1125,
+          "nets": 638,
+          "serializedDocBytes": 520386,
+          "serializedProjectBytes": 520542,
+          "waypoints": 2250,
+          "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+        },
+        "operations": [
+          {
+            "operation": "moveBlock",
+            "durationMs": {
+              "samples": 5,
+              "median": 3.4734000000007654,
+              "p95": 3.6202600000004166,
+              "max": 3.632400000000416,
+              "min": 3.4495000000006257
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "recipe.moveBlock.position",
+                "ok": true,
+                "message": "block blk_0 at (52, 48)"
+              },
+              {
+                "id": "recipe.moveBlock.topology",
+                "ok": true,
+                "message": "topology ids unchanged"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P1 moveBlock instrumentation=false"
+            ]
+          },
+          {
+            "operation": "blockDragPreview",
+            "durationMs": {
+              "samples": 5,
+              "median": 407.97509999999966,
+              "p95": 411.74027999999964,
+              "max": 412.64799999999923,
+              "min": 406.08660000000054
+            },
+            "phases": {
+              "previewWallMs": {
+                "samples": 5,
+                "median": 407.97509999999966,
+                "p95": 411.74027999999964,
+                "max": 412.64799999999923,
+                "min": 406.08660000000054
+              },
+              "previewMsPerStep": {
+                "samples": 5,
+                "median": 6.799584999999994,
+                "p95": 6.862337999999993,
+                "max": 6.8774666666666535,
+                "min": 6.768110000000009
+              },
+              "commitMs": {
+                "samples": 5,
+                "median": 411.6469999999972,
+                "p95": 413.3186600000005,
+                "max": 413.59230000000025,
+                "min": 408.90270000000055
+              },
+              "undoMs": {
+                "samples": 5,
+                "median": 425.76090000000113,
+                "p95": 431.02179999999936,
+                "max": 431.4998999999989,
+                "min": 423.79160000000047
+              },
+              "redoMs": {
+                "samples": 5,
+                "median": 431.6142,
+                "p95": 433.5357200000013,
+                "max": 433.6726000000017,
+                "min": 429.5033000000003
+              }
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "p3.preview.final-position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.cancel.restores",
+                "ok": true,
+                "message": "cancel restores project snapshot"
+              },
+              {
+                "id": "p3.commit.position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.undo",
+                "ok": true,
+                "message": "undo restores baseline"
+              },
+              {
+                "id": "p3.redo",
+                "ok": true,
+                "message": "redo restores committed"
+              },
+              {
+                "id": "p3.stub.free-end",
+                "ok": true,
+                "message": "free end of seg_0 at (139, 51)"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P3 TransactionManager.preview",
+              "previewSteps=60",
+              "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+              "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "cancellation": "none",
+        "errors": [],
+        "omitted": [],
+        "baselineAccepted": true,
+        "editTargets": {
+          "primary": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 15,
+            "segmentsTouchingBlock": 15,
+            "totalSegmentsInDocument": 1125
+          },
+          "highConnectivity": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 15,
+            "segmentsTouchingBlock": 15,
+            "totalSegmentsInDocument": 1125
+          },
+          "highConnectivityBlockIndex": 0
+        }
+      }
+    ],
+    "preliminaryObservations": [
+      "C/25 P1≈1.682 ms; P3 wall≈122.8 ms (2.047 ms/step, 60 steps).",
+      "C/50 P1≈1.195 ms; P3 wall≈154.2 ms (2.569 ms/step, 60 steps).",
+      "C/75 P1≈3.473 ms; P3 wall≈408.0 ms (6.800 ms/step, 60 steps)."
+    ],
+    "limitations": [
+      "P3 uses TransactionManager.preview + parseProject baseline restore (no Vue).",
+      "P1 is one moveBlock on a fresh parse — not gesture preview semantics.",
+      "Instrumentation peaks on diagnostic pass only; primary timings have instrumentation off.",
+      "Browser P4 uses EditSession + live Vue stack — not subtract P3 from P4 to infer rendering."
+    ]
+  },
+  "nodeDiagnostic": {
+    "benchmarkDefinitionId": "d5d0c2d3-editing-v1",
+    "generatorVersion": "d5d0a-5",
+    "profileId": "c2d3-editing-node-diagnostic",
+    "environment": {
+      "nodeVersion": "v24.11.1",
+      "platform": "win32",
+      "arch": "x64",
+      "cpuModel": "Intel(R) Core(TM) Ultra 9 185H",
+      "cpuCount": 22,
+      "gitRevision": "a9e455ad94480d17ba632d5011f5ccc82e4883f6",
+      "gitDirty": true
+    },
+    "limits": {
+      "recipeTimeoutMs": 180000,
+      "note": "Timeouts and cancel are checked only at operation/preview-step boundaries — they cannot interrupt a running synchronous sample."
+    },
+    "recipes": [
+      {
+        "recipeKey": "C/25",
+        "recipe": {
+          "topology": "C",
+          "blocks": 25,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d3-editing-node-diagnostic",
+          "recipeKey": "C/25/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "fit",
+          "operationsKey": "moveBlock,blockDragPreview"
+        },
+        "counts": {
+          "blocks": 25,
+          "segments": 375,
+          "ports": 375,
+          "nets": 213,
+          "serializedDocBytes": 174134,
+          "serializedProjectBytes": 174290,
+          "waypoints": 750,
+          "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+        },
+        "operations": [
+          {
+            "operation": "moveBlock",
+            "durationMs": {
+              "samples": 5,
+              "median": 0.9483999999974912,
+              "p95": 0.961720000000787,
+              "max": 0.9647000000004482,
+              "min": 0.9226000000016938
+            },
+            "instrumentationPeak": {
+              "refreshAllCallsPeak": 0,
+              "refreshSegmentCallsPeak": 0,
+              "segmentsProcessedPeak": 0,
+              "editPreviewBaselineRestoresPeak": 0,
+              "projectPreviewBaselineRestoresPeak": 0,
+              "editCommitSerializeCallsPeak": 0,
+              "projectCommitSerializeCallsPeak": 0
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "recipe.moveBlock.position",
+                "ok": true,
+                "message": "block blk_0 at (52, 48)"
+              },
+              {
+                "id": "recipe.moveBlock.topology",
+                "ok": true,
+                "message": "topology ids unchanged"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P1 moveBlock instrumentation=true"
+            ]
+          },
+          {
+            "operation": "blockDragPreview",
+            "durationMs": {
+              "samples": 5,
+              "median": 121.30300000000352,
+              "p95": 122.32672000000166,
+              "max": 122.41350000000239,
+              "min": 120.27969999999914
+            },
+            "phases": {
+              "previewWallMs": {
+                "samples": 5,
+                "median": 121.30300000000352,
+                "p95": 122.32672000000166,
+                "max": 122.41350000000239,
+                "min": 120.27969999999914
+              },
+              "previewMsPerStep": {
+                "samples": 5,
+                "median": 2.0217166666667254,
+                "p95": 2.0387786666666945,
+                "max": 2.04022500000004,
+                "min": 2.004661666666652
+              },
+              "commitMs": {
+                "samples": 5,
+                "median": 123.5106999999989,
+                "p95": 126.17570000000197,
+                "max": 126.74790000000212,
+                "min": 121.28389999999854
+              },
+              "undoMs": {
+                "samples": 5,
+                "median": 141.15090000000055,
+                "p95": 154.23729999999995,
+                "max": 157.3209999999999,
+                "min": 124.51689999999871
+              },
+              "redoMs": {
+                "samples": 5,
+                "median": 129.97379999999976,
+                "p95": 131.11113999999944,
+                "max": 131.34709999999905,
+                "min": 128.36290000000008
+              }
+            },
+            "instrumentationPeak": {
+              "refreshAllCallsPeak": 60,
+              "refreshSegmentCallsPeak": 22500,
+              "segmentsProcessedPeak": 22500,
+              "editPreviewBaselineRestoresPeak": 0,
+              "projectPreviewBaselineRestoresPeak": 60,
+              "editCommitSerializeCallsPeak": 0,
+              "projectCommitSerializeCallsPeak": 1
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "p3.preview.final-position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.cancel.restores",
+                "ok": true,
+                "message": "cancel restores project snapshot"
+              },
+              {
+                "id": "p3.commit.position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.undo",
+                "ok": true,
+                "message": "undo restores baseline"
+              },
+              {
+                "id": "p3.redo",
+                "ok": true,
+                "message": "redo restores committed"
+              },
+              {
+                "id": "p3.stub.free-end",
+                "ok": true,
+                "message": "free end of seg_0 at (139, 51)"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P3 TransactionManager.preview",
+              "previewSteps=60",
+              "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+              "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "cancellation": "none",
+        "errors": [],
+        "omitted": [],
+        "baselineAccepted": true,
+        "editTargets": {
+          "primary": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 15,
+            "segmentsTouchingBlock": 15,
+            "totalSegmentsInDocument": 375
+          },
+          "highConnectivity": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 15,
+            "segmentsTouchingBlock": 15,
+            "totalSegmentsInDocument": 375
+          },
+          "highConnectivityBlockIndex": 0
+        }
+      },
+      {
+        "recipeKey": "C/50",
+        "recipe": {
+          "topology": "C",
+          "blocks": 50,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d3-editing-node-diagnostic",
+          "recipeKey": "C/50/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "fit",
+          "operationsKey": "moveBlock,blockDragPreview"
+        },
+        "counts": {
+          "blocks": 50,
+          "segments": 375,
+          "ports": 750,
+          "nets": 425,
+          "serializedDocBytes": 223285,
+          "serializedProjectBytes": 223441,
+          "waypoints": 750,
+          "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+        },
+        "operations": [
+          {
+            "operation": "moveBlock",
+            "durationMs": {
+              "samples": 5,
+              "median": 1.1869999999980791,
+              "p95": 1.239799999997922,
+              "max": 1.245199999997567,
+              "min": 1.1607000000003609
+            },
+            "instrumentationPeak": {
+              "refreshAllCallsPeak": 0,
+              "refreshSegmentCallsPeak": 0,
+              "segmentsProcessedPeak": 0,
+              "editPreviewBaselineRestoresPeak": 0,
+              "projectPreviewBaselineRestoresPeak": 0,
+              "editCommitSerializeCallsPeak": 0,
+              "projectCommitSerializeCallsPeak": 0
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "recipe.moveBlock.position",
+                "ok": true,
+                "message": "block blk_0 at (52, 48)"
+              },
+              {
+                "id": "recipe.moveBlock.topology",
+                "ok": true,
+                "message": "topology ids unchanged"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P1 moveBlock instrumentation=true"
+            ]
+          },
+          {
+            "operation": "blockDragPreview",
+            "durationMs": {
+              "samples": 5,
+              "median": 154.72899999999936,
+              "p95": 155.89415999999983,
+              "max": 155.90409999999974,
+              "min": 150.11160000000018
+            },
+            "phases": {
+              "previewWallMs": {
+                "samples": 5,
+                "median": 154.72899999999936,
+                "p95": 155.89415999999983,
+                "max": 155.90409999999974,
+                "min": 150.11160000000018
+              },
+              "previewMsPerStep": {
+                "samples": 5,
+                "median": 2.578816666666656,
+                "p95": 2.598235999999997,
+                "max": 2.5984016666666623,
+                "min": 2.501860000000003
+              },
+              "commitMs": {
+                "samples": 5,
+                "median": 156.17669999999998,
+                "p95": 159.0617399999981,
+                "max": 159.30119999999806,
+                "min": 154.3488000000034
+              },
+              "undoMs": {
+                "samples": 5,
+                "median": 160.1152000000002,
+                "p95": 160.88884000000107,
+                "max": 161.04200000000128,
+                "min": 159.58209999999963
+              },
+              "redoMs": {
+                "samples": 5,
+                "median": 164.0498000000007,
+                "p95": 168.08538000000408,
+                "max": 168.70980000000418,
+                "min": 161.29550000000017
+              }
+            },
+            "instrumentationPeak": {
+              "refreshAllCallsPeak": 60,
+              "refreshSegmentCallsPeak": 22500,
+              "segmentsProcessedPeak": 22500,
+              "editPreviewBaselineRestoresPeak": 0,
+              "projectPreviewBaselineRestoresPeak": 60,
+              "editCommitSerializeCallsPeak": 0,
+              "projectCommitSerializeCallsPeak": 1
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "p3.preview.final-position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.cancel.restores",
+                "ok": true,
+                "message": "cancel restores project snapshot"
+              },
+              {
+                "id": "p3.commit.position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.undo",
+                "ok": true,
+                "message": "undo restores baseline"
+              },
+              {
+                "id": "p3.redo",
+                "ok": true,
+                "message": "redo restores committed"
+              },
+              {
+                "id": "p3.stub.free-end",
+                "ok": true,
+                "message": "free end of seg_0 at (139, 51)"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P3 TransactionManager.preview",
+              "previewSteps=60",
+              "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+              "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "cancellation": "none",
+        "errors": [],
+        "omitted": [],
+        "baselineAccepted": true,
+        "editTargets": {
+          "primary": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 4,
+            "segmentsTouchingBlock": 4,
+            "totalSegmentsInDocument": 375
+          },
+          "highConnectivity": {
+            "blockIndex": 1,
+            "blockId": "blk_1",
+            "portCount": 15,
+            "attachedStubSegmentCount": 11,
+            "segmentsTouchingBlock": 11,
+            "totalSegmentsInDocument": 375
+          },
+          "highConnectivityBlockIndex": 1
+        }
+      },
+      {
+        "recipeKey": "C/75",
+        "recipe": {
+          "topology": "C",
+          "blocks": 75,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "c2d3-editing-node-diagnostic",
+          "recipeKey": "C/75/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 2,
+          "measuredSamples": 5,
+          "instrumentation": true,
+          "viewportMode": "fit",
+          "operationsKey": "moveBlock,blockDragPreview"
+        },
+        "counts": {
+          "blocks": 75,
+          "segments": 1125,
+          "ports": 1125,
+          "nets": 638,
+          "serializedDocBytes": 520386,
+          "serializedProjectBytes": 520542,
+          "waypoints": 2250,
+          "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+        },
+        "operations": [
+          {
+            "operation": "moveBlock",
+            "durationMs": {
+              "samples": 5,
+              "median": 3.6696999999985565,
+              "p95": 3.786099999997532,
+              "max": 3.7863999999972293,
+              "min": 3.6480999999985215
+            },
+            "instrumentationPeak": {
+              "refreshAllCallsPeak": 0,
+              "refreshSegmentCallsPeak": 0,
+              "segmentsProcessedPeak": 0,
+              "editPreviewBaselineRestoresPeak": 0,
+              "projectPreviewBaselineRestoresPeak": 0,
+              "editCommitSerializeCallsPeak": 0,
+              "projectCommitSerializeCallsPeak": 0
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "recipe.moveBlock.position",
+                "ok": true,
+                "message": "block blk_0 at (52, 48)"
+              },
+              {
+                "id": "recipe.moveBlock.topology",
+                "ok": true,
+                "message": "topology ids unchanged"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P1 moveBlock instrumentation=true"
+            ]
+          },
+          {
+            "operation": "blockDragPreview",
+            "durationMs": {
+              "samples": 5,
+              "median": 408.424500000001,
+              "p95": 414.1827600000033,
+              "max": 414.24320000000444,
+              "min": 404.96979999999894
+            },
+            "phases": {
+              "previewWallMs": {
+                "samples": 5,
+                "median": 408.424500000001,
+                "p95": 414.1827600000033,
+                "max": 414.24320000000444,
+                "min": 404.96979999999894
+              },
+              "previewMsPerStep": {
+                "samples": 5,
+                "median": 6.807075000000016,
+                "p95": 6.903046000000055,
+                "max": 6.904053333333407,
+                "min": 6.749496666666649
+              },
+              "commitMs": {
+                "samples": 5,
+                "median": 420.3551000000007,
+                "p95": 422.9060600000041,
+                "max": 423.37970000000496,
+                "min": 416.54479999999603
+              },
+              "undoMs": {
+                "samples": 5,
+                "median": 425.4395000000004,
+                "p95": 426.9485999999961,
+                "max": 427.01319999999396,
+                "min": 424.92959999999584
+              },
+              "redoMs": {
+                "samples": 5,
+                "median": 433.9517000000051,
+                "p95": 442.8011599999998,
+                "max": 444.90239999999903,
+                "min": 432.2876000000033
+              }
+            },
+            "instrumentationPeak": {
+              "refreshAllCallsPeak": 60,
+              "refreshSegmentCallsPeak": 67500,
+              "segmentsProcessedPeak": 67500,
+              "editPreviewBaselineRestoresPeak": 0,
+              "projectPreviewBaselineRestoresPeak": 60,
+              "editCommitSerializeCallsPeak": 0,
+              "projectCommitSerializeCallsPeak": 1
+            },
+            "correctness": "pass",
+            "correctnessNotes": [],
+            "verdicts": [
+              {
+                "id": "recipe.validateBenchDocument",
+                "ok": true,
+                "message": "bench document validates"
+              },
+              {
+                "id": "recipe.has-blocks",
+                "ok": true,
+                "message": "at least one block"
+              },
+              {
+                "id": "p3.preview.final-position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.cancel.restores",
+                "ok": true,
+                "message": "cancel restores project snapshot"
+              },
+              {
+                "id": "p3.commit.position",
+                "ok": true,
+                "message": "block blk_0 at (99, 40)"
+              },
+              {
+                "id": "p3.undo",
+                "ok": true,
+                "message": "undo restores baseline"
+              },
+              {
+                "id": "p3.redo",
+                "ok": true,
+                "message": "redo restores committed"
+              },
+              {
+                "id": "p3.stub.free-end",
+                "ok": true,
+                "message": "free end of seg_0 at (139, 51)"
+              }
+            ],
+            "cancellation": "none",
+            "notes": [
+              "probe=P3 TransactionManager.preview",
+              "previewSteps=60",
+              "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+              "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "cancellation": "none",
+        "errors": [],
+        "omitted": [],
+        "baselineAccepted": true,
+        "editTargets": {
+          "primary": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 15,
+            "segmentsTouchingBlock": 15,
+            "totalSegmentsInDocument": 1125
+          },
+          "highConnectivity": {
+            "blockIndex": 0,
+            "blockId": "blk_0",
+            "portCount": 15,
+            "attachedStubSegmentCount": 15,
+            "segmentsTouchingBlock": 15,
+            "totalSegmentsInDocument": 1125
+          },
+          "highConnectivityBlockIndex": 0
+        }
+      }
+    ],
+    "preliminaryObservations": [
+      "C/25 P1≈0.948 ms; P3 wall≈121.3 ms (2.022 ms/step, 60 steps).",
+      "C/50 P1≈1.187 ms; P3 wall≈154.7 ms (2.579 ms/step, 60 steps).",
+      "C/75 P1≈3.670 ms; P3 wall≈408.4 ms (6.807 ms/step, 60 steps)."
+    ],
+    "limitations": [
+      "P3 uses TransactionManager.preview + parseProject baseline restore (no Vue).",
+      "P1 is one moveBlock on a fresh parse — not gesture preview semantics.",
+      "Instrumentation peaks on diagnostic pass only; primary timings have instrumentation off.",
+      "Browser P4 uses EditSession + live Vue stack — not subtract P3 from P4 to infer rendering."
+    ]
+  },
+  "browser": {
+    "benchmarkDefinitionId": "d5d0c2d3-editing-v1",
+    "editingInstrumentationId": "editing-counters-v1",
+    "renderPipelineInstrumentationId": "render-pipeline-counters-v1",
+    "buildMode": "production",
+    "capturedAt": "2026-11-29T17:08:55.064Z",
+    "primary": {
+      "benchmarkDefinitionId": "d5d0c2-center-v1",
+      "generatorVersion": "d5d0a-5",
+      "statsAggregationId": "duration-linear-v2",
+      "runtime": "browser",
+      "profileId": "c2d3-editing-browser-primary",
+      "sessionStatus": "success",
+      "elapsedMs": 288090.6,
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "capturedAt": 288240.40000000596,
+        "browserViewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "diagramCanvasCss": {
+          "width": 1160,
+          "height": 692
+        },
+        "diagramTransform": {
+          "x": 79.59322033898309,
+          "y": 137.63389830508476,
+          "zoom": 0.4101694915254237
+        },
+        "viewportMode": "fit",
+        "sidePanelsOpen": false,
+        "devicePixelRatio": 1,
+        "build": "production",
+        "statsAggregationId": "duration-linear-v2",
+        "benchViewport": {
+          "x": 79.59322033898309,
+          "y": 137.63389830508476,
+          "zoom": 0.4101694915254237
+        }
+      },
+      "limits": {
+        "recipeTimeoutMs": 420000,
+        "note": "Cooperative cancel only; synchronous measurement loops cannot be interrupted mid-sample."
+      },
+      "recipes": [
+        {
+          "recipeKey": "C/25/s1/simple/stubs",
+          "recipe": {
+            "topology": "C",
+            "blocks": 25,
+            "seed": 1,
+            "geometry": "simple",
+            "wiring": "stubs"
+          },
+          "fingerprint": {
+            "definitionId": "d5d0c2-center-v1",
+            "profileId": "c2d3-editing-browser-primary",
+            "recipeKey": "C/25/s1/simple/stubs",
+            "previewSteps": 60,
+            "warmup": 2,
+            "measuredSamples": 5,
+            "instrumentation": false,
+            "viewportMode": "fit",
+            "operationsKey": "installMount,blockDragPreview,blockDragCommit,resizeBlock,placePort"
+          },
+          "counts": {
+            "blocks": 25,
+            "segments": 375,
+            "ports": 375,
+            "nets": 213,
+            "serializedDocBytes": 174134,
+            "serializedProjectBytes": 174290,
+            "waypoints": 750,
+            "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+          },
+          "operations": [
+            {
+              "operation": "installMount",
+              "median": 241.30000000447035,
+              "p95": 241.30000000447035,
+              "max": 241.30000000447035,
+              "samples": 1,
+              "correctness": "pass",
+              "notes": [
+                "blocks=25",
+                "segments=375",
+                "hash=5ffaca86d50f"
+              ]
+            },
+            {
+              "operation": "blockDragPreview",
+              "median": 987.2999999970198,
+              "p95": 1116.40000000149,
+              "max": 1132.2000000029802,
+              "samples": 5,
+              "perStepMedian": 16.454999999950328,
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=60",
+                "P4-class browser path (EditSession)"
+              ]
+            },
+            {
+              "operation": "blockDragCommit",
+              "median": 7.5,
+              "p95": 18.17999999672174,
+              "max": 20.69999999552965,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 7.5,
+                "previewWallMedianMs": 991.3999999985099,
+                "previewWallP95Ms": 1043.3199999973178,
+                "previewSteps": 60
+              },
+              "correctness": "pass",
+              "notes": [
+                "metric=commitMs (median column is commit only)",
+                "previewWallMs median=991.40 before commit (diagnostics)",
+                "previewSteps=60"
+              ]
+            },
+            {
+              "operation": "resizeBlock",
+              "median": 613.7999999970198,
+              "p95": 635.0399999976158,
+              "max": 638.7999999970198,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 7.700000002980232,
+                "previewSteps": 40
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=40",
+                "resize preview metric is preview wall; commit in diagnostics"
+              ]
+            },
+            {
+              "operation": "placePort",
+              "median": 407.69999999552965,
+              "p95": 424.4000000014901,
+              "max": 427.1000000014901,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 7.399999998509884,
+                "previewSteps": 30
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=30"
+              ]
+            }
+          ],
+          "status": {
+            "execution": "success",
+            "correctness": "pass"
+          },
+          "baselineAccepted": true,
+          "errors": [],
+          "measurementEnvironment": {
+            "capturedAt": 27699.40000000596,
+            "browserViewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "diagramCanvasCss": {
+              "width": 1160,
+              "height": 692
+            },
+            "diagramTransform": {
+              "x": 17.71428571428578,
+              "y": 3.071428571428612,
+              "zoom": 0.8571428571428571
+            },
+            "viewportMode": "fit",
+            "sidePanelsOpen": false,
+            "devicePixelRatio": 1,
+            "build": "production",
+            "statsAggregationId": "duration-linear-v2"
+          }
+        },
+        {
+          "recipeKey": "C/50/s1/simple/stubs",
+          "recipe": {
+            "topology": "C",
+            "blocks": 50,
+            "seed": 1,
+            "geometry": "simple",
+            "wiring": "stubs"
+          },
+          "fingerprint": {
+            "definitionId": "d5d0c2-center-v1",
+            "profileId": "c2d3-editing-browser-primary",
+            "recipeKey": "C/50/s1/simple/stubs",
+            "previewSteps": 60,
+            "warmup": 2,
+            "measuredSamples": 5,
+            "instrumentation": false,
+            "viewportMode": "fit",
+            "operationsKey": "installMount,blockDragPreview,blockDragCommit,resizeBlock,placePort"
+          },
+          "counts": {
+            "blocks": 50,
+            "segments": 375,
+            "ports": 750,
+            "nets": 425,
+            "serializedDocBytes": 223285,
+            "serializedProjectBytes": 223441,
+            "waypoints": 750,
+            "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+          },
+          "operations": [
+            {
+              "operation": "installMount",
+              "median": 371.80000000447035,
+              "p95": 371.80000000447035,
+              "max": 371.80000000447035,
+              "samples": 1,
+              "correctness": "pass",
+              "notes": [
+                "blocks=50",
+                "segments=375",
+                "hash=85c987a88d09"
+              ]
+            },
+            {
+              "operation": "blockDragPreview",
+              "median": 1534.1000000014901,
+              "p95": 1973.2399999991057,
+              "max": 2082.39999999851,
+              "samples": 5,
+              "perStepMedian": 25.56833333335817,
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=60",
+                "P4-class browser path (EditSession)"
+              ]
+            },
+            {
+              "operation": "blockDragCommit",
+              "median": 9.100000001490116,
+              "p95": 22.660000002384184,
+              "max": 22.700000002980232,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 9.100000001490116,
+                "previewWallMedianMs": 1469.1000000014901,
+                "previewWallP95Ms": 2052.2999999999997,
+                "previewSteps": 60
+              },
+              "correctness": "pass",
+              "notes": [
+                "metric=commitMs (median column is commit only)",
+                "previewWallMs median=1469.10 before commit (diagnostics)",
+                "previewSteps=60"
+              ]
+            },
+            {
+              "operation": "resizeBlock",
+              "median": 1000.2000000029802,
+              "p95": 1470.2399999991057,
+              "max": 1586.3999999985099,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 9.5,
+                "previewSteps": 40
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=40",
+                "resize preview metric is preview wall; commit in diagnostics"
+              ]
+            },
+            {
+              "operation": "placePort",
+              "median": 610.6999999955297,
+              "p95": 638.4599999964237,
+              "max": 643.1999999955297,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 9.300000004470348,
+                "previewSteps": 30
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=30"
+              ]
+            }
+          ],
+          "status": {
+            "execution": "success",
+            "correctness": "pass"
+          },
+          "baselineAccepted": true,
+          "errors": [],
+          "measurementEnvironment": {
+            "capturedAt": 75830,
+            "browserViewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "diagramCanvasCss": {
+              "width": 1160,
+              "height": 692
+            },
+            "diagramTransform": {
+              "x": 77.36669874879692,
+              "y": 75.81713185755535,
+              "zoom": 0.465832531280077
+            },
+            "viewportMode": "fit",
+            "sidePanelsOpen": false,
+            "devicePixelRatio": 1,
+            "build": "production",
+            "statsAggregationId": "duration-linear-v2"
+          }
+        },
+        {
+          "recipeKey": "C/75/s1/simple/stubs",
+          "recipe": {
+            "topology": "C",
+            "blocks": 75,
+            "seed": 1,
+            "geometry": "simple",
+            "wiring": "stubs"
+          },
+          "fingerprint": {
+            "definitionId": "d5d0c2-center-v1",
+            "profileId": "c2d3-editing-browser-primary",
+            "recipeKey": "C/75/s1/simple/stubs",
+            "previewSteps": 60,
+            "warmup": 2,
+            "measuredSamples": 5,
+            "instrumentation": false,
+            "viewportMode": "fit",
+            "operationsKey": "installMount,blockDragPreview,blockDragCommit,resizeBlock,placePort"
+          },
+          "counts": {
+            "blocks": 75,
+            "segments": 1125,
+            "ports": 1125,
+            "nets": 638,
+            "serializedDocBytes": 520386,
+            "serializedProjectBytes": 520542,
+            "waypoints": 2250,
+            "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+          },
+          "operations": [
+            {
+              "operation": "installMount",
+              "median": 1455.5,
+              "p95": 1455.5,
+              "max": 1455.5,
+              "samples": 1,
+              "correctness": "pass",
+              "notes": [
+                "blocks=75",
+                "segments=1125",
+                "hash=260263736a4b"
+              ]
+            },
+            {
+              "operation": "blockDragPreview",
+              "median": 5780.80000000447,
+              "p95": 5925.639999997616,
+              "max": 5933.89999999851,
+              "samples": 5,
+              "perStepMedian": 96.34666666674117,
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=60",
+                "P4-class browser path (EditSession)"
+              ]
+            },
+            {
+              "operation": "blockDragCommit",
+              "median": 23.700000002980232,
+              "p95": 37.21999999731779,
+              "max": 37.29999999701977,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 23.700000002980232,
+                "previewWallMedianMs": 6050,
+                "previewWallP95Ms": 6914.460000000894,
+                "previewSteps": 60
+              },
+              "correctness": "pass",
+              "notes": [
+                "metric=commitMs (median column is commit only)",
+                "previewWallMs median=6050.00 before commit (diagnostics)",
+                "previewSteps=60"
+              ]
+            },
+            {
+              "operation": "resizeBlock",
+              "median": 3711.60000000149,
+              "p95": 4464.060000002384,
+              "max": 4626.20000000298,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 24.100000001490116,
+                "previewSteps": 40
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=40",
+                "resize preview metric is preview wall; commit in diagnostics"
+              ]
+            },
+            {
+              "operation": "placePort",
+              "median": 2629.2000000029802,
+              "p95": 2713.1,
+              "max": 2727,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 23.600000001490116,
+                "previewSteps": 30
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=30"
+              ]
+            }
+          ],
+          "status": {
+            "execution": "success",
+            "correctness": "pass"
+          },
+          "baselineAccepted": true,
+          "errors": [],
+          "measurementEnvironment": {
+            "capturedAt": 246406.30000000447,
+            "browserViewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "diagramCanvasCss": {
+              "width": 1160,
+              "height": 692
+            },
+            "diagramTransform": {
+              "x": 79.59322033898309,
+              "y": 137.63389830508476,
+              "zoom": 0.4101694915254237
+            },
+            "viewportMode": "fit",
+            "sidePanelsOpen": false,
+            "devicePixelRatio": 1,
+            "build": "production",
+            "statsAggregationId": "duration-linear-v2"
+          }
+        }
+      ],
+      "limitations": [
+        "Browser blockDragPreview uses project EditSession/TransactionManager path (P4-class), not Node P3.",
+        "moveBlock (P1) and P3 probes are Node-only — not executed in this session.",
+        "Pan/zoom include rAF; not isolated from viewport paint costs.",
+        "Cancel/timeout only checked between recipes and operations.",
+        "blockDragCommit reports commitMs median; previewWallMs noted per sample before commit."
+      ]
+    },
+    "diagnostic": {
+      "benchmarkDefinitionId": "d5d0c2-center-v1",
+      "generatorVersion": "d5d0a-5",
+      "statsAggregationId": "duration-linear-v2",
+      "runtime": "browser",
+      "profileId": "c2d3-editing-browser-diagnostic",
+      "sessionStatus": "success",
+      "elapsedMs": 303550.4,
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+        "capturedAt": 591791.8000000045,
+        "browserViewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "diagramCanvasCss": {
+          "width": 1160,
+          "height": 692
+        },
+        "diagramTransform": {
+          "x": 79.59322033898309,
+          "y": 137.63389830508476,
+          "zoom": 0.4101694915254237
+        },
+        "viewportMode": "fit",
+        "sidePanelsOpen": false,
+        "devicePixelRatio": 1,
+        "build": "production",
+        "statsAggregationId": "duration-linear-v2",
+        "benchViewport": {
+          "x": 79.59322033898309,
+          "y": 137.63389830508476,
+          "zoom": 0.4101694915254237
+        }
+      },
+      "limits": {
+        "recipeTimeoutMs": 420000,
+        "note": "Cooperative cancel only; synchronous measurement loops cannot be interrupted mid-sample."
+      },
+      "recipes": [
+        {
+          "recipeKey": "C/25/s1/simple/stubs",
+          "recipe": {
+            "topology": "C",
+            "blocks": 25,
+            "seed": 1,
+            "geometry": "simple",
+            "wiring": "stubs"
+          },
+          "fingerprint": {
+            "definitionId": "d5d0c2-center-v1",
+            "profileId": "c2d3-editing-browser-diagnostic",
+            "recipeKey": "C/25/s1/simple/stubs",
+            "previewSteps": 60,
+            "warmup": 2,
+            "measuredSamples": 5,
+            "instrumentation": true,
+            "viewportMode": "fit",
+            "operationsKey": "installMount,blockDragPreview,blockDragCommit,resizeBlock,placePort"
+          },
+          "counts": {
+            "blocks": 25,
+            "segments": 375,
+            "ports": 375,
+            "nets": 213,
+            "serializedDocBytes": 174134,
+            "serializedProjectBytes": 174290,
+            "waypoints": 750,
+            "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+          },
+          "operations": [
+            {
+              "operation": "installMount",
+              "median": 230.60000000149012,
+              "p95": 230.60000000149012,
+              "max": 230.60000000149012,
+              "samples": 1,
+              "correctness": "pass",
+              "notes": [
+                "blocks=25",
+                "segments=375",
+                "hash=5ffaca86d50f"
+              ]
+            },
+            {
+              "operation": "blockDragPreview",
+              "median": 975.7999999970198,
+              "p95": 1803.1800000011917,
+              "max": 1991.6000000014901,
+              "samples": 5,
+              "perStepMedian": 16.26333333328366,
+              "diagnostics": {
+                "previewSteps": 60,
+                "refreshAllCallsMax": 60,
+                "refreshSegmentCallsMax": 22500,
+                "refreshSegmentsProcessedMax": 22500,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "editCommitSerializeCallsMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=60",
+                "P4-class browser path (EditSession)"
+              ]
+            },
+            {
+              "operation": "blockDragCommit",
+              "median": 7.700000002980232,
+              "p95": 19.58000000119209,
+              "max": 22.5,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 7.700000002980232,
+                "previewWallMedianMs": 1031.5,
+                "previewWallP95Ms": 1708.979999999702,
+                "previewSteps": 60,
+                "refreshAllCallsMax": 60,
+                "refreshSegmentCallsMax": 22500,
+                "refreshSegmentsProcessedMax": 22500,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "editCommitSerializeCallsMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "metric=commitMs (median column is commit only)",
+                "previewWallMs median=1031.50 before commit (diagnostics)",
+                "previewSteps=60"
+              ]
+            },
+            {
+              "operation": "resizeBlock",
+              "median": 647.3999999985099,
+              "p95": 660.3999999940395,
+              "max": 661.0999999940395,
+              "samples": 5,
+              "diagnostics": {
+                "previewSteps": 40,
+                "commitMedianMs": 7.5,
+                "refreshAllCallsMax": 39,
+                "refreshSegmentCallsMax": 14625,
+                "refreshSegmentsProcessedMax": 14625,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=40",
+                "resize preview metric is preview wall; commit in diagnostics"
+              ]
+            },
+            {
+              "operation": "placePort",
+              "median": 401,
+              "p95": 413.1199999958277,
+              "max": 413.69999999552965,
+              "samples": 5,
+              "diagnostics": {
+                "previewSteps": 30,
+                "commitMedianMs": 7.600000001490116,
+                "refreshAllCallsMax": 30,
+                "refreshSegmentCallsMax": 11250,
+                "refreshSegmentsProcessedMax": 11250,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=30"
+              ]
+            }
+          ],
+          "status": {
+            "execution": "success",
+            "correctness": "pass"
+          },
+          "baselineAccepted": true,
+          "errors": [],
+          "measurementEnvironment": {
+            "capturedAt": 317344.700000003,
+            "browserViewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "diagramCanvasCss": {
+              "width": 1160,
+              "height": 692
+            },
+            "diagramTransform": {
+              "x": 86.29166666666669,
+              "y": 26.89583333333337,
+              "zoom": 0.7526041666666666
+            },
+            "viewportMode": "fit",
+            "sidePanelsOpen": false,
+            "devicePixelRatio": 1,
+            "build": "production",
+            "statsAggregationId": "duration-linear-v2"
+          }
+        },
+        {
+          "recipeKey": "C/50/s1/simple/stubs",
+          "recipe": {
+            "topology": "C",
+            "blocks": 50,
+            "seed": 1,
+            "geometry": "simple",
+            "wiring": "stubs"
+          },
+          "fingerprint": {
+            "definitionId": "d5d0c2-center-v1",
+            "profileId": "c2d3-editing-browser-diagnostic",
+            "recipeKey": "C/50/s1/simple/stubs",
+            "previewSteps": 60,
+            "warmup": 2,
+            "measuredSamples": 5,
+            "instrumentation": true,
+            "viewportMode": "fit",
+            "operationsKey": "installMount,blockDragPreview,blockDragCommit,resizeBlock,placePort"
+          },
+          "counts": {
+            "blocks": 50,
+            "segments": 375,
+            "ports": 750,
+            "nets": 425,
+            "serializedDocBytes": 223285,
+            "serializedProjectBytes": 223441,
+            "waypoints": 750,
+            "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+          },
+          "operations": [
+            {
+              "operation": "installMount",
+              "median": 403,
+              "p95": 403,
+              "max": 403,
+              "samples": 1,
+              "correctness": "pass",
+              "notes": [
+                "blocks=50",
+                "segments=375",
+                "hash=85c987a88d09"
+              ]
+            },
+            {
+              "operation": "blockDragPreview",
+              "median": 1564.7000000029802,
+              "p95": 1571.020000001788,
+              "max": 1571.2000000029802,
+              "samples": 5,
+              "perStepMedian": 26.078333333383004,
+              "diagnostics": {
+                "previewSteps": 60,
+                "refreshAllCallsMax": 60,
+                "refreshSegmentCallsMax": 22500,
+                "refreshSegmentsProcessedMax": 22500,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "editCommitSerializeCallsMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=60",
+                "P4-class browser path (EditSession)"
+              ]
+            },
+            {
+              "operation": "blockDragCommit",
+              "median": 9.5,
+              "p95": 9.920000000298023,
+              "max": 10,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 9.5,
+                "previewWallMedianMs": 1557.5,
+                "previewWallP95Ms": 1573.0400000020861,
+                "previewSteps": 60,
+                "refreshAllCallsMax": 60,
+                "refreshSegmentCallsMax": 22500,
+                "refreshSegmentsProcessedMax": 22500,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "editCommitSerializeCallsMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "metric=commitMs (median column is commit only)",
+                "previewWallMs median=1557.50 before commit (diagnostics)",
+                "previewSteps=60"
+              ]
+            },
+            {
+              "operation": "resizeBlock",
+              "median": 937.7999999970198,
+              "p95": 976.140000000596,
+              "max": 980.6000000014901,
+              "samples": 5,
+              "diagnostics": {
+                "previewSteps": 40,
+                "commitMedianMs": 9.299999997019768,
+                "refreshAllCallsMax": 39,
+                "refreshSegmentCallsMax": 14625,
+                "refreshSegmentsProcessedMax": 14625,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=40",
+                "resize preview metric is preview wall; commit in diagnostics"
+              ]
+            },
+            {
+              "operation": "placePort",
+              "median": 704.5,
+              "p95": 723.9600000008941,
+              "max": 727.6000000014901,
+              "samples": 5,
+              "diagnostics": {
+                "previewSteps": 30,
+                "commitMedianMs": 9.5,
+                "refreshAllCallsMax": 30,
+                "refreshSegmentCallsMax": 11250,
+                "refreshSegmentsProcessedMax": 11250,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=30"
+              ]
+            }
+          ],
+          "status": {
+            "execution": "success",
+            "correctness": "pass"
+          },
+          "baselineAccepted": true,
+          "errors": [],
+          "measurementEnvironment": {
+            "capturedAt": 366451.5,
+            "browserViewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "diagramCanvasCss": {
+              "width": 1160,
+              "height": 692
+            },
+            "diagramTransform": {
+              "x": 77.36669874879692,
+              "y": 196.93358999037537,
+              "zoom": 0.465832531280077
+            },
+            "viewportMode": "fit",
+            "sidePanelsOpen": false,
+            "devicePixelRatio": 1,
+            "build": "production",
+            "statsAggregationId": "duration-linear-v2"
+          }
+        },
+        {
+          "recipeKey": "C/75/s1/simple/stubs",
+          "recipe": {
+            "topology": "C",
+            "blocks": 75,
+            "seed": 1,
+            "geometry": "simple",
+            "wiring": "stubs"
+          },
+          "fingerprint": {
+            "definitionId": "d5d0c2-center-v1",
+            "profileId": "c2d3-editing-browser-diagnostic",
+            "recipeKey": "C/75/s1/simple/stubs",
+            "previewSteps": 60,
+            "warmup": 2,
+            "measuredSamples": 5,
+            "instrumentation": true,
+            "viewportMode": "fit",
+            "operationsKey": "installMount,blockDragPreview,blockDragCommit,resizeBlock,placePort"
+          },
+          "counts": {
+            "blocks": 75,
+            "segments": 1125,
+            "ports": 1125,
+            "nets": 638,
+            "serializedDocBytes": 520386,
+            "serializedProjectBytes": 520542,
+            "waypoints": 2250,
+            "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+          },
+          "operations": [
+            {
+              "operation": "installMount",
+              "median": 1378.8999999910593,
+              "p95": 1378.8999999910593,
+              "max": 1378.8999999910593,
+              "samples": 1,
+              "correctness": "pass",
+              "notes": [
+                "blocks=75",
+                "segments=1125",
+                "hash=260263736a4b"
+              ]
+            },
+            {
+              "operation": "blockDragPreview",
+              "median": 5993.4000000059605,
+              "p95": 7099.279999999702,
+              "max": 7344.89999999851,
+              "samples": 5,
+              "perStepMedian": 99.89000000009933,
+              "diagnostics": {
+                "previewSteps": 60,
+                "refreshAllCallsMax": 60,
+                "refreshSegmentCallsMax": 67500,
+                "refreshSegmentsProcessedMax": 67500,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "editCommitSerializeCallsMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=60",
+                "P4-class browser path (EditSession)"
+              ]
+            },
+            {
+              "operation": "blockDragCommit",
+              "median": 23.799999997019768,
+              "p95": 36.9,
+              "max": 39.100000001490116,
+              "samples": 5,
+              "diagnostics": {
+                "commitMedianMs": 23.799999997019768,
+                "previewWallMedianMs": 6342.5,
+                "previewWallP95Ms": 7384.80000000149,
+                "previewSteps": 60,
+                "refreshAllCallsMax": 60,
+                "refreshSegmentCallsMax": 67500,
+                "refreshSegmentsProcessedMax": 67500,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "editCommitSerializeCallsMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "metric=commitMs (median column is commit only)",
+                "previewWallMs median=6342.50 before commit (diagnostics)",
+                "previewSteps=60"
+              ]
+            },
+            {
+              "operation": "resizeBlock",
+              "median": 4271.5,
+              "p95": 5104.9200000002975,
+              "max": 5301.5,
+              "samples": 5,
+              "diagnostics": {
+                "previewSteps": 40,
+                "commitMedianMs": 22.299999997019768,
+                "refreshAllCallsMax": 39,
+                "refreshSegmentCallsMax": 43875,
+                "refreshSegmentsProcessedMax": 43875,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=40",
+                "resize preview metric is preview wall; commit in diagnostics"
+              ]
+            },
+            {
+              "operation": "placePort",
+              "median": 2650.8000000044703,
+              "p95": 3504.7199999958275,
+              "max": 3705.6999999955297,
+              "samples": 5,
+              "diagnostics": {
+                "previewSteps": 30,
+                "commitMedianMs": 23.399999998509884,
+                "refreshAllCallsMax": 30,
+                "refreshSegmentCallsMax": 33750,
+                "refreshSegmentsProcessedMax": 33750,
+                "editingInstrumentationId": "editing-counters-v1",
+                "editPreviewBaselineRestoresMax": 0,
+                "renderPipelinePeak": {
+                  "stageViewportSetCalls": 0,
+                  "flowBridgeSetViewportCalls": 0,
+                  "flowBridgeViewportPublishCalls": 0,
+                  "computedWorldStyleEval": 0,
+                  "computedFlowNodesEval": 0,
+                  "computedWiresEval": 0,
+                  "computedLabelsEval": 0,
+                  "blockNodeUpdateCalls": 0,
+                  "longTaskCount": 0,
+                  "longTaskDurationMs": 0
+                }
+              },
+              "correctness": "pass",
+              "notes": [
+                "previewSteps=30"
+              ]
+            }
+          ],
+          "status": {
+            "execution": "success",
+            "correctness": "pass"
+          },
+          "baselineAccepted": true,
+          "errors": [],
+          "measurementEnvironment": {
+            "capturedAt": 549550.1000000015,
+            "browserViewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "diagramCanvasCss": {
+              "width": 1160,
+              "height": 692
+            },
+            "diagramTransform": {
+              "x": 79.59322033898309,
+              "y": 137.63389830508476,
+              "zoom": 0.4101694915254237
+            },
+            "viewportMode": "fit",
+            "sidePanelsOpen": false,
+            "devicePixelRatio": 1,
+            "build": "production",
+            "statsAggregationId": "duration-linear-v2"
+          }
+        }
+      ],
+      "limitations": [
+        "Browser blockDragPreview uses project EditSession/TransactionManager path (P4-class), not Node P3.",
+        "moveBlock (P1) and P3 probes are Node-only — not executed in this session.",
+        "Pan/zoom include rAF; not isolated from viewport paint costs.",
+        "Cancel/timeout only checked between recipes and operations.",
+        "blockDragCommit reports commitMs median; previewWallMs noted per sample before commit."
+      ]
+    },
+    "executionPathSummary": [
+      "Gesture: EditSession.begin → preview(parseDocument baseline) → apply(moveBlock|setBlockFields|placePort) → commit|cancel.",
+      "moveBlock / resize / port drag call refreshAll(doc) after geometry edits (stub segments may translate without full net routing).",
+      "Preview: each step re-parses baseline document string (E1-class restore).",
+      "Commit: serialize(current) compared to gesture baseline; one history entry when changed.",
+      "P4 additionally rebinds sheet through project adapter + Vue Flow (not present on Node P3)."
+    ],
+    "limitations": [
+      "Primary browser timings exclude instrumentation; diagnostic pass enables geometry + edit + render counters.",
+      "Preview loops are synchronous (no rAF pacing) — frame-paced pointer drag reserved for C2e.",
+      "resizeBlock / placePort use reduced step counts (40 / 30) per Benchmark Center standard profile.",
+      "Do not subtract Node P3 wall time from browser preview to estimate rendering.",
+      "Connectivity contrast runs once on C/75 with diagnostic instrumentation (block index 0 vs max-touch block)."
+    ]
+  },
+  "playwright": true,
+  "previewUrl": "http://127.0.0.1:4174/",
+  "playwrightViewport": {
+    "width": 1440,
+    "height": 900
+  }
+}

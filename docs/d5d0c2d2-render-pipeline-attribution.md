@@ -313,7 +313,7 @@ Disable all other operations. One size per recording.
 | Browser DevTools traces T1–T4 | **Done** (external analysis) |
 | P3/P4 Node vs browser preview parity | Open |
 | Block drag / resize / port attribution | Open |
-| C2e pointer gestures | Open |
+| C2e pointer gestures | Authorized (after C2d.3 accept) |
 | D5d.0-D synthesis | Open |
 
 ---

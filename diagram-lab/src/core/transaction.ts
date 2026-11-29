@@ -5,6 +5,7 @@
  */
 
 import type { DiagramProject } from './component'
+import { recordProjectCommitSerialize, recordProjectPreviewBaselineRestore } from './editingInstrumentation'
 import { parseProject, serializeProject } from './project'
 
 export type TransactionLabel = string
@@ -168,6 +169,7 @@ export class TransactionManager {
   preview(apply: (project: DiagramProject) => void): TransactResult<undefined> {
     if (!this.gesture) return { ok: false, message: 'No gesture is open.' }
     // Always rebuild from baseline — move/resize set absolute fields; duplicate adds rows.
+    recordProjectPreviewBaselineRestore()
     this.store.set(parseProject(this.gesture.baseline))
     try {
       apply(this.store.get())
@@ -185,6 +187,7 @@ export class TransactionManager {
     if (!this.gesture) return false
     const { baseline, label } = this.gesture
     this.gesture = null
+    recordProjectCommitSerialize()
     const after = serializeProject(this.store.get())
     if (after === baseline) {
       // Restore from baseline parse to drop any accidental shared mutation of the baseline era —

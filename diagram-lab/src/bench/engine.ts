@@ -56,11 +56,22 @@ export type OperationMeasureContext = {
   checkBoundary(label: string): CancellationKind
 }
 
+export type OperationInstrumentationPeak = {
+  refreshAllCallsPeak?: number
+  refreshSegmentCallsPeak?: number
+  segmentsProcessedPeak?: number
+  editPreviewBaselineRestoresPeak?: number
+  projectPreviewBaselineRestoresPeak?: number
+  editCommitSerializeCallsPeak?: number
+  projectCommitSerializeCallsPeak?: number
+}
+
 export type OperationMeasureResult = {
   operation: BenchmarkOperationId
   durationMs: DurationStatsMs
   /** Optional sub-phase stats (e.g. P3 preview vs commit). */
   phases?: Record<string, DurationStatsMs>
+  instrumentationPeak?: OperationInstrumentationPeak
   correctness: CorrectnessStatus
   correctnessNotes: string[]
   verdicts: CorrectnessVerdict[]

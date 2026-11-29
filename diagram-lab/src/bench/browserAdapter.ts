@@ -21,8 +21,9 @@ import { setBlockFields, placePort } from '../core/edit'
 import { moveBlock } from '../core/geometry'
 import { durationStatsMs, type DurationStatsMs } from '../core/d5d0bStats'
 import type { EditSession } from '../core/session'
-import type { BenchmarkOperationId, BenchmarkRecipe, ViewportBenchMode } from './definitions'
-import { RENDER_PIPELINE_INSTRUMENTATION_ID, VIEWPORT_TIMING_ATTRIBUTION_ID } from './definitions'
+import { snapshotEditingInstrumentation } from '../core/editingInstrumentation'
+import type { BenchmarkOperationId, BenchmarkRecipe, EditingOperationDiagnostics, ViewportBenchMode } from './definitions'
+import { EDITING_INSTRUMENTATION_ID, RENDER_PIPELINE_INSTRUMENTATION_ID, VIEWPORT_TIMING_ATTRIBUTION_ID } from './definitions'
 import {
   recordLongTask,
   snapshotRenderPipelineInstrumentation,
@@ -146,6 +147,52 @@ function emptyRenderPipeline(): RenderPipelineInstrumentationSnapshot {
   return snapshotRenderPipelineInstrumentation()
 }
 
+function mergeEditingDiagnosticsPeak(
+  current: EditingOperationDiagnostics,
+  bench: ReturnType<typeof snapshotBenchInstrumentation>,
+  edit: ReturnType<typeof snapshotEditingInstrumentation>,
+  render: RenderPipelineInstrumentationSnapshot,
+  steps: number,
+): EditingOperationDiagnostics {
+  return {
+    editingInstrumentationId: EDITING_INSTRUMENTATION_ID,
+    previewSteps: steps,
+    refreshAllCallsMax: Math.max(current.refreshAllCallsMax, bench.refreshAllCalls),
+    refreshSegmentCallsMax: Math.max(current.refreshSegmentCallsMax, bench.refreshSegmentCalls),
+    refreshSegmentsProcessedMax: Math.max(current.refreshSegmentsProcessedMax, bench.segmentsProcessedOnRefreshAll),
+    editPreviewBaselineRestoresMax: Math.max(
+      current.editPreviewBaselineRestoresMax,
+      edit.editPreviewBaselineRestores,
+    ),
+    projectPreviewBaselineRestoresMax: Math.max(
+      current.projectPreviewBaselineRestoresMax,
+      edit.projectPreviewBaselineRestores,
+    ),
+    editCommitSerializeCallsMax: Math.max(current.editCommitSerializeCallsMax, edit.editCommitSerializeCalls),
+    projectCommitSerializeCallsMax: Math.max(
+      current.projectCommitSerializeCallsMax,
+      edit.projectCommitSerializeCalls,
+    ),
+    renderPipelineInstrumentationId: RENDER_PIPELINE_INSTRUMENTATION_ID,
+    renderPipelinePeak: peakRenderPipeline(current.renderPipelinePeak ?? emptyRenderPipeline(), render),
+  }
+}
+
+function emptyEditingDiagnostics(steps: number): EditingOperationDiagnostics {
+  return {
+    editingInstrumentationId: EDITING_INSTRUMENTATION_ID,
+    previewSteps: steps,
+    refreshAllCallsMax: 0,
+    refreshSegmentCallsMax: 0,
+    refreshSegmentsProcessedMax: 0,
+    editPreviewBaselineRestoresMax: 0,
+    projectPreviewBaselineRestoresMax: 0,
+    editCommitSerializeCallsMax: 0,
+    projectCommitSerializeCallsMax: 0,
+    renderPipelinePeak: emptyRenderPipeline(),
+  }
+}
+
 async function applyViewportBenchMode(ctx: BenchmarkStageContext, mode: ViewportBenchMode): Promise<void> {
   if (mode === 'zoom1') {
     const vp = ctx.getViewport()
@@ -161,11 +208,13 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
     apply: (draft: DiagramDocument, step: number) => void,
     steps = previewSteps,
     useInstrumentation = instrumentation,
-  ): Promise<{ previewWall: number[]; previewSteps: number }> {
+  ): Promise<{ previewWall: number[]; previewSteps: number; editingDiagnostics?: EditingOperationDiagnostics }> {
     setBenchInstrumentation(useInstrumentation)
     resetBenchInstrumentation()
     const previewWall: number[] = []
+    let editingPeak = emptyEditingDiagnostics(steps)
     for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+      if (useInstrumentation) resetBenchInstrumentation()
       ctx.edits().begin()
       const t0 = performance.now()
       for (let step = 0; step < steps; step += 1) {
@@ -173,9 +222,22 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       }
       previewWall.push(performance.now() - t0)
       ctx.edits().cancel()
+      if (useInstrumentation) {
+        editingPeak = mergeEditingDiagnosticsPeak(
+          editingPeak,
+          snapshotBenchInstrumentation(),
+          snapshotEditingInstrumentation(),
+          snapshotRenderPipelineInstrumentation(),
+          steps,
+        )
+      }
     }
     setBenchInstrumentation(false)
-    return { previewWall: previewWall.slice(warmup), previewSteps: steps }
+    return {
+      previewWall: previewWall.slice(warmup),
+      previewSteps: steps,
+      editingDiagnostics: useInstrumentation ? editingPeak : undefined,
+    }
   }
 
   async function measureCommitAfterPreview(apply: (draft: DiagramDocument, step: number) => void, steps = previewSteps): Promise<number[]> {
@@ -343,12 +405,12 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       const block = gestureBlock(doc, blockIndex)
       const baseX = block.x
       const baseY = block.y
-      const { previewWall, previewSteps: steps } = await runPreviewLoop(
+      const { previewWall, previewSteps: steps, editingDiagnostics } = await runPreviewLoop(
         (draft, step) => moveBlock(draft, block.id, baseX + step, baseY),
         previewSteps,
         instrumentation,
       )
-      return toGestureMetrics(previewWall, [], steps)
+      return { ...toGestureMetrics(previewWall, [], steps), editingDiagnostics }
     },
 
     async measureBlockDragCommit(blockIndex = 0) {
@@ -357,7 +419,10 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       const baseY = block.y
       const previewWall: number[] = []
       const commitTimes: number[] = []
+      let editingPeak = emptyEditingDiagnostics(previewSteps)
+      setBenchInstrumentation(instrumentation)
       for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+        if (instrumentation) resetBenchInstrumentation()
         ctx.edits().begin()
         const t0 = performance.now()
         for (let step = 0; step < previewSteps; step += 1) {
@@ -367,8 +432,21 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
         const tC = performance.now()
         ctx.edits().commit()
         commitTimes.push(performance.now() - tC)
+        if (instrumentation) {
+          editingPeak = mergeEditingDiagnosticsPeak(
+            editingPeak,
+            snapshotBenchInstrumentation(),
+            snapshotEditingInstrumentation(),
+            snapshotRenderPipelineInstrumentation(),
+            previewSteps,
+          )
+        }
       }
-      return toGestureMetrics(previewWall.slice(warmup), commitTimes.slice(warmup), previewSteps)
+      setBenchInstrumentation(false)
+      return {
+        ...toGestureMetrics(previewWall.slice(warmup), commitTimes.slice(warmup), previewSteps),
+        editingDiagnostics: instrumentation ? editingPeak : undefined,
+      }
     },
 
     async measureResizePreview(blockIndex = 0) {
@@ -376,14 +454,14 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       const w0 = block.width
       const h0 = block.height
       const resizeSteps = Math.min(40, previewSteps)
-      const { previewWall } = await runPreviewLoop((draft, step) => {
+      const { previewWall, editingDiagnostics } = await runPreviewLoop((draft, step) => {
         setBlockFields(draft, block.id, { width: w0 + step, height: h0 + (step % 3) })
       }, resizeSteps, instrumentation)
       ctx.edits().cancel()
       const commits = await measureCommitAfterPreview((draft, step) => {
         setBlockFields(draft, block.id, { width: w0 + step, height: h0 + (step % 3) })
       }, resizeSteps)
-      return toGestureMetrics(previewWall, commits, resizeSteps)
+      return { ...toGestureMetrics(previewWall, commits, resizeSteps), editingDiagnostics }
     },
 
     async measurePortPreview() {
@@ -391,7 +469,7 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       if (!port) throw new Error('No port')
       const t0 = port.t ?? 0.5
       const portSteps = Math.min(30, previewSteps)
-      const { previewWall } = await runPreviewLoop(
+      const { previewWall, editingDiagnostics } = await runPreviewLoop(
         (draft, step) => placePort(draft, port.id, port.side, Math.min(0.92, t0 + step * 0.01)),
         portSteps,
         instrumentation,
@@ -401,7 +479,7 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
         (draft, step) => placePort(draft, port.id, port.side, Math.min(0.92, t0 + step * 0.01)),
         portSteps,
       )
-      return toGestureMetrics(previewWall, commits, portSteps)
+      return { ...toGestureMetrics(previewWall, commits, portSteps), editingDiagnostics }
     },
 
     async measurePan() {

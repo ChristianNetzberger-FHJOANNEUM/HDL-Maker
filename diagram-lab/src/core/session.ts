@@ -1,3 +1,4 @@
+import { recordEditCommitSerialize, recordEditPreviewBaselineRestore } from './editingInstrumentation'
 import type { DiagramDocument } from './document'
 import { parseDocument, serialize } from './document'
 
@@ -51,13 +52,17 @@ export class EditSession {
   preview(apply: (doc: DiagramDocument) => void): void {
     if (this.gesture === null) this.begin()
     // Re-apply from baseline each frame so additive previews (e.g. duplicate) do not stack.
-    if (this.gesture !== null) this.replace(parseDocument(this.gesture))
+    if (this.gesture !== null) {
+      recordEditPreviewBaselineRestore()
+      this.replace(parseDocument(this.gesture))
+    }
     apply(this.current())
   }
 
   commit(finalize?: (doc: DiagramDocument) => void): void {
     if (this.gesture === null) return
     if (finalize) finalize(this.current())
+    recordEditCommitSerialize()
     if (this.gesture !== serialize(this.current())) {
       this.past.push(this.gesture)
       this.future = []

@@ -22,6 +22,8 @@ export type D5d0cLoadMetrics = {
   hash: string
 }
 
+import type { EditingOperationDiagnostics } from './definitions'
+
 export type D5d0cGestureMetrics = {
   samples: number
   previewSteps: number
@@ -30,6 +32,7 @@ export type D5d0cGestureMetrics = {
   frameDeltaMs: { median: number; p95: number; max: number }
   commitMs: { median: number; p95: number; max: number }
   instrumentationOff: boolean
+  editingDiagnostics?: EditingOperationDiagnostics
 }
 
 export type D5d0cRecipeBridge = {
