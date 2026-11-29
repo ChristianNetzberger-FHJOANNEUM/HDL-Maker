@@ -28,6 +28,11 @@ export const VIEWPORT_TIMING_ATTRIBUTION_ID = 'viewport-timing-v1' as const
  */
 export const VIEWPORT_EXECUTION_PATH_ID = 'viewport-exec-flowbridge-v2' as const
 
+/** C2d.2 render-pipeline attribution report schema. */
+export const C2D2_RENDER_PIPELINE_ATTRIBUTION_ID = 'd5d0c2d2-render-pipeline-v1' as const
+
+export const RENDER_PIPELINE_INSTRUMENTATION_ID = 'render-pipeline-counters-v1' as const
+
 export type BenchmarkDefinitionId =
   | (typeof LEGACY_DEFINITION_IDS)[keyof typeof LEGACY_DEFINITION_IDS]
   | typeof C2_CENTER_DEFINITION_ID

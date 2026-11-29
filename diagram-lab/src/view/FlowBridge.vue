@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useVueFlow, type ViewportTransform } from '@vue-flow/core'
 import { nextTick, onMounted, watch } from 'vue'
+import { recordFlowBridgeSetViewport, recordFlowBridgeViewportPublish } from '../core/renderPipelineInstrumentation'
 import { VIEWPORT_MAX_ZOOM, VIEWPORT_MIN_ZOOM, viewportAfterWheel } from './viewportWheel'
 
 const props = defineProps<{
@@ -15,6 +16,7 @@ const emit = defineEmits<{ viewport: [ViewportTransform] }>()
 const flow = useVueFlow()
 
 function publish(): void {
+  recordFlowBridgeViewportPublish()
   const view = flow.viewport.value
   emit('viewport', { x: view.x, y: view.y, zoom: view.zoom })
 }
@@ -54,6 +56,7 @@ watch(
 
 defineExpose({
   setViewport(next: ViewportTransform): void {
+    recordFlowBridgeSetViewport()
     void flow.setViewport(next)
   },
   /** Single canonical wheel path: cursor-centred, same delta as Vue Flow, no history. */
@@ -66,6 +69,7 @@ defineExpose({
       { min: VIEWPORT_MIN_ZOOM, max: VIEWPORT_MAX_ZOOM },
     )
     if (next.x === view.x && next.y === view.y && next.zoom === view.zoom) return
+    recordFlowBridgeSetViewport()
     void flow.setViewport(next)
   },
 })

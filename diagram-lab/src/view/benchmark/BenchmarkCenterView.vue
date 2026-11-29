@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { runC2d1ViewportAttribution } from '../../bench/c2d1Autobench'
+import { runC2d2RenderPipelineAttribution } from '../../bench/c2d2Autobench'
 import DiagramStage from '../DiagramStage.vue'
 import BenchmarkResultsChart from './BenchmarkResultsChart.vue'
 import { BENCHGEN_SIZES, type BenchTopology, type BenchGeometry, type BenchWiring } from '../../core/benchgen'
@@ -114,6 +115,31 @@ onMounted(async () => {
   applyProfilePreset(profileId.value)
   stageRef.value?.benchCleanup()
   const params = new URLSearchParams(window.location.search)
+  if (params.get('c2d2') === 'auto') {
+    document.body.dataset.c2d2Status = 'running'
+    await nextTick()
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (stageRef.value?.benchContext()) break
+      await new Promise((resolve) => setTimeout(resolve, 125))
+    }
+    const ctx = stageRef.value?.benchContext()
+    if (!ctx) {
+      document.body.dataset.c2d2Status = 'error'
+      ;(window as unknown as { __C2D2_RESULTS__?: { error: string } }).__C2D2_RESULTS__ = { error: 'bench context not ready' }
+      return
+    }
+    try {
+      const c2d2Report = await runC2d2RenderPipelineAttribution(ctx)
+      ;(window as unknown as { __C2D2_RESULTS__?: unknown }).__C2D2_RESULTS__ = c2d2Report
+      document.body.dataset.c2d2Status = 'done'
+    } catch (errorValue) {
+      document.body.dataset.c2d2Status = 'error'
+      ;(window as unknown as { __C2D2_RESULTS__?: unknown }).__C2D2_RESULTS__ = {
+        error: errorValue instanceof Error ? errorValue.message : String(errorValue),
+      }
+    }
+    return
+  }
   if (params.get('c2d1') !== 'auto') return
   document.body.dataset.c2d1Status = 'running'
   await nextTick()

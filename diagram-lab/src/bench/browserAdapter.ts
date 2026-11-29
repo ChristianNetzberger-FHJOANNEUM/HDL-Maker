@@ -22,7 +22,12 @@ import { moveBlock } from '../core/geometry'
 import { durationStatsMs, type DurationStatsMs } from '../core/d5d0bStats'
 import type { EditSession } from '../core/session'
 import type { BenchmarkOperationId, BenchmarkRecipe, ViewportBenchMode } from './definitions'
-import { VIEWPORT_TIMING_ATTRIBUTION_ID } from './definitions'
+import { RENDER_PIPELINE_INSTRUMENTATION_ID, VIEWPORT_TIMING_ATTRIBUTION_ID } from './definitions'
+import {
+  recordLongTask,
+  snapshotRenderPipelineInstrumentation,
+  type RenderPipelineInstrumentationSnapshot,
+} from '../core/renderPipelineInstrumentation'
 import { blockPositionDigest, documentSerializedHash } from './viewportBench'
 import type { D5d0cGestureMetrics, D5d0cLoadMetrics } from './d5d0cBridge'
 
@@ -54,6 +59,8 @@ export type ViewportMeasureDiagnostics = {
   gesturing: boolean
   initialZoom: number
   finalZoom: number
+  renderPipelineInstrumentationId?: typeof RENDER_PIPELINE_INSTRUMENTATION_ID
+  renderPipelinePeak?: RenderPipelineInstrumentationSnapshot
 }
 
 export type ViewportOperationTiming = {
@@ -117,6 +124,28 @@ function gestureBlock(doc: DiagramDocument, index = 0) {
   return block
 }
 
+function peakRenderPipeline(
+  a: RenderPipelineInstrumentationSnapshot,
+  b: RenderPipelineInstrumentationSnapshot,
+): RenderPipelineInstrumentationSnapshot {
+  return {
+    stageViewportSetCalls: Math.max(a.stageViewportSetCalls, b.stageViewportSetCalls),
+    flowBridgeSetViewportCalls: Math.max(a.flowBridgeSetViewportCalls, b.flowBridgeSetViewportCalls),
+    flowBridgeViewportPublishCalls: Math.max(a.flowBridgeViewportPublishCalls, b.flowBridgeViewportPublishCalls),
+    computedWorldStyleEval: Math.max(a.computedWorldStyleEval, b.computedWorldStyleEval),
+    computedFlowNodesEval: Math.max(a.computedFlowNodesEval, b.computedFlowNodesEval),
+    computedWiresEval: Math.max(a.computedWiresEval, b.computedWiresEval),
+    computedLabelsEval: Math.max(a.computedLabelsEval, b.computedLabelsEval),
+    blockNodeUpdateCalls: Math.max(a.blockNodeUpdateCalls, b.blockNodeUpdateCalls),
+    longTaskCount: Math.max(a.longTaskCount, b.longTaskCount),
+    longTaskDurationMs: Math.max(a.longTaskDurationMs, b.longTaskDurationMs),
+  }
+}
+
+function emptyRenderPipeline(): RenderPipelineInstrumentationSnapshot {
+  return snapshotRenderPipelineInstrumentation()
+}
+
 async function applyViewportBenchMode(ctx: BenchmarkStageContext, mode: ViewportBenchMode): Promise<void> {
   if (mode === 'zoom1') {
     const vp = ctx.getViewport()
@@ -178,8 +207,22 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
     const docHashBefore = documentSerializedHash(ctx.getDoc())
     const blockDigestBefore = blockPositionDigest(ctx.getDoc())
     const historyBefore = ctx.edits().historyCounts()
+    let renderPipelinePeak = emptyRenderPipeline()
+    let longTaskObserver: PerformanceObserver | undefined
 
     setBenchInstrumentation(instrumentation)
+    if (instrumentation && typeof PerformanceObserver !== 'undefined') {
+      try {
+        longTaskObserver = new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            recordLongTask(entry.duration)
+          }
+        })
+        longTaskObserver.observe({ type: 'longtask', buffered: true } as PerformanceObserverInit)
+      } catch {
+        longTaskObserver = undefined
+      }
+    }
 
     for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
       if (instrumentation) resetBenchInstrumentation()
@@ -206,7 +249,12 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       maxRefreshAll = Math.max(maxRefreshAll, snap.refreshAllCalls)
       maxRefreshSeg = Math.max(maxRefreshSeg, snap.refreshSegmentCalls)
       maxSegmentsProcessed = Math.max(maxSegmentsProcessed, snap.segmentsProcessedOnRefreshAll)
+      if (instrumentation) {
+        renderPipelinePeak = peakRenderPipeline(renderPipelinePeak, snapshotRenderPipelineInstrumentation())
+      }
     }
+
+    longTaskObserver?.disconnect()
 
     const docHashAfter = documentSerializedHash(ctx.getDoc())
     const blockDigestAfter = blockPositionDigest(ctx.getDoc())
@@ -242,6 +290,8 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
         gesturing: historyAfter.gesturing,
         initialZoom: vp0.zoom,
         finalZoom: finalVp.zoom,
+        renderPipelineInstrumentationId: instrumentation ? RENDER_PIPELINE_INSTRUMENTATION_ID : undefined,
+        renderPipelinePeak: instrumentation ? renderPipelinePeak : undefined,
       },
     }
 

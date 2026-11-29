@@ -219,6 +219,13 @@ import {
 import { EditSession } from '../core/session'
 import { attachD5d0cStageHooks } from '../bench/d5d0cStageHooks'
 import {
+  recordFlowNodesComputedEval,
+  recordLabelsComputedEval,
+  recordStageViewportSet,
+  recordWiresComputedEval,
+  recordWorldStyleComputedEval,
+} from '../core/renderPipelineInstrumentation'
+import {
   breadcrumbs,
   contentBounds,
   descend,
@@ -604,6 +611,7 @@ function edits(): EditSession {
 }
 
 const flowNodes = computed(() => {
+  recordFlowNodesComputedEval()
   const paintOrder = sortedBlockIdsForPaint(doc.value)
   const blocksById = new Map(doc.value.blocks.map((block) => [block.id, block]))
   return paintOrder.flatMap((blockId) => {
@@ -718,6 +726,7 @@ const wireArrowRenderEpoch = computed(() => {
 })
 
 const wires = computed(() => {
+  recordWiresComputedEval()
   wireArrowRenderEpoch.value
   const analyses = netArrowAnalyses.value
   return doc.value.segments.map((segment) => {
@@ -868,8 +877,9 @@ const blockFormattedPreview = ref<FormattedTextResult | null>(null)
 const plainPreview = ref<FormattedTextResult | null>(null)
 const blockPlainPreview = ref<FormattedTextResult | null>(null)
 
-const labels = computed(() =>
-  doc.value.labels.map((label) => {
+const labels = computed(() => {
+  recordLabelsComputedEval()
+  return doc.value.labels.map((label) => {
     const format = labelTextFormat(label)
     const text = labelText(doc.value, label)
     const fontSize = typeof label.fontSize === 'number' && label.fontSize > 0 ? label.fontSize : null
@@ -895,8 +905,8 @@ const labels = computed(() =>
       fontSize,
       visible: label.visible !== false,
     }
-  }),
-)
+  })
+})
 
 watch(
   () =>
@@ -1623,9 +1633,12 @@ const marqueeBox = computed(() => {
   }
 })
 
-const worldStyle = computed(() => ({
-  transform: `translate(${viewport.value.x}px, ${viewport.value.y}px) scale(${viewport.value.zoom})`,
-}))
+const worldStyle = computed(() => {
+  recordWorldStyleComputedEval()
+  return {
+    transform: `translate(${viewport.value.x}px, ${viewport.value.y}px) scale(${viewport.value.zoom})`,
+  }
+})
 
 /** Middle-click always pans; left pans only in Pan tool or while Space is held (D5b.5a). */
 const panDragButtons = computed(() => panOnDragButtons(tool.value, spaceHeld.value))
@@ -5381,6 +5394,7 @@ onMounted(() => {
       getDoc: () => doc.value,
       getViewport: () => viewport.value,
       setViewport: (v) => {
+        recordStageViewportSet()
         viewport.value = v
         flowBridge.value?.setViewport(v)
       },
@@ -5412,6 +5426,7 @@ function benchContext() {
     getDoc: () => doc.value,
     getViewport: () => viewport.value,
     setViewport: (v: { x: number; y: number; zoom: number }) => {
+      recordStageViewportSet()
       viewport.value = v
       flowBridge.value?.setViewport(v)
     },

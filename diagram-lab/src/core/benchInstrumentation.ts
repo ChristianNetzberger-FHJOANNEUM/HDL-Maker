@@ -3,6 +3,8 @@
  * Does not alter document data, history, or geometry semantics.
  */
 
+import { resetRenderPipelineInstrumentation } from './renderPipelineInstrumentation'
+
 export type BenchInstrumentationSnapshot = {
   enabled: boolean
   refreshAllCalls: number
@@ -28,6 +30,7 @@ export function resetBenchInstrumentation(): void {
   refreshAllCalls = 0
   refreshSegmentCalls = 0
   segmentsProcessedOnRefreshAll = 0
+  resetRenderPipelineInstrumentation()
 }
 
 export function snapshotBenchInstrumentation(): BenchInstrumentationSnapshot {

@@ -162,3 +162,9 @@ export function c2d1ViewportMatrixDefinitions(instrumentation: boolean): Effecti
   }
   return rows
 }
+
+/** C2d.2 — same matrix as C2d.1; diagnostic pass carries render-pipeline counters. */
+export function c2d2RenderMatrixDefinitions(instrumentation: boolean): EffectiveMeasurementDefinition[] {
+  const profileId = instrumentation ? 'c2d2-render-diagnostic' : 'c2d2-render-primary'
+  return c2d1ViewportMatrixDefinitions(instrumentation).map((row) => ({ ...row, profileId }))
+}

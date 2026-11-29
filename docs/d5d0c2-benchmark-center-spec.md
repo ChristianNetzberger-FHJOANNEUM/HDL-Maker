@@ -342,7 +342,9 @@ Accepted scope: isolated workspace; profiles Quick/Standard/Full/Custom; size/op
 
 **Pan/zoom comparability:** C2c pan/zoom before C2d.1 used bench `setViewport` on the stage ref **without** FlowBridge. C2d.1+ uses `viewport-exec-flowbridge-v2` and `viewport-timing-v1` (`docs/d5d0c2d1-viewport-performance-attribution.md`). Do not compare pre-v2 pan/zoom JSON directly to C2d.1 timings as product before/after.
 
-**C2d.1 status:** ACCEPTED (29 Nov 2026). See `docs/d5d0c2d1-viewport-performance-attribution.md`. **C2d.2** render-pipeline attribution authorized; not started in spec until report lands.
+**C2d.1 status:** ACCEPTED — checkpoint `229492791aa3d1294517069aead1b898ca4d61ef`. See `docs/d5d0c2d1-viewport-performance-attribution.md`.  
+**C2d.2 status:** ACCEPTED (29 Nov 2026) — manual DevTools T1–T4 + headless JSON. See `docs/d5d0c2d2-render-pipeline-attribution.md`. Pan/zoom attribution **complete**; no further pan/zoom matrix without new authorization.  
+**C2d.3 (next):** editing operations (block drag, resize, port) — planning in C2d.2 report §21; **not started**.
 
 ## 21. Measurement insights (C2c acceptance run — prep for C2d)
 

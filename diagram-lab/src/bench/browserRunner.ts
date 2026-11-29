@@ -55,6 +55,7 @@ export type BrowserRecipeRow = {
       historyPastUnchanged?: boolean
       historyFutureUnchanged?: boolean
       steps?: number
+      renderPipelinePeak?: Record<string, number>
     }
     correctness: 'pass' | 'fail' | 'skipped'
     notes: string[]
@@ -544,6 +545,7 @@ async function measureBrowserOperation(
               historyPastUnchanged: d.historyPastUnchanged,
               historyFutureUnchanged: d.historyFutureUnchanged,
               steps: g.steps,
+              renderPipelinePeak: d.renderPipelinePeak as unknown as Record<string, number>,
             }
           : undefined,
         notes: [
@@ -587,6 +589,7 @@ async function measureBrowserOperation(
               historyPastUnchanged: d.historyPastUnchanged,
               historyFutureUnchanged: d.historyFutureUnchanged,
               steps: g.steps,
+              renderPipelinePeak: d.renderPipelinePeak as unknown as Record<string, number>,
             }
           : undefined,
         notes: [

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onUpdated } from 'vue'
+import { recordBlockNodeUpdate } from '../core/renderPipelineInstrumentation'
 import { closedBodyPaintFromStyle, cssColorWithAlpha } from '../core/blockStylePaint'
 import type { BlockStyle, ImageAsset, Port, SymbolLabel, SymbolShape } from '../core/document'
 import type { FormattedTextResult } from '../core/formattedTextRender'
@@ -85,6 +86,10 @@ const handleLayout: Record<ResizeHandle, { x: string; y: string; cursor: string 
   s: { x: '50%', y: '100%', cursor: 'ns-resize' },
   se: { x: '100%', y: '100%', cursor: 'nwse-resize' },
 }
+
+onUpdated(() => {
+  recordBlockNodeUpdate()
+})
 
 const handlePx = computed(() => {
   const zoom = props.zoom > 0 ? props.zoom : 1
