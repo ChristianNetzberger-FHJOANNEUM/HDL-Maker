@@ -1,0 +1,1176 @@
+{
+  "benchmarkDefinitionId": "d5d0c-pkg2-browser-v1",
+  "package1NodeDefinitionId": "d5d0b-pkg1-node-v1",
+  "recipes": [
+    {
+      "recipeId": "C/10/stubs/seed1",
+      "config": {
+        "topology": "C",
+        "blocks": 10,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "load": {
+        "generateMs": 4.699999999254942,
+        "installMs": 40.100000001490116,
+        "mountSettleMs": 21.899999998509884,
+        "segmentCount": 75,
+        "blockCount": 10,
+        "hash": "dd59b02605f6414995c9e36c6da317abfa801ad77a3fc1c9174e44f1588eed41"
+      },
+      "dragPreview": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 156.5,
+          "p95": 167,
+          "max": 168.39999999850988
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": true
+      },
+      "dragCommit": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 166.59999999776483,
+          "p95": 166.89999999850988,
+          "max": 383.19999999925494
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 1.8999999985098839,
+          "p95": 1.9000000022351742,
+          "max": 2
+        },
+        "instrumentationOff": true
+      },
+      "resize": {
+        "samples": 5,
+        "previewSteps": 40,
+        "previewWallMs": {
+          "median": 137.20000000298023,
+          "p95": 142.30000000074506,
+          "max": 152.89999999850988
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 1.8999999985098839,
+          "p95": 2.399999998509884,
+          "max": 3.199999999254942
+        },
+        "instrumentationOff": true
+      },
+      "port": {
+        "samples": 5,
+        "previewSteps": 30,
+        "previewWallMs": {
+          "median": 66.89999999850988,
+          "p95": 71.89999999850988,
+          "max": 74.89999999850988
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 2,
+          "p95": 2,
+          "max": 2.399999998509884
+        },
+        "instrumentationOff": true
+      },
+      "pan": {
+        "steps": 40,
+        "medianMs": 666.4000000022352,
+        "p95": 666.5,
+        "max": 666.8000000007451
+      },
+      "zoom": {
+        "steps": 20,
+        "medianMs": 333.20000000298023,
+        "p95": 334.0999999977648,
+        "max": 334.19999999925494
+      },
+      "undoRedo": {
+        "undoMedianMs": 1.9000000022351742,
+        "redoMedianMs": 1.8999999985098839,
+        "samples": 5
+      },
+      "diagnostic": {
+        "samples": 1,
+        "previewSteps": 15,
+        "previewWallMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": false,
+        "refreshAllCalls": 15,
+        "refreshSegmentCalls": 1125
+      },
+      "errors": []
+    },
+    {
+      "recipeId": "C/25/stubs/seed1",
+      "config": {
+        "topology": "C",
+        "blocks": 25,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "load": {
+        "generateMs": 8.400000002235174,
+        "installMs": 173.80000000074506,
+        "mountSettleMs": 42,
+        "segmentCount": 375,
+        "blockCount": 25,
+        "hash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+      },
+      "dragPreview": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 1335.1000000014901,
+          "p95": 1397.800000000745,
+          "max": 1470.199999999255
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": true
+      },
+      "dragCommit": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 1153.6000000014901,
+          "p95": 1175.1000000014901,
+          "max": 1949.300000000745
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 8.199999999254942,
+          "p95": 11.800000000745058,
+          "max": 12.300000000745058
+        },
+        "instrumentationOff": true
+      },
+      "resize": {
+        "samples": 5,
+        "previewSteps": 40,
+        "previewWallMs": {
+          "median": 735.6999999992549,
+          "p95": 736.5999999977648,
+          "max": 780.5
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 8,
+          "p95": 10.099999997764826,
+          "max": 12
+        },
+        "instrumentationOff": true
+      },
+      "port": {
+        "samples": 5,
+        "previewSteps": 30,
+        "previewWallMs": {
+          "median": 503.5,
+          "p95": 505.69999999925494,
+          "max": 564.6000000014901
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 8.699999999254942,
+          "p95": 9,
+          "max": 9
+        },
+        "instrumentationOff": true
+      },
+      "pan": {
+        "steps": 40,
+        "medianMs": 666.6000000014901,
+        "p95": 666.6999999992549,
+        "max": 667
+      },
+      "zoom": {
+        "steps": 20,
+        "medianMs": 352,
+        "p95": 369.29999999701977,
+        "max": 692.5
+      },
+      "undoRedo": {
+        "undoMedianMs": 8.100000001490116,
+        "redoMedianMs": 7.900000002235174,
+        "samples": 5
+      },
+      "diagnostic": {
+        "samples": 1,
+        "previewSteps": 15,
+        "previewWallMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": false,
+        "refreshAllCalls": 15,
+        "refreshSegmentCalls": 5625
+      },
+      "errors": []
+    },
+    {
+      "recipeId": "C/50/stubs/seed1",
+      "config": {
+        "topology": "C",
+        "blocks": 50,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "load": {
+        "generateMs": 33,
+        "installMs": 356.8999999985099,
+        "mountSettleMs": 48,
+        "segmentCount": 375,
+        "blockCount": 50,
+        "hash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+      },
+      "dragPreview": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 1783.199999999255,
+          "p95": 1813,
+          "max": 1865.7000000029802
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": true
+      },
+      "dragCommit": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 1758.800000000745,
+          "p95": 1818.5999999977648,
+          "max": 2757.800000000745
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 9.800000000745058,
+          "p95": 12.899999998509884,
+          "max": 14.699999999254942
+        },
+        "instrumentationOff": true
+      },
+      "resize": {
+        "samples": 5,
+        "previewSteps": 40,
+        "previewWallMs": {
+          "median": 1165.300000000745,
+          "p95": 1246.1000000014901,
+          "max": 1246.199999999255
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 9.599999997764826,
+          "p95": 10.5,
+          "max": 10.700000002980232
+        },
+        "instrumentationOff": true
+      },
+      "port": {
+        "samples": 5,
+        "previewSteps": 30,
+        "previewWallMs": {
+          "median": 739.3000000007451,
+          "p95": 741,
+          "max": 815.1000000014901
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 10.399999998509884,
+          "p95": 10.400000002235174,
+          "max": 33.70000000298023
+        },
+        "instrumentationOff": true
+      },
+      "pan": {
+        "steps": 40,
+        "medianMs": 666.5,
+        "p95": 667,
+        "max": 667.1000000014901
+      },
+      "zoom": {
+        "steps": 20,
+        "medianMs": 453.5,
+        "p95": 583.8999999985099,
+        "max": 638.0999999977648
+      },
+      "undoRedo": {
+        "undoMedianMs": 8.800000000745058,
+        "redoMedianMs": 10,
+        "samples": 5
+      },
+      "diagnostic": {
+        "samples": 1,
+        "previewSteps": 15,
+        "previewWallMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": false,
+        "refreshAllCalls": 15,
+        "refreshSegmentCalls": 5625
+      },
+      "errors": []
+    },
+    {
+      "recipeId": "C/75/stubs/seed1",
+      "config": {
+        "topology": "C",
+        "blocks": 75,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "load": {
+        "generateMs": 25.800000000745058,
+        "installMs": 1300.199999999255,
+        "mountSettleMs": 92.29999999701977,
+        "segmentCount": 1125,
+        "blockCount": 75,
+        "hash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+      },
+      "dragPreview": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 7382.599999997765,
+          "p95": 8047.79999999702,
+          "max": 8919.099999997765
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": true
+      },
+      "dragCommit": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 6758.300000000745,
+          "p95": 6772.39999999851,
+          "max": 6843.300000000745
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 26.199999999254942,
+          "p95": 41.80000000074506,
+          "max": 44.100000001490116
+        },
+        "instrumentationOff": true
+      },
+      "resize": {
+        "samples": 5,
+        "previewSteps": 40,
+        "previewWallMs": {
+          "median": 4164.5,
+          "p95": 4353.199999999255,
+          "max": 5698.300000000745
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 25.5,
+          "p95": 28.399999998509884,
+          "max": 42.5
+        },
+        "instrumentationOff": true
+      },
+      "port": {
+        "samples": 5,
+        "previewSteps": 30,
+        "previewWallMs": {
+          "median": 2850.900000002235,
+          "p95": 2869.699999999255,
+          "max": 2883.60000000149
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 25.899999998509884,
+          "p95": 27.899999998509884,
+          "max": 45.5
+        },
+        "instrumentationOff": true
+      },
+      "pan": {
+        "steps": 40,
+        "medianMs": 797.6000000014901,
+        "p95": 827.8000000007451,
+        "max": 1456.300000000745
+      },
+      "zoom": {
+        "steps": 20,
+        "medianMs": 946.6999999992549,
+        "p95": 963.8000000007451,
+        "max": 981.8999999985099
+      },
+      "undoRedo": {
+        "undoMedianMs": 22.300000000745058,
+        "redoMedianMs": 23.300000000745058,
+        "samples": 5
+      },
+      "diagnostic": {
+        "samples": 1,
+        "previewSteps": 15,
+        "previewWallMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": false,
+        "refreshAllCalls": 15,
+        "refreshSegmentCalls": 16875
+      },
+      "errors": []
+    },
+    {
+      "recipeId": "C/100/stubs/seed1",
+      "config": {
+        "topology": "C",
+        "blocks": 100,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "load": {
+        "generateMs": 11.600000001490116,
+        "installMs": 1442,
+        "mountSettleMs": 62.400000002235174,
+        "segmentCount": 550,
+        "blockCount": 100,
+        "hash": "ad0e502d39a3b2b1bad8ca03dbc7ac11ebffde73a028142ed8848bd48befb760"
+      },
+      "dragPreview": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 4238,
+          "p95": 4450.300000000745,
+          "max": 4462.89999999851
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": true
+      },
+      "dragCommit": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 4077.89999999851,
+          "p95": 4126.800000000745,
+          "max": 4202.10000000149
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 16.5,
+          "p95": 17.199999999254942,
+          "max": 17.800000000745058
+        },
+        "instrumentationOff": true
+      },
+      "resize": {
+        "samples": 5,
+        "previewSteps": 40,
+        "previewWallMs": {
+          "median": 2568.10000000149,
+          "p95": 2573.89999999851,
+          "max": 2808.89999999851
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 19.700000002980232,
+          "p95": 37.599999997764826,
+          "max": 41.099999997764826
+        },
+        "instrumentationOff": true
+      },
+      "port": {
+        "samples": 5,
+        "previewSteps": 30,
+        "previewWallMs": {
+          "median": 1870.800000000745,
+          "p95": 1874.699999999255,
+          "max": 1910.1000000014901
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 16.5,
+          "p95": 19,
+          "max": 20.599999997764826
+        },
+        "instrumentationOff": true
+      },
+      "pan": {
+        "steps": 40,
+        "medianMs": 666.6999999992549,
+        "p95": 666.8000000007451,
+        "max": 668
+      },
+      "zoom": {
+        "steps": 20,
+        "medianMs": 770.3000000007451,
+        "p95": 787.4000000022352,
+        "max": 836.8999999985099
+      },
+      "undoRedo": {
+        "undoMedianMs": 15.400000002235174,
+        "redoMedianMs": 16,
+        "samples": 5
+      },
+      "diagnostic": {
+        "samples": 1,
+        "previewSteps": 15,
+        "previewWallMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": false,
+        "refreshAllCalls": 15,
+        "refreshSegmentCalls": 8250
+      },
+      "errors": []
+    },
+    {
+      "recipeId": "C/200/stubs/seed1",
+      "config": {
+        "topology": "C",
+        "blocks": 200,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "load": {
+        "generateMs": 40.099999997764826,
+        "installMs": 5543.400000002235,
+        "mountSettleMs": 217.70000000298023,
+        "segmentCount": 900,
+        "blockCount": 200,
+        "hash": "0a6c78e16015507f57f25f32710ad269a5525c537c6c0a1768bd40e126656767"
+      },
+      "dragPreview": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 12545.20000000298,
+          "p95": 13334.39999999851,
+          "max": 13750.300000000745
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": true
+      },
+      "dragCommit": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 15349.5,
+          "p95": 15498.89999999851,
+          "max": 15822.699999999255
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 52.70000000298023,
+          "p95": 64,
+          "max": 83.19999999925494
+        },
+        "instrumentationOff": true
+      },
+      "resize": {
+        "samples": 5,
+        "previewSteps": 40,
+        "previewWallMs": {
+          "median": 7897.099999997765,
+          "p95": 8200.300000000745,
+          "max": 8595.199999999255
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 47.400000002235174,
+          "p95": 56.599999997764826,
+          "max": 61.70000000298023
+        },
+        "instrumentationOff": true
+      },
+      "port": {
+        "samples": 5,
+        "previewSteps": 30,
+        "previewWallMs": {
+          "median": 5330.800000000745,
+          "p95": 5382,
+          "max": 5588.300000000745
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 28,
+          "p95": 31.300000000745058,
+          "max": 48.19999999925494
+        },
+        "instrumentationOff": true
+      },
+      "pan": {
+        "steps": 40,
+        "medianMs": 897.5999999977648,
+        "p95": 900.5999999977648,
+        "max": 1532.5
+      },
+      "zoom": {
+        "steps": 20,
+        "medianMs": 1108.6000000014901,
+        "p95": 1155.1000000014901,
+        "max": 1159.5
+      },
+      "undoRedo": {
+        "undoMedianMs": 27.300000000745058,
+        "redoMedianMs": 29.900000002235174,
+        "samples": 5
+      },
+      "diagnostic": {
+        "samples": 1,
+        "previewSteps": 15,
+        "previewWallMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": false,
+        "refreshAllCalls": 15,
+        "refreshSegmentCalls": 13500
+      },
+      "errors": []
+    },
+    {
+      "recipeId": "C/250/stubs/seed1",
+      "config": {
+        "topology": "C",
+        "blocks": 250,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "load": {
+        "generateMs": 81.89999999850988,
+        "installMs": 9152.900000002235,
+        "mountSettleMs": 69.30000000074506,
+        "segmentCount": 1875,
+        "blockCount": 250,
+        "hash": "d97a288f67d908ff6408e970a4315e83c991170a41c8b3f563291d5229c9243a"
+      },
+      "dragPreview": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 30037.699999999255,
+          "p95": 30148.199999999255,
+          "max": 32356.89999999851
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": true
+      },
+      "dragCommit": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 29312.599999997765,
+          "p95": 29499.39999999851,
+          "max": 32269.5
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 49.70000000298023,
+          "p95": 63.900000002235174,
+          "max": 70.89999999850988
+        },
+        "instrumentationOff": true
+      },
+      "resize": {
+        "samples": 5,
+        "previewSteps": 40,
+        "previewWallMs": {
+          "median": 18765,
+          "p95": 18876.800000000745,
+          "max": 19583.5
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 59.80000000074506,
+          "p95": 65.40000000223517,
+          "max": 70.5
+        },
+        "instrumentationOff": true
+      },
+      "port": {
+        "samples": 5,
+        "previewSteps": 30,
+        "previewWallMs": {
+          "median": 14062.699999999255,
+          "p95": 14494.400000002235,
+          "max": 16289.5
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 66.60000000149012,
+          "p95": 66.80000000074506,
+          "max": 67.89999999850988
+        },
+        "instrumentationOff": true
+      },
+      "pan": {
+        "steps": 40,
+        "medianMs": 1440.5,
+        "p95": 1442.5,
+        "max": 1458.5
+      },
+      "zoom": {
+        "steps": 20,
+        "medianMs": 1684.0999999977648,
+        "p95": 1684.0999999977648,
+        "max": 1694.1000000014901
+      },
+      "undoRedo": {
+        "undoMedianMs": 52.099999997764826,
+        "redoMedianMs": 46.600000001490116,
+        "samples": 5
+      },
+      "diagnostic": {
+        "samples": 1,
+        "previewSteps": 15,
+        "previewWallMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": false,
+        "refreshAllCalls": 15,
+        "refreshSegmentCalls": 28125
+      },
+      "errors": []
+    },
+    {
+      "recipeId": "A/50/stubs/seed1",
+      "config": {
+        "topology": "A",
+        "blocks": 50,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "load": {
+        "generateMs": 4.199999999254942,
+        "installMs": 201.39999999850988,
+        "mountSettleMs": 32.600000001490116,
+        "segmentCount": 100,
+        "blockCount": 50,
+        "hash": "6cddd75cc640f86cd71fbdf3567d0aaf94c86dfa160f00eb8d6e723505622bcd"
+      },
+      "dragPreview": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 326,
+          "p95": 332.4000000022352,
+          "max": 354.5
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": true
+      },
+      "dragCommit": {
+        "samples": 5,
+        "previewSteps": 60,
+        "previewWallMs": {
+          "median": 318.5999999977648,
+          "p95": 333.70000000298023,
+          "max": 668.6999999992549
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 3.199999999254942,
+          "p95": 3.599999997764826,
+          "max": 3.600000001490116
+        },
+        "instrumentationOff": true
+      },
+      "resize": {
+        "samples": 5,
+        "previewSteps": 40,
+        "previewWallMs": {
+          "median": 218.10000000149012,
+          "p95": 223.40000000223517,
+          "max": 224.5
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 3.5,
+          "p95": 4.600000001490116,
+          "max": 22.100000001490116
+        },
+        "instrumentationOff": true
+      },
+      "port": {
+        "samples": 5,
+        "previewSteps": 30,
+        "previewWallMs": {
+          "median": 163.39999999850988,
+          "p95": 164,
+          "max": 167.10000000149012
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 3.400000002235174,
+          "p95": 3.5,
+          "max": 23.800000000745058
+        },
+        "instrumentationOff": true
+      },
+      "pan": {
+        "steps": 40,
+        "medianMs": 666.5999999977648,
+        "p95": 667,
+        "max": 667.3999999985099
+      },
+      "zoom": {
+        "steps": 20,
+        "medianMs": 333.0999999977648,
+        "p95": 333.69999999925494,
+        "max": 350.80000000074506
+      },
+      "undoRedo": {
+        "undoMedianMs": 3,
+        "redoMedianMs": 3.599999997764826,
+        "samples": 5
+      },
+      "diagnostic": {
+        "samples": 1,
+        "previewSteps": 15,
+        "previewWallMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "rafSamples": 0,
+        "frameDeltaMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "commitMs": {
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "instrumentationOff": false,
+        "refreshAllCalls": 15,
+        "refreshSegmentCalls": 1500
+      },
+      "errors": []
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "devicePixelRatio": 1,
+    "build": "production"
+  },
+  "preliminaryObservations": [
+    "Browser drag preview wall C/50 median≈1783.2ms vs C/100≈4238.0ms (instrumentation off).",
+    "Browser commit-after-drag C/50 median≈9.8ms vs C/100≈16.5ms.",
+    "Compare to Node Pkg1 moveBlock C/50≈1.1ms — browser preview wall is the UI stack, not core-only."
+  ],
+  "limitations": [
+    "Preview steps: 60 (Package 2 initial; D5d prep target 120 for full campaign).",
+    "Primary interactive ops use core instrumentation OFF; one diagnostic drag per recipe with instrumentation ON.",
+    "Loads use in-process generate + openInstalled (not cold network fetch).",
+    "Mount settle = 3× rAF after fit; includes Vue + Vue Flow + SVG paint indirectly.",
+    "Pan/zoom measure viewport ref updates + rAF, not wheel DOM events.",
+    "All matrix recipes completed."
+  ],
+  "gitRevision": "e2b83d173ffca4843a988f9fbb6c608ff5da9a9f",
+  "gitDirty": true,
+  "playwright": true,
+  "previewUrl": "http://127.0.0.1:4174/"
+}

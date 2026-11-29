@@ -225,6 +225,9 @@ import {
   segmentIsOrthogonal,
   validateBenchDocument,
 } from './benchgen'
+import { resetBenchInstrumentation, setBenchInstrumentation, snapshotBenchInstrumentation } from './benchInstrumentation'
+import { runC2aCorrectnessHarness } from '../bench/correctnessHarness'
+import { durationStatsMs } from './d5d0bStats'
 import { commitSymbolUpdate, detachInstance, dropPortWires, prepareSymbolUpdate, rebindPort } from './migration'
 import { digitalProject, generalProject, signalProject } from './references'
 
@@ -3980,7 +3983,9 @@ if (faceOpened.ok) {
 
   // Full 15-cell matrix stays correct for the default (stubs) profile (may take a moment at 1000 blocks).
   const matrix = inventoryBenchMatrix(1, 'simple')
-  check(matrix.length === BENCHGEN_SIZES.length * 3, 'D5d.0-A inventory covers 15 size×topology cells')
+  check(matrix.length === BENCHGEN_SIZES.length * 3, 'D5d.0-A inventory covers all size×topology cells')
+  const tiny = generateBenchDocument({ topology: 'C', blocks: 10, seed: 1, geometry: 'simple', wiring: 'stubs' })
+  check(validateBenchDocument(tiny.doc).ok && tiny.actual.blocks === 10, 'D5d.0-A topology C @10 validates')
   for (const row of matrix) {
     const ok = validateBenchDocument(row.doc)
     check(ok.ok, ok.ok ? `D5d.0-A matrix ${row.config.topology}/${row.config.blocks} ok` : `D5d.0-A matrix fail: ${ok.errors[0]}`)
@@ -3990,6 +3995,24 @@ if (faceOpened.ok) {
   // Class A fixture must remain untouched and loadable beside the generator.
   const bench = benchSheet()
   check(bench.id === 'doc_bench' && bench.blocks.length >= 50 && bench.segments.length >= 350, 'D5d.0-A benchSheet fixture stays intact')
+}
+
+// --- D5d.0-B instrumentation (opt-in; no behaviour change when off) ---
+{
+  const { doc: benchDoc } = generateBenchDocument({ topology: 'C', blocks: 10, seed: 1, wiring: 'stubs' })
+  setBenchInstrumentation(false)
+  resetBenchInstrumentation()
+  refreshAll(benchDoc)
+  check(snapshotBenchInstrumentation().refreshAllCalls === 0, 'D5d.0-B instrumentation off: no refreshAll counters')
+  setBenchInstrumentation(true)
+  resetBenchInstrumentation()
+  refreshAll(benchDoc)
+  const snap = snapshotBenchInstrumentation()
+  check(
+    snap.refreshAllCalls === 1 && snap.refreshSegmentCalls === benchDoc.segments.length,
+    'D5d.0-B instrumentation on: refreshAll + per-segment counts',
+  )
+  setBenchInstrumentation(false)
 }
 
 // --- S3 stub-aware block copy (implicit Port↔Free closure) ---
@@ -7810,6 +7833,29 @@ $y(t)=x(t)+n(t)$ $n\sim\mathcal{N}(0,\sigma_n^2)$
 
 function measureProseWidthGuess(text: string, em: number): number {
   return text.length * em * 0.52
+}
+
+// --- D5d.0-C2a shared benchmark correctness harness ---
+{
+  const c2a = runC2aCorrectnessHarness()
+  check(c2a.ok, c2a.summary)
+  for (const item of c2a.cases) {
+    check(item.passed, `C2a ${item.caseId}`)
+  }
+}
+
+// --- D5d.0-C2c-Fix2 duration stats (linear median / p95) ---
+{
+  const one = durationStatsMs([4.2])
+  check(one.samples === 1 && one.median === 4.2 && one.p95 === 4.2, 'stats n=1')
+  const two = durationStatsMs([1.9, 12])
+  check(Math.abs(two.median - 6.95) < 0.001, 'stats n=2 median')
+  check(Math.abs(two.p95 - 11.495) < 0.001, 'stats n=2 p95')
+  const five = durationStatsMs([1, 2, 3, 4, 100])
+  check(five.samples === 5, 'stats n=5 samples')
+  check(five.median === 3, 'stats n=5 median')
+  const twenty = durationStatsMs(Array.from({ length: 20 }, (_, index) => index + 1))
+  check(twenty.median === 10.5, 'stats n=20 median')
 }
 
 if (failures.length) {

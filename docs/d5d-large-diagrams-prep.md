@@ -284,6 +284,8 @@ Do **not** turn D5d into an HDL-import milestone.
 
 **Role:** durable developer / QA infrastructure for D5d and later editor changes — not a one-off script. Own lab view; editor chrome stays clean.
 
+**C2 prep (29 Nov 2026):** [d5d0c2-benchmark-center-spec.md](d5d0c2-benchmark-center-spec.md) — architecture only; Package 2 accepted as **provisional** browser baseline. Implementation **awaiting freigabe**.
+
 ### 8.1 Capabilities
 
 | Action | Purpose |

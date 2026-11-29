@@ -22,7 +22,7 @@ export const BENCHGEN_RECIPE_VERSION = 'd5d0a-5' as const
 const TRACK_PITCH = 12
 const CHANNEL_PAD = 20
 
-export const BENCHGEN_SIZES = [50, 100, 250, 500, 1000] as const
+export const BENCHGEN_SIZES = [10, 25, 50, 75, 100, 200, 250, 500, 1000] as const
 export type BenchGenSize = (typeof BENCHGEN_SIZES)[number]
 
 export type BenchTopology = 'A' | 'B' | 'C'

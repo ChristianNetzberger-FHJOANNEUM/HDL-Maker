@@ -10,7 +10,11 @@
     "selfcheck": "tsx src/core/selfcheck.ts",
     "verify:sender-ref": "tsx scripts/verify-bpsk2-sender-ref.ts",
     "verify:full-ref": "tsx scripts/verify-bpsk2-full-ref.ts",
-    "verify:bpsk2-ref": "npm run verify:sender-ref && npm run verify:full-ref"
+    "verify:bpsk2-ref": "npm run verify:sender-ref && npm run verify:full-ref",
+    "bench:node": "tsx scripts/d5d0b-node-benchmark.ts",
+    "bench:browser": "npm run build && tsx scripts/d5d0c-browser-benchmark.ts",
+    "bench:correctness": "tsx scripts/d5d0c2-correctness.ts",
+    "bench:c2b": "tsx scripts/d5d0c2-node-benchmark.ts"
   },
   "dependencies": {
     "@vue-flow/core": "^1.48.2",
@@ -24,6 +28,7 @@
     "tsx": "^4.20.6",
     "typescript": "~6.0.3",
     "vite": "^8.3.6",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.3.14",
+    "playwright": "^1.49.1"
   }
 }

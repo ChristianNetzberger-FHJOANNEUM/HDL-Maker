@@ -14,6 +14,7 @@ import type {
   SymbolShape,
   Waypoint,
 } from './document'
+import { recordRefreshAll, recordRefreshSegment } from './benchInstrumentation'
 
 export function polylineLength(points: Point[]): number {
   let total = 0
@@ -568,6 +569,7 @@ export function terminalEdgeDelta(points: Point[], which: 'start' | 'end'): numb
 
 /** Keep ends on their ports and junctions. A manual route is not redrawn. */
 export function refreshSegment(doc: DiagramDocument, segment: Segment, origins?: Map<string, Point>): void {
+  recordRefreshSegment()
   if (segment.points.length < 2) return
   if (segment.routed === 'auto') {
     const start = endpointPoint(doc, segment.start, origins)
@@ -589,6 +591,7 @@ export function refreshSegment(doc: DiagramDocument, segment: Segment, origins?:
 }
 
 export function refreshAll(doc: DiagramDocument, origins?: Map<string, Point>): void {
+  recordRefreshAll(doc.segments.length)
   for (const segment of doc.segments) refreshSegment(doc, segment, origins)
 }
 

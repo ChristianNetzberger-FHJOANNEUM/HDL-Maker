@@ -1,7 +1,11 @@
 ﻿<script setup lang="ts">
+const props = withDefaults(
+  defineProps<{ benchWorkspace?: boolean; benchPanelsLocked?: boolean }>(),
+  { benchWorkspace: false, benchPanelsLocked: false },
+)
 import { VueFlow, type NodeDragEvent, type ViewportTransform } from '@vue-flow/core'
 import { getStroke } from 'perfect-freehand'
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { adoptWire, addStroke, removeStroke } from '../core/commands'
 import {
   blockIdAtPoint,
@@ -213,6 +217,7 @@ import {
   type SymbolLibrary,
 } from '../core/library'
 import { EditSession } from '../core/session'
+import { attachD5d0cStageHooks } from '../bench/d5d0cStageHooks'
 import {
   breadcrumbs,
   contentBounds,
@@ -749,6 +754,22 @@ const interfacePortIds = computed(() =>
   doc.value.ports.map((port) => `${port.id}:${port.name}:${port.interfacePortId ?? ''}:${port.symbolPortId ?? ''}`).join('|'),
 )
 const treeOpen = ref(true)
+const benchPanelsOpen = ref(false)
+watch(
+  () => props.benchWorkspace,
+  (bench) => {
+    if (bench) benchPanelsOpen.value = false
+  },
+  { immediate: true },
+)
+
+watch(benchPanelsOpen, async () => {
+  if (!props.benchWorkspace) return
+  await nextTick()
+  requestAnimationFrame(() => {
+    fitToken.value += 1
+  })
+})
 const expanded = ref<string[]>([])
 const frame = ref<{ mode: 'fit' | 'set'; x: number; y: number; width: number; height: number; zoom: number; token: number } | null>(null)
 const viewMemory = new Map<string, { viewport: { x: number; y: number; zoom: number }; selection: string[] }>()
@@ -5333,14 +5354,45 @@ function onPageHide(): void {
   onWindowBlur()
 }
 
+let benchResizeObserver: ResizeObserver | undefined
 onMounted(() => {
   window.addEventListener('keydown', onKey)
   window.addEventListener('keyup', onKeyUp)
   window.addEventListener('blur', onWindowBlur)
   window.addEventListener('pagehide', onPageHide)
   document.addEventListener('visibilitychange', onVisibilityChange)
+  if (props.benchWorkspace && stageEl.value) {
+    let resizeFitTimer: ReturnType<typeof setTimeout> | undefined
+    benchResizeObserver = new ResizeObserver(() => {
+      if (resizeFitTimer) clearTimeout(resizeFitTimer)
+      resizeFitTimer = setTimeout(() => {
+        fitToken.value += 1
+      }, 120)
+    })
+    benchResizeObserver.observe(stageEl.value)
+  }
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('d5d0c')) {
+    attachD5d0cStageHooks({
+      getDoc: () => doc.value,
+      getViewport: () => viewport.value,
+      setViewport: (v) => {
+        viewport.value = v
+      },
+      getCanvasSize: () => ({
+        width: stageEl.value?.clientWidth ?? 0,
+        height: stageEl.value?.clientHeight ?? 0,
+      }),
+      getSidePanelsOpen: () => benchPanelsOpen.value,
+      edits,
+      openInstalled,
+      fitViewport: () => {
+        fitToken.value += 1
+      },
+    })
+  }
 })
 onUnmounted(() => {
+  benchResizeObserver?.disconnect()
   cancelActiveDocumentGesture()
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('keyup', onKeyUp)
@@ -5349,13 +5401,47 @@ onUnmounted(() => {
   document.removeEventListener('visibilitychange', onVisibilityChange)
 })
 
-defineExpose({ roundTrip, doc })
+function benchContext() {
+  return {
+    getDoc: () => doc.value,
+    getViewport: () => viewport.value,
+    setViewport: (v: { x: number; y: number; zoom: number }) => {
+      viewport.value = v
+    },
+    getCanvasSize: () => {
+      const el = stageEl.value
+      return {
+        width: el?.clientWidth ?? 0,
+        height: el?.clientHeight ?? 0,
+      }
+    },
+    getSidePanelsOpen: () => benchPanelsOpen.value,
+    edits,
+    openInstalled,
+    fitViewport: () => {
+      fitToken.value += 1
+    },
+  }
+}
+
+function benchCleanup(): void {
+  openInstalled(createProject('Benchmark idle', emptyDocument()), 'Benchmark workspace reset.')
+}
+
+defineExpose({ roundTrip, doc, benchContext, benchCleanup })
 </script>
 
 <template>
-  <div class="lab" :class="{ editing: Boolean(activeSymbol) }">
+  <div
+    class="lab"
+    :class="{
+      editing: Boolean(activeSymbol),
+      'bench-workspace': props.benchWorkspace,
+      'bench-panels-collapsed': props.benchWorkspace && !benchPanelsOpen,
+    }"
+  >
     <header class="toolbar" data-toolbar="docked" data-toolbar-icons="only" role="banner">
-      <div class="toolbar-group" data-group="file" role="group" aria-label="Sheets and fixtures">
+      <div v-if="!props.benchWorkspace" class="toolbar-group" data-group="file" role="group" aria-label="Sheets and fixtures">
         <button type="button" class="tool-btn" title="New" aria-label="New" @click="newDiagram">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4V2zm5 0v3h3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 9h4M8 7v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
         </button>
@@ -5560,6 +5646,22 @@ defineExpose({ roundTrip, doc })
       </div>
       <span class="toolbar-sep" aria-hidden="true" />
       <div class="toolbar-group" data-group="view" role="group" aria-label="View">
+        <button
+          v-if="props.benchWorkspace"
+          type="button"
+          class="tool-btn"
+          :disabled="props.benchPanelsLocked"
+          :title="
+            props.benchPanelsLocked
+              ? 'Side panels locked during benchmark run'
+              : benchPanelsOpen
+                ? 'Hide library and properties panels'
+                : 'Show library and properties panels'
+          "
+          @click="benchPanelsOpen = !benchPanelsOpen"
+        >
+          {{ benchPanelsOpen ? '◧' : '◨' }}
+        </button>
         <button type="button" class="tool-btn" data-action="zoom-in" title="Zoom in" aria-label="Zoom in" @click="zoomToken += 1">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 14 14M5 7h4M7 5v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         </button>
@@ -5571,7 +5673,7 @@ defineExpose({ roundTrip, doc })
       <input ref="fileEl" class="file" type="file" accept="application/json,.json" @change="onFile" />
       <input ref="libraryFile" class="file" type="file" accept="application/json,.json" @change="onLibraryFile" />
     </header>
-    <aside class="palette">
+    <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="palette">
       <div v-if="project" class="tree" :data-tree-open="treeOpen">
         <button type="button" @click="treeOpen = !treeOpen">{{ treeOpen ? 'Hide tree' : 'Show tree' }}</button>
         <template v-if="treeOpen">
@@ -5931,7 +6033,7 @@ defineExpose({ roundTrip, doc })
       </svg>
     </div>
     </div>
-    <aside class="props">
+    <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="props">
       <p>Properties</p>
       <template v-if="!activeSymbol && !oneBlock">
         <p class="hint">Arrowheads (whole sheet)</p>

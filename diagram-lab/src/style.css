@@ -18,6 +18,40 @@ body,
   grid-template-columns: 340px minmax(0, 1fr) 220px;
 }
 
+/* Benchmark Center: explicit placement so hidden side panels do not leave a narrow center column */
+.lab.bench-workspace .toolbar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.lab.bench-workspace .palette {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.lab.bench-workspace .sheet-column {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.lab.bench-workspace .props {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.lab.bench-workspace.bench-panels-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.lab.bench-workspace.bench-panels-collapsed .sheet-column {
+  grid-column: 1;
+}
+
+.lab.bench-workspace.bench-panels-collapsed .palette,
+.lab.bench-workspace.bench-panels-collapsed .props {
+  display: none !important;
+}
+
 /* App chrome — outside the diagram viewport; stays fixed while the stage pans (D5b.5). */
 .toolbar {
   grid-column: 1 / -1;
@@ -100,6 +134,19 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.lab.bench-workspace .palette,
+.lab.bench-workspace .props {
+  color: #1c2430;
+  background: #fbfcfd;
+}
+
+.lab.bench-workspace .palette p,
+.lab.bench-workspace .props p,
+.lab.bench-workspace .palette button,
+.lab.bench-workspace .props label {
+  color: #1c2430;
 }
 
 .props {

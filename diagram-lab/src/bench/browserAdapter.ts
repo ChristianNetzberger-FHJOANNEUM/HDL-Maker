@@ -1,0 +1,329 @@
+/**
+ * D5d.0-C2c — browser benchmark bridge (canonical stage + EditSession/TransactionManager path).
+ * No Node APIs. Reuses the same preview protocol as Package 2.
+ */
+
+import { nextTick } from 'vue'
+import { createProject } from '../core/component'
+import {
+  generateBenchDocument,
+  normalizeBenchGenConfig,
+  validateBenchDocument,
+  type BenchGenConfig,
+} from '../core/benchgen'
+import {
+  resetBenchInstrumentation,
+  setBenchInstrumentation,
+  snapshotBenchInstrumentation,
+} from '../core/benchInstrumentation'
+import type { DiagramDocument } from '../core/document'
+import { setBlockFields, placePort } from '../core/edit'
+import { moveBlock } from '../core/geometry'
+import { durationStatsMs, type DurationStatsMs } from '../core/d5d0bStats'
+import type { EditSession } from '../core/session'
+import type { BenchmarkOperationId, BenchmarkRecipe } from './definitions'
+import type { D5d0cGestureMetrics, D5d0cLoadMetrics } from './d5d0cBridge'
+
+export type ViewportTransform = { x: number; y: number; zoom: number }
+
+export type BenchmarkStageContext = {
+  getDoc: () => DiagramDocument
+  getViewport: () => ViewportTransform
+  setViewport: (v: ViewportTransform) => void
+  getCanvasSize: () => { width: number; height: number }
+  getSidePanelsOpen: () => boolean
+  edits: () => EditSession
+  openInstalled: (project: ReturnType<typeof createProject>, message: string) => void
+  fitViewport: () => void
+}
+
+export type BrowserBenchSettings = {
+  warmup: number
+  measuredSamples: number
+  previewSteps: number
+  instrumentation: boolean
+}
+
+export type BrowserOperationTiming = {
+  operation: BenchmarkOperationId
+  durationMs: DurationStatsMs
+  previewSteps?: number
+  perStepMs?: DurationStatsMs
+  notes: string[]
+}
+
+export type BrowserBenchBridge = {
+  loadRecipe(input: BenchGenConfig | BenchmarkRecipe): Promise<D5d0cLoadMetrics>
+  measureBlockDragPreview(blockIndex?: number): Promise<D5d0cGestureMetrics>
+  measureBlockDragCommit(blockIndex?: number): Promise<D5d0cGestureMetrics>
+  measureResizePreview(blockIndex?: number): Promise<D5d0cGestureMetrics>
+  measurePortPreview(): Promise<D5d0cGestureMetrics>
+  measurePan(): Promise<{ steps: number; samples: number; medianMs: number; p95: number; max: number; minMs: number }>
+  measureZoom(): Promise<{ steps: number; samples: number; medianMs: number; p95: number; max: number; minMs: number }>
+  measureUndoRedo(): Promise<{ undoMs: DurationStatsMs; redoMs: DurationStatsMs }>
+  verifyDragPreviewSemantics(blockIndex?: number): { ok: boolean; message: string }
+}
+
+async function settleFrames(frames = 2): Promise<{ settleMs: number; deltas: number[] }> {
+  const deltas: number[] = []
+  let last = performance.now()
+  for (let i = 0; i < frames; i += 1) {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    const now = performance.now()
+    deltas.push(now - last)
+    last = now
+  }
+  return { settleMs: deltas.reduce((a, b) => a + b, 0), deltas }
+}
+
+function stats(samples: number[]): DurationStatsMs {
+  return durationStatsMs(samples)
+}
+
+function gestureBlock(doc: DiagramDocument, index = 0) {
+  const block = doc.blocks[index]
+  if (!block) throw new Error('No block for gesture')
+  return block
+}
+
+export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: BrowserBenchSettings): BrowserBenchBridge {
+  const { warmup, measuredSamples, previewSteps, instrumentation } = settings
+
+  async function runPreviewLoop(
+    apply: (draft: DiagramDocument, step: number) => void,
+    steps = previewSteps,
+    useInstrumentation = instrumentation,
+  ): Promise<{ previewWall: number[]; previewSteps: number }> {
+    setBenchInstrumentation(useInstrumentation)
+    resetBenchInstrumentation()
+    const previewWall: number[] = []
+    for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+      ctx.edits().begin()
+      const t0 = performance.now()
+      for (let step = 0; step < steps; step += 1) {
+        ctx.edits().preview((draft) => apply(draft, step))
+      }
+      previewWall.push(performance.now() - t0)
+      ctx.edits().cancel()
+    }
+    setBenchInstrumentation(false)
+    return { previewWall: previewWall.slice(warmup), previewSteps: steps }
+  }
+
+  async function measureCommitAfterPreview(apply: (draft: DiagramDocument, step: number) => void, steps = previewSteps): Promise<number[]> {
+    const commits: number[] = []
+    for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+      ctx.edits().begin()
+      for (let step = 0; step < steps; step += 1) {
+        ctx.edits().preview((draft) => apply(draft, step))
+      }
+      const t0 = performance.now()
+      ctx.edits().commit()
+      commits.push(performance.now() - t0)
+    }
+    return commits.slice(warmup)
+  }
+
+  function toGestureMetrics(previewWall: number[], commitTimes: number[], steps: number): D5d0cGestureMetrics {
+    const wall = stats(previewWall)
+    const commit = stats(commitTimes)
+    return {
+      samples: wall.samples,
+      previewSteps: steps,
+      previewWallMs: { median: wall.median, p95: wall.p95, max: wall.max },
+      rafSamples: 0,
+      frameDeltaMs: { median: 0, p95: 0, max: 0 },
+      commitMs: { median: commit.median, p95: commit.p95, max: commit.max },
+      instrumentationOff: !instrumentation,
+    }
+  }
+
+  return {
+    async loadRecipe(input) {
+      const config = normalizeBenchGenConfig(input as BenchGenConfig)
+      const tGen0 = performance.now()
+      const result = generateBenchDocument(config)
+      const generateMs = performance.now() - tGen0
+      const tInst0 = performance.now()
+      ctx.openInstalled(createProject(`Benchmark ${config.topology}/${config.blocks}`, result.doc), 'Benchmark recipe loaded.')
+      await nextTick()
+      const installMs = performance.now() - tInst0
+      ctx.fitViewport()
+      await nextTick()
+      const { settleMs } = await settleFrames(3)
+      const valid = validateBenchDocument(ctx.getDoc())
+      if (!valid.ok) throw new Error(valid.errors[0] ?? 'validate failed')
+      return {
+        generateMs,
+        installMs,
+        mountSettleMs: settleMs,
+        segmentCount: result.actual.segments,
+        blockCount: result.actual.blocks,
+        hash: result.hash,
+      }
+    },
+
+    async measureBlockDragPreview(blockIndex = 0) {
+      const doc = ctx.getDoc()
+      const block = gestureBlock(doc, blockIndex)
+      const baseX = block.x
+      const baseY = block.y
+      const { previewWall, previewSteps: steps } = await runPreviewLoop(
+        (draft, step) => moveBlock(draft, block.id, baseX + step, baseY),
+        previewSteps,
+        instrumentation,
+      )
+      return toGestureMetrics(previewWall, [], steps)
+    },
+
+    async measureBlockDragCommit(blockIndex = 0) {
+      const block = gestureBlock(ctx.getDoc(), blockIndex)
+      const baseX = block.x
+      const baseY = block.y
+      const previewWall: number[] = []
+      const commitTimes: number[] = []
+      for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+        ctx.edits().begin()
+        const t0 = performance.now()
+        for (let step = 0; step < previewSteps; step += 1) {
+          ctx.edits().preview((draft) => moveBlock(draft, block.id, baseX + step, baseY))
+        }
+        previewWall.push(performance.now() - t0)
+        const tC = performance.now()
+        ctx.edits().commit()
+        commitTimes.push(performance.now() - tC)
+      }
+      return toGestureMetrics(previewWall.slice(warmup), commitTimes.slice(warmup), previewSteps)
+    },
+
+    async measureResizePreview(blockIndex = 0) {
+      const block = gestureBlock(ctx.getDoc(), blockIndex)
+      const w0 = block.width
+      const h0 = block.height
+      const resizeSteps = Math.min(40, previewSteps)
+      const { previewWall } = await runPreviewLoop((draft, step) => {
+        setBlockFields(draft, block.id, { width: w0 + step, height: h0 + (step % 3) })
+      }, resizeSteps, instrumentation)
+      ctx.edits().cancel()
+      const commits = await measureCommitAfterPreview((draft, step) => {
+        setBlockFields(draft, block.id, { width: w0 + step, height: h0 + (step % 3) })
+      }, resizeSteps)
+      return toGestureMetrics(previewWall, commits, resizeSteps)
+    },
+
+    async measurePortPreview() {
+      const port = ctx.getDoc().ports[0]
+      if (!port) throw new Error('No port')
+      const t0 = port.t ?? 0.5
+      const portSteps = Math.min(30, previewSteps)
+      const { previewWall } = await runPreviewLoop(
+        (draft, step) => placePort(draft, port.id, port.side, Math.min(0.92, t0 + step * 0.01)),
+        portSteps,
+        instrumentation,
+      )
+      ctx.edits().cancel()
+      const commits = await measureCommitAfterPreview(
+        (draft, step) => placePort(draft, port.id, port.side, Math.min(0.92, t0 + step * 0.01)),
+        portSteps,
+      )
+      return toGestureMetrics(previewWall, commits, portSteps)
+    },
+
+    async measurePan() {
+      const steps = 40
+      const samples: number[] = []
+      const vp0 = { ...ctx.getViewport() }
+      for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+        ctx.setViewport({ ...vp0 })
+        const t0 = performance.now()
+        for (let step = 0; step < steps; step += 1) {
+          ctx.setViewport({ x: vp0.x + step * 4, y: vp0.y + step * 2, zoom: vp0.zoom })
+          await new Promise<void>((r) => requestAnimationFrame(() => r()))
+        }
+        samples.push(performance.now() - t0)
+      }
+      const s = stats(samples.slice(warmup))
+      ctx.setViewport(vp0)
+      return { steps, samples: s.samples, medianMs: s.median, p95: s.p95, max: s.max, minMs: s.min }
+    },
+
+    async measureZoom() {
+      const steps = 20
+      const samples: number[] = []
+      const vp0 = { ...ctx.getViewport() }
+      for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+        ctx.setViewport({ ...vp0 })
+        const t0 = performance.now()
+        for (let step = 0; step < steps; step += 1) {
+          const zoom = Math.min(2, Math.max(0.35, vp0.zoom + step * 0.02))
+          ctx.setViewport({ x: vp0.x, y: vp0.y, zoom })
+          await new Promise<void>((r) => requestAnimationFrame(() => r()))
+        }
+        samples.push(performance.now() - t0)
+      }
+      const s = stats(samples.slice(warmup))
+      ctx.setViewport(vp0)
+      return { steps, samples: s.samples, medianMs: s.median, p95: s.p95, max: s.max, minMs: s.min }
+    },
+
+    async measureUndoRedo() {
+      const block = gestureBlock(ctx.getDoc(), 0)
+      const undos: number[] = []
+      const redos: number[] = []
+      for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
+        ctx.edits().execute((draft) => moveBlock(draft, block.id, block.x + 20, block.y))
+        const tu0 = performance.now()
+        ctx.edits().undo()
+        undos.push(performance.now() - tu0)
+        const tr0 = performance.now()
+        ctx.edits().redo()
+        redos.push(performance.now() - tr0)
+      }
+      return {
+        undoMs: stats(undos.slice(warmup)),
+        redoMs: stats(redos.slice(warmup)),
+      }
+    },
+
+    verifyDragPreviewSemantics(blockIndex = 0) {
+      const doc = ctx.getDoc()
+      const block = gestureBlock(doc, blockIndex)
+      const snap = `${doc.blocks.length}:${doc.segments.length}:${block.x}:${block.y}`
+      ctx.edits().begin()
+      for (let step = 0; step < previewSteps; step += 1) {
+        ctx.edits().preview((draft) => moveBlock(draft, block.id, block.x + step, block.y))
+      }
+      const afterPreview = ctx.getDoc().blocks.find((item) => item.id === block.id)
+      const expectedX = block.x + previewSteps - 1
+      const previewOk = afterPreview?.x === expectedX
+      ctx.edits().cancel()
+      const restored = ctx.getDoc().blocks.find((item) => item.id === block.id)
+      const cancelOk = restored?.x === block.x
+      const snapAfter = `${ctx.getDoc().blocks.length}:${ctx.getDoc().segments.length}:${restored?.x}:${restored?.y}`
+      const ok = Boolean(previewOk && cancelOk && snap === snapAfter)
+      return {
+        ok,
+        message: ok
+          ? 'browser preview+cancel semantics ok'
+          : `preview ok=${previewOk} cancel ok=${cancelOk}`,
+      }
+    },
+  }
+}
+
+export const BROWSER_ONLY_OPS = new Set<BenchmarkOperationId>([
+  'installMount',
+  'blockDragPreview',
+  'blockDragCommit',
+  'resizeBlock',
+  'placePort',
+  'pan',
+  'zoom',
+  'undo',
+  'redo',
+])
+
+export const NODE_ONLY_OPS = new Set<BenchmarkOperationId>(['moveBlock', 'parseLoad', 'serialize', 'refreshAll', 'refreshSegment', 'historyTransact', 'historyTransactProject'])
+
+export const FUTURE_OPS = new Set<BenchmarkOperationId>(['pointerDrag'])
+// pointerDrag → C2e; detailed P4/P5 attribution → C2d. Browser blockDragPreview is P4-class (not Node P3).

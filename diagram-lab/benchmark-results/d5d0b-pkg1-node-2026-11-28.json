@@ -1,0 +1,3239 @@
+{
+  "benchmarkDefinitionId": "d5d0b-pkg1-node-v1",
+  "generatorVersion": "d5d0a-5",
+  "gitRevision": "e2b83d173ffca4843a988f9fbb6c608ff5da9a9f",
+  "gitDirty": true,
+  "nodeVersion": "v24.11.1",
+  "platform": "win32",
+  "methodology": {
+    "warmup": 5,
+    "samples": 20,
+    "historyLimit": 40,
+    "instrumentationDefault": true
+  },
+  "matrix": {
+    "topologies": [
+      "C",
+      "A"
+    ],
+    "sizes": [
+      10,
+      25,
+      50,
+      75,
+      100,
+      200,
+      250,
+      500,
+      1000
+    ],
+    "wiring": "stubs",
+    "geometry": "simple",
+    "seed": 1,
+    "omitted": [
+      "topology B",
+      "routed wiring",
+      "complex geometry",
+      "full Cartesian product"
+    ]
+  },
+  "recipes": [
+    {
+      "recipeId": "C/10/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 10,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "dd59b02605f6414995c9e36c6da317abfa801ad77a3fc1c9174e44f1588eed41",
+      "counts": {
+        "blocks": 10,
+        "ports": 150,
+        "nets": 85,
+        "segments": 75,
+        "junctions": 0,
+        "labels": 75,
+        "waypoints": 150,
+        "serializedDocBytes": 46819,
+        "serializedProjectBytes": 46975
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.4354000000000156,
+            "p95": 1.6935000000000286,
+            "max": 1.693899999999985,
+            "min": 0.9402000000000044
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.16039999999998145,
+            "p95": 0.17140000000000555,
+            "max": 0.18629999999996016,
+            "min": 0.15929999999997335
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.24259999999998172,
+            "p95": 0.3528999999999769,
+            "max": 0.6066999999999894,
+            "min": 0.23579999999998336
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.2522999999999911,
+            "p95": 0.25380000000001246,
+            "max": 0.25579999999996517,
+            "min": 0.23110000000002628
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.24970000000001846,
+            "p95": 0.3591999999999871,
+            "max": 0.38339999999999463,
+            "min": 0.22939999999999827
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 75,
+            "segmentsProcessedOnRefreshAll": 75
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.1636999999999489,
+            "p95": 0.16399999999998727,
+            "max": 0.16679999999996653,
+            "min": 0.16030000000000655
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.16570000000001528,
+            "p95": 0.18199999999995953,
+            "max": 0.42349999999999,
+            "min": 0.15890000000001692
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.24090000000001055,
+            "p95": 0.24310000000002674,
+            "max": 0.261099999999999,
+            "min": 0.24069999999994707
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.27899999999999636,
+            "p95": 0.32780000000002474,
+            "max": 0.3534999999999968,
+            "min": 0.2598000000000411
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 75,
+            "segmentsProcessedOnRefreshAll": 75
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.2533999999999992,
+            "p95": 0.2736000000000445,
+            "max": 0.2796000000000163,
+            "min": 0.24320000000000164
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.2732000000000312,
+            "p95": 0.35089999999996735,
+            "max": 0.3749000000000251,
+            "min": 0.2430999999999699
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 75,
+            "segmentsProcessedOnRefreshAll": 75
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.22200000000003683,
+            "p95": 0.22230000000001837,
+            "max": 0.22309999999998809,
+            "min": 0.22000000000002728
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.2411999999999921,
+            "p95": 0.27359999999998763,
+            "max": 0.33600000000001273,
+            "min": 0.22109999999997854
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 75,
+            "segmentsProcessedOnRefreshAll": 75
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.195699999999988,
+            "p95": 0.2715000000000032,
+            "max": 0.3020000000000209,
+            "min": 0.15790000000004056
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈46819 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.25090000000000146,
+            "p95": 0.4992000000000303,
+            "max": 0.5705999999999563,
+            "min": 0.24049999999999727
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.24579999999991742,
+            "p95": 0.44459999999992306,
+            "max": 0.5285000000000082,
+            "min": 0.2397999999999456
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.5417999999999665,
+            "p95": 1.8757000000000517,
+            "max": 1.9975000000000591,
+            "min": 1.5114999999999554
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "C/25/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 25,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def",
+      "counts": {
+        "blocks": 25,
+        "ports": 375,
+        "nets": 213,
+        "segments": 375,
+        "junctions": 0,
+        "labels": 375,
+        "waypoints": 750,
+        "serializedDocBytes": 174134,
+        "serializedProjectBytes": 174290
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 5.419899999999984,
+            "p95": 5.995499999999993,
+            "max": 6.3134000000000015,
+            "min": 2.9692999999999756
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.6229999999999336,
+            "p95": 0.7659000000001015,
+            "max": 0.8665999999999485,
+            "min": 0.5995000000000346
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.9654000000000451,
+            "p95": 1.2413999999999987,
+            "max": 1.9067000000000007,
+            "min": 0.9523000000000366
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.7998000000000047,
+            "p95": 0.8025000000000091,
+            "max": 0.9001000000000658,
+            "min": 0.7833000000000538
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.8132999999999129,
+            "p95": 0.9379000000000133,
+            "max": 1.0384000000000242,
+            "min": 0.7924000000000433
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 375,
+            "segmentsProcessedOnRefreshAll": 375
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.6159000000000106,
+            "p95": 0.626700000000028,
+            "max": 0.6469999999999345,
+            "min": 0.6049999999999045
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.6115999999999531,
+            "p95": 0.6323000000001002,
+            "max": 0.6838999999999942,
+            "min": 0.6015999999999622
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.9583999999999833,
+            "p95": 1.1391000000000986,
+            "max": 1.2153999999999314,
+            "min": 0.9035000000000082
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.8960999999999331,
+            "p95": 1.0158999999999878,
+            "max": 1.0160999999999376,
+            "min": 0.8677000000000135
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 375,
+            "segmentsProcessedOnRefreshAll": 375
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.8919000000000779,
+            "p95": 0.9090999999999667,
+            "max": 0.9441000000000486,
+            "min": 0.8838000000000648
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.9360000000000355,
+            "p95": 1.071800000000053,
+            "max": 1.2782999999999447,
+            "min": 0.8836999999999762
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 375,
+            "segmentsProcessedOnRefreshAll": 375
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.807399999999916,
+            "p95": 0.8194999999999482,
+            "max": 0.8297999999999774,
+            "min": 0.7919999999999163
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.8059999999999263,
+            "p95": 0.9174999999999045,
+            "max": 1.3069000000000415,
+            "min": 0.7889999999999873
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 375,
+            "segmentsProcessedOnRefreshAll": 375
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.599700000000098,
+            "p95": 0.6341999999999643,
+            "max": 0.66700000000003,
+            "min": 0.5803000000000793
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈174134 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.983600000000024,
+            "p95": 1.074899999999957,
+            "max": 1.183400000000006,
+            "min": 0.9569000000000187
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.9551000000001295,
+            "p95": 1.0907999999999447,
+            "max": 2.195699999999988,
+            "min": 0.9417000000000826
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 6.2987000000000535,
+            "p95": 6.724799999999959,
+            "max": 7.99759999999992,
+            "min": 5.978600000000142
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "C/50/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 50,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb",
+      "counts": {
+        "blocks": 50,
+        "ports": 750,
+        "nets": 425,
+        "segments": 375,
+        "junctions": 0,
+        "labels": 375,
+        "waypoints": 750,
+        "serializedDocBytes": 223285,
+        "serializedProjectBytes": 223441
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 3.7656999999999243,
+            "p95": 4.365700000000061,
+            "max": 6.179700000000139,
+            "min": 3.6536000000000968
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.7636999999999716,
+            "p95": 0.949500000000171,
+            "max": 1.0008000000000266,
+            "min": 0.7436999999999898
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.1899000000000797,
+            "p95": 1.302900000000136,
+            "max": 2.9051999999999225,
+            "min": 1.1661000000001422
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 1.0819000000001324,
+            "p95": 1.090199999999868,
+            "max": 1.1129000000000815,
+            "min": 1.075399999999945
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 1.0920000000000982,
+            "p95": 1.1742000000001553,
+            "max": 1.189200000000028,
+            "min": 1.0721000000000913
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 375,
+            "segmentsProcessedOnRefreshAll": 375
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.7652000000000498,
+            "p95": 0.9105000000001837,
+            "max": 0.9452000000001135,
+            "min": 0.7476999999998952
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.7637999999999465,
+            "p95": 0.9488999999998668,
+            "max": 1.7950000000000728,
+            "min": 0.7527999999999793
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 1.1423999999999523,
+            "p95": 1.1578000000001794,
+            "max": 1.1735999999998512,
+            "min": 1.1295999999999822
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 1.1394999999999982,
+            "p95": 1.2876999999998588,
+            "max": 1.317600000000084,
+            "min": 1.1199000000001433
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 375,
+            "segmentsProcessedOnRefreshAll": 375
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 1.1405999999999494,
+            "p95": 1.150000000000091,
+            "max": 1.4139000000000124,
+            "min": 1.126700000000028
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 1.1451999999999316,
+            "p95": 1.3009999999999309,
+            "max": 1.6304000000000087,
+            "min": 1.1218000000001211
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 375,
+            "segmentsProcessedOnRefreshAll": 375
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 1.098700000000008,
+            "p95": 1.1015999999999622,
+            "max": 1.1048000000000684,
+            "min": 1.0881000000001677
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 1.095299999999952,
+            "p95": 1.2555999999999585,
+            "max": 1.3903000000000247,
+            "min": 1.0827999999999065
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 375,
+            "segmentsProcessedOnRefreshAll": 375
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.7812999999998738,
+            "p95": 0.858600000000024,
+            "max": 1.0489000000000033,
+            "min": 0.7716000000000349
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈223285 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.203800000000001,
+            "p95": 1.3116999999999734,
+            "max": 1.3658000000000357,
+            "min": 1.180699999999888
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.1882000000000517,
+            "p95": 1.2744000000000142,
+            "max": 1.2760000000000673,
+            "min": 1.168100000000095
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 7.707599999999957,
+            "p95": 9.857299999999896,
+            "max": 10.063700000000154,
+            "min": 7.496200000000044
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "C/75/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 75,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0",
+      "counts": {
+        "blocks": 75,
+        "ports": 1125,
+        "nets": 638,
+        "segments": 1125,
+        "junctions": 0,
+        "labels": 1125,
+        "waypoints": 2250,
+        "serializedDocBytes": 520386,
+        "serializedProjectBytes": 520542
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 10.97629999999981,
+            "p95": 12.57970000000023,
+            "max": 13.495400000000245,
+            "min": 10.74330000000009
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.8078999999997905,
+            "p95": 2.221599999999853,
+            "max": 3.0234999999997854,
+            "min": 1.7800999999999476
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 2.845600000000104,
+            "p95": 3.2154999999997926,
+            "max": 4.454200000000128,
+            "min": 2.7249000000001615
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 3.2352999999998246,
+            "p95": 3.3368000000000393,
+            "max": 3.381199999999808,
+            "min": 3.2146999999999935
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 3.2869000000000597,
+            "p95": 4.1077000000000226,
+            "max": 4.345800000000054,
+            "min": 3.1955000000002656
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 1125,
+            "segmentsProcessedOnRefreshAll": 1125
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 1.8240000000000691,
+            "p95": 1.866899999999987,
+            "max": 1.9739999999997053,
+            "min": 1.7994999999996253
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 1.8180999999999585,
+            "p95": 2.0090000000000146,
+            "max": 2.053400000000238,
+            "min": 1.795100000000275
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 3.491899999999987,
+            "p95": 3.5080000000002656,
+            "max": 3.7269999999998618,
+            "min": 3.465599999999995
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 3.478399999999965,
+            "p95": 3.777900000000045,
+            "max": 3.954699999999775,
+            "min": 3.421600000000126
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 1125,
+            "segmentsProcessedOnRefreshAll": 1125
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 3.6085000000002765,
+            "p95": 3.7419999999997344,
+            "max": 5.054300000000239,
+            "min": 3.518199999999979
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 3.5187000000000808,
+            "p95": 3.666400000000067,
+            "max": 4.024600000000191,
+            "min": 3.4365999999999985
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 1125,
+            "segmentsProcessedOnRefreshAll": 1125
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 3.567099999999755,
+            "p95": 3.5675999999998567,
+            "max": 3.987999999999829,
+            "min": 3.488299999999981
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 3.445600000000013,
+            "p95": 3.7184000000002015,
+            "max": 4.076399999999921,
+            "min": 3.282000000000153
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 1125,
+            "segmentsProcessedOnRefreshAll": 1125
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 2.696100000000115,
+            "p95": 2.8951999999999316,
+            "max": 3.080699999999979,
+            "min": 2.5572000000001935
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈520386 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 3.164900000000216,
+            "p95": 3.7038000000002285,
+            "max": 5.703700000000026,
+            "min": 2.9985999999998967
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 2.9445999999998094,
+            "p95": 3.18730000000005,
+            "max": 4.9202000000000226,
+            "min": 2.789800000000014
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 19.675900000000183,
+            "p95": 20.318500000000313,
+            "max": 28.389100000000326,
+            "min": 19.314200000000255
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "C/100/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 100,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "ad0e502d39a3b2b1bad8ca03dbc7ac11ebffde73a028142ed8848bd48befb760",
+      "counts": {
+        "blocks": 100,
+        "ports": 1500,
+        "nets": 850,
+        "segments": 550,
+        "junctions": 0,
+        "labels": 550,
+        "waypoints": 1100,
+        "serializedDocBytes": 378860,
+        "serializedProjectBytes": 379017
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 7.346299999999246,
+            "p95": 8.425999999999476,
+            "max": 11.267500000000837,
+            "min": 6.8344999999999345
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.276600000000144,
+            "p95": 1.470299999999952,
+            "max": 1.5505999999995765,
+            "min": 1.251100000000406
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 2.0073999999995067,
+            "p95": 2.3099999999994907,
+            "max": 2.3543999999992593,
+            "min": 1.9632999999994354
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 2.2358000000003813,
+            "p95": 2.28229999999985,
+            "max": 2.397399999999834,
+            "min": 2.1950999999999112
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 2.2632000000003245,
+            "p95": 2.410700000000361,
+            "max": 4.239400000000387,
+            "min": 2.1833999999998923
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 550,
+            "segmentsProcessedOnRefreshAll": 550
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 1.3334999999997308,
+            "p95": 1.5744000000004235,
+            "max": 1.814300000000003,
+            "min": 1.3185999999996056
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 1.3442999999997483,
+            "p95": 1.4558999999999287,
+            "max": 1.4705999999996493,
+            "min": 1.316899999999805
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 2.337300000000141,
+            "p95": 2.344000000000051,
+            "max": 2.3991000000005442,
+            "min": 2.2559000000001106
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 2.3198999999995067,
+            "p95": 2.4340999999994892,
+            "max": 2.4627000000000407,
+            "min": 2.2547999999997046
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 550,
+            "segmentsProcessedOnRefreshAll": 550
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 2.410200000000259,
+            "p95": 2.451100000000224,
+            "max": 2.510599999999613,
+            "min": 2.317699999999604
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 2.3104000000002998,
+            "p95": 2.4224999999996726,
+            "max": 3.5015000000003056,
+            "min": 2.233799999999974
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 550,
+            "segmentsProcessedOnRefreshAll": 550
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 3.159700000000157,
+            "p95": 3.165899999999965,
+            "max": 3.4351000000006024,
+            "min": 3.0325000000002547
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 2.311200000000099,
+            "p95": 2.8176000000003114,
+            "max": 4.216700000000856,
+            "min": 2.210200000000441
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 550,
+            "segmentsProcessedOnRefreshAll": 550
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.7170999999998457,
+            "p95": 2.1421000000000276,
+            "max": 2.232600000000275,
+            "min": 1.6442999999999302
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈378860 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 2.10570000000007,
+            "p95": 2.2754000000004453,
+            "max": 2.379399999999805,
+            "min": 1.993800000000192
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 2.0208999999995285,
+            "p95": 2.156699999999546,
+            "max": 2.2398000000002867,
+            "min": 1.950699999999415
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 13.376900000000205,
+            "p95": 16.948699999999917,
+            "max": 17.704499999999825,
+            "min": 12.97860000000037
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "C/200/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 200,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "0a6c78e16015507f57f25f32710ad269a5525c537c6c0a1768bd40e126656767",
+      "counts": {
+        "blocks": 200,
+        "ports": 3000,
+        "nets": 1700,
+        "segments": 900,
+        "junctions": 0,
+        "labels": 900,
+        "waypoints": 1800,
+        "serializedDocBytes": 694560,
+        "serializedProjectBytes": 694717
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 14.858900000000176,
+            "p95": 15.7516999999998,
+            "max": 16.98859999999968,
+            "min": 14.532099999999446
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 2.3145999999997002,
+            "p95": 2.4327000000002954,
+            "max": 4.701900000000023,
+            "min": 2.2174999999997453
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 3.721799999999348,
+            "p95": 3.9049999999997453,
+            "max": 3.957900000000336,
+            "min": 3.617500000000291
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 5.159599999999955,
+            "p95": 5.161800000000767,
+            "max": 5.225599999999758,
+            "min": 5.009600000000319
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 5.074499999999716,
+            "p95": 5.397799999999734,
+            "max": 6.759500000000116,
+            "min": 4.984699999999975
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 900,
+            "segmentsProcessedOnRefreshAll": 900
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 2.3015999999997803,
+            "p95": 2.3080999999992855,
+            "max": 2.3122000000003027,
+            "min": 2.2305999999998676
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 2.324700000000121,
+            "p95": 2.5375999999996566,
+            "max": 2.572900000000118,
+            "min": 2.2479000000002998
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 5.282600000000457,
+            "p95": 5.349299999999857,
+            "max": 5.44800000000032,
+            "min": 5.158800000000156
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 5.2356999999992695,
+            "p95": 5.453400000000329,
+            "max": 5.522100000000137,
+            "min": 5.100499999999556
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 900,
+            "segmentsProcessedOnRefreshAll": 900
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 5.171699999999873,
+            "p95": 5.2719999999999345,
+            "max": 5.363400000000183,
+            "min": 5.085200000000441
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 5.2546000000002095,
+            "p95": 5.508200000000215,
+            "max": 5.940499999999702,
+            "min": 5.130900000000111
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 900,
+            "segmentsProcessedOnRefreshAll": 900
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 5.1927999999998065,
+            "p95": 5.23279999999977,
+            "max": 5.2391999999999825,
+            "min": 5.137700000000223
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 5.162699999999859,
+            "p95": 5.365099999999984,
+            "max": 6.026600000000144,
+            "min": 5.018699999999626
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 900,
+            "segmentsProcessedOnRefreshAll": 900
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 4.340400000000045,
+            "p95": 4.600000000000364,
+            "max": 4.751100000000406,
+            "min": 4.193600000000515
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈694560 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 3.8495999999995547,
+            "p95": 4.028400000000147,
+            "max": 4.072500000000218,
+            "min": 3.686399999999594
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 3.7614000000003216,
+            "p95": 4.032099999999446,
+            "max": 6.597300000000359,
+            "min": 3.6908000000003085
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 25.959500000000844,
+            "p95": 28.56720000000132,
+            "max": 29.44260000000031,
+            "min": 25.040499999999156
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "C/250/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 250,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "d97a288f67d908ff6408e970a4315e83c991170a41c8b3f563291d5229c9243a",
+      "counts": {
+        "blocks": 250,
+        "ports": 3750,
+        "nets": 2125,
+        "segments": 1875,
+        "junctions": 0,
+        "labels": 1875,
+        "waypoints": 3750,
+        "serializedDocBytes": 1122340,
+        "serializedProjectBytes": 1122497
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 27.679599999999482,
+            "p95": 30.695800000001327,
+            "max": 35.050200000001496,
+            "min": 26.77509999999893
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 3.8364999999994325,
+            "p95": 4.099200000000565,
+            "max": 5.554699999998775,
+            "min": 3.686999999999898
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 6.351699999999255,
+            "p95": 6.749499999999898,
+            "max": 6.793700000000172,
+            "min": 6.105299999999261
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 11.481900000000678,
+            "p95": 11.495199999999386,
+            "max": 11.554000000000087,
+            "min": 11.378999999998996
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 11.534999999999854,
+            "p95": 12.0070999999989,
+            "max": 12.323500000000422,
+            "min": 11.32589999999982
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 1875,
+            "segmentsProcessedOnRefreshAll": 1875
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 3.7933000000011816,
+            "p95": 3.88169999999991,
+            "max": 4.162999999998647,
+            "min": 3.7515999999995984
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 3.8266999999996187,
+            "p95": 4.052299999999377,
+            "max": 4.807999999999083,
+            "min": 3.7502000000004045
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 11.587600000000748,
+            "p95": 11.815999999998894,
+            "max": 11.835599999998522,
+            "min": 11.53570000000036
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 11.775100000000748,
+            "p95": 12.408199999999852,
+            "max": 12.526499999999942,
+            "min": 11.593800000000556
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 1875,
+            "segmentsProcessedOnRefreshAll": 1875
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 11.643700000000536,
+            "p95": 11.654099999999744,
+            "max": 11.746900000000096,
+            "min": 11.617700000000696
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 11.738000000001193,
+            "p95": 12.680500000000393,
+            "max": 13.265599999998813,
+            "min": 11.578099999998813
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 1875,
+            "segmentsProcessedOnRefreshAll": 1875
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 11.560699999999997,
+            "p95": 11.78899999999885,
+            "max": 11.790600000000268,
+            "min": 11.461599999998725
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 11.434100000000399,
+            "p95": 11.705400000000736,
+            "max": 12.640699999999924,
+            "min": 11.286700000000565
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 1875,
+            "segmentsProcessedOnRefreshAll": 1875
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 10.274900000000343,
+            "p95": 10.662000000000262,
+            "max": 10.713399999998728,
+            "min": 10.151400000000649
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈1122340 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 6.600800000000163,
+            "p95": 7.007799999999406,
+            "max": 8.665100000000166,
+            "min": 6.346999999999753
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 6.33640000000014,
+            "p95": 8.13890000000174,
+            "max": 8.762800000000425,
+            "min": 6.218399999999747
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 46.22859999999855,
+            "p95": 48.89420000000064,
+            "max": 49.06579999999849,
+            "min": 45.57330000000002
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "C/500/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 500,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "376a6531298873033d42d074a8f13a11570ce8dcff9926c5f89999a7071a6423",
+      "counts": {
+        "blocks": 500,
+        "ports": 7500,
+        "nets": 4250,
+        "segments": 2750,
+        "junctions": 0,
+        "labels": 2750,
+        "waypoints": 5500,
+        "serializedDocBytes": 1917356,
+        "serializedProjectBytes": 1917513
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 59.9330000000009,
+            "p95": 61.4333000000006,
+            "max": 61.99880000000121,
+            "min": 58.92120000000068
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 5.951100000000224,
+            "p95": 6.082000000000335,
+            "max": 8.302200000000084,
+            "min": 5.811300000001211
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 9.957800000000134,
+            "p95": 10.625,
+            "max": 11.664999999999054,
+            "min": 9.702100000000428
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 32.41400000000067,
+            "p95": 32.51339999999982,
+            "max": 32.814299999998184,
+            "min": 31.91479999999865
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 32.221700000001874,
+            "p95": 33.82010000000082,
+            "max": 34.85359999999855,
+            "min": 31.76550000000134
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 2750,
+            "segmentsProcessedOnRefreshAll": 2750
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 6.027599999997619,
+            "p95": 6.057700000001205,
+            "max": 6.311999999998079,
+            "min": 5.889999999999418
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 5.9376999999985856,
+            "p95": 6.230600000002596,
+            "max": 7.215600000003178,
+            "min": 5.802700000000186
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 32.31339999999909,
+            "p95": 32.64429999999993,
+            "max": 33.500199999998586,
+            "min": 32.01550000000134
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 32.6791000000012,
+            "p95": 33.50469999999768,
+            "max": 33.80229999999938,
+            "min": 31.881000000001222
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 2750,
+            "segmentsProcessedOnRefreshAll": 2750
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 33.085800000000745,
+            "p95": 33.88500000000204,
+            "max": 34.603399999999965,
+            "min": 32.84209999999803
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 32.53570000000036,
+            "p95": 33.5496000000021,
+            "max": 35.07890000000043,
+            "min": 32.02549999999974
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 2750,
+            "segmentsProcessedOnRefreshAll": 2750
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 32.075800000002346,
+            "p95": 32.131100000002334,
+            "max": 32.20839999999953,
+            "min": 31.889999999999418
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 32.367300000001705,
+            "p95": 33.22519999999713,
+            "max": 33.99039999999877,
+            "min": 31.82770000000164
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 2750,
+            "segmentsProcessedOnRefreshAll": 2750
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 29.922699999999168,
+            "p95": 30.28849999999875,
+            "max": 30.802999999999884,
+            "min": 29.422599999998056
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈1917356 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 10.538999999997031,
+            "p95": 12.776000000001659,
+            "max": 13.702000000001135,
+            "min": 10.047899999997753
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 9.946400000000722,
+            "p95": 10.72149999999965,
+            "max": 12.582600000001548,
+            "min": 9.655399999999645
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 86.68970000000263,
+            "p95": 90.45030000000042,
+            "max": 96.68089999999938,
+            "min": 85.6903999999995
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "C/1000/seed1/stubs",
+      "config": {
+        "topology": "C",
+        "blocks": 1000,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "977ab8039974b19e86cc5871252a14de8e6cd8ade04d91ae8fa251ee0b891400",
+      "counts": {
+        "blocks": 1000,
+        "ports": 15000,
+        "nets": 8500,
+        "segments": 4500,
+        "junctions": 0,
+        "labels": 4500,
+        "waypoints": 9000,
+        "serializedDocBytes": 3508195,
+        "serializedProjectBytes": 3508353
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 183.27439999999842,
+            "p95": 209.68799999999828,
+            "max": 217.83989999999903,
+            "min": 180.6280000000006
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 10.944499999997788,
+            "p95": 11.842799999998533,
+            "max": 13.632499999999709,
+            "min": 10.722999999998137
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 18.26759999999922,
+            "p95": 18.942299999998795,
+            "max": 20.516100000000733,
+            "min": 17.625899999999092
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 104.6588999999949,
+            "p95": 104.87030000000232,
+            "max": 105.12140000000363,
+            "min": 103.43850000000384
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 105.1923999999999,
+            "p95": 106.22469999999885,
+            "max": 106.45990000000165,
+            "min": 104.02219999999943
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 4500,
+            "segmentsProcessedOnRefreshAll": 4500
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 11.092600000003586,
+            "p95": 11.36699999999837,
+            "max": 11.454600000004575,
+            "min": 10.901499999999942
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 11.03399999999965,
+            "p95": 13.000599999999395,
+            "max": 13.182000000000698,
+            "min": 10.604200000001583
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 105.32200000000012,
+            "p95": 105.52390000000014,
+            "max": 105.84590000000026,
+            "min": 105.11509999999544
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 105.27330000000075,
+            "p95": 106.95999999999913,
+            "max": 107.3833999999988,
+            "min": 104.72039999999834
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 4500,
+            "segmentsProcessedOnRefreshAll": 4500
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 105.74729999999545,
+            "p95": 106.31669999999576,
+            "max": 106.52169999999751,
+            "min": 105.23999999999796
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 106.0335999999952,
+            "p95": 107.91299999999319,
+            "max": 114.8417000000045,
+            "min": 103.87570000000414
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 4500,
+            "segmentsProcessedOnRefreshAll": 4500
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 110.10779999999795,
+            "p95": 114.3385999999955,
+            "max": 155.4291000000012,
+            "min": 107.4794000000038
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 105.3156999999992,
+            "p95": 108.25069999999687,
+            "max": 111.74810000000434,
+            "min": 103.89679999999498
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 4500,
+            "segmentsProcessedOnRefreshAll": 4500
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 101.13729999999487,
+            "p95": 103.32790000000386,
+            "max": 104.19000000000233,
+            "min": 99.33709999999701
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈3508195 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 18.542600000000675,
+            "p95": 19.02629999999772,
+            "max": 19.03450000000157,
+            "min": 18.211600000002363
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 18.29200000000128,
+            "p95": 21.546500000004016,
+            "max": 33.273400000005495,
+            "min": 17.93630000000121
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 209.05829999999696,
+            "p95": 229.63870000000315,
+            "max": 234.36030000000028,
+            "min": 203.28369999999995
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    },
+    {
+      "recipeId": "A/50/seed1/stubs",
+      "config": {
+        "topology": "A",
+        "blocks": 50,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "documentHash": "6cddd75cc640f86cd71fbdf3567d0aaf94c86dfa160f00eb8d6e723505622bcd",
+      "counts": {
+        "blocks": 50,
+        "ports": 500,
+        "nets": 40,
+        "segments": 100,
+        "junctions": 0,
+        "labels": 100,
+        "waypoints": 200,
+        "serializedDocBytes": 94176,
+        "serializedProjectBytes": 94332
+      },
+      "operations": [
+        {
+          "operation": "generate",
+          "durationMs": {
+            "samples": 20,
+            "median": 1.433499999999185,
+            "p95": 1.9461000000010245,
+            "max": 2.405899999997928,
+            "min": 1.2801999999937834
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "validate on final generate"
+            ]
+          }
+        },
+        {
+          "operation": "parseLoad",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.26810000000114087,
+            "p95": 0.2748000000065076,
+            "max": 0.2806999999957043,
+            "min": 0.2656000000060885
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "segment count stable after parse"
+            ]
+          }
+        },
+        {
+          "operation": "serialize",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.426500000001397,
+            "p95": 0.4739999999947031,
+            "max": 0.5417000000015832,
+            "min": 0.41770000000542495
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "refreshAll",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.3312000000005355,
+            "p95": 0.3356999999959953,
+            "max": 0.3401000000012573,
+            "min": 0.3294999999998254
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.33000000000174623,
+            "p95": 0.3401999999987311,
+            "max": 0.34139999999752035,
+            "min": 0.3271000000022468
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 100,
+            "segmentsProcessedOnRefreshAll": 100
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "refreshSegment",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.2705999999961932,
+            "p95": 0.2730999999985215,
+            "max": 0.27779999999620486,
+            "min": 0.2686000000030617
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.2686000000030617,
+            "p95": 0.2787000000025728,
+            "max": 0.27990000000136206,
+            "min": 0.2650999999968917
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "moveBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.3473999999987427,
+            "p95": 0.3482000000003609,
+            "max": 0.356500000001688,
+            "min": 0.3390999999974156
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.34500000000116415,
+            "p95": 0.366199999996752,
+            "max": 0.3794999999954598,
+            "min": 0.3378000000011525
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 100,
+            "segmentsProcessedOnRefreshAll": 100
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "resizeBlock",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.3418999999994412,
+            "p95": 0.3429000000032829,
+            "max": 0.3462999999974272,
+            "min": 0.34109999999782303
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.3448000000062166,
+            "p95": 0.37100000000646105,
+            "max": 0.4959999999991851,
+            "min": 0.3401000000012573
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 100,
+            "segmentsProcessedOnRefreshAll": 100
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "placePort",
+          "preparationMs": {
+            "samples": 5,
+            "median": 0.33439999999973224,
+            "p95": 0.3373000000065076,
+            "max": 0.3415999999997439,
+            "min": 0.332300000001851
+          },
+          "durationMs": {
+            "samples": 20,
+            "median": 0.3363000000026659,
+            "p95": 0.3513999999995576,
+            "max": 0.3716000000058557,
+            "min": 0.33339999999589054
+          },
+          "instrumentation": {
+            "enabled": true,
+            "refreshAllCalls": 1,
+            "refreshSegmentCalls": 100,
+            "segmentsProcessedOnRefreshAll": 100
+          },
+          "correctness": {
+            "ok": false,
+            "notes": [
+              "overhead probe used 5 samples only"
+            ]
+          }
+        },
+        {
+          "operation": "historyTransact",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.23240000000077998,
+            "p95": 0.26049999999668216,
+            "max": 0.2628000000040629,
+            "min": 0.2246000000013737
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "editSession snapshot bytes≈94176 (one entry, not cumulative depth)"
+            ]
+          }
+        },
+        {
+          "operation": "undo",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.43369999999413267,
+            "p95": 0.4959999999991851,
+            "max": 0.5181000000011409,
+            "min": 0.4243999999962398
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "redo",
+          "durationMs": {
+            "samples": 20,
+            "median": 0.4282999999995809,
+            "p95": 0.44659999999566935,
+            "max": 0.47679999999672873,
+            "min": 0.4235999999946216
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": []
+          }
+        },
+        {
+          "operation": "historyTransactProject",
+          "durationMs": {
+            "samples": 20,
+            "median": 2.664199999999255,
+            "p95": 2.8605999999999767,
+            "max": 3.0547000000005937,
+            "min": 2.6124999999956344
+          },
+          "instrumentation": {
+            "enabled": false,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 0,
+            "segmentsProcessedOnRefreshAll": 0
+          },
+          "correctness": {
+            "ok": true,
+            "notes": [
+              "TransactionManager: parseProject clone + serialize diff + moveBlock"
+            ]
+          }
+        }
+      ],
+      "errors": [],
+      "omitted": []
+    }
+  ],
+  "preliminaryObservations": [
+    "Node refreshAll median C/50≈1.09ms vs C/1000≈105.19ms (preliminary; instrumentation on).",
+    "Serialized doc bytes grow C/50→C/100: 223285→378860 (not heap usage).",
+    "C/1000 generated and parsed in Node — browser load failure (if any) is not reproduced here.",
+    "Compare instrumented durationMs vs preparationMs before attributing cost to instrumentation.",
+    "Package 2 candidate: browser harness (D5d.0-C) on same matrix subset 25–100."
+  ]
+}

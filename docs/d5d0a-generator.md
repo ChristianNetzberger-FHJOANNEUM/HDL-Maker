@@ -8,7 +8,7 @@
 ## Scope
 
 - Deterministic synthetic Class B documents (topologies A / B / C).  
-- Sizes 50, 100, 250, 500, 1 000.  
+- Sizes **10, 25**, 50, **75**, 100, **200**, 250, 500, 1 000 (ladder supplement 28 Nov 2026).  
 - Geometry profiles `simple` and `complex`.  
 - Wiring modes `stubs` (default) and `routed`.  
 - Σ dialog in Diagram-Lab (session-remembered settings).  
