@@ -1,6 +1,9 @@
 # D5d.0-OPT-3.2 — Incremental block translation
 
-**Status:** Implementation delivered for technical review (local, **not committed**; builds on OPT-3.1 `35327f3`).  
+**Status:** Accepted for closeout — see [`d5d0-opt3-2-closeout-report.md`](d5d0-opt3-2-closeout-report.md) (working tree, commit pending).  
+**Performance diagnostic:** [`d5d0-opt3-2d-browser-bottleneck-attribution.md`](d5d0-opt3-2d-browser-bottleneck-attribution.md) (OPT-3.2-D, R10 sticky drag).  
+**Path triage:** [`d5d0-opt3-2t-pointer-vs-p4-path-triage.md`](d5d0-opt3-2t-pointer-vs-p4-path-triage.md) (closure vs label `liveEnds`; not a second `refreshAll`).  
+**Label architecture:** [`d5d0-opt3-2l-label-geometry-hot-path.md`](d5d0-opt3-2l-label-geometry-hot-path.md) · **Fix:** [`d5d0-opt3-2l-fix-canonical-label-placement.md`](d5d0-opt3-2l-fix-canonical-label-placement.md).  
 **Depends on:** OPT-3.1 `35327f3`, M8 `4073bfb`, G3 `9898054`.
 
 ---
@@ -83,7 +86,7 @@ Ratio (this Node probe, C/75, 60 previews): incremental **~29% faster** total ge
 
 Single-gesture incremental sample: **~192 ms / 60 previews** on C/50 vs prior OPT-3.1-class with full refresh substantially higher on C/75 per-step work (refresh dominates).
 
-**Not claimed:** browser P4 frame time; rebind/render; FPS. Optional bounded browser spot-check per OPT-3.2 freigabe — **not run** in this delivery (defer combined browser campaign unless requested).
+**Browser checkpoint (OPT-3.2-D, 30 Nov 2025):** Programmatic P4 C/75 **~10.8 ms/step** (incremental build) vs **~104 ms/step** (OPT-3.1 `35327f3` geometry build); pointer drag sample **~1416 ms/step** on same incremental build — see attribution doc. **R10 stickiness is not explained by sync P4 alone.**
 
 ---
 
