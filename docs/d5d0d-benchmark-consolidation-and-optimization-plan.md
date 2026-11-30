@@ -346,7 +346,8 @@ Future benchmarks: **reject** preview-only pass; require `verifyPortMovement`-cl
 | Consolidation (this document) | **Closed (ACCEPTED)** |
 | OPT-0 baseline protocol | **Closed (ACCEPTED)** |
 | OPT-1 preview attribution | **Closed (ACCEPTED)** |
-| Resize-dedup micro-fix | **Review** |
+| Resize-dedup micro-fix | **Closed (ACCEPTED)** |
+| OPT-2 gesture baseline (architecture) | **Review** |
 | Optimization implementation (OPT-1+) | **Not started** |
 
 No new exploratory benchmark packages without explicit authorization. Product work (shape library, SVG export, Ginko, learning platform) remains **out of scope** for D5d benchmark track.

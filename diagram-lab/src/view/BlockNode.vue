@@ -66,7 +66,6 @@ const emit = defineEmits<{
   nudge: [id: string, dx: number, dy: number]
   context: [id: string, event: MouseEvent]
   resizeStart: [id: string, handle: ResizeHandle, event: PointerEvent]
-  resizeMove: [event: PointerEvent]
   resizeEnd: []
   resizeCancel: []
   portDown: [blockId: string, portId: string, event: PointerEvent]
@@ -249,14 +248,8 @@ function onHandleDown(handle: ResizeHandle, event: PointerEvent): void {
   try {
     ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
   } catch {
-    // The window listener still receives the drag when capture is unavailable.
+    // DiagramStage window pointermove listeners drive resize when capture fails.
   }
-}
-
-function onHandleMove(event: PointerEvent): void {
-  const target = event.currentTarget as Element
-  if (!target.hasPointerCapture?.(event.pointerId)) return
-  emit('resizeMove', event)
 }
 
 function onHandleUp(event: PointerEvent): void {
@@ -402,7 +395,6 @@ function onKey(event: KeyboardEvent): void {
       }"
       :aria-label="handle"
       @pointerdown="onHandleDown(handle, $event)"
-      @pointermove="onHandleMove"
       @pointerup="onHandleUp"
       @pointercancel="onHandleCancel"
       @lostpointercapture="onHandleLostCapture"

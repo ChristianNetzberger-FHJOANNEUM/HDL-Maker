@@ -1,0 +1,93 @@
+{
+  "kind": "d5d0opt1-resize-pointer-primary",
+  "capturedAt": "2026-11-30T12:34:11.835Z",
+  "gitRevision": "57dd3b1a9bb815228e82686d7e847d1f810ee7f6",
+  "gitDirty": true,
+  "baselineArtifact": "d5d0c2e-pointer-gesture-2026-11-29.json",
+  "inputProtocol": {
+    "engine": "playwright-chromium",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "resizeSteps": 40,
+    "stepPx": 2,
+    "warmup": 2,
+    "measuredSamples": 5,
+    "instrumentation": false
+  },
+  "results": [
+    {
+      "recipeKey": "C/25",
+      "recipe": {
+        "topology": "C",
+        "blocks": 25,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "pass": "primary",
+      "operation": "resize",
+      "pointerMovesPerGesture": 40,
+      "instrumentation": false,
+      "protocolNote": "C2e-compatible syncGestureMs wall; production vite preview; instrumentation off",
+      "syncGestureMs": {
+        "samples": 5,
+        "median": 6503,
+        "p95": 6928.400000000001,
+        "max": 6955,
+        "min": 6266
+      },
+      "perPointerMoveMs": {
+        "median": 162.575
+      },
+      "frozenC2ePrimary": {
+        "samples": 5,
+        "median": 13999,
+        "p95": 15397.199999999999,
+        "max": 15697,
+        "min": 13632
+      },
+      "vsFrozenC2ePrimary": {
+        "medianMsDelta": -7496,
+        "medianRelativePct": -53.54668190585041
+      }
+    },
+    {
+      "recipeKey": "C/50",
+      "recipe": {
+        "topology": "C",
+        "blocks": 50,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "pass": "primary",
+      "operation": "resize",
+      "pointerMovesPerGesture": 40,
+      "instrumentation": false,
+      "protocolNote": "C2e-compatible syncGestureMs wall; production vite preview; instrumentation off",
+      "syncGestureMs": {
+        "samples": 5,
+        "median": 14991,
+        "p95": 15987.8,
+        "max": 16092,
+        "min": 14015
+      },
+      "perPointerMoveMs": {
+        "median": 374.775
+      },
+      "frozenC2ePrimary": {
+        "samples": 5,
+        "median": 30761,
+        "p95": 34086.2,
+        "max": 34109,
+        "min": 29389
+      },
+      "vsFrozenC2ePrimary": {
+        "medianMsDelta": -15770,
+        "medianRelativePct": -51.26621371216801
+      }
+    }
+  ]
+}

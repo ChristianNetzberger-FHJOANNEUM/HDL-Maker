@@ -5868,7 +5868,6 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             @port-hover-end="(id) => { if (hoveredPortId === id) hoveredPortId = null }"
             @context="onBlockContext"
             @resize-start="onResizeStart"
-            @resize-move="onResizeMove"
             @resize-end="onResizeEnd"
             @resize-cancel="onResizeCancel"
             @port-down="onPortDown"

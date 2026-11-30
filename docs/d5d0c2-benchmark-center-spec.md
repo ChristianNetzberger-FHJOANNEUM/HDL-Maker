@@ -351,7 +351,9 @@ Accepted scope: isolated workspace; profiles Quick/Standard/Full/Custom; size/op
 
 **Pkg-OPT-0:** **ACCEPTED** (30 Nov 2026) — `docs/d5d0-opt0-optimization-baseline.md`. Default matrix **C/25, C/50, C/75**; C/100 optional; C/250+ checkpoint only.
 
-**Pkg-OPT-1:** **ACCEPTED** — `docs/d5d0-opt1-redundant-preview-attribution.md`. Resize-Dedup Micro-Fix — `docs/d5d0-opt1-resize-dedup-micro-fix.md` (review).
+**Pkg-OPT-1:** **ACCEPTED** — attribution + resize dedup micro-fix (`docs/d5d0-opt1-resize-dedup-micro-fix.md`). Pointer primary: `d5d0opt1-resize-pointer-primary-2026-11-30.json`.
+
+**Pkg-OPT-2:** Gesture baseline architecture — `docs/d5d0-opt2-gesture-baseline-architecture.md` (review, uncommitted).
 
 **C2e measurement note:** Requested pointer moves ≠ measured DOM delivery; preview counts (diagnostic) ≠ pointer moves. See C2e report §16.
 
