@@ -195,6 +195,7 @@ import { addBoundPin, addInterfacePort, bindInterfacePort, classifyPortDelete, c
 import { breadcrumbs, contentBounds, descend, DocumentSessions, parentLocation, resolveLocation, rootLocation, sharedDefinitionLabel, treeNodes } from './navigate'
 import { JsonProjectStorage, parseProject, ProjectSession, sampleProject, serializeProject } from './project'
 import { TransactionManager } from './transaction'
+import { runGestureBaselineSelfcheck } from './gestureBaselineSelfcheck'
 import { GestureCloseLatch, actionForInterrupt, actionForRedoWhileGesturing } from '../view/gestureGuard'
 import {
   allowMarquee,
@@ -7857,6 +7858,8 @@ function measureProseWidthGuess(text: string, em: number): number {
   const twenty = durationStatsMs(Array.from({ length: 20 }, (_, index) => index + 1))
   check(twenty.median === 10.5, 'stats n=20 median')
 }
+
+runGestureBaselineSelfcheck(check)
 
 if (failures.length) {
   throw new Error(failures.join('\n'))

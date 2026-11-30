@@ -62,6 +62,10 @@ export type OperationInstrumentationPeak = {
   segmentsProcessedPeak?: number
   editPreviewBaselineRestoresPeak?: number
   projectPreviewBaselineRestoresPeak?: number
+  projectPreviewSheetLocalRestoresPeak?: number
+  projectPreviewActiveDocumentClonesPeak?: number
+  projectPreviewInactiveDocumentAliasesPeak?: number
+  projectGestureBaselineCapturesPeak?: number
   editCommitSerializeCallsPeak?: number
   projectCommitSerializeCallsPeak?: number
 }

@@ -552,9 +552,15 @@ const projectSheetAdapter = {
       if (pinned) doc.value = pinned
     } else status.value = result.message
   },
-  begin(): void {
+  begin(options?: { activeDocumentId: string; previewRestore: 'sheet-local' }): void {
     gestureLatch.reset()
-    ensureProjectTransactions()?.begin('Gesture')
+    const manager = ensureProjectTransactions()
+    if (!manager) return
+    if (options?.previewRestore === 'sheet-local') {
+      manager.begin('Gesture', options)
+      return
+    }
+    manager.begin('Gesture')
   },
   preview(apply: (draft: DiagramDocument) => void): void {
     const manager = ensureProjectTransactions()
@@ -2416,11 +2422,22 @@ function releaseGesture(): void {
   cancelActiveDocumentGesture()
 }
 
-function beginDocumentGesture(): void {
+type DocumentGestureBeginOptions = {
+  previewRestore: 'sheet-local'
+}
+
+function beginDocumentGesture(options?: DocumentGestureBeginOptions): void {
   gestureLatch.reset()
   // Freeze snap enable + spacing for the whole gesture (P4b).
   gestureSnap = { enabled: prefs.value.snapEnabled, spacing: prefs.value.snapSpacing }
   c2eMark('gesture-start')
+  if (options?.previewRestore === 'sheet-local' && project.value) {
+    const adapter = edits() as EditSession & {
+      begin: (opts?: { activeDocumentId: string; previewRestore: 'sheet-local' }) => void
+    }
+    adapter.begin({ activeDocumentId: activeSheetId(), previewRestore: 'sheet-local' })
+    return
+  }
   edits().begin()
 }
 
@@ -3159,7 +3176,7 @@ function onDragStart(event: NodeDragEvent): void {
     lastDx: 0,
     lastDy: 0,
   }
-  beginDocumentGesture()
+  beginDocumentGesture({ previewRestore: 'sheet-local' })
   if (mode === 'duplicate') status.value = 'Duplicating… release to place, Esc to cancel.'
 }
 
@@ -3230,7 +3247,12 @@ function onNudge(id: string, dx: number, dy: number): void {
     for (const blockId of ids) {
       const block = draft.blocks.find((item) => item.id === blockId)
       if (!block || block.locked) continue
-      moveBlock(draft, blockId, snapValue(block.x + dx, activeSnapEnabled(), activeSnapSpacing()), snapValue(block.y + dy, activeSnapEnabled(), activeSnapSpacing()))
+      moveBlock(
+        draft,
+        blockId,
+        snapValue(block.x + dx, activeSnapEnabled(), activeSnapSpacing()),
+        snapValue(block.y + dy, activeSnapEnabled(), activeSnapSpacing()),
+      )
     }
   })
   refreshHistory()

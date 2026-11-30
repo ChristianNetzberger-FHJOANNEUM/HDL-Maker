@@ -1,0 +1,339 @@
+{
+  "capturedAt": "2026-11-30T13:00:12.647Z",
+  "note": "OPT-2.1 post-change node primary subset",
+  "recipes": [
+    {
+      "recipeKey": "C/25",
+      "blockDragPreview": {
+        "operation": "blockDragPreview",
+        "durationMs": {
+          "samples": 5,
+          "median": 143.66060000000004,
+          "p95": 153.2179000000001,
+          "max": 155.4099000000001,
+          "min": 137.13940000000002
+        },
+        "phases": {
+          "previewWallMs": {
+            "samples": 5,
+            "median": 143.66060000000004,
+            "p95": 153.2179000000001,
+            "max": 155.4099000000001,
+            "min": 137.13940000000002
+          },
+          "previewMsPerStep": {
+            "samples": 5,
+            "median": 2.394343333333334,
+            "p95": 2.5536316666666683,
+            "max": 2.5901650000000016,
+            "min": 2.285656666666667
+          },
+          "commitMs": {
+            "samples": 5,
+            "median": 146.7149999999997,
+            "p95": 149.39759999999995,
+            "max": 149.50649999999996,
+            "min": 141.45609999999988
+          },
+          "undoMs": {
+            "samples": 5,
+            "median": 159.51690000000008,
+            "p95": 160.62074000000018,
+            "max": 160.74810000000025,
+            "min": 158.07470000000012
+          },
+          "redoMs": {
+            "samples": 5,
+            "median": 154.48449999999957,
+            "p95": 157.6749599999999,
+            "max": 158.36229999999978,
+            "min": 152.13950000000023
+          }
+        },
+        "correctness": "pass",
+        "correctnessNotes": [],
+        "verdicts": [
+          {
+            "id": "recipe.validateBenchDocument",
+            "ok": true,
+            "message": "bench document validates"
+          },
+          {
+            "id": "recipe.has-blocks",
+            "ok": true,
+            "message": "at least one block"
+          },
+          {
+            "id": "p3.preview.final-position",
+            "ok": true,
+            "message": "block blk_0 at (99, 40)"
+          },
+          {
+            "id": "p3.cancel.restores",
+            "ok": true,
+            "message": "cancel restores project snapshot"
+          },
+          {
+            "id": "p3.commit.position",
+            "ok": true,
+            "message": "block blk_0 at (99, 40)"
+          },
+          {
+            "id": "p3.undo",
+            "ok": true,
+            "message": "undo restores baseline"
+          },
+          {
+            "id": "p3.redo",
+            "ok": true,
+            "message": "redo restores committed"
+          },
+          {
+            "id": "p3.stub.free-end",
+            "ok": true,
+            "message": "free end of seg_0 at (139, 51)"
+          }
+        ],
+        "cancellation": "none",
+        "notes": [
+          "probe=P3 TransactionManager.preview",
+          "previewSteps=60",
+          "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+          "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+        ]
+      },
+      "counts": {
+        "blocks": 25,
+        "segments": 375,
+        "ports": 375,
+        "nets": 213,
+        "serializedDocBytes": 174134,
+        "serializedProjectBytes": 174290,
+        "waypoints": 750,
+        "documentHash": "5ffaca86d50f320245857bcf5e90032a80ab94d00022d003e2deec87cbea9def"
+      }
+    },
+    {
+      "recipeKey": "C/50",
+      "blockDragPreview": {
+        "operation": "blockDragPreview",
+        "durationMs": {
+          "samples": 5,
+          "median": 177.02520000000004,
+          "p95": 180.6075800000002,
+          "max": 181.47900000000027,
+          "min": 175.22850000000017
+        },
+        "phases": {
+          "previewWallMs": {
+            "samples": 5,
+            "median": 177.02520000000004,
+            "p95": 180.6075800000002,
+            "max": 181.47900000000027,
+            "min": 175.22850000000017
+          },
+          "previewMsPerStep": {
+            "samples": 5,
+            "median": 2.9504200000000007,
+            "p95": 3.0101263333333375,
+            "max": 3.0246500000000043,
+            "min": 2.920475000000003
+          },
+          "commitMs": {
+            "samples": 5,
+            "median": 182.23310000000038,
+            "p95": 187.15971999999985,
+            "max": 187.27329999999984,
+            "min": 179.59569999999985
+          },
+          "undoMs": {
+            "samples": 5,
+            "median": 182.85609999999906,
+            "p95": 183.87129999999925,
+            "max": 183.884399999999,
+            "min": 181.5705999999991
+          },
+          "redoMs": {
+            "samples": 5,
+            "median": 185.15339999999924,
+            "p95": 189.27298000000047,
+            "max": 190.03520000000026,
+            "min": 183.48359999999957
+          }
+        },
+        "correctness": "pass",
+        "correctnessNotes": [],
+        "verdicts": [
+          {
+            "id": "recipe.validateBenchDocument",
+            "ok": true,
+            "message": "bench document validates"
+          },
+          {
+            "id": "recipe.has-blocks",
+            "ok": true,
+            "message": "at least one block"
+          },
+          {
+            "id": "p3.preview.final-position",
+            "ok": true,
+            "message": "block blk_0 at (99, 40)"
+          },
+          {
+            "id": "p3.cancel.restores",
+            "ok": true,
+            "message": "cancel restores project snapshot"
+          },
+          {
+            "id": "p3.commit.position",
+            "ok": true,
+            "message": "block blk_0 at (99, 40)"
+          },
+          {
+            "id": "p3.undo",
+            "ok": true,
+            "message": "undo restores baseline"
+          },
+          {
+            "id": "p3.redo",
+            "ok": true,
+            "message": "redo restores committed"
+          },
+          {
+            "id": "p3.stub.free-end",
+            "ok": true,
+            "message": "free end of seg_0 at (139, 51)"
+          }
+        ],
+        "cancellation": "none",
+        "notes": [
+          "probe=P3 TransactionManager.preview",
+          "previewSteps=60",
+          "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+          "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+        ]
+      },
+      "counts": {
+        "blocks": 50,
+        "segments": 375,
+        "ports": 750,
+        "nets": 425,
+        "serializedDocBytes": 223285,
+        "serializedProjectBytes": 223441,
+        "waypoints": 750,
+        "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+      }
+    },
+    {
+      "recipeKey": "C/75",
+      "blockDragPreview": {
+        "operation": "blockDragPreview",
+        "durationMs": {
+          "samples": 5,
+          "median": 496.2508999999991,
+          "p95": 509.7763600000005,
+          "max": 510.5737000000008,
+          "min": 490.8649999999998
+        },
+        "phases": {
+          "previewWallMs": {
+            "samples": 5,
+            "median": 496.2508999999991,
+            "p95": 509.7763600000005,
+            "max": 510.5737000000008,
+            "min": 490.8649999999998
+          },
+          "previewMsPerStep": {
+            "samples": 5,
+            "median": 8.270848333333317,
+            "p95": 8.496272666666677,
+            "max": 8.50956166666668,
+            "min": 8.18108333333333
+          },
+          "commitMs": {
+            "samples": 5,
+            "median": 504.2476999999999,
+            "p95": 579.9957999999991,
+            "max": 594.0417999999991,
+            "min": 501.5483000000022
+          },
+          "undoMs": {
+            "samples": 5,
+            "median": 510.2015999999967,
+            "p95": 516.0987600000014,
+            "max": 516.8313000000016,
+            "min": 505.0907999999981
+          },
+          "redoMs": {
+            "samples": 5,
+            "median": 512.3456000000006,
+            "p95": 519.9119999999981,
+            "max": 521.0400999999983,
+            "min": 501.7868000000017
+          }
+        },
+        "correctness": "pass",
+        "correctnessNotes": [],
+        "verdicts": [
+          {
+            "id": "recipe.validateBenchDocument",
+            "ok": true,
+            "message": "bench document validates"
+          },
+          {
+            "id": "recipe.has-blocks",
+            "ok": true,
+            "message": "at least one block"
+          },
+          {
+            "id": "p3.preview.final-position",
+            "ok": true,
+            "message": "block blk_0 at (99, 40)"
+          },
+          {
+            "id": "p3.cancel.restores",
+            "ok": true,
+            "message": "cancel restores project snapshot"
+          },
+          {
+            "id": "p3.commit.position",
+            "ok": true,
+            "message": "block blk_0 at (99, 40)"
+          },
+          {
+            "id": "p3.undo",
+            "ok": true,
+            "message": "undo restores baseline"
+          },
+          {
+            "id": "p3.redo",
+            "ok": true,
+            "message": "redo restores committed"
+          },
+          {
+            "id": "p3.stub.free-end",
+            "ok": true,
+            "message": "free end of seg_0 at (139, 51)"
+          }
+        ],
+        "cancellation": "none",
+        "notes": [
+          "probe=P3 TransactionManager.preview",
+          "previewSteps=60",
+          "preview batch ends with cancel (Pkg2-compatible preview protocol)",
+          "Not directly comparable to d5d0c-pkg2-browser-v1 unless semantics match — see effective definition fingerprint"
+        ]
+      },
+      "counts": {
+        "blocks": 75,
+        "segments": 1125,
+        "ports": 1125,
+        "nets": 638,
+        "serializedDocBytes": 520386,
+        "serializedProjectBytes": 520542,
+        "waypoints": 2250,
+        "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+      }
+    }
+  ]
+}

@@ -5,7 +5,21 @@
  */
 
 import type { DiagramProject } from './component'
-import { recordProjectCommitSerialize, recordProjectPreviewBaselineRestore } from './editingInstrumentation'
+import {
+  recordProjectCommitSerialize,
+  recordProjectGestureBaselineCapture,
+  recordProjectPreviewBaselineRestore,
+  recordProjectPreviewSheetLocalRestore,
+} from './editingInstrumentation'
+import {
+  captureGestureBaseline,
+  restoreProjectForSheetLocalPreview,
+  type GestureBeginOptions,
+  type GestureBaselineHandle,
+  type GesturePreviewRestore,
+} from './gestureBaseline'
+
+export type { GestureBeginOptions, GesturePreviewRestore } from './gestureBaseline'
 import { parseProject, serializeProject } from './project'
 
 export type TransactionLabel = string
@@ -47,7 +61,13 @@ export class TransactionManager {
   private limit: number
   /** Canonical serializeProject of the last markSaved / reset state. */
   private savedFingerprint: string
-  private gesture: { baseline: string; label: TransactionLabel } | null = null
+  private gesture: {
+    baseline: string
+    label: TransactionLabel
+    baselineHandle: GestureBaselineHandle | null
+    previewRestore: 'full-project' | 'sheet-local'
+    activeDocumentId: string | null
+  } | null = null
   /** Depth of an in-flight atomic transact (not a gesture). */
   private depth = 0
 
@@ -159,23 +179,38 @@ export class TransactionManager {
    * (so additive edits like duplicate cannot stack ghosts). Cancel restores baseline.
    * Commit records at most one history entry.
    */
-  begin(label: TransactionLabel): TransactResult<undefined> {
+  begin(label: TransactionLabel, options?: GestureBeginOptions): TransactResult<undefined> {
     if (this.depth > 0) return { ok: false, message: 'Cannot begin a gesture inside a transact.' }
     if (this.gesture) return { ok: false, message: 'A gesture is already open.' }
-    this.gesture = { baseline: serializeProject(this.store.get()), label }
+    const previewRestore = options?.previewRestore ?? 'full-project'
+    if (previewRestore === 'sheet-local' && !options?.activeDocumentId) {
+      return { ok: false, message: 'Sheet-local gestures require an active document id.' }
+    }
+    const baseline = serializeProject(this.store.get())
+    let baselineHandle: GestureBaselineHandle | null = null
+    if (previewRestore === 'sheet-local') {
+      baselineHandle = captureGestureBaseline(this.store.get())
+      recordProjectGestureBaselineCapture()
+    }
+    this.gesture = {
+      baseline,
+      label,
+      baselineHandle,
+      previewRestore,
+      activeDocumentId: options?.activeDocumentId ?? null,
+    }
     return { ok: true, value: undefined }
   }
 
   preview(apply: (project: DiagramProject) => void): TransactResult<undefined> {
     if (!this.gesture) return { ok: false, message: 'No gesture is open.' }
     // Always rebuild from baseline — move/resize set absolute fields; duplicate adds rows.
-    recordProjectPreviewBaselineRestore()
-    this.store.set(parseProject(this.gesture.baseline))
     try {
+      this.restoreLiveProjectFromGestureBaseline()
       apply(this.store.get())
       return { ok: true, value: undefined }
     } catch (error) {
-      this.store.set(parseProject(this.gesture.baseline))
+      this.restoreLiveProjectFromGestureBaseline()
       this.gesture = null
       const message = error instanceof Error ? error.message : 'Preview failed.'
       return { ok: false, message }
@@ -192,7 +227,7 @@ export class TransactionManager {
     if (after === baseline) {
       // Restore from baseline parse to drop any accidental shared mutation of the baseline era —
       // live object may have been touched then reverted field-by-field; keep one clean graph.
-      this.store.set(parseProject(baseline))
+      this.store.set(this.parseBaselineProject(baseline))
       return false
     }
     this.past.push({ snapshot: baseline, label })
@@ -205,9 +240,8 @@ export class TransactionManager {
 
   cancel(): void {
     if (!this.gesture) return
-    const { baseline } = this.gesture
+    this.restoreLiveProjectFromGestureBaseline()
     this.gesture = null
-    this.store.set(parseProject(baseline))
     // Future is untouched — cancelled gestures must not discard redo.
   }
 
@@ -242,7 +276,7 @@ export class TransactionManager {
   /** Clear undo/redo. Leaves the live project and the saved fingerprint as they are. */
   resetHistory(): void {
     if (this.gesture) {
-      this.store.set(parseProject(this.gesture.baseline))
+      this.restoreLiveProjectFromGestureBaseline()
       this.gesture = null
     }
     this.past = []
@@ -270,6 +304,27 @@ export class TransactionManager {
 
   private trimPast(): void {
     while (this.past.length > this.limit) this.past.shift()
+  }
+
+  private restoreLiveProjectFromGestureBaseline(): void {
+    if (!this.gesture) return
+    const { baseline, baselineHandle, previewRestore, activeDocumentId } = this.gesture
+    if (previewRestore === 'sheet-local' && baselineHandle && activeDocumentId) {
+      recordProjectPreviewSheetLocalRestore()
+      this.store.set(restoreProjectForSheetLocalPreview(baselineHandle, activeDocumentId))
+      return
+    }
+    recordProjectPreviewBaselineRestore()
+    this.store.set(parseProject(baseline))
+  }
+
+  private parseBaselineProject(baseline: string): DiagramProject {
+    if (!this.gesture) return parseProject(baseline)
+    const { baselineHandle, previewRestore, activeDocumentId } = this.gesture
+    if (previewRestore === 'sheet-local' && baselineHandle && activeDocumentId) {
+      return restoreProjectForSheetLocalPreview(baselineHandle, activeDocumentId)
+    }
+    return parseProject(baseline)
   }
 }
 

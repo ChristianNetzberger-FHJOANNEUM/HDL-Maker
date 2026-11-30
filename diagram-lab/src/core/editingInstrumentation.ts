@@ -7,18 +7,30 @@ import { isBenchInstrumentationEnabled } from './benchInstrumentation'
 export type EditingInstrumentationSnapshot = {
   editPreviewBaselineRestores: number
   projectPreviewBaselineRestores: number
+  projectPreviewSheetLocalRestores: number
+  projectPreviewActiveDocumentClones: number
+  projectPreviewInactiveDocumentAliases: number
+  projectGestureBaselineCaptures: number
   editCommitSerializeCalls: number
   projectCommitSerializeCalls: number
 }
 
 let editPreviewBaselineRestores = 0
 let projectPreviewBaselineRestores = 0
+let projectPreviewSheetLocalRestores = 0
+let projectPreviewActiveDocumentClones = 0
+let projectPreviewInactiveDocumentAliases = 0
+let projectGestureBaselineCaptures = 0
 let editCommitSerializeCalls = 0
 let projectCommitSerializeCalls = 0
 
 export function resetEditingInstrumentation(): void {
   editPreviewBaselineRestores = 0
   projectPreviewBaselineRestores = 0
+  projectPreviewSheetLocalRestores = 0
+  projectPreviewActiveDocumentClones = 0
+  projectPreviewInactiveDocumentAliases = 0
+  projectGestureBaselineCaptures = 0
   editCommitSerializeCalls = 0
   projectCommitSerializeCalls = 0
 }
@@ -27,6 +39,10 @@ export function snapshotEditingInstrumentation(): EditingInstrumentationSnapshot
   return {
     editPreviewBaselineRestores,
     projectPreviewBaselineRestores,
+    projectPreviewSheetLocalRestores,
+    projectPreviewActiveDocumentClones,
+    projectPreviewInactiveDocumentAliases,
+    projectGestureBaselineCaptures,
     editCommitSerializeCalls,
     projectCommitSerializeCalls,
   }
@@ -40,6 +56,26 @@ export function recordEditPreviewBaselineRestore(): void {
 export function recordProjectPreviewBaselineRestore(): void {
   if (!isBenchInstrumentationEnabled()) return
   projectPreviewBaselineRestores += 1
+}
+
+export function recordProjectPreviewSheetLocalRestore(): void {
+  if (!isBenchInstrumentationEnabled()) return
+  projectPreviewSheetLocalRestores += 1
+}
+
+export function recordProjectPreviewActiveDocumentClone(): void {
+  if (!isBenchInstrumentationEnabled()) return
+  projectPreviewActiveDocumentClones += 1
+}
+
+export function recordProjectPreviewInactiveDocumentAliases(count: number): void {
+  if (!isBenchInstrumentationEnabled()) return
+  projectPreviewInactiveDocumentAliases += count
+}
+
+export function recordProjectGestureBaselineCapture(): void {
+  if (!isBenchInstrumentationEnabled()) return
+  projectGestureBaselineCaptures += 1
 }
 
 export function recordEditCommitSerialize(): void {

@@ -137,6 +137,10 @@ function instrumentationPeakFromSnapshots(): OperationInstrumentationPeak {
     segmentsProcessedPeak: bench.segmentsProcessedOnRefreshAll,
     editPreviewBaselineRestoresPeak: edit.editPreviewBaselineRestores,
     projectPreviewBaselineRestoresPeak: edit.projectPreviewBaselineRestores,
+    projectPreviewSheetLocalRestoresPeak: edit.projectPreviewSheetLocalRestores,
+    projectPreviewActiveDocumentClonesPeak: edit.projectPreviewActiveDocumentClones,
+    projectPreviewInactiveDocumentAliasesPeak: edit.projectPreviewInactiveDocumentAliases,
+    projectGestureBaselineCapturesPeak: edit.projectGestureBaselineCaptures,
     editCommitSerializeCallsPeak: edit.editCommitSerializeCalls,
     projectCommitSerializeCallsPeak: edit.projectCommitSerializeCalls,
   }
@@ -202,6 +206,10 @@ export function measureMoveBlockP1(prepared: PreparedRecipe, ctx: OperationMeasu
   )
 }
 
+function beginBenchBlockDragGesture(tm: TransactionManager): void {
+  tm.begin('drag', { activeDocumentId: tm.project.rootDocumentId, previewRestore: 'sheet-local' })
+}
+
 /** P3 — TransactionManager.preview loop (project path, 60 steps, cancel per sample like Pkg2 preview). */
 export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: OperationMeasureContext): OperationMeasureResult {
   const steps = ctx.definition.previewSteps
@@ -216,7 +224,7 @@ export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: Operati
   const previewBatch = timeBatch(ctx, () => {
     resetBenchInstrumentation()
     const tm = TransactionManager.holding(parseProject(snap))
-    tm.begin('drag')
+    beginBenchBlockDragGesture(tm)
     for (let step = 0; step < steps; step += 1) {
       const gate = ctx.checkBoundary(`preview step ${step + 1}/${steps}`)
       if (gate !== 'none') break
@@ -240,7 +248,7 @@ export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: Operati
       break
     }
     const tm = TransactionManager.holding(parseProject(snap))
-    tm.begin('drag')
+    beginBenchBlockDragGesture(tm)
     for (let step = 0; step < steps; step += 1) tm.preview((p) => moveBlock(documentById(p, p.rootDocumentId)!, blockId, baseX + step, baseY))
     tm.commit()
   }
@@ -268,7 +276,7 @@ export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: Operati
 
   runTimedSamples('commit', () => {
     const tm = TransactionManager.holding(parseProject(snap))
-    tm.begin('drag')
+    beginBenchBlockDragGesture(tm)
     for (let step = 0; step < steps; step += 1) {
       tm.preview((p) => moveBlock(documentById(p, p.rootDocumentId)!, blockId, baseX + step, baseY))
     }
@@ -277,7 +285,7 @@ export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: Operati
 
   runTimedSamples('undo', () => {
     const tm = TransactionManager.holding(parseProject(snap))
-    tm.begin('drag')
+    beginBenchBlockDragGesture(tm)
     for (let step = 0; step < steps; step += 1) {
       tm.preview((p) => moveBlock(documentById(p, p.rootDocumentId)!, blockId, baseX + step, baseY))
     }
@@ -287,7 +295,7 @@ export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: Operati
 
   runTimedSamples('redo', () => {
     const tm = TransactionManager.holding(parseProject(snap))
-    tm.begin('drag')
+    beginBenchBlockDragGesture(tm)
     for (let step = 0; step < steps; step += 1) {
       tm.preview((p) => moveBlock(documentById(p, p.rootDocumentId)!, blockId, baseX + step, baseY))
     }
@@ -300,14 +308,14 @@ export function measureBlockDragPreviewP3(prepared: PreparedRecipe, ctx: Operati
   if (ctx.definition.instrumentation) {
     resetBenchInstrumentation()
     const tmProbe = TransactionManager.holding(parseProject(snap))
-    tmProbe.begin('drag-probe')
+    beginBenchBlockDragGesture(tmProbe)
     for (let step = 0; step < steps; step += 1) {
       tmProbe.preview((p) => moveBlock(documentById(p, p.rootDocumentId)!, blockId, baseX + step, baseY))
     }
     const previewPeak = instrumentationPeakFromSnapshots()
     resetBenchInstrumentation()
     const tmCommit = TransactionManager.holding(parseProject(snap))
-    tmCommit.begin('drag-probe-commit')
+    beginBenchBlockDragGesture(tmCommit)
     for (let step = 0; step < steps; step += 1) {
       tmCommit.preview((p) => moveBlock(documentById(p, p.rootDocumentId)!, blockId, baseX + step, baseY))
     }
