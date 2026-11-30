@@ -351,7 +351,7 @@ Accepted scope: isolated workspace; profiles Quick/Standard/Full/Custom; size/op
 
 **Pkg-OPT-0:** **ACCEPTED** (30 Nov 2026) — `docs/d5d0-opt0-optimization-baseline.md`. Default matrix **C/25, C/50, C/75**; C/100 optional; C/250+ checkpoint only.
 
-**Pkg-OPT-1:** Redundant preview attribution — `docs/d5d0-opt1-redundant-preview-attribution.md` (review, uncommitted).
+**Pkg-OPT-1:** **ACCEPTED** — `docs/d5d0-opt1-redundant-preview-attribution.md`. Resize-Dedup Micro-Fix — `docs/d5d0-opt1-resize-dedup-micro-fix.md` (review).
 
 **C2e measurement note:** Requested pointer moves ≠ measured DOM delivery; preview counts (diagnostic) ≠ pointer moves. See C2e report §16.
 
