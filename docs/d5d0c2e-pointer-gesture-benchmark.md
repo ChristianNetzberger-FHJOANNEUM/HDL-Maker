@@ -1,6 +1,6 @@
 # D5d.0-C2e — Pointer gesture benchmark
 
-**Status:** **ACCEPTED** (30 Nov 2026) — measurement and attribution package closed; D5d.0-D consolidation delivered for review (uncommitted).  
+**Status:** **ACCEPTED** (30 Nov 2026) — measurement and attribution package closed; optimization planning: `docs/d5d0d-benchmark-consolidation-and-optimization-plan.md` (ACCEPTED), `docs/d5d0-opt0-optimization-baseline.md` (OPT-0 review).  
 **Parent checkpoint:** `69b0130513f4c9bfae3e6f177ee565f21130a205` (C2d.3 accepted).  
 **Report id:** `d5d0c2e-pointer-v1`  
 **JSON:** `diagram-lab/benchmark-results/d5d0c2e-pointer-gesture-2026-11-29.json`  
@@ -383,4 +383,5 @@ Historical JSON `limitations[]` text on “delivered count” must be read as **
 | --- | --- |
 | Full matrix JSON (frozen) | `d5d0c2e-pointer-gesture-2026-11-29.json` |
 | Port micro-verify JSON | `d5d0c2e-port-verify-c75-2026-11-30.json` |
-| Consolidation plan (review) | `docs/d5d0d-benchmark-consolidation-and-optimization-plan.md` |
+| Consolidation plan (ACCEPTED) | `docs/d5d0d-benchmark-consolidation-and-optimization-plan.md` |
+| OPT-0 baseline (review) | `docs/d5d0-opt0-optimization-baseline.md` |

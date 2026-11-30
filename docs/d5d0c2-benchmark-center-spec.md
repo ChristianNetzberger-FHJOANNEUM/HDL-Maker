@@ -345,7 +345,11 @@ Accepted scope: isolated workspace; profiles Quick/Standard/Full/Custom; size/op
 **C2d.1 status:** ACCEPTED — checkpoint `229492791aa3d1294517069aead1b898ca4d61ef`. See `docs/d5d0c2d1-viewport-performance-attribution.md`.  
 **C2d.2 status:** ACCEPTED (29 Nov 2026) — manual DevTools T1–T4 + headless JSON. See `docs/d5d0c2d2-render-pipeline-attribution.md`. Pan/zoom attribution **complete**; no further pan/zoom matrix without new authorization.  
 **C2d.3 status:** **ACCEPTED** (29 Nov 2026) — `docs/d5d0c2d3-editing-operation-attribution.md`, artifact `d5d0c2d3-editing-2026-11-29.json`, driver `npm run bench:c2d3`.  
-**C2e status:** **ACCEPTED** (30 Nov 2026) — `docs/d5d0c2e-pointer-gesture-benchmark.md`, `d5d0c2e-pointer-gesture-2026-11-29.json`, drivers `npm run bench:c2e` (full matrix, frozen artifact) and `npm run bench:c2e-port-verify` (C/75 port micro-check). Pointer-gesture **attribution package complete**. **D5d.0-D** consolidation: `docs/d5d0d-benchmark-consolidation-and-optimization-plan.md` (review, not committed).
+**C2e status:** **ACCEPTED** (30 Nov 2026) — `docs/d5d0c2e-pointer-gesture-benchmark.md`, `d5d0c2e-pointer-gesture-2026-11-29.json`, drivers `npm run bench:c2e` (full matrix, frozen artifact) and `npm run bench:c2e-port-verify` (C/75 port micro-check). Pointer-gesture **attribution package complete**.
+
+**D5d.0-D status:** **ACCEPTED** (30 Nov 2026) — `docs/d5d0d-benchmark-consolidation-and-optimization-plan.md`. **Benchmark development phase closed.** Optimization uses frozen JSON + Pkg-OPT-0 protocol (`docs/d5d0-opt0-optimization-baseline.md`, review).
+
+**Pkg-OPT-0:** Optimization baseline protocol — **not** a new benchmark campaign; default matrix **C/25, C/50, C/75**; C/100 optional; C/250+ checkpoint only.
 
 **C2e measurement note:** Requested pointer moves ≠ measured DOM delivery; preview counts (diagnostic) ≠ pointer moves. See C2e report §16.
 
@@ -378,4 +382,4 @@ C/75 has substantially more segments than C/100 — **deterministic recipe prope
 
 **Caveats:** Dev/Electron build; `measuredSamples: 2` → wide pan spread at C/100 (e.g. 669–1424 ms). Use `statsAggregationId`, canvas env, and fingerprint before regression compare.
 
-**Generator:** No change until explicit D5d.0-D approval — preserves Pkg1/Pkg2 and C2c JSON reproducibility.
+**Generator:** No change during optimization work orders unless explicitly authorized — preserves Pkg1/Pkg2 and frozen benchmark JSON reproducibility (D5d.0-D accepted).
