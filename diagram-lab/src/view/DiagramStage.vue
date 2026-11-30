@@ -218,6 +218,7 @@ import {
 } from '../core/library'
 import { EditSession } from '../core/session'
 import { attachD5d0cStageHooks } from '../bench/d5d0cStageHooks'
+import { c2eMark, recordGesturePreviewCall, recordRebindAfterProject } from '../core/c2eInstrumentation'
 import {
   recordFlowNodesComputedEval,
   recordLabelsComputedEval,
@@ -559,6 +560,7 @@ const projectSheetAdapter = {
     const manager = ensureProjectTransactions()
     const sheetId = activeSheetId()
     if (!manager || gestureLatch.isClosing) return
+    recordGesturePreviewCall()
     manager.preview((proj) => {
       const sheet = documentById(proj, sheetId)
       if (sheet) apply(sheet)
@@ -2418,6 +2420,7 @@ function beginDocumentGesture(): void {
   gestureLatch.reset()
   // Freeze snap enable + spacing for the whole gesture (P4b).
   gestureSnap = { enabled: prefs.value.snapEnabled, spacing: prefs.value.snapSpacing }
+  c2eMark('gesture-start')
   edits().begin()
 }
 
@@ -2429,6 +2432,7 @@ function commitDocumentGesture(finalize?: (draft: DiagramDocument) => void): boo
   }
   gestureLatch.tryBeginClose()
   const out = (edits() as EditSession & { commit: (fn?: (draft: DiagramDocument) => void) => boolean | void }).commit(finalize)
+  c2eMark('commit-complete')
   clearUiGestureState()
   refreshHistory()
   return typeof out === 'boolean' ? out : true
@@ -2493,6 +2497,7 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
 }
 
 function rebindAfterProject(): void {
+  recordRebindAfterProject()
   const current = project.value
   const location = navigation.value
   if (!current || !location) {

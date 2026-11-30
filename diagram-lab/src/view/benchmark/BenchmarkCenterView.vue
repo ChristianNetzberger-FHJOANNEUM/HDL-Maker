@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } fr
 import { runC2d1ViewportAttribution } from '../../bench/c2d1Autobench'
 import { runC2d2RenderPipelineAttribution } from '../../bench/c2d2Autobench'
 import { runC2d3EditingAttribution } from '../../bench/c2d3Autobench'
+import { exposeC2eDriver, installC2eDriver } from '../../bench/c2eBenchDriver'
 import DiagramStage from '../DiagramStage.vue'
 import BenchmarkResultsChart from './BenchmarkResultsChart.vue'
 import { BENCHGEN_SIZES, type BenchTopology, type BenchGeometry, type BenchWiring } from '../../core/benchgen'
@@ -116,6 +117,22 @@ onMounted(async () => {
   applyProfilePreset(profileId.value)
   stageRef.value?.benchCleanup()
   const params = new URLSearchParams(window.location.search)
+  if (params.get('c2e') === 'driver') {
+    document.body.dataset.c2eDriver = 'pending'
+    await nextTick()
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (stageRef.value?.benchContext()) break
+      await new Promise((resolve) => setTimeout(resolve, 125))
+    }
+    const ctx = stageRef.value?.benchContext()
+    if (!ctx) {
+      document.body.dataset.c2eDriver = 'error'
+      return
+    }
+    exposeC2eDriver(installC2eDriver(ctx))
+    document.body.dataset.c2eDriver = 'ready'
+    return
+  }
   if (params.get('c2d3') === 'auto') {
     document.body.dataset.c2d3Status = 'running'
     await nextTick()

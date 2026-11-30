@@ -1,0 +1,2343 @@
+{
+  "benchmarkDefinitionId": "d5d0c2e-pointer-v1",
+  "capturedAt": "2026-11-29T22:38:57.654Z",
+  "gitRevision": "69b0130513f4c9bfae3e6f177ee565f21130a205",
+  "gitDirty": true,
+  "parentCheckpoint": "69b0130513f4c9bfae3e6f177ee565f21130a205",
+  "c2d3ReferenceArtifact": "d5d0c2d3-editing-2026-11-29.json",
+  "inputProtocol": {
+    "engine": "playwright-chromium",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "stepPx": 2,
+    "dragSteps": 60,
+    "resizeSteps": 40,
+    "portSteps": 30,
+    "warmup": 2,
+    "measuredSamples": 5,
+    "note": "Playwright mouse events — not physical hardware; Vue Flow block drag + window listeners for resize/port."
+  },
+  "diagnosticWindow": "sync gesture through 5×(rAF+nextTick) settle after pointerup; counters read after settle",
+  "recipes": [
+    {
+      "recipeKey": "C/25",
+      "recipe": {
+        "topology": "C",
+        "blocks": 25,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "pass": "primary",
+      "targetProfile": {
+        "blockIndex": 0,
+        "blockId": "blk_0",
+        "portCount": 15,
+        "attachedStubSegmentCount": 15,
+        "segmentsTouchingBlock": 15,
+        "totalSegmentsInDocument": 375
+      },
+      "operations": [
+        {
+          "operation": "blockDrag",
+          "pointerMovesPerGesture": 60,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 10992,
+            "p95": 12315.2,
+            "max": 12575,
+            "min": 10492
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 242,
+            "p95": 840.1199999928474,
+            "max": 841.8999999910593,
+            "min": 220.5
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 12575,
+              "asyncSettleMs": 226.70000000298023,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 16.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 11276,
+              "asyncSettleMs": 841.8999999910593,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 14.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 10492,
+              "asyncSettleMs": 242,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 15.900000005960464,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 10992,
+              "asyncSettleMs": 833,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 10.100000008940697,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 10860,
+              "asyncSettleMs": 220.5,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 183.2
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "resize",
+          "pointerMovesPerGesture": 40,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 13999,
+            "p95": 15397.199999999999,
+            "max": 15697,
+            "min": 13632
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 384.8999999910593,
+            "p95": 504.54000000357627,
+            "max": 504.90000000596046,
+            "min": 52.6000000089407
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 0
+          },
+          "samples": [
+            {
+              "operation": "resize",
+              "syncGestureMs": 13849,
+              "asyncSettleMs": 504.90000000596046,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 13.799999997019768,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 13632,
+              "asyncSettleMs": 384.8999999910593,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 1.5,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 13999,
+              "asyncSettleMs": 52.6000000089407,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 16.700000002980232,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 15697,
+              "asyncSettleMs": 66,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 15.100000008940697,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 14198,
+              "asyncSettleMs": 503.09999999403954,
+              "commitIdleMs": 0,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 1.5999999940395355,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 349.975
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "portDrag",
+          "pointerMovesPerGesture": 30,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 11964,
+            "p95": 12452,
+            "max": 12525,
+            "min": 11756
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 692.8999999910593,
+            "p95": 758.3199999958276,
+            "max": 773.2999999970198,
+            "min": 52
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 11756,
+              "asyncSettleMs": 692.8999999910593,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 14.900000005960464,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 11800,
+              "asyncSettleMs": 52,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 12160,
+              "asyncSettleMs": 773.2999999970198,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 15.5,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 11964,
+              "asyncSettleMs": 64.30000001192093,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 12525,
+              "asyncSettleMs": 698.3999999910593,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 10,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 398.8
+          },
+          "correctness": "pass"
+        }
+      ]
+    },
+    {
+      "recipeKey": "C/25",
+      "recipe": {
+        "topology": "C",
+        "blocks": 25,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "pass": "diagnostic",
+      "targetProfile": {
+        "blockIndex": 0,
+        "blockId": "blk_0",
+        "portCount": 15,
+        "attachedStubSegmentCount": 15,
+        "segmentsTouchingBlock": 15,
+        "totalSegmentsInDocument": 375
+      },
+      "operations": [
+        {
+          "operation": "blockDrag",
+          "pointerMovesPerGesture": 60,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 10972,
+            "p95": 11601.599999999999,
+            "max": 11611,
+            "min": 10771
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 232.09999999403954,
+            "p95": 663.320000001788,
+            "max": 714.2000000029802,
+            "min": 65.80000001192093
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 5.6,
+            "max": 6,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 10801,
+              "asyncSettleMs": 232.09999999403954,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 1500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 11611,
+              "asyncSettleMs": 221.5,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 1500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 17,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 10771,
+              "asyncSettleMs": 459.79999999701977,
+              "commitIdleMs": 4,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 1500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 10.099999994039536,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 10972,
+              "asyncSettleMs": 65.80000001192093,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 1500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15.900000005960464,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 11564,
+              "asyncSettleMs": 714.2000000029802,
+              "commitIdleMs": 6,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 1500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 10.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "dx=160.0 history=1"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 182.86666666666667
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "resize",
+          "pointerMovesPerGesture": 40,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 14808,
+            "p95": 17032.2,
+            "max": 17437,
+            "min": 13664
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 66.6000000089407,
+            "p95": 433.89999999701973,
+            "max": 436.29999999701977,
+            "min": 59.1000000089407
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1.7999999999999998,
+            "max": 2,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "resize",
+              "syncGestureMs": 15413,
+              "asyncSettleMs": 66.6000000089407,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 2075,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 13664,
+              "asyncSettleMs": 424.29999999701977,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 2075,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 13,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 14605,
+              "asyncSettleMs": 436.29999999701977,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 2075,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 2.4000000059604645,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 14808,
+              "asyncSettleMs": 65.40000000596046,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 2075,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 17437,
+              "asyncSettleMs": 59.1000000089407,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 2075,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 14.299999997019768,
+              "correctness": "pass",
+              "correctnessNote": "size=180x160"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 370.2
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "portDrag",
+          "pointerMovesPerGesture": 30,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 10060,
+            "p95": 12141.2,
+            "max": 12160,
+            "min": 9534
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 242.5,
+            "p95": 594.6399999976159,
+            "max": 604.2999999970198,
+            "min": 55.400000005960464
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1.7999999999999998,
+            "max": 2,
+            "min": 0
+          },
+          "samples": [
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 12066,
+              "asyncSettleMs": 55.400000005960464,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 54,
+              "segmentsProcessed": 20250,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 1575,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 12160,
+              "asyncSettleMs": 556,
+              "commitIdleMs": 2,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 54,
+              "segmentsProcessed": 20250,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 1575,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 3,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 9534,
+              "asyncSettleMs": 242.5,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 54,
+              "segmentsProcessed": 20250,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 1575,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 11.700000002980232,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 9610,
+              "asyncSettleMs": 59.900000005960464,
+              "commitIdleMs": 0,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 54,
+              "segmentsProcessed": 20250,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 1575,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.400000005960464,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 10060,
+              "asyncSettleMs": 604.2999999970198,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 54,
+              "segmentsProcessed": 20250,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 1575,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 2.6000000089406967,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 335.3333333333333
+          },
+          "correctness": "pass"
+        }
+      ]
+    },
+    {
+      "recipeKey": "C/50",
+      "recipe": {
+        "topology": "C",
+        "blocks": 50,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "pass": "primary",
+      "targetProfile": {
+        "blockIndex": 0,
+        "blockId": "blk_0",
+        "portCount": 15,
+        "attachedStubSegmentCount": 4,
+        "segmentsTouchingBlock": 4,
+        "totalSegmentsInDocument": 375
+      },
+      "operations": [
+        {
+          "operation": "blockDrag",
+          "pointerMovesPerGesture": 60,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 23424,
+            "p95": 24635.800000000003,
+            "max": 24749,
+            "min": 22746
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 438.70000000298023,
+            "p95": 714.1199999988079,
+            "max": 715.2999999970198,
+            "min": 362.09999999403954
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1.7999999999999998,
+            "max": 2,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 22746,
+              "asyncSettleMs": 715.2999999970198,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 9,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 22817,
+              "asyncSettleMs": 438.70000000298023,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 5.0999999940395355,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 24183,
+              "asyncSettleMs": 709.4000000059605,
+              "commitIdleMs": 2,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 5.300000011920929,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 23424,
+              "asyncSettleMs": 396.30000001192093,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 3.6000000089406967,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 24749,
+              "asyncSettleMs": 362.09999999403954,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 4.5,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 390.4
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "resize",
+          "pointerMovesPerGesture": 40,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 30761,
+            "p95": 34086.2,
+            "max": 34109,
+            "min": 29389
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 54.80000001192093,
+            "p95": 504.1799999952316,
+            "max": 587.0999999940395,
+            "min": 51.29999999701977
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 2,
+            "p95": 2,
+            "max": 2,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "resize",
+              "syncGestureMs": 33995,
+              "asyncSettleMs": 587.0999999940395,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 2.0999999940395355,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 30077,
+              "asyncSettleMs": 51.29999999701977,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 16.19999998807907,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 29389,
+              "asyncSettleMs": 51.79999999701977,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 16.799999997019768,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 30761,
+              "asyncSettleMs": 54.80000001192093,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 15.900000005960464,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 34109,
+              "asyncSettleMs": 172.5,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 5.299999997019768,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 769.025
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "portDrag",
+          "pointerMovesPerGesture": 30,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 22643,
+            "p95": 24758,
+            "max": 25248,
+            "min": 22109
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 58.6000000089407,
+            "p95": 454.23999999761577,
+            "max": 552.2999999970198,
+            "min": 54.099999994039536
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 22643,
+              "asyncSettleMs": 58.6000000089407,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 25248,
+              "asyncSettleMs": 552.2999999970198,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 2.5999999940395355,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 22109,
+              "asyncSettleMs": 54.099999994039536,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 16.099999994039536,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 22159,
+              "asyncSettleMs": 62,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 15.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 22798,
+              "asyncSettleMs": 54.5,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 16.099999994039536,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 754.7666666666667
+          },
+          "correctness": "pass"
+        }
+      ]
+    },
+    {
+      "recipeKey": "C/50",
+      "recipe": {
+        "topology": "C",
+        "blocks": 50,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "pass": "diagnostic",
+      "targetProfile": {
+        "blockIndex": 0,
+        "blockId": "blk_0",
+        "portCount": 15,
+        "attachedStubSegmentCount": 4,
+        "segmentsTouchingBlock": 4,
+        "totalSegmentsInDocument": 375
+      },
+      "operations": [
+        {
+          "operation": "blockDrag",
+          "pointerMovesPerGesture": 60,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 23576,
+            "p95": 24361,
+            "max": 24459,
+            "min": 22067
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 422.59999999403954,
+            "p95": 482.82000000476836,
+            "max": 488.70000000298023,
+            "min": 60.79999999701977
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 0
+          },
+          "samples": [
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 22067,
+              "asyncSettleMs": 60.79999999701977,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 3000,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 23576,
+              "asyncSettleMs": 422.59999999403954,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 3000,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.099999994039536,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 23969,
+              "asyncSettleMs": 459.30000001192093,
+              "commitIdleMs": 0,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 3000,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.5,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 23234,
+              "asyncSettleMs": 417.69999998807907,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 3000,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 24459,
+              "asyncSettleMs": 488.70000000298023,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 22500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 3000,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 12.200000002980232,
+              "correctness": "pass",
+              "correctnessNote": "dx=260.0 history=1"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 392.93333333333334
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "resize",
+          "pointerMovesPerGesture": 40,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 35449,
+            "p95": 37999.6,
+            "max": 38111,
+            "min": 31387
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 59.099999994039536,
+            "p95": 202.9799999982118,
+            "max": 237.29999999701977,
+            "min": 53.900000005960464
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1.7999999999999998,
+            "max": 2,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "resize",
+              "syncGestureMs": 31387,
+              "asyncSettleMs": 59.099999994039536,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 4150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.299999997019768,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 35394,
+              "asyncSettleMs": 53.900000005960464,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 4150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.5,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 35449,
+              "asyncSettleMs": 65.70000000298023,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 4150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 38111,
+              "asyncSettleMs": 55.1000000089407,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 4150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 37554,
+              "asyncSettleMs": 237.29999999701977,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 30000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 4150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 2.7000000029802322,
+              "correctness": "pass",
+              "correctnessNote": "size=240x220"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 886.225
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "portDrag",
+          "pointerMovesPerGesture": 30,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 22381,
+            "p95": 24406.6,
+            "max": 24607,
+            "min": 21891
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 66.3999999910593,
+            "p95": 490.35999999940395,
+            "max": 523,
+            "min": 54.900000005960464
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1.7999999999999998,
+            "max": 2,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 22381,
+              "asyncSettleMs": 359.79999999701977,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 56,
+              "segmentsProcessed": 21000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 3150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 9.300000011920929,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 24607,
+              "asyncSettleMs": 66.3999999910593,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 56,
+              "segmentsProcessed": 21000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 3150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.200000002980232,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 21891,
+              "asyncSettleMs": 523,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 56,
+              "segmentsProcessed": 21000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 3150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 6.200000002980232,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 21932,
+              "asyncSettleMs": 60,
+              "commitIdleMs": 2,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 56,
+              "segmentsProcessed": 21000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 3150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15.800000011920929,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 23605,
+              "asyncSettleMs": 54.900000005960464,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 60,
+              "rebindCalls": 61,
+              "refreshAllCalls": 56,
+              "segmentsProcessed": 21000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 63,
+                "computedWiresEval": 61,
+                "computedLabelsEval": 61,
+                "blockNodeUpdateCalls": 3150,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15.200000002980232,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0.125"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 746.0333333333333
+          },
+          "correctness": "pass"
+        }
+      ]
+    },
+    {
+      "recipeKey": "C/75",
+      "recipe": {
+        "topology": "C",
+        "blocks": 75,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "pass": "primary",
+      "targetProfile": {
+        "blockIndex": 0,
+        "blockId": "blk_0",
+        "portCount": 15,
+        "attachedStubSegmentCount": 15,
+        "segmentsTouchingBlock": 15,
+        "totalSegmentsInDocument": 1125
+      },
+      "operations": [
+        {
+          "operation": "blockDrag",
+          "pointerMovesPerGesture": 60,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 90072,
+            "p95": 100374.6,
+            "max": 102475,
+            "min": 87599
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 1679.2000000029802,
+            "p95": 1951.1199999958276,
+            "max": 1970.5999999940395,
+            "min": 147.40000000596046
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1,
+            "max": 1,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 87599,
+              "asyncSettleMs": 1679.2000000029802,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 16.700000002980232,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 102475,
+              "asyncSettleMs": 1653.6000000089407,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 15.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 90072,
+              "asyncSettleMs": 1970.5999999940395,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 14.700000002980232,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 89564,
+              "asyncSettleMs": 1873.2000000029802,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 15.200000002980232,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 91973,
+              "asyncSettleMs": 147.40000000596046,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "frameIntervalMedian": 3.1000000089406967,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 1501.2
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "resize",
+          "pointerMovesPerGesture": 40,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 123909,
+            "p95": 128409,
+            "max": 129298,
+            "min": 119918
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 63.3999999910593,
+            "p95": 186.20000000596045,
+            "max": 216.40000000596046,
+            "min": 55
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 2,
+            "max": 2,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "resize",
+              "syncGestureMs": 123909,
+              "asyncSettleMs": 55,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 16.200000002980232,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 121838,
+              "asyncSettleMs": 63.3999999910593,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 16.100000008940697,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 129298,
+              "asyncSettleMs": 216.40000000596046,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 16.100000008940697,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 119918,
+              "asyncSettleMs": 58.400000005960464,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 124853,
+              "asyncSettleMs": 65.40000000596046,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 3097.725
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "portDrag",
+          "pointerMovesPerGesture": 30,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 41208,
+            "p95": 44674.6,
+            "max": 44695,
+            "min": 40613
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 159.29999999701977,
+            "p95": 195.8199999988079,
+            "max": 197,
+            "min": 52
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 2.5999999999999996,
+            "max": 3,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 44695,
+              "asyncSettleMs": 159.29999999701977,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 9,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 44593,
+              "asyncSettleMs": 191.09999999403954,
+              "commitIdleMs": 3,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 5.199999988079071,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 41144,
+              "asyncSettleMs": 60,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 16.899999991059303,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 41208,
+              "asyncSettleMs": 197,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 9.299999997019768,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 40613,
+              "asyncSettleMs": 52,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "frameIntervalMedian": 9.699999988079071,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 1373.6
+          },
+          "correctness": "pass"
+        }
+      ]
+    },
+    {
+      "recipeKey": "C/75",
+      "recipe": {
+        "topology": "C",
+        "blocks": 75,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "pass": "diagnostic",
+      "targetProfile": {
+        "blockIndex": 0,
+        "blockId": "blk_0",
+        "portCount": 15,
+        "attachedStubSegmentCount": 15,
+        "segmentsTouchingBlock": 15,
+        "totalSegmentsInDocument": 1125
+      },
+      "operations": [
+        {
+          "operation": "blockDrag",
+          "pointerMovesPerGesture": 60,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 85614,
+            "p95": 89619,
+            "max": 89658,
+            "min": 83991
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 1456.2999999970198,
+            "p95": 1752.7800000071525,
+            "max": 1803.6000000089407,
+            "min": 61.80000001192093
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 1.7999999999999998,
+            "max": 2,
+            "min": 0
+          },
+          "samples": [
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 89658,
+              "asyncSettleMs": 61.80000001192093,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 67500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 4500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 83991,
+              "asyncSettleMs": 1456.2999999970198,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 67500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 4500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 85022,
+              "asyncSettleMs": 1405,
+              "commitIdleMs": 2,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 67500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 4500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15.300000011920929,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 85614,
+              "asyncSettleMs": 1549.5,
+              "commitIdleMs": 0,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 67500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 4500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.200000002980232,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            },
+            {
+              "operation": "blockDrag",
+              "syncGestureMs": 89463,
+              "asyncSettleMs": 1803.6000000089407,
+              "commitIdleMs": 1,
+              "pointerMoves": 60,
+              "gesturePreviewCalls": 59,
+              "rebindCalls": 60,
+              "refreshAllCalls": 60,
+              "segmentsProcessed": 67500,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 60,
+                "computedWiresEval": 60,
+                "computedLabelsEval": 60,
+                "blockNodeUpdateCalls": 4500,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.299999997019768,
+              "correctness": "pass",
+              "correctnessNote": "dx=280.0 history=1"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 1426.9
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "resize",
+          "pointerMovesPerGesture": 40,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 111314,
+            "p95": 111551,
+            "max": 111566,
+            "min": 110997
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 58.400000005960464,
+            "p95": 66.12000001072883,
+            "max": 67.30000001192093,
+            "min": 54.400000005960464
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 2,
+            "max": 2,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "resize",
+              "syncGestureMs": 110997,
+              "asyncSettleMs": 54.400000005960464,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 90000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 6225,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 14.900000005960464,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 111314,
+              "asyncSettleMs": 56.5,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 90000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 6225,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 111566,
+              "asyncSettleMs": 67.30000001192093,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 90000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 6225,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 111038,
+              "asyncSettleMs": 58.400000005960464,
+              "commitIdleMs": 2,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 90000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 6225,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 14.799999997019768,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            },
+            {
+              "operation": "resize",
+              "syncGestureMs": 111491,
+              "asyncSettleMs": 61.400000005960464,
+              "commitIdleMs": 1,
+              "pointerMoves": 40,
+              "gesturePreviewCalls": 80,
+              "rebindCalls": 81,
+              "refreshAllCalls": 80,
+              "segmentsProcessed": 90000,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 83,
+                "computedWiresEval": 81,
+                "computedLabelsEval": 81,
+                "blockNodeUpdateCalls": 6225,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 15.799999997019768,
+              "correctness": "pass",
+              "correctnessNote": "size=260x260"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 2782.85
+          },
+          "correctness": "pass"
+        },
+        {
+          "operation": "portDrag",
+          "pointerMovesPerGesture": 30,
+          "syncGestureMs": {
+            "samples": 5,
+            "median": 41470,
+            "p95": 41671.4,
+            "max": 41711,
+            "min": 41435
+          },
+          "asyncSettleMs": {
+            "samples": 5,
+            "median": 133.70000000298023,
+            "p95": 1127.3000000029801,
+            "max": 1365.7000000029802,
+            "min": 65.6000000089407
+          },
+          "commitIdleMs": {
+            "samples": 5,
+            "median": 1,
+            "p95": 2,
+            "max": 2,
+            "min": 1
+          },
+          "samples": [
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 41513,
+              "asyncSettleMs": 66.40000000596046,
+              "commitIdleMs": 2,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 30,
+              "rebindCalls": 31,
+              "refreshAllCalls": 30,
+              "segmentsProcessed": 33750,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 32,
+                "computedWiresEval": 31,
+                "computedLabelsEval": 31,
+                "blockNodeUpdateCalls": 2400,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 41711,
+              "asyncSettleMs": 1365.7000000029802,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 30,
+              "rebindCalls": 31,
+              "refreshAllCalls": 30,
+              "segmentsProcessed": 33750,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 32,
+                "computedWiresEval": 31,
+                "computedLabelsEval": 31,
+                "blockNodeUpdateCalls": 2400,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 17.200000002980232,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 41461,
+              "asyncSettleMs": 133.70000000298023,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 30,
+              "rebindCalls": 31,
+              "refreshAllCalls": 30,
+              "segmentsProcessed": 33750,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 32,
+                "computedWiresEval": 31,
+                "computedLabelsEval": 31,
+                "blockNodeUpdateCalls": 2400,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 12,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 41470,
+              "asyncSettleMs": 65.6000000089407,
+              "commitIdleMs": 2,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 30,
+              "rebindCalls": 31,
+              "refreshAllCalls": 30,
+              "segmentsProcessed": 33750,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 32,
+                "computedWiresEval": 31,
+                "computedLabelsEval": 31,
+                "blockNodeUpdateCalls": 2400,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 16.299999997019768,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            },
+            {
+              "operation": "portDrag",
+              "syncGestureMs": 41435,
+              "asyncSettleMs": 173.70000000298023,
+              "commitIdleMs": 1,
+              "pointerMoves": 30,
+              "gesturePreviewCalls": 30,
+              "rebindCalls": 31,
+              "refreshAllCalls": 30,
+              "segmentsProcessed": 33750,
+              "renderPipeline": {
+                "stageViewportSetCalls": 0,
+                "flowBridgeSetViewportCalls": 0,
+                "flowBridgeViewportPublishCalls": 0,
+                "computedWorldStyleEval": 0,
+                "computedFlowNodesEval": 32,
+                "computedWiresEval": 31,
+                "computedLabelsEval": 31,
+                "blockNodeUpdateCalls": 2400,
+                "longTaskCount": 0,
+                "longTaskDurationMs": 0
+              },
+              "frameIntervalMedian": 6.699999988079071,
+              "correctness": "pass",
+              "correctnessNote": "history=1 t=0"
+            }
+          ],
+          "perPointerMoveMs": {
+            "median": 1382.3333333333333
+          },
+          "correctness": "pass"
+        }
+      ]
+    }
+  ],
+  "c2d3ComparisonNote": "Compare per-pointer-move sync wall vs C2d.3 per-preview-step wall — informational only.",
+  "c2d3Programmatic": {
+    "blockDragMsPerStep": {
+      "C25": 16.45,
+      "C50": 25.57,
+      "C75": 96.35
+    }
+  },
+  "limitations": [
+    "Primary pass: instrumentation off; timing = Playwright wall + in-page settle.",
+    "Resize/port correctness: history count + geometry change at benchmark scale only.",
+    "Coalesced pointer events not available from Playwright — delivered count = requested moves.",
+    "Commit deferred via rAF in product — commitIdleMs includes async commit window."
+  ]
+}

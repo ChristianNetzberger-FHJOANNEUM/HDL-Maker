@@ -17,7 +17,9 @@
     "bench:c2b": "tsx scripts/d5d0c2-node-benchmark.ts",
     "bench:c2d1": "npm run build && tsx scripts/d5d0c2d1-viewport-attribution.ts",
     "bench:c2d2": "npm run build && tsx scripts/d5d0c2d2-render-pipeline.ts",
-    "bench:c2d3": "npm run build && tsx scripts/d5d0c2d3-editing-attribution.ts"
+    "bench:c2d3": "npm run build && tsx scripts/d5d0c2d3-editing-attribution.ts",
+    "bench:c2e": "npm run build && tsx scripts/d5d0c2e-pointer-gesture.ts",
+    "bench:c2e-port-verify": "npm run build && tsx scripts/d5d0c2e-port-verify-c75.ts"
   },
   "dependencies": {
     "@vue-flow/core": "^1.48.2",

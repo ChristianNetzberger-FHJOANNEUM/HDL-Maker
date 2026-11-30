@@ -37,6 +37,9 @@ export const RENDER_PIPELINE_INSTRUMENTATION_ID = 'render-pipeline-counters-v1' 
 /** C2d.3 editing-operation attribution report schema. */
 export const C2D3_EDITING_ATTRIBUTION_ID = 'd5d0c2d3-editing-v1' as const
 
+/** C2e pointer-gesture benchmark report schema. */
+export const C2E_POINTER_GESTURE_ID = 'd5d0c2e-pointer-v1' as const
+
 export const EDITING_INSTRUMENTATION_ID = 'editing-counters-v1' as const
 
 export type EditingOperationDiagnostics = {

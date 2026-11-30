@@ -345,7 +345,9 @@ Accepted scope: isolated workspace; profiles Quick/Standard/Full/Custom; size/op
 **C2d.1 status:** ACCEPTED — checkpoint `229492791aa3d1294517069aead1b898ca4d61ef`. See `docs/d5d0c2d1-viewport-performance-attribution.md`.  
 **C2d.2 status:** ACCEPTED (29 Nov 2026) — manual DevTools T1–T4 + headless JSON. See `docs/d5d0c2d2-render-pipeline-attribution.md`. Pan/zoom attribution **complete**; no further pan/zoom matrix without new authorization.  
 **C2d.3 status:** **ACCEPTED** (29 Nov 2026) — `docs/d5d0c2d3-editing-operation-attribution.md`, artifact `d5d0c2d3-editing-2026-11-29.json`, driver `npm run bench:c2d3`.  
-**C2e (authorized):** real pointer-gesture benchmark (final major package before D5d.0-D); driver `npm run bench:c2e` — planning in C2d.3 report §15.
+**C2e status:** **ACCEPTED** (30 Nov 2026) — `docs/d5d0c2e-pointer-gesture-benchmark.md`, `d5d0c2e-pointer-gesture-2026-11-29.json`, drivers `npm run bench:c2e` (full matrix, frozen artifact) and `npm run bench:c2e-port-verify` (C/75 port micro-check). Pointer-gesture **attribution package complete**. **D5d.0-D** consolidation: `docs/d5d0d-benchmark-consolidation-and-optimization-plan.md` (review, not committed).
+
+**C2e measurement note:** Requested pointer moves ≠ measured DOM delivery; preview counts (diagnostic) ≠ pointer moves. See C2e report §16.
 
 ## 21. Measurement insights (C2c acceptance run — prep for C2d)
 

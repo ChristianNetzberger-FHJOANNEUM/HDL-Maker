@@ -1,6 +1,6 @@
 # D5d.0-C2d.3 — Editing operation attribution
 
-**Status:** **ACCEPTED** (29 Nov 2026) — checkpoint message `D5d.0-C2d.3 editing operation attribution accepted` (hash in §17 after commit).  
+**Status:** **ACCEPTED** (29 Nov 2026) — checkpoint `69b0130513f4c9bfae3e6f177ee565f21130a205` — message `D5d.0-C2d.3 editing operation attribution accepted`.  
 **Parent checkpoint:** `a9e455ad94480d17ba632d5011f5ccc82e4883f6` (C2d.2 accepted).  
 **Report id:** `d5d0c2d3-editing-v1` · **Edit counters:** `editing-counters-v1` · **Render counters:** `render-pipeline-counters-v1`  
 **JSON:** `diagram-lab/benchmark-results/d5d0c2d3-editing-2026-11-29.json`  
