@@ -1,6 +1,7 @@
 /** Deterministic micro-fixtures with independently chosen expected coordinates. */
 
 import myTest1Json from '../../fixtures/reference/my-test1.json'
+import myTest1M8Json from '../../fixtures/reference/my-test1-m8-hierarchical-boundary.json'
 import { createProject, type DiagramProject } from '../core/component'
 import { parseProject } from '../core/project'
 import { parseDocument, serialize, type DiagramDocument } from '../core/document'
@@ -103,6 +104,14 @@ export const G3_CHILD_DOC_ID = 'doc_b783aec91bd7' as const
 
 export function loadMyTest1Project(): DiagramProject {
   return parseProject(JSON.stringify(myTest1Json))
+}
+
+export const M8_CHILD_DOC_ID = 'doc_0ced95368a59' as const
+export const M8_BOUNDARY_BLOCK_ID = 'blk_9e211ebef4a7' as const
+export const M8_SEGMENT_ID = 'seg_a2ea8ab7a2c5' as const
+
+export function loadMyTest1M8Project(): DiagramProject {
+  return parseProject(JSON.stringify(myTest1M8Json))
 }
 
 export function projectWithRootSheet(): { project: ReturnType<typeof createProject>; rootId: string } {

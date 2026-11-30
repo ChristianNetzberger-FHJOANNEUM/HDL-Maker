@@ -46,11 +46,15 @@ import {
   protectedFixedBendFixture,
   projectWithRootSheet,
   loadMyTest1Project,
+  loadMyTest1M8Project,
   G3_ROOT_DOC_ID,
   G3_SEGMENT_ID,
   G3_CONTROL_SEGMENT_ID,
   G3_BLOCK_IDS,
   G3_CHILD_DOC_ID,
+  M8_CHILD_DOC_ID,
+  M8_BOUNDARY_BLOCK_ID,
+  M8_SEGMENT_ID,
   resizeFixture,
   twoBlockStubFixture,
 } from './correctnessFixtures'
@@ -461,6 +465,42 @@ function runG3PartialSingleBlockMove(): HarnessCaseResult {
   ])
 }
 
+function runM8SameOwnerChildBoundary(): HarnessCaseResult {
+  const project = loadMyTest1M8Project()
+  const child = documentById(project, M8_CHILD_DOC_ID)!
+  const block = child.blocks.find((item) => item.id === M8_BOUNDARY_BLOCK_ID)!
+  const rootDoc = project.documents.find((item) => item.id !== M8_CHILD_DOC_ID) ?? project.documents[0]!
+  const rootBefore = serialize(rootDoc)
+  const dx = -40
+  const dy = -20
+  moveBlock(child, M8_BOUNDARY_BLOCK_ID, block.x + dx, block.y + dy)
+  const expected = [
+    { x: 110, y: 82.5 },
+    { x: 190, y: 82.5, fixed: true },
+    { x: 190, y: 190, fixed: true },
+    { x: 10, y: 190, fixed: true },
+    { x: 10, y: 82.5, fixed: true },
+    { x: 30, y: 82.5 },
+  ] as const
+  const rootAfter = serialize(rootDoc)
+  return casePositive('positive/m8-same-owner-child-boundary', [
+    assertSegmentPolyline(child, M8_SEGMENT_ID, expected, 'm8.same-owner-rigid'),
+    {
+      id: 'm8.block-position',
+      ok: (() => {
+        const moved = child.blocks.find((item) => item.id === M8_BOUNDARY_BLOCK_ID)!
+        return moved.x === 30 && moved.y === 30
+      })(),
+      message: 'boundary block at (30, 30)',
+    },
+    {
+      id: 'm8.root-unchanged',
+      ok: rootBefore === rootAfter,
+      message: rootBefore === rootAfter ? 'root document unchanged' : 'root document drifted',
+    },
+  ])
+}
+
 function runNegativeWrongFreeEnd(): HarnessCaseResult {
   const fixture = twoBlockStubFixture()
   moveBlock(fixture.doc, fixture.blockA, C2A_MOVE_TARGET.x, C2A_MOVE_TARGET.y)
@@ -482,6 +522,7 @@ export function runC2aCorrectnessHarness(): C2aHarnessReport {
     runFixedBendUndoRedo(),
     runG3MyTest1GroupTranslate(),
     runG3PartialSingleBlockMove(),
+    runM8SameOwnerChildBoundary(),
     runNegativeFixedBendRemoved(),
     runNegativeWrongPosition(),
     runNegativeTopology(),

@@ -784,38 +784,18 @@ function manualPortWireBothEndsOnBlocks(segment: Segment, doc: DiagramDocument, 
 }
 
 /**
- * Coordinated placement for group drag / nudge.
- * One `refreshAll` at the end. Internal manual Port↔Port wires whose endpoints
- * both lie on moved blocks are rigid-translated once (fixed waypoints included).
+ * Canonical block placement (N ≥ 1).
+ * Stubs follow port Δ once; manual Port↔Port wires rigid-translate when both endpoint
+ * owners lie in the placement set and share the same displacement; one `refreshAll`.
  */
-export function moveBlocksGroup(doc: DiagramDocument, placements: ReadonlyMap<string, Point>): void {
+export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyMap<string, Point>): void {
   if (placements.size === 0) return
-  if (placements.size === 1) {
-    const [blockId, target] = [...placements.entries()][0]!
-    moveBlock(doc, blockId, target.x, target.y)
-    return
-  }
   const moved = new Set(placements.keys())
   const portBefore = capturePortAnchors(doc)
   const blockBefore = new Map<string, Point>()
   for (const blockId of moved) {
     const block = doc.blocks.find((item) => item.id === blockId)
-    if (!block) continue
-    blockBefore.set(blockId, { x: block.x, y: block.y })
-  }
-  let dx = 0
-  let dy = 0
-  let deltaKnown = false
-  for (const [blockId, target] of placements) {
-    const prev = blockBefore.get(blockId)
-    if (!prev) continue
-    const ndx = target.x - prev.x
-    const ndy = target.y - prev.y
-    if (!deltaKnown) {
-      dx = ndx
-      dy = ndy
-      deltaKnown = true
-    }
+    if (block) blockBefore.set(blockId, { x: block.x, y: block.y })
   }
   for (const [blockId, target] of placements) {
     const block = doc.blocks.find((item) => item.id === blockId)
@@ -824,27 +804,37 @@ export function moveBlocksGroup(doc: DiagramDocument, placements: ReadonlyMap<st
     block.y = target.y
   }
   translateAttachedStubsByPortDeltas(doc, portAnchorDeltas(doc, portBefore))
-  if (deltaKnown && (dx !== 0 || dy !== 0)) {
-    for (const segment of doc.segments) {
-      if (!manualPortWireBothEndsOnBlocks(segment, doc, moved)) continue
-      translateSegmentGeometry(segment, dx, dy)
-    }
+  for (const segment of doc.segments) {
+    if (!manualPortWireBothEndsOnBlocks(segment, doc, moved)) continue
+    const startBlock = blockIdForPort(doc, (segment.start as { kind: 'port'; portId: string }).portId)!
+    const endBlock = blockIdForPort(doc, (segment.end as { kind: 'port'; portId: string }).portId)!
+    const prevStart = blockBefore.get(startBlock)
+    const prevEnd = blockBefore.get(endBlock)
+    if (!prevStart || !prevEnd) continue
+    const liveStart = doc.blocks.find((item) => item.id === startBlock)!
+    const liveEnd = doc.blocks.find((item) => item.id === endBlock)!
+    const dxStart = liveStart.x - prevStart.x
+    const dyStart = liveStart.y - prevStart.y
+    const dxEnd = liveEnd.x - prevEnd.x
+    const dyEnd = liveEnd.y - prevEnd.y
+    if (dxStart !== dxEnd || dyStart !== dyEnd) continue
+    if (dxStart === 0 && dyStart === 0) continue
+    translateSegmentGeometry(segment, dxStart, dyStart)
   }
   refreshAll(doc)
 }
 
+/** Group drag / keyboard nudge (any cardinality). */
+export function moveBlocksGroup(doc: DiagramDocument, placements: ReadonlyMap<string, Point>): void {
+  applyBlockPlacements(doc, placements)
+}
+
 /**
  * Move a block. Attached Port↔Free stubs follow each port’s actual Δ
- * (HDL Designer–like). Port↔Port / junction / free↔free keep rubber-band refresh.
+ * (HDL Designer–like). Partial Port↔Port refresh semantics when only one endpoint moves.
  */
 export function moveBlock(doc: DiagramDocument, blockId: string, x: number, y: number): void {
-  const block = doc.blocks.find((item) => item.id === blockId)
-  if (!block) return
-  const before = capturePortAnchors(doc, blockId)
-  block.x = x
-  block.y = y
-  translateAttachedStubsByPortDeltas(doc, portAnchorDeltas(doc, before))
-  refreshAll(doc)
+  applyBlockPlacements(doc, new Map([[blockId, { x, y }]]))
 }
 
 export function growForPorts(block: Block, ports: Port[]): void {

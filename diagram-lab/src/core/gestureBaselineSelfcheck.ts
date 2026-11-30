@@ -9,6 +9,10 @@ import {
   G3_ROOT_DOC_ID,
   G3_SEGMENT_ID,
   loadMyTest1Project,
+  loadMyTest1M8Project,
+  M8_CHILD_DOC_ID,
+  M8_BOUNDARY_BLOCK_ID,
+  M8_SEGMENT_ID,
 } from '../bench/correctnessFixtures'
 import { generateBenchDocument } from './benchgen'
 import { documentById, type DiagramProject } from './component'
@@ -238,6 +242,14 @@ export function runGestureBaselineSelfcheck(check: Check): void {
   check(g3Points[3]?.x === 990 && g3Points[3]?.y === 1195, 'G3: group translate end anchor')
   check(serialize(g3Live.documents.find((d) => d.id === G3_CHILD_DOC_ID)!) === childG3Before, 'G3: child doc under sheet-local preview')
   g3Tm.cancel()
+
+  let m8Project = loadMyTest1M8Project()
+  const childDoc = documentById(m8Project, M8_CHILD_DOC_ID)!
+  const boundary = childDoc.blocks.find((b) => b.id === M8_BOUNDARY_BLOCK_ID)!
+  moveBlock(childDoc, M8_BOUNDARY_BLOCK_ID, boundary.x - 40, boundary.y - 20)
+  const m8Pts = childDoc.segments.find((s) => s.id === M8_SEGMENT_ID)!.points
+  check(m8Pts[1]?.x === 190 && m8Pts[2]?.y === 190, 'M8: same-owner rigid translate fixed bends')
+  check(m8Pts[4]?.x === 10 && m8Pts[4]?.y === 82.5, 'M8: lower horizontal segment rigid with block')
 
   setGestureBaselineMutationGuard(false)
   setBenchInstrumentation(false)
