@@ -349,7 +349,9 @@ Accepted scope: isolated workspace; profiles Quick/Standard/Full/Custom; size/op
 
 **D5d.0-D status:** **ACCEPTED** (30 Nov 2026) — `docs/d5d0d-benchmark-consolidation-and-optimization-plan.md`. **Benchmark development phase closed.** Optimization uses frozen JSON + Pkg-OPT-0 protocol (`docs/d5d0-opt0-optimization-baseline.md`, review).
 
-**Pkg-OPT-0:** Optimization baseline protocol — **not** a new benchmark campaign; default matrix **C/25, C/50, C/75**; C/100 optional; C/250+ checkpoint only.
+**Pkg-OPT-0:** **ACCEPTED** (30 Nov 2026) — `docs/d5d0-opt0-optimization-baseline.md`. Default matrix **C/25, C/50, C/75**; C/100 optional; C/250+ checkpoint only.
+
+**Pkg-OPT-1:** Redundant preview attribution — `docs/d5d0-opt1-redundant-preview-attribution.md` (review, uncommitted).
 
 **C2e measurement note:** Requested pointer moves ≠ measured DOM delivery; preview counts (diagnostic) ≠ pointer moves. See C2e report §16.
 

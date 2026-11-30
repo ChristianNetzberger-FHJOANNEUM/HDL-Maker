@@ -344,7 +344,8 @@ Future benchmarks: **reject** preview-only pass; require `verifyPortMovement`-cl
 | Infrastructure (C2a–C2c) | **Closed** |
 | Attribution (C2d.1–C2d.3, C2e) | **Closed** |
 | Consolidation (this document) | **Closed (ACCEPTED)** |
-| OPT-0 baseline protocol | **Review** |
+| OPT-0 baseline protocol | **Closed (ACCEPTED)** |
+| OPT-1 preview attribution | **Review** |
 | Optimization implementation (OPT-1+) | **Not started** |
 
 No new exploratory benchmark packages without explicit authorization. Product work (shape library, SVG export, Ginko, learning platform) remains **out of scope** for D5d benchmark track.
