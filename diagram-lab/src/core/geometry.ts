@@ -649,6 +649,10 @@ export function segmentLabelPoint(points: Point[], anchor: Extract<LabelAnchor, 
   return { x: base.x + anchor.shift.x, y: base.y + anchor.shift.y }
 }
 
+/**
+ * World position for a label. Default path reads canonical `segment.points` (OPT-3.2-L);
+ * explicit `origins` overlays still resolve via scratch live-end refresh.
+ */
 export function labelPlacement(doc: DiagramDocument, labelId: string, origins?: Map<string, Point>): Point | null {
   const label = doc.labels.find((item) => item.id === labelId)
   if (!label) return null
@@ -656,6 +660,23 @@ export function labelPlacement(doc: DiagramDocument, labelId: string, origins?: 
   if (anchor.kind === 'free') return { x: anchor.x, y: anchor.y }
   const segment = doc.segments.find((item) => item.id === anchor.segmentId)
   if (!segment) return null
+  if (anchor.kind !== 'segment') return null
+  const points = origins ? segmentWithLiveEnds(doc, segment, origins) : segment.points.map((point) => ({ ...point }))
+  return segmentLabelPoint(points, anchor)
+}
+
+/** Test-only legacy path for parity (scratch `refreshSegment` before label anchor). */
+export function labelPlacementWithLiveEndsScratch(
+  doc: DiagramDocument,
+  labelId: string,
+  origins?: Map<string, Point>,
+): Point | null {
+  const label = doc.labels.find((item) => item.id === labelId)
+  if (!label) return null
+  const anchor = label.anchor
+  if (anchor.kind === 'free') return { x: anchor.x, y: anchor.y }
+  const segment = doc.segments.find((item) => item.id === anchor.segmentId)
+  if (!segment || anchor.kind !== 'segment') return null
   const points = segmentWithLiveEnds(doc, segment, origins)
   return segmentLabelPoint(points, anchor)
 }
