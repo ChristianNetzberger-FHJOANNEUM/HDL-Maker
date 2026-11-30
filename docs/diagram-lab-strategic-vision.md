@@ -1,6 +1,6 @@
 # Diagram-Lab — Strategic Vision and Future Specialisation Roadmap
 
-**Status:** Vision / architectural orientation (26 Nov 2026; **§3.7 / Python Studio addendum accepted 27 Nov 2026**). **Not** an implementation specification. **Not** an extension of the approved D-series or HDL-Maker Studio roadmaps.  
+**Status:** Vision / architectural orientation (26 Nov 2026; **§3.7 / Python Studio addendum accepted 27 Nov 2026**; **§7.1 AI-Resilient Engineering Education accepted 30 Nov 2026**). **Not** an implementation specification. **Not** an extension of the approved D-series or HDL-Maker Studio roadmaps.  
 **Related:** [adr-diagram-geometry-routing-style.md](adr-diagram-geometry-routing-style.md), [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md), [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md), [adr-symbol-geometry-and-port-guides.md](adr-symbol-geometry-and-port-guides.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [diagram-lab-application-pilots.md](diagram-lab-application-pilots.md), [diagram-lab-pilot-a2-findings.md](diagram-lab-pilot-a2-findings.md).
 
 ---
@@ -189,6 +189,152 @@ Before any public distribution, review: ownership/IP, institutional obligations,
 
 ---
 
+## 7.1 Strategic research vision — AI-Resilient Engineering Education
+
+**Classification:** Strategic research direction only. **Does not** authorise educational AI agents, assessment frameworks, guided exercise runtimes, or changes to Diagram-Lab scope during the current performance optimisation phase (D5d) or other released milestones unless separately freigegeben.
+
+### Motivation
+
+The widespread availability of generative AI and autonomous coding agents fundamentally changes the conditions of engineering education.
+
+Students can increasingly obtain complete implementations of engineering assignments without necessarily understanding the underlying scientific principles, design methods or engineering decisions.
+
+Consequently, the correctness of a submitted solution is no longer a sufficient indicator of acquired engineering competence.
+
+However, excluding AI from engineering education is neither a sustainable nor a desirable long-term strategy.
+
+### Central research objective
+
+The objective is to develop **AI-supported educational engineering environments** that **preserve and strengthen** fundamental engineering competencies rather than replace them through automation.
+
+The central research question:
+
+**How can AI-supported engineering design environments be structured so that students acquire fundamental scientific knowledge, conceptual understanding and independent engineering design competence despite the availability of powerful AI agents?**
+
+### Outcome-oriented vs competence-oriented learning
+
+| **AI as problem solver** | **AI as learning partner** |
+| --- | --- |
+| Task → AI agent → finished solution → submission | Task → student draft → analysis & reflection → **guided transformation** → verification → competence |
+| A correct submission may require **no** understanding of underlying methods | AI supports the process; the student retains **essential design decisions** |
+
+A diagram-based design environment is well suited to the second path because engineering design can be decomposed into **inspectable, undoable steps** (canonical transactions, executable transformations, simulation checkpoints) instead of opaque end-to-end generation.
+
+### Illustrative exercise: external button synchronisation and debouncing
+
+A blunt prompt (e.g. “synthesisable VHDL for sync + debounce at 100 MHz”) may yield a working circuit without demonstrating understanding of metastability, synchroniser structure, or debounce timing.
+
+A **guided circuit design** exercise could instead require, step by step:
+
+| Learning step | Student must demonstrate |
+| --- | --- |
+| Problem recognition | Explain metastability / async input hazard |
+| Strategy selection | Choose an appropriate synchroniser topology |
+| Design transformation | Insert synchroniser; justify clock domain |
+| Debouncing | Recognise need for debounce; place debounce structure |
+| Parameterisation | Derive counter width and debounce interval |
+| Simulation | Predict waveforms before running |
+| Verification | Interpret simulation vs prediction |
+| Transfer | Apply the same method to a **new** input |
+
+Mechanical drawing and HDL boilerplate may be **partially automated**; intellectual work remains **explicit** in the task specification.
+
+**Predict–Observe–Explain** (example: two-flop synchroniser): the student predicts when FF2 captures the new value, **then** observes simulation, **then** explains any mismatch. The same pattern generalises across introductory digital design topics.
+
+### Automatable work vs competencies to preserve
+
+| AI may assist | Student should master |
+| --- | --- |
+| VHDL syntax generation | Combinational and sequential logic |
+| Drawing circuits | Analysing signal flow |
+| Testbench scaffolding | Determining expected results |
+| Inserting registers **after** the student identified the need | Recognising **when** a register is required |
+| Implementing counters | **Sizing** counters |
+| Generating state machines | Modelling states and transitions |
+| Explaining timing reports | Setup, hold, critical paths |
+| Inserting CDC structures | Recognising clock-domain crossing problems |
+| Suggesting fixes | **Diagnosing** root causes |
+| Optimising implementations | Evaluating technical trade-offs |
+
+The educational emphasis shifts from manual implementation toward **designing, understanding, evaluating and verifying** technical solutions. Fundamentals become prerequisites for **competent** AI use—not optional decoration.
+
+### Configurable AI assistance
+
+Future hosts may expose **instructor-configurable** assistance levels:
+
+| Mode | Role of AI |
+| --- | --- |
+| Independent learning | No integrated solution generation |
+| Socratic assistance | Questions and prompts only |
+| Conceptual assistance | Theory and definitions |
+| Guided design | Suggest applicable **design patterns** |
+| Collaborative design | Co-design with the student |
+| Full automation | Generate implementation; student verifies |
+
+Modes are chosen to match **learning objectives**, not the maximum capability of the underlying model.
+
+No in-product mode can prevent parallel use of external agents; exercises must therefore include **transfer**, oral explanation, interactive redesign, and behaviour **prediction** so that copying a finished artefact is insufficient.
+
+### Three connected research and development goals
+
+These align with directions already present in this vision document:
+
+| Pillar | Intent |
+| --- | --- |
+| **AI-Resilient Engineering Education** | Preserve fundamental competencies in the age of AI |
+| **Guided engineering design and learning** | Teach methods through **executable educational design patterns** |
+| **Extreme content creation efficiency** | Produce high-quality interactive teaching material at scale |
+
+**Executable educational design patterns** connect theory, diagram edit, transformation, simulation and verification. See also §3.12 (composite domain commands such as *Insert Register* as future **inspectable** transformations—not autonomous black boxes).
+
+**Stack (conceptual):** Diagram-Lab core (canonical model, hierarchy, transactions, editor) → HDL-Maker / Python Studio / Ginko hosts → domain exercises, patterns, and optional AI policy in the **application layer**.
+
+The **generic diagram core** remains independent of educational policy and assessment rules.
+
+### Learning-oriented design automation
+
+Distinguish **implementation automation** from **intellectual automation**.
+
+Students should remain actively involved in: identifying problems; understanding principles; selecting strategies; justifying decisions; predicting behaviour; deriving parameters; interpreting simulations; evaluating trade-offs; verifying results; and **transfer** to unfamiliar problems.
+
+Guided environments should offer **sequences of understandable, inspectable, verifiable transformations**—each paired with conceptual checkpoints—not a single opaque solution dump.
+
+### Active learning and competence verification
+
+Mechanisms may include: Predict–Observe–Explain cycles; incremental design transformations; conceptual quizzes; parameter derivations; individualised variants; interactive simulation; design justification; and **transfer tasks without assistance**.
+
+Assessment must separate **task completion** from **competence acquisition**, including independent application to novel problems.
+
+### Scientific evaluation (research proposal)
+
+Educational effectiveness should be studied empirically. Candidate dimensions: conceptual understanding; independent problem-solving; transfer; retention; design quality; learning efficiency; reliance on AI; critical evaluation of AI-generated work.
+
+**Illustrative study design (hypothesis to be validated, not a committed project):**
+
+| Group | Treatment |
+| --- | --- |
+| A | Classical manual design |
+| B | Design with unrestricted external generative AI |
+| C | Guided circuit design with learning-oriented in-environment assistance |
+
+All groups then receive a **comparable transfer task** without AI support. Comparison tests whether guided design improves **understanding**, not only **speed**.
+
+Terminology and methodology here are **research drafts**; novelty and efficacy require literature review and empirical study.
+
+### Publication orientation (working title)
+
+*Engineering Education in the Age of Generative AI: Learning Fundamental Design Competencies through Executable Educational Design Patterns*
+
+The graphical editor is then an **instrument** for a learning methodology—and for its evaluation—not the primary research object in isolation.
+
+### Long-term vision
+
+The aim is not to train engineers who must avoid AI, but engineers with **sufficient fundamentals to use AI responsibly**: to understand, critique, adapt and justify solutions they did not entirely hand-craft.
+
+Fundamental engineering knowledge remains a **central** educational objective in an increasingly automated environment.
+
+---
+
 ## 8. Conceptual future development roadmap (non-binding)
 
 Orientation only — **not** approved milestones, **not** a renumbering of the D-series:
@@ -212,6 +358,78 @@ Stages may overlap, reorder, shrink, or never happen. They must not replace D-se
 
 ---
 
+## 3.12 Composite domain commands (future — strategic, not freigegeben)
+
+HDL-Maker and future hosts need **compound editing operations** that change topology, geometry, and hierarchy in one logical step — for example **Insert Register** on a selected data path: instantiate a register, split a logical data net, reattach D/Q receivers, connect CLK to an existing clock net, update geometry and labels — **one undo/redo entry**.
+
+This section records **architecture direction only**. No command framework, HDL schema, or Insert Register implementation is authorised here.
+
+### Reference use case: Insert Register
+
+| Phase | Intent |
+| --- | --- |
+| Resolve selection | Selected segment + logical net, signal direction, affected receivers |
+| Component choice | Compatible register symbol, width/type parameters |
+| Topology | Split data net; new block/ports; new or rewired segments; optional junctions |
+| Clock | Bind CLK to an appropriate clock net (domain-aware — **not** by display name alone) |
+| Geometry | Placement and routing via canonical geometry core |
+| Validation | HDL/net semantics in application layer |
+| Commit | **One** transaction / history label |
+
+**Fan-out modes (must be explicit in the command, not inferred from one segment):**
+
+- **Insert into branch** — only the chosen downstream branch is registered; other same-net receivers stay on the original source.
+- **Insert before fan-out** — all intended downstream receivers take the registered signal; requires explicit receiver set (including disconnected by-name fragments where relevant).
+
+Ambiguous partitions must **fail or ask** — no silent changes to unrelated receivers.
+
+### Layering (application → core)
+
+```
+UI / context menu / keyboard / macro / Python API / AI agent
+  → Domain Command Layer (HDL-Maker, Python Studio, …)
+  → Canonical editing operations (topology, geometry, hierarchy)
+  → Shared TransactionManager (atomic gesture / transact)
+  → Canonical DiagramDocument model
+  → Derived GDI (runtime, non-persistent)
+  → Renderer (view only)
+```
+
+Domain commands **compose** core operations; they do **not** own renderer state, parallel document models, or connectivity inferred from geometry alone.
+
+Illustrative future commands (not a registry): `insertRegister`, `insertPipeline`, `insertMultiplexer`, `insertFifo`, `replaceComponent`, `connectClock`, `extractHierarchy`, `flattenHierarchy`, `insertFilter`, paste-as-hierarchical-content, AI-generated subgraph paste.
+
+### Atomic composite operations
+
+A successful composite command should:
+
+- Run multiple elementary mutations inside **one** transaction owner.
+- Produce **one** history entry on success; **no** partial commit.
+- Roll back completely on failure or cancel.
+- Avoid nested independent undo steps for internal substeps.
+
+Macros, Python scripts, and agents should use the same entry points — not uncontrolled direct graph mutation.
+
+### GDI and geometry optimisation (cross-ref)
+
+The derived **Geometry Dependency Index** (OPT-3.1b) and incremental geometry path (OPT-3.2+) classify work by **operation kind**:
+
+| Class | Example | GDI treatment |
+| --- | --- | --- |
+| Geometry-only | Block drag, resize, port drag | Reuse topology maps across previews |
+| Presentation-only | Colour, font | No topology rebuild |
+| Elementary topology | Wire connect | Invalidate or rebuild index |
+| Composite topology | Insert Register | Controlled refresh — not full rebuild after every micro-step unless a sub-step needs a current index |
+| Hierarchy | Extract subdiagram | Invalidate per affected document |
+
+See [`d5d0-opt3-incremental-geometry-architecture.md`](d5d0-opt3-incremental-geometry-architecture.md) and [`d5d0-opt3-1-geometry-dependency-index.md`](d5d0-opt3-1-geometry-dependency-index.md). **Future work** — strategic compatibility only; no incremental index-maintenance framework in advance.
+
+### Applicability
+
+Same pattern supports HDL-Maker, Python diagram Studio, Ginko-style knowledge diagrams, and automated content creation: **powerful domain commands on a stable generic core**, not editor fork per application.
+
+---
+
 ## 9. Development philosophy
 
 - **YAGNI** — no speculative features before need.  
@@ -228,7 +446,7 @@ Stages may overlap, reorder, shrink, or never happen. They must not replace D-se
 
 ## 10. Explicit non-goals
 
-This vision does **not** authorise: animation/style/new object types/new routing/schema changes/renderer refactor/plugin infrastructure/simulation integration/**Python executor or BDSim/GNU Radio dependencies**/general-purpose editor implementation/licence changes/public repo publication/performance optimisations/roadmap reordering/commit or push.
+This vision does **not** authorise: animation/style/new object types/new routing/schema changes/renderer refactor/plugin infrastructure/simulation integration/**Python executor or BDSim/GNU Radio dependencies**/general-purpose editor implementation/licence changes/public repo publication/performance optimisations/roadmap reordering/**educational AI agents, competence assessment frameworks, or guided exercise products (see §7.1)**/commit or push.
 
 Do not add empty interfaces, placeholder classes, or unused abstractions merely to anticipate the future.
 

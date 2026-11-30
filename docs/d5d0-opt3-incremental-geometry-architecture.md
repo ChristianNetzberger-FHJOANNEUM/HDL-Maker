@@ -275,6 +275,19 @@ Feature flag or compile-time branch only during migration; default remains full 
 
 ---
 
+## 8.1 Composite domain commands and GDI (strategic cross-ref)
+
+Future **composite topology** operations (e.g. Insert Register — see [`diagram-lab-strategic-vision.md`](diagram-lab-strategic-vision.md) §3.12) may perform many elementary mutations in one transaction. Architectural expectations:
+
+- **No** full GDI rebuild after every elementary step unless a sub-step must query the modified graph.
+- **One** controlled rebuild or invalidation boundary per successful command is acceptable.
+- Geometry-only previews continue to reuse topology-derived maps; topology-changing commands clear or refresh the gesture-scoped index at defined boundaries.
+- The generic core remains free of HDL-specific command semantics.
+
+No composite command implementation or incremental index-maintenance framework is in scope for OPT-3.x geometry packages.
+
+---
+
 ## 9. Risks and open decisions
 
 | Risk | Mitigation |
