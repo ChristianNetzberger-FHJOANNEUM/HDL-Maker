@@ -255,6 +255,33 @@ export function assertFixedWaypointCount(
   }
 }
 
+export function assertSegmentPolyline(
+  doc: DiagramDocument,
+  segmentId: string,
+  expected: readonly { x: number; y: number; fixed?: boolean }[],
+  id = 'wire.polyline',
+): CorrectnessVerdict {
+  const segment = doc.segments.find((item) => item.id === segmentId)
+  if (!segment) return { id, ok: false, message: `segment ${segmentId} missing` }
+  if (segment.points.length !== expected.length) {
+    return {
+      id,
+      ok: false,
+      message: `segment ${segmentId} point count ${segment.points.length} expected ${expected.length}`,
+    }
+  }
+  const ok = segment.points.every((point, index) => {
+    const exp = expected[index]!
+    const fixedOk = (point.fixed === true) === (exp.fixed === true)
+    return fixedOk && near(point, exp)
+  })
+  return {
+    id,
+    ok,
+    message: ok ? `polyline ${segmentId} matches` : `polyline ${segmentId} drifted from expected`,
+  }
+}
+
 export function assertFixedWaypointCoords(
   doc: DiagramDocument,
   segmentId: string,

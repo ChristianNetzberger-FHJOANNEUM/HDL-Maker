@@ -1,6 +1,8 @@
 /** Deterministic micro-fixtures with independently chosen expected coordinates. */
 
-import { createProject } from '../core/component'
+import myTest1Json from '../../fixtures/reference/my-test1.json'
+import { createProject, type DiagramProject } from '../core/component'
+import { parseProject } from '../core/project'
 import { parseDocument, serialize, type DiagramDocument } from '../core/document'
 import { addPortAt, BLOCK_TEMPLATES, emptyDocument, placePort, placeTemplate, setBlockFields } from '../core/edit'
 import { createId } from '../core/document'
@@ -91,6 +93,16 @@ export function resizeFixture(): { doc: DiagramDocument; blockId: string } {
 export function manualTrunkBendFixture(): { doc: DiagramDocument; segmentId: string; blockId: string } {
   const doc = parseDocument(serialize(sampleDocument()))
   return { doc, segmentId: 'seg_link', blockId: 'blk_a' }
+}
+
+export const G3_ROOT_DOC_ID = 'doc_6d962db7135c' as const
+export const G3_SEGMENT_ID = 'seg_442bf12a02f0' as const
+export const G3_CONTROL_SEGMENT_ID = 'seg_dc1369eccc14' as const
+export const G3_BLOCK_IDS = ['blk_904990958cf6', 'blk_ff67a0ca033a', 'blk_dbc1330f2f87'] as const
+export const G3_CHILD_DOC_ID = 'doc_b783aec91bd7' as const
+
+export function loadMyTest1Project(): DiagramProject {
+  return parseProject(JSON.stringify(myTest1Json))
 }
 
 export function projectWithRootSheet(): { project: ReturnType<typeof createProject>; rootId: string } {

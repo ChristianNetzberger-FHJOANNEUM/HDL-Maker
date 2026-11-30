@@ -46,6 +46,8 @@ Arrow **placement** (which end) = semantic. Arrow **drawing direction** = last p
 
 `fixed` means **user intent**, not immovable in space — rigid stub translation and block move still translate geometry.
 
+**G3 (30 Nov 2026):** Group drag uses `moveBlocksGroup` so interior `fixed` bends on manual Port↔Port wires rigid-translate when **both** endpoint blocks move together. Partial single-block moves keep `pinTerminal` semantics. See `d5d0-opt21-g3-fixed-waypoint-group-translate.md`.
+
 ---
 
 ## 4. Implementation summary

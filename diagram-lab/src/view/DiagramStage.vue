@@ -75,6 +75,7 @@ import {
   isGuidedPin,
   labelPlacement,
   moveBlock,
+  moveBlocksGroup,
   orthogonalTo,
   pinPoint,
   portAnchor,
@@ -3197,7 +3198,9 @@ function onDrag(event: NodeDragEvent): void {
     return
   }
   edits().preview((draft) => {
-    for (const [blockId, start] of origin) moveBlock(draft, blockId, start.x + dx, start.y + dy)
+    const placements = new Map<string, { x: number; y: number }>()
+    for (const [blockId, start] of origin) placements.set(blockId, { x: start.x + dx, y: start.y + dy })
+    moveBlocksGroup(draft, placements)
   })
 }
 
@@ -3244,16 +3247,16 @@ function onDragStop(): void {
 function onNudge(id: string, dx: number, dy: number): void {
   const ids = selected.value.has(id) ? [...selected.value] : [id]
   edits().execute((draft) => {
+    const placements = new Map<string, { x: number; y: number }>()
     for (const blockId of ids) {
       const block = draft.blocks.find((item) => item.id === blockId)
       if (!block || block.locked) continue
-      moveBlock(
-        draft,
-        blockId,
-        snapValue(block.x + dx, activeSnapEnabled(), activeSnapSpacing()),
-        snapValue(block.y + dy, activeSnapEnabled(), activeSnapSpacing()),
-      )
+      placements.set(blockId, {
+        x: snapValue(block.x + dx, activeSnapEnabled(), activeSnapSpacing()),
+        y: snapValue(block.y + dy, activeSnapEnabled(), activeSnapSpacing()),
+      })
     }
+    if (placements.size > 0) moveBlocksGroup(draft, placements)
   })
   refreshHistory()
   status.value = 'Block moved. The label stays on its segment.'

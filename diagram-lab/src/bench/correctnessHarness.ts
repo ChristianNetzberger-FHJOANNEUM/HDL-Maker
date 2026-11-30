@@ -4,7 +4,7 @@
 
 import { documentById } from '../core/component'
 import { parseDocument, serialize } from '../core/document'
-import { endpointPoint, moveBlock } from '../core/geometry'
+import { endpointPoint, moveBlock, moveBlocksGroup } from '../core/geometry'
 import { generateBenchDocument, normalizeBenchGenConfig, validateBenchDocument } from '../core/benchgen'
 import { EditSession } from '../core/session'
 import { serializeProject } from '../core/project'
@@ -18,6 +18,7 @@ import {
   assertBlockDimensions,
   assertBlockPosition,
   assertBlockUnchanged,
+  assertCentroidTranslated,
   assertDocumentSerializedEquals,
   assertFreeEndpoint,
   fixedWaypointCentroid,
@@ -26,6 +27,7 @@ import {
   assertFixedWaypointCount,
   assertFixedWaypointMinCount,
   assertFixedWaypointNear,
+  assertSegmentPolyline,
   assertWaypointNear,
   assertIndependentlyReplayable,
   assertPortAnchor,
@@ -38,10 +40,17 @@ import {
   C2A_RESIZE,
   C2A_PROTECTED_FIXED_MIN,
   C2A_PROTECTED_HOME,
+  C2A_FIXED_BEND,
   manualTrunkBendFixture,
   portMoveFixture,
   protectedFixedBendFixture,
   projectWithRootSheet,
+  loadMyTest1Project,
+  G3_ROOT_DOC_ID,
+  G3_SEGMENT_ID,
+  G3_CONTROL_SEGMENT_ID,
+  G3_BLOCK_IDS,
+  G3_CHILD_DOC_ID,
   resizeFixture,
   twoBlockStubFixture,
 } from './correctnessFixtures'
@@ -322,11 +331,19 @@ function runFixedBendTranslateWithMove(): HarnessCaseResult {
   const { doc, segmentId, outBlock, inBlock, inHome } = protectedFixedBendFixture()
   const delta = { x: C2A_MOVE_TARGET.x - C2A_PROTECTED_HOME.x, y: C2A_MOVE_TARGET.y - C2A_PROTECTED_HOME.y }
   const beforeCount = doc.segments.find((item) => item.id === segmentId)!.points.filter((point) => point.fixed).length
-  moveBlock(doc, outBlock, C2A_MOVE_TARGET.x, C2A_MOVE_TARGET.y)
-  moveBlock(doc, inBlock, inHome.x + delta.x, inHome.y + delta.y)
+  const centroidBefore = fixedWaypointCentroid(doc, segmentId)!
+  moveBlocksGroup(
+    doc,
+    new Map([
+      [outBlock, { x: C2A_MOVE_TARGET.x, y: C2A_MOVE_TARGET.y }],
+      [inBlock, { x: inHome.x + delta.x, y: inHome.y + delta.y }],
+    ]),
+  )
   const afterCount = doc.segments.find((item) => item.id === segmentId)!.points.filter((point) => point.fixed).length
+  const centroidAfter = fixedWaypointCentroid(doc, segmentId)!
   return casePositive('positive/fixed-bend-translate', [
     assertFixedWaypointMinCount(doc, segmentId, C2A_PROTECTED_FIXED_MIN, 'protected.fixed-preserved'),
+    assertCentroidTranslated(centroidBefore, centroidAfter, delta, 'protected.fixed-centroid'),
     {
       id: 'protected.fixed-not-stripped',
       ok: afterCount >= beforeCount,
@@ -352,8 +369,13 @@ function runFixedBendUndoRedo(): HarnessCaseResult {
     ])
   }
   session.execute((doc) => {
-    moveBlock(doc, fixture.outBlock, C2A_MOVE_TARGET.x, C2A_MOVE_TARGET.y)
-    moveBlock(doc, fixture.inBlock, fixture.inHome.x + delta.x, fixture.inHome.y + delta.y)
+    moveBlocksGroup(
+      doc,
+      new Map([
+        [fixture.outBlock, { x: C2A_MOVE_TARGET.x, y: C2A_MOVE_TARGET.y }],
+        [fixture.inBlock, { x: fixture.inHome.x + delta.x, y: fixture.inHome.y + delta.y }],
+      ]),
+    )
   })
   session.undo()
   const undone = fixedWaypointCentroid(live, fixture.segmentId) ?? baseline
@@ -376,6 +398,69 @@ function runNegativeFixedBendRemoved(): HarnessCaseResult {
   ])
 }
 
+function runG3MyTest1GroupTranslate(): HarnessCaseResult {
+  const project = loadMyTest1Project()
+  const root = documentById(project, G3_ROOT_DOC_ID)!
+  const childBefore = serialize(project.documents.find((item) => item.id === G3_CHILD_DOC_ID)!)
+  const placements = new Map<string, { x: number; y: number }>()
+  const dx = -100
+  const dy = 40
+  for (const blockId of G3_BLOCK_IDS) {
+    const block = root.blocks.find((item) => item.id === blockId)!
+    placements.set(blockId, { x: block.x + dx, y: block.y + dy })
+  }
+  moveBlocksGroup(root, placements)
+  const expected = [
+    { x: 1040, y: 930 },
+    { x: 410, y: 930, fixed: true },
+    { x: 410, y: 1195, fixed: true },
+    { x: 990, y: 1195 },
+  ] as const
+  const controlExpected = [
+    { x: 1130, y: 910 },
+    { x: 1280, y: 910 },
+    { x: 1280, y: 1170 },
+  ] as const
+  const childAfter = serialize(project.documents.find((item) => item.id === G3_CHILD_DOC_ID)!)
+  return casePositive('positive/g3-my-test1-group-translate', [
+    assertSegmentPolyline(root, G3_SEGMENT_ID, expected, 'g3.fixed-u-wire'),
+    assertSegmentPolyline(root, G3_CONTROL_SEGMENT_ID, controlExpected, 'g3.control-wire'),
+    {
+      id: 'g3.child-doc-unchanged',
+      ok: childBefore === childAfter,
+      message: childBefore === childAfter ? 'child document unchanged' : 'child document drifted',
+    },
+  ])
+}
+
+function runG3PartialSingleBlockMove(): HarnessCaseResult {
+  const project = loadMyTest1Project()
+  const root = documentById(project, G3_ROOT_DOC_ID)!
+  const topBlock = G3_BLOCK_IDS[0]!
+  const before = root.segments.find((item) => item.id === G3_SEGMENT_ID)!.points.map((point) => ({ ...point }))
+  moveBlock(root, topBlock, root.blocks.find((item) => item.id === topBlock)!.x - 100, root.blocks.find((item) => item.id === topBlock)!.y)
+  const after = root.segments.find((item) => item.id === G3_SEGMENT_ID)!.points
+  const startMoved = near(after[0]!, { x: 1040, y: 890 })
+  const innerFixedKept = after.some((point) => point.fixed && point.x === 510)
+  return casePositive('positive/g3-partial-single-block', [
+    {
+      id: 'g3.partial-start-moved',
+      ok: startMoved,
+      message: startMoved ? 'partial move re-anchored start' : 'start not at expected partial position',
+    },
+    {
+      id: 'g3.partial-routing-semantics',
+      ok: innerFixedKept,
+      message: innerFixedKept ? 'partial move preserved routing semantics' : 'partial move unexpected fixed drift',
+    },
+    {
+      id: 'g3.partial-topology',
+      ok: after.length === before.length,
+      message: 'waypoint count stable on partial move',
+    },
+  ])
+}
+
 function runNegativeWrongFreeEnd(): HarnessCaseResult {
   const fixture = twoBlockStubFixture()
   moveBlock(fixture.doc, fixture.blockA, C2A_MOVE_TARGET.x, C2A_MOVE_TARGET.y)
@@ -395,6 +480,8 @@ export function runC2aCorrectnessHarness(): C2aHarnessReport {
     runFixedBendAfterRefresh(),
     runFixedBendTranslateWithMove(),
     runFixedBendUndoRedo(),
+    runG3MyTest1GroupTranslate(),
+    runG3PartialSingleBlockMove(),
     runNegativeFixedBendRemoved(),
     runNegativeWrongPosition(),
     runNegativeTopology(),

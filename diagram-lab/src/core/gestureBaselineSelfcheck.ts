@@ -3,11 +3,18 @@
  */
 
 import { prepareRecipe } from '../bench/nodeMeasure'
+import {
+  G3_BLOCK_IDS,
+  G3_CHILD_DOC_ID,
+  G3_ROOT_DOC_ID,
+  G3_SEGMENT_ID,
+  loadMyTest1Project,
+} from '../bench/correctnessFixtures'
 import { generateBenchDocument } from './benchgen'
 import { documentById, type DiagramProject } from './component'
 import { serialize, type DiagramDocument } from './document'
 import { duplicateBlocks } from './edit'
-import { moveBlock } from './geometry'
+import { moveBlock, moveBlocksGroup } from './geometry'
 import { setGestureBaselineMutationGuard } from './gestureBaseline'
 import { parseProject, serializeProject } from './project'
 import {
@@ -167,6 +174,28 @@ export function runGestureBaselineSelfcheck(check: Check): void {
     'OPT-2.1: duplicate-drag preview replaces copies each step',
   )
   dupTm.cancel()
+
+  let g3Project = loadMyTest1Project()
+  const childG3Before = serialize(g3Project.documents.find((d) => d.id === G3_CHILD_DOC_ID)!)
+  const g3Placements = new Map<string, { x: number; y: number }>()
+  for (const bid of G3_BLOCK_IDS) {
+    const b = documentById(g3Project, G3_ROOT_DOC_ID)!.blocks.find((x) => x.id === bid)!
+    g3Placements.set(bid, { x: b.x - 100, y: b.y + 40 })
+  }
+  let g3Live = g3Project
+  const g3Tm = new TransactionManager({
+    get: () => g3Live,
+    set: (next) => {
+      g3Live = next
+    },
+  })
+  beginSheetLocalBlockDrag(g3Tm, G3_ROOT_DOC_ID)
+  g3Tm.preview((proj) => moveBlocksGroup(documentById(proj, G3_ROOT_DOC_ID)!, g3Placements))
+  const g3Points = documentById(g3Live, G3_ROOT_DOC_ID)!.segments.find((s) => s.id === G3_SEGMENT_ID)!.points
+  check(g3Points[1]?.x === 410 && g3Points[1]?.fixed === true, 'G3: group translate fixed waypoint x via product path')
+  check(g3Points[3]?.x === 990 && g3Points[3]?.y === 1195, 'G3: group translate end anchor')
+  check(serialize(g3Live.documents.find((d) => d.id === G3_CHILD_DOC_ID)!) === childG3Before, 'G3: child doc under sheet-local preview')
+  g3Tm.cancel()
 
   setGestureBaselineMutationGuard(false)
   setBenchInstrumentation(false)

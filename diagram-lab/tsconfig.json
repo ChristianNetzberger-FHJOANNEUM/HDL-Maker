@@ -9,6 +9,7 @@
     "skipLibCheck": true,
     "esModuleInterop": true,
     "lib": ["ES2022", "DOM"],
+    "resolveJsonModule": true,
     "types": ["vite/client"]
   },
   "include": ["src"]

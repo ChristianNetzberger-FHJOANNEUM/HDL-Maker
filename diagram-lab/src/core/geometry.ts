@@ -772,6 +772,67 @@ export function translateAttachedStubsByPortDeltas(doc: DiagramDocument, deltas:
   }
 }
 
+function blockIdForPort(doc: DiagramDocument, portId: string): string | null {
+  return doc.ports.find((port) => port.id === portId)?.blockId ?? null
+}
+
+function manualPortWireBothEndsOnBlocks(segment: Segment, doc: DiagramDocument, blocks: ReadonlySet<string>): boolean {
+  if (segment.routed !== 'manual' || segment.start.kind !== 'port' || segment.end.kind !== 'port') return false
+  const startBlock = blockIdForPort(doc, segment.start.portId)
+  const endBlock = blockIdForPort(doc, segment.end.portId)
+  return startBlock !== null && endBlock !== null && blocks.has(startBlock) && blocks.has(endBlock)
+}
+
+/**
+ * Coordinated placement for group drag / nudge.
+ * One `refreshAll` at the end. Internal manual Port↔Port wires whose endpoints
+ * both lie on moved blocks are rigid-translated once (fixed waypoints included).
+ */
+export function moveBlocksGroup(doc: DiagramDocument, placements: ReadonlyMap<string, Point>): void {
+  if (placements.size === 0) return
+  if (placements.size === 1) {
+    const [blockId, target] = [...placements.entries()][0]!
+    moveBlock(doc, blockId, target.x, target.y)
+    return
+  }
+  const moved = new Set(placements.keys())
+  const portBefore = capturePortAnchors(doc)
+  const blockBefore = new Map<string, Point>()
+  for (const blockId of moved) {
+    const block = doc.blocks.find((item) => item.id === blockId)
+    if (!block) continue
+    blockBefore.set(blockId, { x: block.x, y: block.y })
+  }
+  let dx = 0
+  let dy = 0
+  let deltaKnown = false
+  for (const [blockId, target] of placements) {
+    const prev = blockBefore.get(blockId)
+    if (!prev) continue
+    const ndx = target.x - prev.x
+    const ndy = target.y - prev.y
+    if (!deltaKnown) {
+      dx = ndx
+      dy = ndy
+      deltaKnown = true
+    }
+  }
+  for (const [blockId, target] of placements) {
+    const block = doc.blocks.find((item) => item.id === blockId)
+    if (!block || block.locked) continue
+    block.x = target.x
+    block.y = target.y
+  }
+  translateAttachedStubsByPortDeltas(doc, portAnchorDeltas(doc, portBefore))
+  if (deltaKnown && (dx !== 0 || dy !== 0)) {
+    for (const segment of doc.segments) {
+      if (!manualPortWireBothEndsOnBlocks(segment, doc, moved)) continue
+      translateSegmentGeometry(segment, dx, dy)
+    }
+  }
+  refreshAll(doc)
+}
+
 /**
  * Move a block. Attached Port↔Free stubs follow each port’s actual Δ
  * (HDL Designer–like). Port↔Port / junction / free↔free keep rubber-band refresh.
