@@ -16,6 +16,7 @@ import type {
 } from './document'
 import { recordRefreshAll, recordRefreshSegment } from './benchInstrumentation'
 import {
+  blockPlacementRefreshClosure,
   segmentIdsIncidentOnBlocks,
   type GeometryTopologyIndex,
   type GeometryWorkingLookup,
@@ -601,6 +602,32 @@ export function refreshAll(doc: DiagramDocument, origins?: Map<string, Point>): 
   for (const segment of doc.segments) refreshSegment(doc, segment, origins)
 }
 
+function refreshSegmentsById(
+  doc: DiagramDocument,
+  lookup: GeometryWorkingLookup,
+  segmentIds: readonly string[],
+  origins?: Map<string, Point>,
+): void {
+  const seen = new Set<string>()
+  for (const segId of segmentIds) {
+    if (seen.has(segId)) continue
+    seen.add(segId)
+    const segment = lookup.segmentById.get(segId)
+    if (segment) refreshSegment(doc, segment, origins)
+  }
+}
+
+/** Test-only: compare incremental block placement against legacy full refresh. */
+let blockPlacementRefreshMode: 'incremental' | 'full' = 'incremental'
+
+export function setBlockPlacementRefreshModeForTests(mode: 'incremental' | 'full'): void {
+  blockPlacementRefreshMode = mode
+}
+
+export function blockPlacementRefreshModeForTests(): 'incremental' | 'full' {
+  return blockPlacementRefreshMode
+}
+
 export function setTrunkX(segment: Segment, x: number): void {
   if (segment.points.length !== 4) return
   const pts = segment.points.map((point) => ({ ...point }))
@@ -852,7 +879,7 @@ function translateAttachedStubsByPortDeltasIndexed(
 /**
  * Canonical block placement (N ≥ 1).
  * Stubs follow port Δ once; manual Port↔Port wires rigid-translate when both endpoint
- * owners lie in the placement set and share the same displacement; one `refreshAll`.
+ * owners lie in the placement set and share the same displacement; incremental segment refresh.
  */
 export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyMap<string, Point>): void {
   if (placements.size === 0) return
@@ -898,8 +925,22 @@ export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyM
     if (dxStart === 0 && dyStart === 0) continue
     translateSegmentGeometry(segment, dxStart, dyStart)
   }
-  placementStatsForApply(moved.size, portsCaptured, portsInspected, stubSegmentsScanned + rigidSegmentsScanned, 1)
-  refreshAll(doc)
+  if (blockPlacementRefreshMode === 'full') {
+    placementStatsForApply(moved.size, portsCaptured, portsInspected, stubSegmentsScanned + rigidSegmentsScanned, 1)
+    refreshAll(doc)
+    return
+  }
+  const closure = blockPlacementRefreshClosure(topology, lookup, moved)
+  placementStatsForApply(
+    moved.size,
+    portsCaptured,
+    portsInspected,
+    stubSegmentsScanned + rigidSegmentsScanned,
+    0,
+    closure.length,
+    closure.length,
+  )
+  refreshSegmentsById(doc, lookup, closure)
 }
 
 /** Group drag / keyboard nudge (any cardinality). */

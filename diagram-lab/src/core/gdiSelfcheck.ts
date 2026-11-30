@@ -208,7 +208,8 @@ export function runGdiSelfcheck(check: Check): void {
   const gestureMs = performance.now() - t1
   benchTm.cancel()
   const benchG = snapshotGeometryPlacementInstrumentation()
-  check(benchG.refreshAllCalls === 30, 'OPT-3.1: one refreshAll per placement preview')
+  check(benchG.refreshAllCalls === 0, 'OPT-3.2: block placement uses incremental refresh (no refreshAll)')
+  check(benchG.refreshSegmentCalls > 0, 'OPT-3.2: incremental refreshSegment during gesture')
   check(gestureMs < isolatedMs * 4, `OPT-3.1 compact: gesture path ${gestureMs.toFixed(1)}ms vs isolated ${isolatedMs.toFixed(1)}ms (bounded)`)
 
   setBenchInstrumentation(false)

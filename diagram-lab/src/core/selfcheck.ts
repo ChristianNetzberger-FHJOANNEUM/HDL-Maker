@@ -197,6 +197,7 @@ import { JsonProjectStorage, parseProject, ProjectSession, sampleProject, serial
 import { TransactionManager } from './transaction'
 import { runGestureBaselineSelfcheck } from './gestureBaselineSelfcheck'
 import { runGdiSelfcheck } from './gdiSelfcheck'
+import { runOpt32Selfcheck } from './opt32Selfcheck'
 import { GestureCloseLatch, actionForInterrupt, actionForRedoWhileGesturing } from '../view/gestureGuard'
 import {
   allowMarquee,
@@ -7862,6 +7863,7 @@ function measureProseWidthGuess(text: string, em: number): number {
 
 runGestureBaselineSelfcheck(check)
 runGdiSelfcheck(check)
+runOpt32Selfcheck(check)
 
 if (failures.length) {
   throw new Error(failures.join('\n'))

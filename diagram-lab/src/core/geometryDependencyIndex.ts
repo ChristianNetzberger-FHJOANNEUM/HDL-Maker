@@ -113,6 +113,36 @@ export function workingLookupBuildStats(doc: DiagramDocument): WorkingLookupStat
   return { blocks: doc.blocks.length, ports: doc.ports.length, segments: doc.segments.length }
 }
 
+/**
+ * Complete segment refresh closure for block placement: ports on moved blocks,
+ * plus junction-connected peers (deterministic sorted ids).
+ */
+export function blockPlacementRefreshClosure(
+  topology: GeometryTopologyIndex,
+  lookup: GeometryWorkingLookup,
+  movedBlockIds: ReadonlySet<string>,
+): readonly string[] {
+  const closed = new Set(segmentIdsIncidentOnBlocks(topology, movedBlockIds))
+  const queue = [...closed]
+  while (queue.length > 0) {
+    const segId = queue.pop()!
+    const segment = lookup.segmentById.get(segId)
+    if (!segment) continue
+    const junctionIds: string[] = []
+    if (segment.start.kind === 'junction') junctionIds.push(segment.start.junctionId)
+    if (segment.end.kind === 'junction') junctionIds.push(segment.end.junctionId)
+    for (const jId of junctionIds) {
+      for (const peerId of topology.segmentsByJunctionId.get(jId) ?? []) {
+        if (!closed.has(peerId)) {
+          closed.add(peerId)
+          queue.push(peerId)
+        }
+      }
+    }
+  }
+  return [...closed].sort()
+}
+
 /** Incident manual Port↔Port segment ids touching any port on the given blocks. */
 export function segmentIdsIncidentOnBlocks(index: GeometryTopologyIndex, blockIds: ReadonlySet<string>): Set<string> {
   const out = new Set<string>()
