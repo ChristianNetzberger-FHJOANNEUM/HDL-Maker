@@ -13,7 +13,7 @@ import {
 import { generateBenchDocument } from './benchgen'
 import { documentById, type DiagramProject } from './component'
 import { serialize, type DiagramDocument } from './document'
-import { duplicateBlocks } from './edit'
+import { duplicateBlocks, placePort, setBlockFields } from './edit'
 import { moveBlock, moveBlocksGroup } from './geometry'
 import { setGestureBaselineMutationGuard } from './gestureBaseline'
 import { parseProject, serializeProject } from './project'
@@ -57,8 +57,8 @@ function buildHierarchicalBenchProject(activeBlocks: 50 = 50, inactiveSheets = 1
   }
 }
 
-function beginSheetLocalBlockDrag(tm: TransactionManager, sheetId: string): void {
-  const begun = tm.begin('block-drag', { activeDocumentId: sheetId, previewRestore: 'sheet-local' })
+function beginSheetLocalGesture(tm: TransactionManager, sheetId: string, label: string): void {
+  const begun = tm.begin(label, { activeDocumentId: sheetId, previewRestore: 'sheet-local' })
   if (!begun.ok) throw new Error(begun.message)
 }
 
@@ -82,7 +82,7 @@ export function runGestureBaselineSelfcheck(check: Check): void {
   const baseX = prepared.recipeContext.block0Home.x
   const baseY = prepared.recipeContext.block0Home.y
 
-  beginSheetLocalBlockDrag(tm, rootId)
+  beginSheetLocalGesture(tm, rootId, 'block-drag')
   tm.preview((proj) => moveBlock(documentById(proj, rootId)!, blockId, baseX + 5, baseY))
   tm.preview((proj) => moveBlock(documentById(proj, rootId)!, blockId, baseX + 40, baseY))
   const targetX = documentById(tm.project, rootId)!.blocks.find((item) => item.id === blockId)!.x
@@ -92,7 +92,7 @@ export function runGestureBaselineSelfcheck(check: Check): void {
   const restored = documentById(tm.project, rootId)!.blocks.find((item) => item.id === blockId)!.x
   check(restored === baseX, 'OPT-2.1: cancel restores baseline geometry')
 
-  beginSheetLocalBlockDrag(tm, rootId)
+  beginSheetLocalGesture(tm, rootId, 'block-drag')
   tm.preview((proj) => moveBlock(documentById(proj, rootId)!, blockId, baseX + 7, baseY))
   const undoDepthBefore = tm.undoDepth
   const recorded = tm.commit()
@@ -109,7 +109,7 @@ export function runGestureBaselineSelfcheck(check: Check): void {
       noopProj = next
     },
   })
-  beginSheetLocalBlockDrag(noopTm, noopProj.rootDocumentId)
+  beginSheetLocalGesture(noopTm, noopProj.rootDocumentId, 'block-drag')
   noopTm.preview(() => {})
   const noop = noopTm.commit()
   check(!noop, 'OPT-2.1: unchanged gesture does not record history')
@@ -129,7 +129,7 @@ export function runGestureBaselineSelfcheck(check: Check): void {
   })
 
   resetEditingInstrumentation()
-  beginSheetLocalBlockDrag(hierTm, activeId)
+  beginSheetLocalGesture(hierTm, activeId, 'block-drag')
   for (let step = 0; step < 3; step += 1) {
     hierTm.preview((proj) => {
       const inactive = documentById(proj, inactiveId)!
@@ -143,12 +143,54 @@ export function runGestureBaselineSelfcheck(check: Check): void {
     inactiveAliasRef !== null && documentById(hierLive, inactiveId) === inactiveAliasRef,
     'OPT-2.1: inactive sheet aliases baseline reference',
   )
-  const counters = snapshotEditingInstrumentation()
-  check(counters.projectPreviewBaselineRestores === 0, 'OPT-2.1: no full-project baseline parses on preview')
-  check(counters.projectPreviewSheetLocalRestores === 3, 'OPT-2.1: sheet-local restores count previews')
-  check(counters.projectPreviewActiveDocumentClones === 3, 'OPT-2.1: one active document clone per preview')
-  check(counters.projectPreviewInactiveDocumentAliases === 19 * 3, 'OPT-2.1: inactive aliases without deep copy')
+  const dragCounters = snapshotEditingInstrumentation()
+  check(dragCounters.projectPreviewBaselineRestores === 0, 'OPT-2.1: no full-project baseline parses on preview')
+  check(dragCounters.projectPreviewSheetLocalRestores === 3, 'OPT-2.1: sheet-local restores count previews')
+  check(dragCounters.projectPreviewActiveDocumentClones === 3, 'OPT-2.1: one active document clone per preview')
+  check(dragCounters.projectPreviewInactiveDocumentAliases === 19 * 3, 'OPT-2.1: inactive aliases without deep copy')
   hierTm.cancel()
+
+  resetEditingInstrumentation()
+  const resizeBlockId = activeBlock
+  const resizeWidth0 = documentById(hierLive, activeId)!.blocks.find((b) => b.id === resizeBlockId)!.width
+  beginSheetLocalGesture(hierTm, activeId, 'resize')
+  for (let step = 0; step < 3; step += 1) {
+    hierTm.preview((proj) => {
+      const sheet = documentById(proj, activeId)!
+      const block = sheet.blocks.find((item) => item.id === resizeBlockId)!
+      setBlockFields(sheet, block.id, { width: resizeWidth0 + 10 * (step + 1) })
+    })
+  }
+  check(
+    serialize(documentById(hierLive, inactiveId)!) === inactiveBefore,
+    'OPT-2.2: inactive sheet unchanged after resize previews',
+  )
+  const resizeCounters = snapshotEditingInstrumentation()
+  check(resizeCounters.projectPreviewBaselineRestores === 0, 'OPT-2.2: resize uses no full-project preview restore')
+  check(resizeCounters.projectPreviewSheetLocalRestores === 3, 'OPT-2.2: resize sheet-local restores')
+  hierTm.cancel()
+
+  const portId = documentById(hierLive, activeId)!.ports.find((p) => p.blockId === resizeBlockId)?.id
+  if (portId) {
+    resetEditingInstrumentation()
+    beginSheetLocalGesture(hierTm, activeId, 'port-drag')
+    for (let step = 0; step < 3; step += 1) {
+      hierTm.preview((proj) => {
+        const sheet = documentById(proj, activeId)!
+        const port = sheet.ports.find((item) => item.id === portId)
+        if (!port) return
+        placePort(sheet, portId, port.side, Math.min(0.85, (port.t ?? 0.5) + 0.02 * step))
+      })
+    }
+    check(
+      serialize(documentById(hierLive, inactiveId)!) === inactiveBefore,
+      'OPT-2.2: inactive sheet unchanged after port previews',
+    )
+    const portCounters = snapshotEditingInstrumentation()
+    check(portCounters.projectPreviewBaselineRestores === 0, 'OPT-2.2: port drag uses no full-project preview restore')
+    check(portCounters.projectPreviewSheetLocalRestores === 3, 'OPT-2.2: port drag sheet-local restores')
+    hierTm.cancel()
+  }
 
   const origCount = parseProject(prepared.projectSerialized).documents[0]!.blocks.length
   let dupProject = parseProject(prepared.projectSerialized)
@@ -159,7 +201,7 @@ export function runGestureBaselineSelfcheck(check: Check): void {
     },
   })
   const dupId = dupProject.rootDocumentId
-  beginSheetLocalBlockDrag(dupTm, dupId)
+  beginSheetLocalGesture(dupTm, dupId, 'block-drag')
   dupTm.preview((proj) => {
     const sheet = documentById(proj, dupId)!
     duplicateBlocks(sheet, [blockId], 20, 10)
@@ -189,7 +231,7 @@ export function runGestureBaselineSelfcheck(check: Check): void {
       g3Live = next
     },
   })
-  beginSheetLocalBlockDrag(g3Tm, G3_ROOT_DOC_ID)
+  beginSheetLocalGesture(g3Tm, G3_ROOT_DOC_ID, 'block-drag')
   g3Tm.preview((proj) => moveBlocksGroup(documentById(proj, G3_ROOT_DOC_ID)!, g3Placements))
   const g3Points = documentById(g3Live, G3_ROOT_DOC_ID)!.segments.find((s) => s.id === G3_SEGMENT_ID)!.points
   check(g3Points[1]?.x === 410 && g3Points[1]?.fixed === true, 'G3: group translate fixed waypoint x via product path')

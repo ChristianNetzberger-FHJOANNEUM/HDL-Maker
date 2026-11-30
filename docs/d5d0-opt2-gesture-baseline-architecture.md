@@ -1,6 +1,6 @@
 # Pkg-OPT-2 — Gesture baseline architecture (design, rev. 2)
 
-**Status:** Architecture **accepted** (Rev. 2); **OPT-2.1 implemented** — see `d5d0-opt2-1-sheet-local-baseline-implementation.md`. Docs/measurements **not committed**.  
+**Status:** Architecture **accepted** (Rev. 2). **OPT-2.1** committed `f04f325`; **G3** `9898054`; **OPT-2.2** resize/port sheet-local in review — see `d5d0-opt2-2-resize-port-baseline-migration.md`, `d5d0-opt2-1-sheet-local-baseline-implementation.md`.  
 **Parent:** Resize-Dedup accepted (`2f0ded9`); OPT-0/1 closed; evidence from C2d.3, C2e, OPT-1.  
 **Rev. 2:** Responds to review — full-project clone **not** endorsed as permanent architecture; compact Node baseline probe added.
 

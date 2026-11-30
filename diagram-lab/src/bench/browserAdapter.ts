@@ -119,6 +119,15 @@ function stats(samples: number[]): DurationStatsMs {
   return durationStatsMs(samples)
 }
 
+/** Match product sheet-local gestures (block / resize / port) in project mode. */
+function beginBenchGesture(ctx: BenchmarkStageContext): void {
+  const session = ctx.edits() as EditSession & {
+    begin: (opts?: { activeDocumentId: string; previewRestore: 'sheet-local' }) => void
+  }
+  const docId = ctx.getDoc().id
+  session.begin({ activeDocumentId: docId, previewRestore: 'sheet-local' })
+}
+
 function gestureBlock(doc: DiagramDocument, index = 0) {
   const block = doc.blocks[index]
   if (!block) throw new Error('No block for gesture')
@@ -215,7 +224,7 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
     let editingPeak = emptyEditingDiagnostics(steps)
     for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
       if (useInstrumentation) resetBenchInstrumentation()
-      ctx.edits().begin()
+      beginBenchGesture(ctx)
       const t0 = performance.now()
       for (let step = 0; step < steps; step += 1) {
         ctx.edits().preview((draft) => apply(draft, step))
@@ -243,7 +252,7 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
   async function measureCommitAfterPreview(apply: (draft: DiagramDocument, step: number) => void, steps = previewSteps): Promise<number[]> {
     const commits: number[] = []
     for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
-      ctx.edits().begin()
+      beginBenchGesture(ctx)
       for (let step = 0; step < steps; step += 1) {
         ctx.edits().preview((draft) => apply(draft, step))
       }
@@ -423,7 +432,7 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       setBenchInstrumentation(instrumentation)
       for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
         if (instrumentation) resetBenchInstrumentation()
-        ctx.edits().begin()
+        beginBenchGesture(ctx)
         const t0 = performance.now()
         for (let step = 0; step < previewSteps; step += 1) {
           ctx.edits().preview((draft) => moveBlock(draft, block.id, baseX + step, baseY))
@@ -521,7 +530,7 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
       const doc = ctx.getDoc()
       const block = gestureBlock(doc, blockIndex)
       const snap = `${doc.blocks.length}:${doc.segments.length}:${block.x}:${block.y}`
-      ctx.edits().begin()
+      beginBenchGesture(ctx)
       for (let step = 0; step < previewSteps; step += 1) {
         ctx.edits().preview((draft) => moveBlock(draft, block.id, block.x + step, block.y))
       }

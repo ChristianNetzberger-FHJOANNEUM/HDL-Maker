@@ -1,0 +1,273 @@
+{
+  "kind": "d5d0opt22-p4-spotcheck",
+  "capturedAt": "2026-11-30T17:59:28.152Z",
+  "protocol": {
+    "warmup": 1,
+    "measuredSamples": 3,
+    "previewSteps": 60,
+    "resizePreviewSteps": 40,
+    "portPreviewSteps": 30
+  },
+  "historicalCompare": "d5d0c2d3-editing-2026-11-29.json",
+  "limitations": [
+    "n=3 samples — p95 not robust",
+    "programmatic preview not pointer C2e"
+  ],
+  "session": {
+    "benchmarkDefinitionId": "d5d0c2-center-v1",
+    "generatorVersion": "d5d0a-5",
+    "statsAggregationId": "duration-linear-v2",
+    "runtime": "browser",
+    "profileId": "opt22-p4-spotcheck",
+    "sessionStatus": "success",
+    "elapsedMs": 213095.7,
+    "environment": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+      "capturedAt": 213245.69999999553,
+      "browserViewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "diagramCanvasCss": {
+        "width": 1160,
+        "height": 692
+      },
+      "diagramTransform": {
+        "x": 90.30555555555554,
+        "y": 40.94444444444446,
+        "zoom": 0.4013888888888889
+      },
+      "viewportMode": "fit",
+      "sidePanelsOpen": false,
+      "devicePixelRatio": 1,
+      "build": "production",
+      "statsAggregationId": "duration-linear-v2",
+      "benchViewport": {
+        "x": 90.30555555555554,
+        "y": 40.94444444444446,
+        "zoom": 0.4013888888888889
+      }
+    },
+    "limits": {
+      "recipeTimeoutMs": 600000,
+      "note": "Cooperative cancel only; synchronous measurement loops cannot be interrupted mid-sample."
+    },
+    "recipes": [
+      {
+        "recipeKey": "C/50/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 50,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "opt22-p4-spotcheck",
+          "recipeKey": "C/50/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 1,
+          "measuredSamples": 3,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "blockDragPreview,resizeBlock,placePort"
+        },
+        "counts": {
+          "blocks": 50,
+          "segments": 375,
+          "ports": 750,
+          "nets": 425,
+          "serializedDocBytes": 223285,
+          "serializedProjectBytes": 223441,
+          "waypoints": 750,
+          "documentHash": "85c987a88d0951c015683c2647ccad88f7820a7143934cab811ca87b4e2715cb"
+        },
+        "operations": [
+          {
+            "operation": "blockDragPreview",
+            "median": 6059.89999999851,
+            "p95": 6225.769999995828,
+            "max": 6244.19999999553,
+            "samples": 3,
+            "perStepMedian": 100.9983333333085,
+            "correctness": "pass",
+            "notes": [
+              "previewSteps=60",
+              "P4-class browser path (EditSession)"
+            ]
+          },
+          {
+            "operation": "resizeBlock",
+            "median": 1174.8999999985099,
+            "p95": 1787.889999999851,
+            "max": 1856,
+            "samples": 3,
+            "diagnostics": {
+              "commitMedianMs": 10.600000001490116,
+              "previewSteps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "previewSteps=40",
+              "resize preview metric is preview wall; commit in diagnostics"
+            ]
+          },
+          {
+            "operation": "placePort",
+            "median": 778.1999999955297,
+            "p95": 811.6799999982119,
+            "max": 815.3999999985099,
+            "samples": 3,
+            "diagnostics": {
+              "commitMedianMs": 10.799999997019768,
+              "previewSteps": 30
+            },
+            "correctness": "pass",
+            "notes": [
+              "previewSteps=30"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 45418,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 32.67276227141474,
+            "y": 71.75505293551493,
+            "zoom": 0.5081809432146295
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      },
+      {
+        "recipeKey": "C/75/s1/simple/stubs",
+        "recipe": {
+          "topology": "C",
+          "blocks": 75,
+          "seed": 1,
+          "geometry": "simple",
+          "wiring": "stubs"
+        },
+        "fingerprint": {
+          "definitionId": "d5d0c2-center-v1",
+          "profileId": "opt22-p4-spotcheck",
+          "recipeKey": "C/75/s1/simple/stubs",
+          "previewSteps": 60,
+          "warmup": 1,
+          "measuredSamples": 3,
+          "instrumentation": false,
+          "viewportMode": "fit",
+          "operationsKey": "blockDragPreview,resizeBlock,placePort"
+        },
+        "counts": {
+          "blocks": 75,
+          "segments": 1125,
+          "ports": 1125,
+          "nets": 638,
+          "serializedDocBytes": 520386,
+          "serializedProjectBytes": 520542,
+          "waypoints": 2250,
+          "documentHash": "260263736a4b4f95bfed1028d304a908353a6568a4b2aef1b391186f8649ecc0"
+        },
+        "operations": [
+          {
+            "operation": "blockDragPreview",
+            "median": 17152.60000000149,
+            "p95": 17932.269999998807,
+            "max": 18018.89999999851,
+            "samples": 3,
+            "perStepMedian": 285.8766666666915,
+            "correctness": "pass",
+            "notes": [
+              "previewSteps=60",
+              "P4-class browser path (EditSession)"
+            ]
+          },
+          {
+            "operation": "resizeBlock",
+            "median": 4329.60000000149,
+            "p95": 4418.069999998808,
+            "max": 4427.89999999851,
+            "samples": 3,
+            "diagnostics": {
+              "commitMedianMs": 38,
+              "previewSteps": 40
+            },
+            "correctness": "pass",
+            "notes": [
+              "previewSteps=40",
+              "resize preview metric is preview wall; commit in diagnostics"
+            ]
+          },
+          {
+            "operation": "placePort",
+            "median": 3161.7999999970198,
+            "p95": 3634.3000000037255,
+            "max": 3686.8000000044703,
+            "samples": 3,
+            "diagnostics": {
+              "commitMedianMs": 26.700000002980232,
+              "previewSteps": 30
+            },
+            "correctness": "pass",
+            "notes": [
+              "previewSteps=30"
+            ]
+          }
+        ],
+        "status": {
+          "execution": "success",
+          "correctness": "pass"
+        },
+        "baselineAccepted": true,
+        "errors": [],
+        "measurementEnvironment": {
+          "capturedAt": 183869,
+          "browserViewport": {
+            "width": 1440,
+            "height": 900
+          },
+          "diagramCanvasCss": {
+            "width": 1160,
+            "height": 692
+          },
+          "diagramTransform": {
+            "x": 90.30555555555554,
+            "y": 40.94444444444446,
+            "zoom": 0.4013888888888889
+          },
+          "viewportMode": "fit",
+          "sidePanelsOpen": false,
+          "devicePixelRatio": 1,
+          "build": "production",
+          "statsAggregationId": "duration-linear-v2"
+        }
+      }
+    ],
+    "limitations": [
+      "Browser blockDragPreview uses project EditSession/TransactionManager path (P4-class), not Node P3.",
+      "moveBlock (P1) and P3 probes are Node-only — not executed in this session.",
+      "Pan/zoom include rAF; not isolated from viewport paint costs.",
+      "Cancel/timeout only checked between recipes and operations.",
+      "blockDragCommit reports commitMs median; previewWallMs noted per sample before commit."
+    ]
+  }
+}

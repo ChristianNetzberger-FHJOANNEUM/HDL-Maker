@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } fr
 import { runC2d1ViewportAttribution } from '../../bench/c2d1Autobench'
 import { runC2d2RenderPipelineAttribution } from '../../bench/c2d2Autobench'
 import { runC2d3EditingAttribution } from '../../bench/c2d3Autobench'
+import { runOpt22P4SpotCheck } from '../../bench/opt22SpotAutobench'
 import { exposeC2eDriver, installC2eDriver } from '../../bench/c2eBenchDriver'
 import DiagramStage from '../DiagramStage.vue'
 import BenchmarkResultsChart from './BenchmarkResultsChart.vue'
@@ -131,6 +132,31 @@ onMounted(async () => {
     }
     exposeC2eDriver(installC2eDriver(ctx))
     document.body.dataset.c2eDriver = 'ready'
+    return
+  }
+  if (params.get('opt22spot') === 'auto') {
+    document.body.dataset.opt22SpotStatus = 'running'
+    await nextTick()
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (stageRef.value?.benchContext()) break
+      await new Promise((resolve) => setTimeout(resolve, 125))
+    }
+    const ctx = stageRef.value?.benchContext()
+    if (!ctx) {
+      document.body.dataset.opt22SpotStatus = 'error'
+      ;(window as unknown as { __OPT22_SPOT__?: { error: string } }).__OPT22_SPOT__ = { error: 'bench context not ready' }
+      return
+    }
+    try {
+      const report = await runOpt22P4SpotCheck(ctx)
+      ;(window as unknown as { __OPT22_SPOT__?: unknown }).__OPT22_SPOT__ = report
+      document.body.dataset.opt22SpotStatus = 'done'
+    } catch (errorValue) {
+      document.body.dataset.opt22SpotStatus = 'error'
+      ;(window as unknown as { __OPT22_SPOT__?: unknown }).__OPT22_SPOT__ = {
+        error: errorValue instanceof Error ? errorValue.message : String(errorValue),
+      }
+    }
     return
   }
   if (params.get('c2d3') === 'auto') {

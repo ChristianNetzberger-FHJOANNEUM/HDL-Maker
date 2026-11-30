@@ -143,4 +143,11 @@ Revert OPT-2.1 commit; G3 revert separately if needed.
 
 ## 11. Next
 
-OPT-2.2 (resize/port sheet-local) → OPT-3 → OPT-4.
+**OPT-2.2** (resize/port sheet-local) — see `d5d0-opt2-2-resize-port-baseline-migration.md` → OPT-3 → OPT-4.
+
+## 12. Phase A commits
+
+| Package | Hash |
+| --- | --- |
+| OPT-2.1 | `f04f325` |
+| G3 | `9898054` |

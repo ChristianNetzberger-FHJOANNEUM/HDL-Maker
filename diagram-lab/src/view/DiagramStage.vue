@@ -2423,22 +2423,26 @@ function releaseGesture(): void {
   cancelActiveDocumentGesture()
 }
 
-type DocumentGestureBeginOptions = {
-  previewRestore: 'sheet-local'
-}
-
-function beginDocumentGesture(options?: DocumentGestureBeginOptions): void {
+/** Sheet-local baseline for block drag, resize, and port drag (OPT-2.1 / OPT-2.2). */
+function beginSheetLocalDocumentGesture(): void {
   gestureLatch.reset()
-  // Freeze snap enable + spacing for the whole gesture (P4b).
   gestureSnap = { enabled: prefs.value.snapEnabled, spacing: prefs.value.snapSpacing }
   c2eMark('gesture-start')
-  if (options?.previewRestore === 'sheet-local' && project.value) {
+  if (project.value) {
     const adapter = edits() as EditSession & {
       begin: (opts?: { activeDocumentId: string; previewRestore: 'sheet-local' }) => void
     }
     adapter.begin({ activeDocumentId: activeSheetId(), previewRestore: 'sheet-local' })
     return
   }
+  edits().begin()
+}
+
+/** Full-project baseline for gestures that may touch project-level state (wires, labels, etc.). */
+function beginDocumentGesture(): void {
+  gestureLatch.reset()
+  gestureSnap = { enabled: prefs.value.snapEnabled, spacing: prefs.value.snapSpacing }
+  c2eMark('gesture-start')
   edits().begin()
 }
 
@@ -3080,7 +3084,7 @@ function onResizeStart(blockId: string, handle: ResizeHandle, event: PointerEven
     cancelled: false,
   }
   resizing.value = true
-  beginDocumentGesture()
+  beginSheetLocalDocumentGesture()
   window.addEventListener('pointermove', onResizeMove)
   window.addEventListener('pointerup', onResizeEnd)
   window.addEventListener('pointercancel', onResizeCancel)
@@ -3177,7 +3181,7 @@ function onDragStart(event: NodeDragEvent): void {
     lastDx: 0,
     lastDy: 0,
   }
-  beginDocumentGesture({ previewRestore: 'sheet-local' })
+  beginSheetLocalDocumentGesture()
   if (mode === 'duplicate') status.value = 'Duplicating… release to place, Esc to cancel.'
 }
 
@@ -3618,7 +3622,7 @@ function onPortDown(blockId: string, portId: string, event: PointerEvent): void 
         ? { lastU: baselineU, guideU: port.guideU }
         : undefined,
   }
-  beginDocumentGesture()
+  beginSheetLocalDocumentGesture()
   window.addEventListener('pointermove', onPortMove)
   window.addEventListener('pointerup', onPortEnd)
   window.addEventListener('pointercancel', onPortCancel)
