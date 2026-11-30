@@ -14,7 +14,13 @@ import type {
   SymbolShape,
   Waypoint,
 } from './document'
-import { recordRefreshAll, recordRefreshSegment } from './benchInstrumentation'
+import {
+  recordApplyBlockPlacementsCall,
+  recordLabelPlacementCall,
+  recordRefreshAll,
+  recordRefreshSegment,
+  withRefreshSegmentCallsite,
+} from './benchInstrumentation'
 import {
   blockPlacementRefreshClosure,
   segmentIdsIncidentOnBlocks,
@@ -598,8 +604,10 @@ export function refreshSegment(doc: DiagramDocument, segment: Segment, origins?:
 }
 
 export function refreshAll(doc: DiagramDocument, origins?: Map<string, Point>): void {
-  recordRefreshAll(doc.segments.length)
-  for (const segment of doc.segments) refreshSegment(doc, segment, origins)
+  withRefreshSegmentCallsite('geom:refreshAll', () => {
+    recordRefreshAll(doc.segments.length)
+    for (const segment of doc.segments) refreshSegment(doc, segment, origins)
+  })
 }
 
 function refreshSegmentsById(
@@ -608,13 +616,15 @@ function refreshSegmentsById(
   segmentIds: readonly string[],
   origins?: Map<string, Point>,
 ): void {
-  const seen = new Set<string>()
-  for (const segId of segmentIds) {
-    if (seen.has(segId)) continue
-    seen.add(segId)
-    const segment = lookup.segmentById.get(segId)
-    if (segment) refreshSegment(doc, segment, origins)
-  }
+  withRefreshSegmentCallsite('geom:closure', () => {
+    const seen = new Set<string>()
+    for (const segId of segmentIds) {
+      if (seen.has(segId)) continue
+      seen.add(segId)
+      const segment = lookup.segmentById.get(segId)
+      if (segment) refreshSegment(doc, segment, origins)
+    }
+  })
 }
 
 /** Test-only: compare incremental block placement against legacy full refresh. */
@@ -654,6 +664,7 @@ export function segmentLabelPoint(points: Point[], anchor: Extract<LabelAnchor, 
  * explicit `origins` overlays still resolve via scratch live-end refresh.
  */
 export function labelPlacement(doc: DiagramDocument, labelId: string, origins?: Map<string, Point>): Point | null {
+  recordLabelPlacementCall()
   const label = doc.labels.find((item) => item.id === labelId)
   if (!label) return null
   const anchor = label.anchor
@@ -683,7 +694,7 @@ export function labelPlacementWithLiveEndsScratch(
 
 export function segmentWithLiveEnds(doc: DiagramDocument, segment: Segment, origins?: Map<string, Point>): Point[] {
   const copy: Segment = { ...segment, points: segment.points.map((point) => ({ ...point })), start: segment.start, end: segment.end }
-  refreshSegment(doc, copy, origins)
+  withRefreshSegmentCallsite('geom:liveEnds', () => refreshSegment(doc, copy, origins))
   return copy.points
 }
 
@@ -904,6 +915,7 @@ function translateAttachedStubsByPortDeltasIndexed(
  */
 export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyMap<string, Point>): void {
   if (placements.size === 0) return
+  recordApplyBlockPlacementsCall()
   const moved = new Set(placements.keys())
   const { topology, lookup } = workingLookupForDocument(doc)
   const { anchors: portBefore, inspected: portsInspected, captured: portsCaptured } = capturePortAnchorsForMovedBlocks(

@@ -4,6 +4,9 @@ import { runC2d1ViewportAttribution } from '../../bench/c2d1Autobench'
 import { runC2d2RenderPipelineAttribution } from '../../bench/c2d2Autobench'
 import { runC2d3EditingAttribution } from '../../bench/c2d3Autobench'
 import { runOpt22P4SpotCheck } from '../../bench/opt22SpotAutobench'
+import { runOpt32dCheckpoint } from '../../bench/opt32dAutobench'
+import { runOpt32tTriage } from '../../bench/opt32tAutobench'
+import { runOpt32lCheckpoint } from '../../bench/opt32lAutobench'
 import { exposeC2eDriver, installC2eDriver } from '../../bench/c2eBenchDriver'
 import DiagramStage from '../DiagramStage.vue'
 import BenchmarkResultsChart from './BenchmarkResultsChart.vue'
@@ -154,6 +157,82 @@ onMounted(async () => {
     } catch (errorValue) {
       document.body.dataset.opt22SpotStatus = 'error'
       ;(window as unknown as { __OPT22_SPOT__?: unknown }).__OPT22_SPOT__ = {
+        error: errorValue instanceof Error ? errorValue.message : String(errorValue),
+      }
+    }
+    return
+  }
+  if (params.get('opt32d') === 'auto') {
+    document.body.dataset.opt32dStatus = 'running'
+    await nextTick()
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (stageRef.value?.benchContext()) break
+      await new Promise((resolve) => setTimeout(resolve, 125))
+    }
+    const ctx = stageRef.value?.benchContext()
+    if (!ctx) {
+      document.body.dataset.opt32dStatus = 'error'
+      ;(window as unknown as { __OPT32D__?: { error: string } }).__OPT32D__ = { error: 'bench context not ready' }
+      return
+    }
+    try {
+      const mode = params.get('geometryMode') === 'full' ? 'full' : params.get('geometryMode') === 'incremental' ? 'incremental' : 'unknown'
+      const report = await runOpt32dCheckpoint(ctx, { geometryMode: mode })
+      ;(window as unknown as { __OPT32D__?: unknown }).__OPT32D__ = report
+      document.body.dataset.opt32dStatus = 'done'
+    } catch (errorValue) {
+      document.body.dataset.opt32dStatus = 'error'
+      ;(window as unknown as { __OPT32D__?: unknown }).__OPT32D__ = {
+        error: errorValue instanceof Error ? errorValue.message : String(errorValue),
+      }
+    }
+    return
+  }
+  if (params.get('opt32l') === 'auto') {
+    document.body.dataset.opt32lStatus = 'running'
+    await nextTick()
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (stageRef.value?.benchContext()) break
+      await new Promise((resolve) => setTimeout(resolve, 125))
+    }
+    const ctx = stageRef.value?.benchContext()
+    if (!ctx) {
+      document.body.dataset.opt32lStatus = 'error'
+      ;(window as unknown as { __OPT32L__?: { error: string } }).__OPT32L__ = { error: 'bench context not ready' }
+      return
+    }
+    try {
+      const report = await runOpt32lCheckpoint(ctx)
+      ;(window as unknown as { __OPT32L__?: unknown }).__OPT32L__ = report
+      document.body.dataset.opt32lStatus = 'done'
+    } catch (errorValue) {
+      document.body.dataset.opt32lStatus = 'error'
+      ;(window as unknown as { __OPT32L__?: unknown }).__OPT32L__ = {
+        error: errorValue instanceof Error ? errorValue.message : String(errorValue),
+      }
+    }
+    return
+  }
+  if (params.get('opt32t') === 'auto') {
+    document.body.dataset.opt32tStatus = 'running'
+    await nextTick()
+    for (let attempt = 0; attempt < 80; attempt += 1) {
+      if (stageRef.value?.benchContext()) break
+      await new Promise((resolve) => setTimeout(resolve, 125))
+    }
+    const ctx = stageRef.value?.benchContext()
+    if (!ctx) {
+      document.body.dataset.opt32tStatus = 'error'
+      ;(window as unknown as { __OPT32T__?: { error: string } }).__OPT32T__ = { error: 'bench context not ready' }
+      return
+    }
+    try {
+      const report = await runOpt32tTriage(ctx)
+      ;(window as unknown as { __OPT32T__?: unknown }).__OPT32T__ = report
+      document.body.dataset.opt32tStatus = 'done'
+    } catch (errorValue) {
+      document.body.dataset.opt32tStatus = 'error'
+      ;(window as unknown as { __OPT32T__?: unknown }).__OPT32T__ = {
         error: errorValue instanceof Error ? errorValue.message : String(errorValue),
       }
     }

@@ -1,0 +1,443 @@
+{
+  "capturedAt": "2026-11-30T19:07:25.601Z",
+  "git": {
+    "revision": "2f23f73d00e0c8648fec2519d9de4648a1c15a5b",
+    "dirty": "M diagram-lab/src/bench/browserAdapter.ts\n M diagram-lab/src/bench/c2eBenchDriver.ts\n M diagram-lab/src/core/benchInstrumentation.ts\n M diagram-lab/src/core/gdiSelfcheck.ts\n M diagram-lab/src/core/geometry.ts\n M diagram-lab/src/core/geometryDependencyIndex.ts\n M diagram-lab/src/core/selfcheck.ts\n M diagram-lab/src/view/benchmark/BenchmarkCenterView.vue\n M docs/d5d0-opt21-closeout-report.md\n M docs/d5d0-opt22-opt-closeout-report.md\n M docs/d5d0-opt3-2-incremental-block-translation.md\n?? diagram-lab/benchmark-results/.opt32d-geometry-working.ts\n?? diagram-lab/benchmark-results/.opt32d-selfcheck-working.ts\n?? diagram-lab/benchmark-results/d5d0opt32d-browser-bottleneck-2026-11-30.json\n?? diagram-lab/benchmark-results/d5d0opt32t-pointer-p4-triage-2026-11-30.json\n?? diagram-lab/scripts/d5d0opt32d-browser-bottleneck.ts\n?? diagram-lab/scripts/d5d0opt32t-pointer-p4-triage.ts\n?? diagram-lab/src/bench/opt32dAutobench.ts\n?? diagram-lab/src/bench/opt32tAutobench.ts\n?? diagram-lab/src/core/opt32Selfcheck.ts\n?? docs/d5d0-opt3-2d-browser-bottleneck-attribution.md"
+  },
+  "browserTriage": {
+    "kind": "d5d0-opt32t-pointer-p4-triage",
+    "capturedAt": "2026-11-30T19:07:09.750Z",
+    "fixture": {
+      "recipe": {
+        "topology": "C",
+        "blocks": 75,
+        "seed": 1,
+        "geometry": "simple",
+        "wiring": "stubs"
+      },
+      "generatorVersion": "d5d0a-5",
+      "blocks": 75,
+      "segments": 1125,
+      "ports": 1125
+    },
+    "phases": [
+      {
+        "phase": "preview-loop-sync",
+        "path": "p4-moveBlock",
+        "previewSteps": 1,
+        "counters": {
+          "bench": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 15,
+            "segmentsProcessedOnRefreshAll": 0,
+            "refreshSegmentByCallsite": {
+              "geom:closure": 15
+            },
+            "applyBlockPlacementsCalls": 1
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 1,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 1,
+            "placementCalls": 1,
+            "portsInspected": 15,
+            "portsCaptured": 15,
+            "segmentsScanned": 30,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 15,
+            "affectedClosureSegments": 15,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 75,
+            "workingLookupPorts": 1125,
+            "workingLookupSegments": 1125
+          },
+          "c2e": {
+            "gesturePreviewCalls": 1,
+            "rebindAfterProjectCalls": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 2,
+            "projectPreviewActiveDocumentClones": 2,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          }
+        }
+      },
+      {
+        "phase": "preview-loop-sync",
+        "path": "product-sim-moveBlocksGroup",
+        "previewSteps": 1,
+        "counters": {
+          "bench": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 15,
+            "segmentsProcessedOnRefreshAll": 0,
+            "refreshSegmentByCallsite": {
+              "geom:closure": 15
+            },
+            "applyBlockPlacementsCalls": 1
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 1,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 1,
+            "placementCalls": 1,
+            "portsInspected": 15,
+            "portsCaptured": 15,
+            "segmentsScanned": 30,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 15,
+            "affectedClosureSegments": 15,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 75,
+            "workingLookupPorts": 1125,
+            "workingLookupSegments": 1125
+          },
+          "c2e": {
+            "gesturePreviewCalls": 2,
+            "rebindAfterProjectCalls": 4
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 2,
+            "projectPreviewActiveDocumentClones": 2,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          }
+        }
+      },
+      {
+        "phase": "preview-loop-paced",
+        "path": "p4-moveBlock",
+        "previewSteps": 1,
+        "counters": {
+          "bench": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 1140,
+            "segmentsProcessedOnRefreshAll": 0,
+            "refreshSegmentByCallsite": {
+              "geom:closure": 15,
+              "geom:liveEnds": 1125
+            },
+            "applyBlockPlacementsCalls": 1
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 1,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 1,
+            "placementCalls": 1,
+            "portsInspected": 15,
+            "portsCaptured": 15,
+            "segmentsScanned": 30,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 15,
+            "affectedClosureSegments": 15,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 75,
+            "workingLookupPorts": 1125,
+            "workingLookupSegments": 1125
+          },
+          "c2e": {
+            "gesturePreviewCalls": 3,
+            "rebindAfterProjectCalls": 6
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 2,
+            "projectPreviewActiveDocumentClones": 2,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          }
+        }
+      },
+      {
+        "phase": "preview-loop-sync",
+        "path": "p4-moveBlock",
+        "previewSteps": 5,
+        "counters": {
+          "bench": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 75,
+            "segmentsProcessedOnRefreshAll": 0,
+            "refreshSegmentByCallsite": {
+              "geom:closure": 75
+            },
+            "applyBlockPlacementsCalls": 5
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 5,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 5,
+            "placementCalls": 5,
+            "portsInspected": 75,
+            "portsCaptured": 75,
+            "segmentsScanned": 150,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 75,
+            "affectedClosureSegments": 75,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 375,
+            "workingLookupPorts": 5625,
+            "workingLookupSegments": 5625
+          },
+          "c2e": {
+            "gesturePreviewCalls": 8,
+            "rebindAfterProjectCalls": 12
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 6,
+            "projectPreviewActiveDocumentClones": 6,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          }
+        }
+      },
+      {
+        "phase": "preview-loop-sync",
+        "path": "product-sim-moveBlocksGroup",
+        "previewSteps": 5,
+        "counters": {
+          "bench": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 75,
+            "segmentsProcessedOnRefreshAll": 0,
+            "refreshSegmentByCallsite": {
+              "geom:closure": 75
+            },
+            "applyBlockPlacementsCalls": 5
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 5,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 5,
+            "placementCalls": 5,
+            "portsInspected": 75,
+            "portsCaptured": 75,
+            "segmentsScanned": 150,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 75,
+            "affectedClosureSegments": 75,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 375,
+            "workingLookupPorts": 5625,
+            "workingLookupSegments": 5625
+          },
+          "c2e": {
+            "gesturePreviewCalls": 13,
+            "rebindAfterProjectCalls": 18
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 6,
+            "projectPreviewActiveDocumentClones": 6,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          }
+        }
+      },
+      {
+        "phase": "preview-loop-paced",
+        "path": "p4-moveBlock",
+        "previewSteps": 5,
+        "counters": {
+          "bench": {
+            "enabled": true,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 5700,
+            "segmentsProcessedOnRefreshAll": 0,
+            "refreshSegmentByCallsite": {
+              "geom:closure": 75,
+              "geom:liveEnds": 5625
+            },
+            "applyBlockPlacementsCalls": 5
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 5,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 5,
+            "placementCalls": 5,
+            "portsInspected": 75,
+            "portsCaptured": 75,
+            "segmentsScanned": 150,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 75,
+            "affectedClosureSegments": 75,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 375,
+            "workingLookupPorts": 5625,
+            "workingLookupSegments": 5625
+          },
+          "c2e": {
+            "gesturePreviewCalls": 18,
+            "rebindAfterProjectCalls": 24
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 6,
+            "projectPreviewActiveDocumentClones": 6,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          }
+        }
+      }
+    ],
+    "conclusions": [
+      "P4 sync 5-step: refreshSegment=75 (9.4/preview), placementCalls=5 (0.6/preview), closure segments recorded=75, refreshAllCalls=0, callsites={\"geom:closure\":75}",
+      "Product-sim moveBlocksGroup matches P4 moveBlock refresh counts on sync loop (canonical placement path)."
+    ]
+  },
+  "pointerPhases": [
+    {
+      "pointerSteps": 1,
+      "includeSettle": false,
+      "diag": {
+        "gesturePreviewCalls": 0,
+        "rebindAfterProjectCalls": 1,
+        "projectPreviewBaselineRestores": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 1140,
+        "segmentsProcessed": 0,
+        "refreshSegmentByCallsite": {
+          "geom:closure": 15,
+          "geom:liveEnds": 1125
+        },
+        "applyBlockPlacementsCalls": 1,
+        "renderPipeline": {
+          "stageViewportSetCalls": 0,
+          "flowBridgeSetViewportCalls": 0,
+          "flowBridgeViewportPublishCalls": 0,
+          "computedWorldStyleEval": 0,
+          "computedFlowNodesEval": 2,
+          "computedWiresEval": 1,
+          "computedLabelsEval": 1,
+          "blockNodeUpdateCalls": 150,
+          "longTaskCount": 0,
+          "longTaskDurationMs": 0
+        },
+        "frameIntervalMs": []
+      }
+    },
+    {
+      "pointerSteps": 1,
+      "includeSettle": true,
+      "diag": {
+        "gesturePreviewCalls": 0,
+        "rebindAfterProjectCalls": 1,
+        "projectPreviewBaselineRestores": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 1140,
+        "segmentsProcessed": 0,
+        "refreshSegmentByCallsite": {
+          "geom:closure": 15,
+          "geom:liveEnds": 1125
+        },
+        "applyBlockPlacementsCalls": 1,
+        "renderPipeline": {
+          "stageViewportSetCalls": 0,
+          "flowBridgeSetViewportCalls": 0,
+          "flowBridgeViewportPublishCalls": 0,
+          "computedWorldStyleEval": 0,
+          "computedFlowNodesEval": 2,
+          "computedWiresEval": 1,
+          "computedLabelsEval": 1,
+          "blockNodeUpdateCalls": 150,
+          "longTaskCount": 0,
+          "longTaskDurationMs": 0
+        },
+        "frameIntervalMs": []
+      }
+    },
+    {
+      "pointerSteps": 5,
+      "includeSettle": false,
+      "diag": {
+        "gesturePreviewCalls": 4,
+        "rebindAfterProjectCalls": 4,
+        "projectPreviewBaselineRestores": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 4560,
+        "segmentsProcessed": 0,
+        "refreshSegmentByCallsite": {
+          "geom:closure": 60,
+          "geom:liveEnds": 4500
+        },
+        "applyBlockPlacementsCalls": 4,
+        "renderPipeline": {
+          "stageViewportSetCalls": 0,
+          "flowBridgeSetViewportCalls": 0,
+          "flowBridgeViewportPublishCalls": 0,
+          "computedWorldStyleEval": 0,
+          "computedFlowNodesEval": 5,
+          "computedWiresEval": 4,
+          "computedLabelsEval": 4,
+          "blockNodeUpdateCalls": 375,
+          "longTaskCount": 0,
+          "longTaskDurationMs": 0
+        },
+        "frameIntervalMs": []
+      }
+    },
+    {
+      "pointerSteps": 5,
+      "includeSettle": true,
+      "diag": {
+        "gesturePreviewCalls": 4,
+        "rebindAfterProjectCalls": 5,
+        "projectPreviewBaselineRestores": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 5700,
+        "segmentsProcessed": 0,
+        "refreshSegmentByCallsite": {
+          "geom:closure": 75,
+          "geom:liveEnds": 5625
+        },
+        "applyBlockPlacementsCalls": 5,
+        "renderPipeline": {
+          "stageViewportSetCalls": 0,
+          "flowBridgeSetViewportCalls": 0,
+          "flowBridgeViewportPublishCalls": 0,
+          "computedWorldStyleEval": 0,
+          "computedFlowNodesEval": 6,
+          "computedWiresEval": 5,
+          "computedLabelsEval": 5,
+          "blockNodeUpdateCalls": 450,
+          "longTaskCount": 0,
+          "longTaskDurationMs": 0
+        },
+        "frameIntervalMs": []
+      }
+    }
+  ],
+  "opt32dCrossRef": "docs/d5d0-opt3-2d-browser-bottleneck-attribution.md"
+}

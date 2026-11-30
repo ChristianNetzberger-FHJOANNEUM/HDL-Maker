@@ -34,6 +34,9 @@ export type C2eAsyncDiagnostics = {
   refreshAllCalls: number
   refreshSegmentCalls: number
   segmentsProcessed: number
+  refreshSegmentByCallsite: Record<string, number>
+  applyBlockPlacementsCalls: number
+  labelPlacementCalls: number
   renderPipeline: ReturnType<typeof snapshotRenderPipelineInstrumentation>
   frameIntervalMs: number[]
 }
@@ -226,6 +229,9 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
         refreshAllCalls: bench.refreshAllCalls,
         refreshSegmentCalls: bench.refreshSegmentCalls,
         segmentsProcessed: bench.segmentsProcessedOnRefreshAll,
+        refreshSegmentByCallsite: bench.refreshSegmentByCallsite,
+        applyBlockPlacementsCalls: bench.applyBlockPlacementsCalls,
+        labelPlacementCalls: bench.labelPlacementCalls,
         renderPipeline: snapshotRenderPipelineInstrumentation(),
         frameIntervalMs: [],
       }

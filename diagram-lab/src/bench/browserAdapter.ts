@@ -16,6 +16,7 @@ import {
   setBenchInstrumentation,
   snapshotBenchInstrumentation,
 } from '../core/benchInstrumentation'
+import { resetGeometryPlacementInstrumentation } from '../core/geometryPlacementInstrumentation'
 import type { DiagramDocument } from '../core/document'
 import { setBlockFields, placePort } from '../core/edit'
 import { moveBlock } from '../core/geometry'
@@ -223,7 +224,10 @@ export function createBrowserBenchBridge(ctx: BenchmarkStageContext, settings: B
     const previewWall: number[] = []
     let editingPeak = emptyEditingDiagnostics(steps)
     for (let sample = 0; sample < warmup + measuredSamples; sample += 1) {
-      if (useInstrumentation) resetBenchInstrumentation()
+      if (useInstrumentation) {
+        resetBenchInstrumentation()
+        resetGeometryPlacementInstrumentation()
+      }
       beginBenchGesture(ctx)
       const t0 = performance.now()
       for (let step = 0; step < steps; step += 1) {
