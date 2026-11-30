@@ -18,6 +18,7 @@ import {
   type GestureBaselineHandle,
   type GesturePreviewRestore,
 } from './gestureBaseline'
+import { beginGestureGeometryContext, clearGestureGeometryContext } from './gestureGeometryContext'
 
 export type { GestureBeginOptions, GesturePreviewRestore } from './gestureBaseline'
 import { parseProject, serializeProject } from './project'
@@ -199,6 +200,11 @@ export class TransactionManager {
       previewRestore,
       activeDocumentId: options?.activeDocumentId ?? null,
     }
+    if (previewRestore === 'sheet-local' && options?.activeDocumentId) {
+      beginGestureGeometryContext(this.store.get(), options.activeDocumentId)
+    } else {
+      clearGestureGeometryContext()
+    }
     return { ok: true, value: undefined }
   }
 
@@ -212,6 +218,7 @@ export class TransactionManager {
     } catch (error) {
       this.restoreLiveProjectFromGestureBaseline()
       this.gesture = null
+      clearGestureGeometryContext()
       const message = error instanceof Error ? error.message : 'Preview failed.'
       return { ok: false, message }
     }
@@ -222,6 +229,7 @@ export class TransactionManager {
     if (!this.gesture) return false
     const { baseline, label } = this.gesture
     this.gesture = null
+    clearGestureGeometryContext()
     recordProjectCommitSerialize()
     const after = serializeProject(this.store.get())
     if (after === baseline) {
@@ -242,6 +250,7 @@ export class TransactionManager {
     if (!this.gesture) return
     this.restoreLiveProjectFromGestureBaseline()
     this.gesture = null
+    clearGestureGeometryContext()
     // Future is untouched — cancelled gestures must not discard redo.
   }
 
@@ -252,6 +261,7 @@ export class TransactionManager {
     if (!entry) return { ok: false, message: 'Nothing to undo.' }
     const current = serializeProject(this.store.get())
     this.future.push({ snapshot: current, label: entry.label })
+    clearGestureGeometryContext()
     this.store.set(parseProject(entry.snapshot))
     return { ok: true, value: undefined }
   }
@@ -264,6 +274,7 @@ export class TransactionManager {
     const current = serializeProject(this.store.get())
     this.past.push({ snapshot: current, label: entry.label })
     this.trimPast()
+    clearGestureGeometryContext()
     this.store.set(parseProject(entry.snapshot))
     return { ok: true, value: undefined }
   }
@@ -278,6 +289,7 @@ export class TransactionManager {
     if (this.gesture) {
       this.restoreLiveProjectFromGestureBaseline()
       this.gesture = null
+      clearGestureGeometryContext()
     }
     this.past = []
     this.future = []
@@ -289,6 +301,7 @@ export class TransactionManager {
    */
   reset(project: DiagramProject): void {
     this.gesture = null
+    clearGestureGeometryContext()
     this.depth = 0
     this.past = []
     this.future = []

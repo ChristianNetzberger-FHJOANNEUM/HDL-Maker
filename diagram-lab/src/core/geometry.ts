@@ -15,6 +15,12 @@ import type {
   Waypoint,
 } from './document'
 import { recordRefreshAll, recordRefreshSegment } from './benchInstrumentation'
+import {
+  segmentIdsIncidentOnBlocks,
+  type GeometryTopologyIndex,
+  type GeometryWorkingLookup,
+} from './geometryDependencyIndex'
+import { placementStatsForApply, workingLookupForDocument } from './gestureGeometryContext'
 
 export function polylineLength(points: Point[]): number {
   let total = 0
@@ -776,11 +782,71 @@ function blockIdForPort(doc: DiagramDocument, portId: string): string | null {
   return doc.ports.find((port) => port.id === portId)?.blockId ?? null
 }
 
+function blockIdForPortLookup(lookup: GeometryWorkingLookup, portId: string): string | null {
+  return lookup.portById.get(portId)?.blockId ?? null
+}
+
 function manualPortWireBothEndsOnBlocks(segment: Segment, doc: DiagramDocument, blocks: ReadonlySet<string>): boolean {
   if (segment.routed !== 'manual' || segment.start.kind !== 'port' || segment.end.kind !== 'port') return false
   const startBlock = blockIdForPort(doc, segment.start.portId)
   const endBlock = blockIdForPort(doc, segment.end.portId)
   return startBlock !== null && endBlock !== null && blocks.has(startBlock) && blocks.has(endBlock)
+}
+
+function manualPortWireBothEndsOnBlocksLookup(
+  segment: Segment,
+  lookup: GeometryWorkingLookup,
+  blocks: ReadonlySet<string>,
+): boolean {
+  if (segment.routed !== 'manual' || segment.start.kind !== 'port' || segment.end.kind !== 'port') return false
+  const startBlock = blockIdForPortLookup(lookup, segment.start.portId)
+  const endBlock = blockIdForPortLookup(lookup, segment.end.portId)
+  return startBlock !== null && endBlock !== null && blocks.has(startBlock) && blocks.has(endBlock)
+}
+
+/** Snapshot port anchors for ports on blocks in `movedBlockIds` (OPT-3.1a). */
+export function capturePortAnchorsForMovedBlocks(
+  doc: DiagramDocument,
+  movedBlockIds: ReadonlySet<string>,
+  topology: GeometryTopologyIndex,
+): { anchors: Map<string, Point>; inspected: number; captured: number } {
+  const anchors = new Map<string, Point>()
+  let inspected = 0
+  let captured = 0
+  for (const blockId of movedBlockIds) {
+    for (const portId of topology.portsByBlockId.get(blockId) ?? []) {
+      inspected += 1
+      const at = portAnchor(doc, portId)
+      if (at) {
+        anchors.set(portId, { x: at.x, y: at.y })
+        captured += 1
+      }
+    }
+  }
+  return { anchors, inspected, captured }
+}
+
+function translateAttachedStubsByPortDeltasIndexed(
+  lookup: GeometryWorkingLookup,
+  topology: GeometryTopologyIndex,
+  deltas: Map<string, Point>,
+): number {
+  if (deltas.size === 0) return 0
+  let segmentsScanned = 0
+  const seen = new Set<string>()
+  for (const [portId, delta] of deltas) {
+    if (delta.x === 0 && delta.y === 0) continue
+    for (const segId of topology.segmentsByPortId.get(portId) ?? []) {
+      segmentsScanned += 1
+      if (seen.has(segId)) continue
+      const segment = lookup.segmentById.get(segId)
+      if (!segment) continue
+      if (!isPortAttachedStub(segment, portId)) continue
+      seen.add(segId)
+      translateSegmentGeometry(segment, delta.x, delta.y)
+    }
+  }
+  return segmentsScanned
 }
 
 /**
@@ -791,28 +857,39 @@ function manualPortWireBothEndsOnBlocks(segment: Segment, doc: DiagramDocument, 
 export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyMap<string, Point>): void {
   if (placements.size === 0) return
   const moved = new Set(placements.keys())
-  const portBefore = capturePortAnchors(doc)
+  const { topology, lookup } = workingLookupForDocument(doc)
+  const { anchors: portBefore, inspected: portsInspected, captured: portsCaptured } = capturePortAnchorsForMovedBlocks(
+    doc,
+    moved,
+    topology,
+  )
   const blockBefore = new Map<string, Point>()
   for (const blockId of moved) {
-    const block = doc.blocks.find((item) => item.id === blockId)
+    const block = lookup.blockById.get(blockId)
     if (block) blockBefore.set(blockId, { x: block.x, y: block.y })
   }
   for (const [blockId, target] of placements) {
-    const block = doc.blocks.find((item) => item.id === blockId)
+    const block = lookup.blockById.get(blockId)
     if (!block || block.locked) continue
     block.x = target.x
     block.y = target.y
   }
-  translateAttachedStubsByPortDeltas(doc, portAnchorDeltas(doc, portBefore))
-  for (const segment of doc.segments) {
-    if (!manualPortWireBothEndsOnBlocks(segment, doc, moved)) continue
-    const startBlock = blockIdForPort(doc, (segment.start as { kind: 'port'; portId: string }).portId)!
-    const endBlock = blockIdForPort(doc, (segment.end as { kind: 'port'; portId: string }).portId)!
+  const deltas = portAnchorDeltas(doc, portBefore)
+  const stubSegmentsScanned = translateAttachedStubsByPortDeltasIndexed(lookup, topology, deltas)
+  const candidateSegmentIds = segmentIdsIncidentOnBlocks(topology, moved)
+  let rigidSegmentsScanned = 0
+  for (const segId of candidateSegmentIds) {
+    rigidSegmentsScanned += 1
+    const segment = lookup.segmentById.get(segId)
+    if (!segment) continue
+    if (!manualPortWireBothEndsOnBlocksLookup(segment, lookup, moved)) continue
+    const startBlock = blockIdForPortLookup(lookup, (segment.start as { kind: 'port'; portId: string }).portId)!
+    const endBlock = blockIdForPortLookup(lookup, (segment.end as { kind: 'port'; portId: string }).portId)!
     const prevStart = blockBefore.get(startBlock)
     const prevEnd = blockBefore.get(endBlock)
     if (!prevStart || !prevEnd) continue
-    const liveStart = doc.blocks.find((item) => item.id === startBlock)!
-    const liveEnd = doc.blocks.find((item) => item.id === endBlock)!
+    const liveStart = lookup.blockById.get(startBlock)!
+    const liveEnd = lookup.blockById.get(endBlock)!
     const dxStart = liveStart.x - prevStart.x
     const dyStart = liveStart.y - prevStart.y
     const dxEnd = liveEnd.x - prevEnd.x
@@ -821,6 +898,7 @@ export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyM
     if (dxStart === 0 && dyStart === 0) continue
     translateSegmentGeometry(segment, dxStart, dyStart)
   }
+  placementStatsForApply(moved.size, portsCaptured, portsInspected, stubSegmentsScanned + rigidSegmentsScanned, 1)
   refreshAll(doc)
 }
 

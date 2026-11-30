@@ -196,6 +196,7 @@ import { breadcrumbs, contentBounds, descend, DocumentSessions, parentLocation, 
 import { JsonProjectStorage, parseProject, ProjectSession, sampleProject, serializeProject } from './project'
 import { TransactionManager } from './transaction'
 import { runGestureBaselineSelfcheck } from './gestureBaselineSelfcheck'
+import { runGdiSelfcheck } from './gdiSelfcheck'
 import { GestureCloseLatch, actionForInterrupt, actionForRedoWhileGesturing } from '../view/gestureGuard'
 import {
   allowMarquee,
@@ -7860,6 +7861,7 @@ function measureProseWidthGuess(text: string, em: number): number {
 }
 
 runGestureBaselineSelfcheck(check)
+runGdiSelfcheck(check)
 
 if (failures.length) {
   throw new Error(failures.join('\n'))
