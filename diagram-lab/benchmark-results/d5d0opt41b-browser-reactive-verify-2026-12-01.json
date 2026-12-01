@@ -1,0 +1,1228 @@
+{
+  "id": "d5d0-opt41b-browser-reactive-verify",
+  "capturedAt": "2026-12-01T11:37:08.530Z",
+  "gitHead": "202919c45208416276518bbfe5a17a3213155cc7",
+  "checks": {
+    "c75PreviewRigid": true,
+    "c75HoldStable": true,
+    "c75Commit": true,
+    "c75NoRebindDuringPreview": true,
+    "c75ScopedPublications": true,
+    "c75CacheCaptureOnce": true,
+    "c75SkippedRebinds": true,
+    "fixtureSingleMoved": true,
+    "partialEndpointGaps": true,
+    "fullGroupSelected": true,
+    "cancelRestoredHome": true,
+    "scopedActiveDuringC75": true,
+    "partialUsesScopedPublication": false
+  },
+  "c75SingleBlock": {
+    "gestureWallMs": 8241,
+    "previewRigidMid": true,
+    "holdDigestStable": true,
+    "commit": {
+      "ok": true,
+      "message": "dx=80.0 history=1"
+    },
+    "samples": [
+      {
+        "step": 1,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(44.9827px, 40px)",
+          "modelX": 44.982698961937714,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 2,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 30,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 30
+          },
+          "applyBlockPlacementsCalls": 2,
+          "labelPlacementCalls": 2280,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 151,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 2,
+            "skippedFullRebindCalls": 2,
+            "flowNodePatches": 2,
+            "flowNodeReplacements": 0,
+            "wirePatches": 30,
+            "labelPatches": 30,
+            "scopedFlowNodesEvalBypass": 2,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 2,
+            "projectPreviewClosureFieldsRestored": 32,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 2,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 2,
+            "placementCalls": 2,
+            "portsInspected": 30,
+            "portsCaptured": 30,
+            "segmentsScanned": 60,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 30,
+            "affectedClosureSegments": 30,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 150,
+            "workingLookupPorts": 2250,
+            "workingLookupSegments": 2250
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 3
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 2,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(52.4567px, 40px)",
+          "modelX": 52.45674740484428,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 3,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 45,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 45
+          },
+          "applyBlockPlacementsCalls": 3,
+          "labelPlacementCalls": 2295,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 152,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 3,
+            "skippedFullRebindCalls": 3,
+            "flowNodePatches": 3,
+            "flowNodeReplacements": 0,
+            "wirePatches": 45,
+            "labelPatches": 45,
+            "scopedFlowNodesEvalBypass": 3,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 3,
+            "projectPreviewClosureFieldsRestored": 48,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 3,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 3,
+            "placementCalls": 3,
+            "portsInspected": 45,
+            "portsCaptured": 45,
+            "segmentsScanned": 90,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 45,
+            "affectedClosureSegments": 45,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 225,
+            "workingLookupPorts": 3375,
+            "workingLookupSegments": 3375
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 4
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 3,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(59.9308px, 40px)",
+          "modelX": 59.93079584775086,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 4,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 60,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 60
+          },
+          "applyBlockPlacementsCalls": 4,
+          "labelPlacementCalls": 2310,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 153,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 4,
+            "skippedFullRebindCalls": 4,
+            "flowNodePatches": 4,
+            "flowNodeReplacements": 0,
+            "wirePatches": 60,
+            "labelPatches": 60,
+            "scopedFlowNodesEvalBypass": 4,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 4,
+            "projectPreviewClosureFieldsRestored": 64,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 4,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 4,
+            "placementCalls": 4,
+            "portsInspected": 60,
+            "portsCaptured": 60,
+            "segmentsScanned": 120,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 60,
+            "affectedClosureSegments": 60,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 300,
+            "workingLookupPorts": 4500,
+            "workingLookupSegments": 4500
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 5
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 4,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(67.4048px, 40px)",
+          "modelX": 67.40484429065744,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 5,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 75,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 75
+          },
+          "applyBlockPlacementsCalls": 5,
+          "labelPlacementCalls": 2325,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 154,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 5,
+            "skippedFullRebindCalls": 5,
+            "flowNodePatches": 5,
+            "flowNodeReplacements": 0,
+            "wirePatches": 75,
+            "labelPatches": 75,
+            "scopedFlowNodesEvalBypass": 5,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 5,
+            "projectPreviewClosureFieldsRestored": 80,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 5,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 5,
+            "placementCalls": 5,
+            "portsInspected": 75,
+            "portsCaptured": 75,
+            "segmentsScanned": 150,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 75,
+            "affectedClosureSegments": 75,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 375,
+            "workingLookupPorts": 5625,
+            "workingLookupSegments": 5625
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 6
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 5,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(74.8789px, 40px)",
+          "modelX": 74.878892733564,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 6,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 90,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 90
+          },
+          "applyBlockPlacementsCalls": 6,
+          "labelPlacementCalls": 2340,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 155,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 6,
+            "skippedFullRebindCalls": 6,
+            "flowNodePatches": 6,
+            "flowNodeReplacements": 0,
+            "wirePatches": 90,
+            "labelPatches": 90,
+            "scopedFlowNodesEvalBypass": 6,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 6,
+            "projectPreviewClosureFieldsRestored": 96,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 6,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 6,
+            "placementCalls": 6,
+            "portsInspected": 90,
+            "portsCaptured": 90,
+            "segmentsScanned": 180,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 90,
+            "affectedClosureSegments": 90,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 450,
+            "workingLookupPorts": 6750,
+            "workingLookupSegments": 6750
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 7
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 6,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(82.3529px, 40px)",
+          "modelX": 82.35294117647058,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 7,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 105,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 105
+          },
+          "applyBlockPlacementsCalls": 7,
+          "labelPlacementCalls": 2355,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 156,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 7,
+            "skippedFullRebindCalls": 7,
+            "flowNodePatches": 7,
+            "flowNodeReplacements": 0,
+            "wirePatches": 105,
+            "labelPatches": 105,
+            "scopedFlowNodesEvalBypass": 7,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 7,
+            "projectPreviewClosureFieldsRestored": 112,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 7,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 7,
+            "placementCalls": 7,
+            "portsInspected": 105,
+            "portsCaptured": 105,
+            "segmentsScanned": 210,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 105,
+            "affectedClosureSegments": 105,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 525,
+            "workingLookupPorts": 7875,
+            "workingLookupSegments": 7875
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 8
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 7,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(89.827px, 40px)",
+          "modelX": 89.82698961937716,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 8,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 120,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 120
+          },
+          "applyBlockPlacementsCalls": 8,
+          "labelPlacementCalls": 2370,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 157,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 8,
+            "skippedFullRebindCalls": 8,
+            "flowNodePatches": 8,
+            "flowNodeReplacements": 0,
+            "wirePatches": 120,
+            "labelPatches": 120,
+            "scopedFlowNodesEvalBypass": 8,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 8,
+            "projectPreviewClosureFieldsRestored": 128,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 8,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 8,
+            "placementCalls": 8,
+            "portsInspected": 120,
+            "portsCaptured": 120,
+            "segmentsScanned": 240,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 120,
+            "affectedClosureSegments": 120,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 600,
+            "workingLookupPorts": 9000,
+            "workingLookupSegments": 9000
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 9
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 8,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(97.301px, 40px)",
+          "modelX": 97.30103806228372,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 9,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 135,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 135
+          },
+          "applyBlockPlacementsCalls": 9,
+          "labelPlacementCalls": 2385,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 158,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 9,
+            "skippedFullRebindCalls": 9,
+            "flowNodePatches": 9,
+            "flowNodeReplacements": 0,
+            "wirePatches": 135,
+            "labelPatches": 135,
+            "scopedFlowNodesEvalBypass": 9,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 9,
+            "projectPreviewClosureFieldsRestored": 144,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 9,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 9,
+            "placementCalls": 9,
+            "portsInspected": 135,
+            "portsCaptured": 135,
+            "segmentsScanned": 270,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 135,
+            "affectedClosureSegments": 135,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 675,
+            "workingLookupPorts": 10125,
+            "workingLookupSegments": 10125
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 10
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 9,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(104.775px, 40px)",
+          "modelX": 104.77508650519032,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 10,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 150,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 150
+          },
+          "applyBlockPlacementsCalls": 10,
+          "labelPlacementCalls": 2400,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 159,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 10,
+            "skippedFullRebindCalls": 10,
+            "flowNodePatches": 10,
+            "flowNodeReplacements": 0,
+            "wirePatches": 150,
+            "labelPatches": 150,
+            "scopedFlowNodesEvalBypass": 10,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 10,
+            "projectPreviewClosureFieldsRestored": 160,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 10,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 10,
+            "placementCalls": 10,
+            "portsInspected": 150,
+            "portsCaptured": 150,
+            "segmentsScanned": 300,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 150,
+            "affectedClosureSegments": 150,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 750,
+            "workingLookupPorts": 11250,
+            "workingLookupSegments": 11250
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 11
+          },
+          "frameIntervalMs": []
+        }
+      },
+      {
+        "step": 10,
+        "scoped": true,
+        "moved0": {
+          "blockId": "blk_0",
+          "transform": "translate(112.249px, 40px)",
+          "modelX": 112.24913494809688,
+          "modelY": 40
+        },
+        "moved1": {
+          "blockId": "blk_1",
+          "transform": "translate(322px, 40px)",
+          "modelX": 322,
+          "modelY": 40
+        },
+        "diag": {
+          "gesturePreviewCalls": 11,
+          "rebindAfterProjectCalls": 0,
+          "projectPreviewBaselineRestores": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 165,
+          "segmentsProcessed": 0,
+          "refreshSegmentByCallsite": {
+            "geom:closure": 165
+          },
+          "applyBlockPlacementsCalls": 11,
+          "labelPlacementCalls": 2415,
+          "renderPipeline": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 2,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 2,
+            "blockNodeUpdateCalls": 160,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "presentation": {
+            "scopedPublicationCalls": 11,
+            "skippedFullRebindCalls": 11,
+            "flowNodePatches": 11,
+            "flowNodeReplacements": 0,
+            "wirePatches": 165,
+            "labelPatches": 165,
+            "scopedFlowNodesEvalBypass": 11,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 2,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 2
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 11,
+            "projectPreviewClosureFieldsRestored": 176,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometryPlacement": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 11,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 11,
+            "placementCalls": 11,
+            "portsInspected": 165,
+            "portsCaptured": 165,
+            "segmentsScanned": 330,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 165,
+            "affectedClosureSegments": 165,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 825,
+            "workingLookupPorts": 12375,
+            "workingLookupSegments": 12375
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 12
+          },
+          "frameIntervalMs": []
+        }
+      }
+    ],
+    "finalDiagnostics": {
+      "gesturePreviewCalls": 12,
+      "rebindAfterProjectCalls": 1,
+      "projectPreviewBaselineRestores": 0,
+      "refreshAllCalls": 0,
+      "refreshSegmentCalls": 195,
+      "segmentsProcessed": 0,
+      "refreshSegmentByCallsite": {
+        "geom:closure": 195
+      },
+      "applyBlockPlacementsCalls": 13,
+      "labelPlacementCalls": 3555,
+      "renderPipeline": {
+        "stageViewportSetCalls": 0,
+        "flowBridgeSetViewportCalls": 0,
+        "flowBridgeViewportPublishCalls": 0,
+        "computedWorldStyleEval": 0,
+        "computedFlowNodesEval": 3,
+        "computedWiresEval": 2,
+        "computedLabelsEval": 3,
+        "blockNodeUpdateCalls": 236,
+        "longTaskCount": 0,
+        "longTaskDurationMs": 0
+      },
+      "presentation": {
+        "scopedPublicationCalls": 12,
+        "skippedFullRebindCalls": 12,
+        "flowNodePatches": 12,
+        "flowNodeReplacements": 0,
+        "wirePatches": 180,
+        "labelPatches": 180,
+        "scopedFlowNodesEvalBypass": 12,
+        "presentationCacheCaptures": 1,
+        "flowNodesFullEvaluations": 3,
+        "wiresFullEvaluations": 2,
+        "labelsFullEvaluations": 3
+      },
+      "editing": {
+        "editPreviewBaselineRestores": 0,
+        "projectPreviewBaselineRestores": 0,
+        "projectPreviewSheetLocalRestores": 0,
+        "projectPreviewClosureLocalRestores": 12,
+        "projectPreviewClosureFieldsRestored": 192,
+        "projectPreviewActiveDocumentClones": 0,
+        "projectPreviewInactiveDocumentAliases": 0,
+        "projectGestureBaselineCaptures": 1,
+        "editCommitSerializeCalls": 0,
+        "projectCommitSerializeCalls": 1
+      },
+      "geometryPlacement": {
+        "topologyIndexBuilds": 1,
+        "topologyIndexReuses": 13,
+        "topologyIndexInvalidations": 0,
+        "workingLookupBuilds": 13,
+        "placementCalls": 13,
+        "portsInspected": 195,
+        "portsCaptured": 195,
+        "segmentsScanned": 390,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 195,
+        "affectedClosureSegments": 195,
+        "movedBlocksMax": 1,
+        "workingLookupBlocks": 975,
+        "workingLookupPorts": 14625,
+        "workingLookupSegments": 14625
+      },
+      "netArrow": {
+        "buildNetArrowAnalysesCalls": 14
+      },
+      "frameIntervalMs": []
+    }
+  },
+  "fullGroupDeferToOpt40a": true,
+  "netArrowAnalysis": {
+    "c75GestureCalls": 12,
+    "note": "Semantic analysis uses net membership and port direction, not block x/y; called once per scoped publish."
+  },
+  "summary": {
+    "pass": false,
+    "blockNodeUpdates": 160,
+    "flowNodesFullEval": 2,
+    "flowNodesEvalBypass": 11,
+    "geometryPlacement": {
+      "topologyIndexBuilds": 1,
+      "topologyIndexReuses": 11,
+      "topologyIndexInvalidations": 0,
+      "workingLookupBuilds": 11,
+      "placementCalls": 11,
+      "portsInspected": 165,
+      "portsCaptured": 165,
+      "segmentsScanned": 330,
+      "refreshAllCalls": 0,
+      "refreshSegmentCalls": 165,
+      "affectedClosureSegments": 165,
+      "movedBlocksMax": 1,
+      "workingLookupBlocks": 825,
+      "workingLookupPorts": 12375,
+      "workingLookupSegments": 12375
+    },
+    "editing": {
+      "editPreviewBaselineRestores": 0,
+      "projectPreviewBaselineRestores": 0,
+      "projectPreviewSheetLocalRestores": 0,
+      "projectPreviewClosureLocalRestores": 11,
+      "projectPreviewClosureFieldsRestored": 176,
+      "projectPreviewActiveDocumentClones": 0,
+      "projectPreviewInactiveDocumentAliases": 0,
+      "projectGestureBaselineCaptures": 1,
+      "editCommitSerializeCalls": 0,
+      "projectCommitSerializeCalls": 0
+    },
+    "fixtureSingle": {
+      "gesturePreviewCalls": 8,
+      "rebindAfterProjectCalls": 2,
+      "projectPreviewBaselineRestores": 0,
+      "refreshAllCalls": 0,
+      "refreshSegmentCalls": 45,
+      "segmentsProcessed": 0,
+      "refreshSegmentByCallsite": {
+        "geom:closure": 45
+      },
+      "applyBlockPlacementsCalls": 9,
+      "labelPlacementCalls": 104,
+      "renderPipeline": {
+        "stageViewportSetCalls": 0,
+        "flowBridgeSetViewportCalls": 0,
+        "flowBridgeViewportPublishCalls": 1,
+        "computedWorldStyleEval": 2,
+        "computedFlowNodesEval": 4,
+        "computedWiresEval": 3,
+        "computedLabelsEval": 4,
+        "blockNodeUpdateCalls": 27,
+        "longTaskCount": 0,
+        "longTaskDurationMs": 0
+      },
+      "presentation": {
+        "scopedPublicationCalls": 8,
+        "skippedFullRebindCalls": 8,
+        "flowNodePatches": 8,
+        "flowNodeReplacements": 0,
+        "wirePatches": 40,
+        "labelPatches": 40,
+        "scopedFlowNodesEvalBypass": 8,
+        "presentationCacheCaptures": 1,
+        "flowNodesFullEvaluations": 4,
+        "wiresFullEvaluations": 3,
+        "labelsFullEvaluations": 4
+      },
+      "editing": {
+        "editPreviewBaselineRestores": 0,
+        "projectPreviewBaselineRestores": 0,
+        "projectPreviewSheetLocalRestores": 0,
+        "projectPreviewClosureLocalRestores": 8,
+        "projectPreviewClosureFieldsRestored": 48,
+        "projectPreviewActiveDocumentClones": 0,
+        "projectPreviewInactiveDocumentAliases": 0,
+        "projectGestureBaselineCaptures": 1,
+        "editCommitSerializeCalls": 0,
+        "projectCommitSerializeCalls": 1
+      },
+      "geometryPlacement": {
+        "topologyIndexBuilds": 1,
+        "topologyIndexReuses": 9,
+        "topologyIndexInvalidations": 0,
+        "workingLookupBuilds": 9,
+        "placementCalls": 9,
+        "portsInspected": 45,
+        "portsCaptured": 45,
+        "segmentsScanned": 90,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 45,
+        "affectedClosureSegments": 45,
+        "movedBlocksMax": 1,
+        "workingLookupBlocks": 45,
+        "workingLookupPorts": 189,
+        "workingLookupSegments": 180
+      },
+      "netArrow": {
+        "buildNetArrowAnalysesCalls": 11
+      },
+      "frameIntervalMs": []
+    },
+    "partial": {
+      "gesturePreviewCalls": 2,
+      "rebindAfterProjectCalls": 2,
+      "projectPreviewBaselineRestores": 0,
+      "refreshAllCalls": 2,
+      "refreshSegmentCalls": 40,
+      "segmentsProcessed": 40,
+      "refreshSegmentByCallsite": {
+        "geom:refreshAll": 40
+      },
+      "applyBlockPlacementsCalls": 0,
+      "labelPlacementCalls": 64,
+      "renderPipeline": {
+        "stageViewportSetCalls": 0,
+        "flowBridgeSetViewportCalls": 0,
+        "flowBridgeViewportPublishCalls": 0,
+        "computedWorldStyleEval": 0,
+        "computedFlowNodesEval": 4,
+        "computedWiresEval": 2,
+        "computedLabelsEval": 4,
+        "blockNodeUpdateCalls": 20,
+        "longTaskCount": 0,
+        "longTaskDurationMs": 0
+      },
+      "presentation": {
+        "scopedPublicationCalls": 0,
+        "skippedFullRebindCalls": 0,
+        "flowNodePatches": 0,
+        "flowNodeReplacements": 0,
+        "wirePatches": 0,
+        "labelPatches": 0,
+        "scopedFlowNodesEvalBypass": 0,
+        "presentationCacheCaptures": 0,
+        "flowNodesFullEvaluations": 4,
+        "wiresFullEvaluations": 2,
+        "labelsFullEvaluations": 4
+      },
+      "editing": {
+        "editPreviewBaselineRestores": 0,
+        "projectPreviewBaselineRestores": 0,
+        "projectPreviewSheetLocalRestores": 2,
+        "projectPreviewClosureLocalRestores": 0,
+        "projectPreviewClosureFieldsRestored": 0,
+        "projectPreviewActiveDocumentClones": 2,
+        "projectPreviewInactiveDocumentAliases": 4,
+        "projectGestureBaselineCaptures": 1,
+        "editCommitSerializeCalls": 0,
+        "projectCommitSerializeCalls": 0
+      },
+      "geometryPlacement": {
+        "topologyIndexBuilds": 1,
+        "topologyIndexReuses": 0,
+        "topologyIndexInvalidations": 0,
+        "workingLookupBuilds": 0,
+        "placementCalls": 0,
+        "portsInspected": 0,
+        "portsCaptured": 0,
+        "segmentsScanned": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 0,
+        "affectedClosureSegments": 0,
+        "movedBlocksMax": 0,
+        "workingLookupBlocks": 0,
+        "workingLookupPorts": 0,
+        "workingLookupSegments": 0
+      },
+      "netArrow": {
+        "buildNetArrowAnalysesCalls": 2
+      },
+      "frameIntervalMs": []
+    },
+    "fullGroup": {
+      "gesturePreviewCalls": 2,
+      "rebindAfterProjectCalls": 2,
+      "projectPreviewBaselineRestores": 0,
+      "refreshAllCalls": 2,
+      "refreshSegmentCalls": 40,
+      "segmentsProcessed": 40,
+      "refreshSegmentByCallsite": {
+        "geom:refreshAll": 40
+      },
+      "applyBlockPlacementsCalls": 0,
+      "labelPlacementCalls": 48,
+      "renderPipeline": {
+        "stageViewportSetCalls": 0,
+        "flowBridgeSetViewportCalls": 0,
+        "flowBridgeViewportPublishCalls": 0,
+        "computedWorldStyleEval": 0,
+        "computedFlowNodesEval": 3,
+        "computedWiresEval": 2,
+        "computedLabelsEval": 3,
+        "blockNodeUpdateCalls": 15,
+        "longTaskCount": 0,
+        "longTaskDurationMs": 0
+      },
+      "presentation": {
+        "scopedPublicationCalls": 0,
+        "skippedFullRebindCalls": 0,
+        "flowNodePatches": 0,
+        "flowNodeReplacements": 0,
+        "wirePatches": 0,
+        "labelPatches": 0,
+        "scopedFlowNodesEvalBypass": 0,
+        "presentationCacheCaptures": 0,
+        "flowNodesFullEvaluations": 3,
+        "wiresFullEvaluations": 2,
+        "labelsFullEvaluations": 3
+      },
+      "editing": {
+        "editPreviewBaselineRestores": 0,
+        "projectPreviewBaselineRestores": 0,
+        "projectPreviewSheetLocalRestores": 2,
+        "projectPreviewClosureLocalRestores": 0,
+        "projectPreviewClosureFieldsRestored": 0,
+        "projectPreviewActiveDocumentClones": 2,
+        "projectPreviewInactiveDocumentAliases": 4,
+        "projectGestureBaselineCaptures": 1,
+        "editCommitSerializeCalls": 0,
+        "projectCommitSerializeCalls": 0
+      },
+      "geometryPlacement": {
+        "topologyIndexBuilds": 1,
+        "topologyIndexReuses": 0,
+        "topologyIndexInvalidations": 0,
+        "workingLookupBuilds": 0,
+        "placementCalls": 0,
+        "portsInspected": 0,
+        "portsCaptured": 0,
+        "segmentsScanned": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 0,
+        "affectedClosureSegments": 0,
+        "movedBlocksMax": 0,
+        "workingLookupBlocks": 0,
+        "workingLookupPorts": 0,
+        "workingLookupSegments": 0
+      },
+      "netArrow": {
+        "buildNetArrowAnalysesCalls": 2
+      },
+      "frameIntervalMs": []
+    },
+    "opt40aGroupPointerPass": null
+  },
+  "partialAutomationNote": "page.waitForFunction: Timeout 12000ms exceeded.",
+  "fullGroupAutomationNote": "page.waitForFunction: Timeout 15000ms exceeded."
+}

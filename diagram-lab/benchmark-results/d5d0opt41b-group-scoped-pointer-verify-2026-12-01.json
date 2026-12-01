@@ -1,0 +1,318 @@
+{
+  "id": "d5d0-opt41b-group-scoped-pointer-verify",
+  "capturedAt": "2026-12-01T12:32:35.672Z",
+  "fixture": "my-test1-junction-waypoint-5block.json",
+  "partialGroup": {
+    "indices": [
+      2,
+      4
+    ],
+    "endpointGaps": 0,
+    "midGesture": {
+      "gesturing": true,
+      "scoped": true,
+      "diag": {
+        "gesturePreviewCalls": 10,
+        "rebindAfterProjectCalls": 0,
+        "projectPreviewBaselineRestores": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 120,
+        "segmentsProcessed": 0,
+        "refreshSegmentByCallsite": {
+          "geom:closure": 120
+        },
+        "applyBlockPlacementsCalls": 10,
+        "labelPlacementCalls": 96,
+        "renderPipeline": {
+          "stageViewportSetCalls": 0,
+          "flowBridgeSetViewportCalls": 0,
+          "flowBridgeViewportPublishCalls": 1,
+          "computedWorldStyleEval": 1,
+          "computedFlowNodesEval": 1,
+          "computedWiresEval": 1,
+          "computedLabelsEval": 1,
+          "blockNodeUpdateCalls": 28,
+          "longTaskCount": 0,
+          "longTaskDurationMs": 0
+        },
+        "presentation": {
+          "scopedPublicationCalls": 10,
+          "skippedFullRebindCalls": 10,
+          "flowNodePatches": 20,
+          "flowNodeReplacements": 0,
+          "wirePatches": 120,
+          "labelPatches": 80,
+          "scopedFlowNodesEvalBypass": 10,
+          "presentationCacheCaptures": 1,
+          "flowNodesFullEvaluations": 1,
+          "wiresFullEvaluations": 1,
+          "labelsFullEvaluations": 1
+        },
+        "editing": {
+          "editPreviewBaselineRestores": 0,
+          "projectPreviewBaselineRestores": 0,
+          "projectPreviewSheetLocalRestores": 0,
+          "projectPreviewClosureLocalRestores": 10,
+          "projectPreviewClosureFieldsRestored": 180,
+          "projectPreviewActiveDocumentClones": 0,
+          "projectPreviewInactiveDocumentAliases": 0,
+          "projectGestureBaselineCaptures": 1,
+          "editCommitSerializeCalls": 0,
+          "projectCommitSerializeCalls": 0
+        },
+        "geometryPlacement": {
+          "topologyIndexBuilds": 1,
+          "topologyIndexReuses": 10,
+          "topologyIndexInvalidations": 0,
+          "workingLookupBuilds": 10,
+          "placementCalls": 10,
+          "portsInspected": 60,
+          "portsCaptured": 60,
+          "segmentsScanned": 120,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 120,
+          "affectedClosureSegments": 120,
+          "movedBlocksMax": 2,
+          "workingLookupBlocks": 50,
+          "workingLookupPorts": 210,
+          "workingLookupSegments": 200
+        },
+        "netArrow": {
+          "buildNetArrowAnalysesCalls": 11
+        },
+        "frameIntervalMs": []
+      }
+    },
+    "afterCommit": {
+      "gesturePreviewCalls": 11,
+      "rebindAfterProjectCalls": 1,
+      "projectPreviewBaselineRestores": 0,
+      "refreshAllCalls": 0,
+      "refreshSegmentCalls": 144,
+      "segmentsProcessed": 0,
+      "refreshSegmentByCallsite": {
+        "geom:closure": 144
+      },
+      "applyBlockPlacementsCalls": 12,
+      "labelPlacementCalls": 120,
+      "renderPipeline": {
+        "stageViewportSetCalls": 0,
+        "flowBridgeSetViewportCalls": 0,
+        "flowBridgeViewportPublishCalls": 1,
+        "computedWorldStyleEval": 1,
+        "computedFlowNodesEval": 2,
+        "computedWiresEval": 2,
+        "computedLabelsEval": 2,
+        "blockNodeUpdateCalls": 34,
+        "longTaskCount": 0,
+        "longTaskDurationMs": 0
+      },
+      "presentation": {
+        "scopedPublicationCalls": 11,
+        "skippedFullRebindCalls": 11,
+        "flowNodePatches": 22,
+        "flowNodeReplacements": 0,
+        "wirePatches": 132,
+        "labelPatches": 88,
+        "scopedFlowNodesEvalBypass": 11,
+        "presentationCacheCaptures": 1,
+        "flowNodesFullEvaluations": 2,
+        "wiresFullEvaluations": 2,
+        "labelsFullEvaluations": 2
+      },
+      "editing": {
+        "editPreviewBaselineRestores": 0,
+        "projectPreviewBaselineRestores": 0,
+        "projectPreviewSheetLocalRestores": 0,
+        "projectPreviewClosureLocalRestores": 11,
+        "projectPreviewClosureFieldsRestored": 198,
+        "projectPreviewActiveDocumentClones": 0,
+        "projectPreviewInactiveDocumentAliases": 0,
+        "projectGestureBaselineCaptures": 1,
+        "editCommitSerializeCalls": 0,
+        "projectCommitSerializeCalls": 1
+      },
+      "geometryPlacement": {
+        "topologyIndexBuilds": 1,
+        "topologyIndexReuses": 12,
+        "topologyIndexInvalidations": 0,
+        "workingLookupBuilds": 12,
+        "placementCalls": 12,
+        "portsInspected": 72,
+        "portsCaptured": 72,
+        "segmentsScanned": 144,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 144,
+        "affectedClosureSegments": 144,
+        "movedBlocksMax": 2,
+        "workingLookupBlocks": 60,
+        "workingLookupPorts": 252,
+        "workingLookupSegments": 240
+      },
+      "netArrow": {
+        "buildNetArrowAnalysesCalls": 13
+      },
+      "frameIntervalMs": []
+    }
+  },
+  "fullGroup": {
+    "selectedCount": 5,
+    "midGesture": {
+      "gesturing": true,
+      "scoped": true,
+      "diag": {
+        "gesturePreviewCalls": 12,
+        "rebindAfterProjectCalls": 0,
+        "projectPreviewBaselineRestores": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 0,
+        "segmentsProcessed": 0,
+        "refreshSegmentByCallsite": {},
+        "applyBlockPlacementsCalls": 12,
+        "labelPlacementCalls": 208,
+        "renderPipeline": {
+          "stageViewportSetCalls": 0,
+          "flowBridgeSetViewportCalls": 0,
+          "flowBridgeViewportPublishCalls": 0,
+          "computedWorldStyleEval": 0,
+          "computedFlowNodesEval": 1,
+          "computedWiresEval": 1,
+          "computedLabelsEval": 1,
+          "blockNodeUpdateCalls": 60,
+          "longTaskCount": 0,
+          "longTaskDurationMs": 0
+        },
+        "presentation": {
+          "scopedPublicationCalls": 12,
+          "skippedFullRebindCalls": 12,
+          "flowNodePatches": 60,
+          "flowNodeReplacements": 0,
+          "wirePatches": 240,
+          "labelPatches": 192,
+          "scopedFlowNodesEvalBypass": 12,
+          "presentationCacheCaptures": 1,
+          "flowNodesFullEvaluations": 1,
+          "wiresFullEvaluations": 1,
+          "labelsFullEvaluations": 1
+        },
+        "editing": {
+          "editPreviewBaselineRestores": 0,
+          "projectPreviewBaselineRestores": 0,
+          "projectPreviewSheetLocalRestores": 0,
+          "projectPreviewClosureLocalRestores": 12,
+          "projectPreviewClosureFieldsRestored": 348,
+          "projectPreviewActiveDocumentClones": 0,
+          "projectPreviewInactiveDocumentAliases": 0,
+          "projectGestureBaselineCaptures": 1,
+          "editCommitSerializeCalls": 0,
+          "projectCommitSerializeCalls": 0
+        },
+        "geometryPlacement": {
+          "topologyIndexBuilds": 1,
+          "topologyIndexReuses": 12,
+          "topologyIndexInvalidations": 0,
+          "workingLookupBuilds": 12,
+          "placementCalls": 12,
+          "portsInspected": 252,
+          "portsCaptured": 252,
+          "segmentsScanned": 0,
+          "refreshAllCalls": 0,
+          "refreshSegmentCalls": 0,
+          "affectedClosureSegments": 240,
+          "movedBlocksMax": 5,
+          "workingLookupBlocks": 60,
+          "workingLookupPorts": 252,
+          "workingLookupSegments": 240
+        },
+        "netArrow": {
+          "buildNetArrowAnalysesCalls": 13
+        },
+        "frameIntervalMs": []
+      }
+    },
+    "commitVerify": {
+      "ok": true,
+      "message": "rigid Δ(30,10) ok (20 segments, 4 junctions)"
+    },
+    "afterCommit": {
+      "gesturePreviewCalls": 13,
+      "rebindAfterProjectCalls": 1,
+      "projectPreviewBaselineRestores": 0,
+      "refreshAllCalls": 0,
+      "refreshSegmentCalls": 0,
+      "segmentsProcessed": 0,
+      "refreshSegmentByCallsite": {},
+      "applyBlockPlacementsCalls": 14,
+      "labelPlacementCalls": 240,
+      "renderPipeline": {
+        "stageViewportSetCalls": 0,
+        "flowBridgeSetViewportCalls": 0,
+        "flowBridgeViewportPublishCalls": 0,
+        "computedWorldStyleEval": 0,
+        "computedFlowNodesEval": 2,
+        "computedWiresEval": 2,
+        "computedLabelsEval": 2,
+        "blockNodeUpdateCalls": 66,
+        "longTaskCount": 0,
+        "longTaskDurationMs": 0
+      },
+      "presentation": {
+        "scopedPublicationCalls": 13,
+        "skippedFullRebindCalls": 13,
+        "flowNodePatches": 65,
+        "flowNodeReplacements": 0,
+        "wirePatches": 260,
+        "labelPatches": 208,
+        "scopedFlowNodesEvalBypass": 13,
+        "presentationCacheCaptures": 1,
+        "flowNodesFullEvaluations": 2,
+        "wiresFullEvaluations": 2,
+        "labelsFullEvaluations": 2
+      },
+      "editing": {
+        "editPreviewBaselineRestores": 0,
+        "projectPreviewBaselineRestores": 0,
+        "projectPreviewSheetLocalRestores": 0,
+        "projectPreviewClosureLocalRestores": 13,
+        "projectPreviewClosureFieldsRestored": 377,
+        "projectPreviewActiveDocumentClones": 0,
+        "projectPreviewInactiveDocumentAliases": 0,
+        "projectGestureBaselineCaptures": 1,
+        "editCommitSerializeCalls": 0,
+        "projectCommitSerializeCalls": 1
+      },
+      "geometryPlacement": {
+        "topologyIndexBuilds": 1,
+        "topologyIndexReuses": 14,
+        "topologyIndexInvalidations": 0,
+        "workingLookupBuilds": 14,
+        "placementCalls": 14,
+        "portsInspected": 294,
+        "portsCaptured": 294,
+        "segmentsScanned": 0,
+        "refreshAllCalls": 0,
+        "refreshSegmentCalls": 0,
+        "affectedClosureSegments": 280,
+        "movedBlocksMax": 5,
+        "workingLookupBlocks": 70,
+        "workingLookupPorts": 294,
+        "workingLookupSegments": 280
+      },
+      "netArrow": {
+        "buildNetArrowAnalysesCalls": 15
+      },
+      "frameIntervalMs": []
+    }
+  },
+  "checks": {
+    "partialEndpointGaps": true,
+    "partialScopedDuringPreview": true,
+    "partialScopedPublishCalls": true,
+    "partialNoRebindDuringPreview": true,
+    "fullScopedDuringPreview": true,
+    "fullScopedPublishCalls": true,
+    "fullNoRebindDuringPreview": true,
+    "fullCommit": true
+  },
+  "pass": true
+}

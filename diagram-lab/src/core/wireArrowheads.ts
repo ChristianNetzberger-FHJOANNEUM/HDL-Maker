@@ -3,8 +3,24 @@
  * Derived only; does not mutate nets, segments, or geometry.
  */
 
+import { isBenchInstrumentationEnabled } from './benchInstrumentation'
 import type { DiagramDocument, DiagramPresentation, Endpoint, Segment } from './document'
 import { resolvePortDirection } from './portDirection'
+
+let buildNetArrowAnalysesCalls = 0
+
+export function resetNetArrowAnalysisInstrumentation(): void {
+  buildNetArrowAnalysesCalls = 0
+}
+
+export function snapshotNetArrowAnalysisInstrumentation(): { buildNetArrowAnalysesCalls: number } {
+  return { buildNetArrowAnalysesCalls }
+}
+
+export function recordBuildNetArrowAnalysesCall(): void {
+  if (!isBenchInstrumentationEnabled()) return
+  buildNetArrowAnalysesCalls += 1
+}
 
 export type ArrowheadDiagramDefault = 'none' | 'automatic'
 export type ArrowheadSegmentOverride = 'inherit' | 'none' | 'automatic' | 'start' | 'end' | 'both'
@@ -90,6 +106,7 @@ export function connectedSegmentGroups(segments: Segment[]): Segment[][] {
  * Logical rules use the full canonical `netId` (all segments); each segment shares one analysis.
  */
 export function buildNetArrowAnalyses(doc: DiagramDocument): Map<string, NetArrowAnalysis> {
+  recordBuildNetArrowAnalysesCall()
   const byNet = new Map<string, Segment[]>()
   for (const segment of doc.segments) {
     const list = byNet.get(segment.netId) ?? []

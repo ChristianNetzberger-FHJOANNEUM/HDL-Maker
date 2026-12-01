@@ -5,7 +5,7 @@ const props = withDefaults(
 )
 import { VueFlow, type NodeDragEvent, type ViewportTransform } from '@vue-flow/core'
 import { getStroke } from 'perfect-freehand'
-import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 import { adoptWire, addStroke, removeStroke } from '../core/commands'
 import {
   blockIdAtPoint,
@@ -184,7 +184,15 @@ import {
 } from '../core/hierarchy'
 import { JsonProjectStorage, parseProject, sampleProject, serializeProject } from '../core/project'
 import { TransactionManager } from '../core/transaction'
-import { setBlockPlacementPreviewMovedIds } from '../core/gestureGeometryContext'
+import { getBlockPlacementPreviewMovedIds, setBlockPlacementPreviewMovedIds } from '../core/gestureGeometryContext'
+import {
+  recordFlowNodesFullEvaluation,
+  recordLabelsFullEvaluation,
+  recordPresentationCacheCapture,
+  recordScopedFlowNodesEvalBypass,
+  recordSkippedFullRebindOnPreview,
+  recordWiresFullEvaluation,
+} from '../core/presentationPublicationInstrumentation'
 import { digitalProject, generalProject, signalProject } from '../core/references'
 import {
   addBoundPin,
@@ -263,6 +271,21 @@ import HierarchyTree from './HierarchyTree.vue'
 import { JsonRecordStorage, jsonFileName } from '../core/storage'
 import BlockNode from './BlockNode.vue'
 import FlowBridge from './FlowBridge.vue'
+import {
+  buildAllFlowNodes,
+  buildAllLabels,
+  buildAllWires,
+  type DiagramPresentationContext,
+  type FlowNodeDescriptor,
+  type LabelPresentation,
+  type WirePresentation,
+} from './diagramPresentationBuild'
+import {
+  captureScopedPresentationFromFull,
+  publishScopedBlockPlacementPreview,
+  resetScopedPresentation,
+  type ScopedPresentationBuckets,
+} from './scopedPresentationPublish'
 import SymbolEditor from './SymbolEditor.vue'
 import SymbolFace, { type FacePin } from './SymbolFace.vue'
 import SymbolPalette from './SymbolPalette.vue'
@@ -580,7 +603,11 @@ const projectSheetAdapter = {
       const sheet = documentById(proj, sheetId)
       if (sheet) apply(sheet)
     })
-    // Preview restores a fresh project graph from baseline — rebind doc to the live sheet.
+    const moved = getBlockPlacementPreviewMovedIds()
+    if (moved && moved.size > 0) {
+      publishBlockPlacementPresentationPreview(moved)
+      return
+    }
     rebindAfterProject()
   },
   commit(finalize?: (draft: DiagramDocument) => void): boolean {
@@ -627,109 +654,49 @@ function edits(): EditSession {
   return sheetSession
 }
 
-const flowNodes = computed(() => {
-  recordFlowNodesComputedEval()
-  const paintOrder = sortedBlockIdsForPaint(doc.value)
-  const blocksById = new Map(doc.value.blocks.map((block) => [block.id, block]))
-  return paintOrder.flatMap((blockId) => {
-    const block = blocksById.get(blockId)
-    if (!block) return []
-    const symbol = block.symbolId ? doc.value.symbols.find((item) => item.id === block.symbolId) : undefined
-    const zIndex = paintZIndex(doc.value, block.id)
-    return {
-    id: block.id,
-    type: 'block',
-    position: { x: block.x, y: block.y },
-    data: {
-      name: block.name,
-      width: block.width,
-      height: block.height,
-      symbolWidth: symbol?.width,
-      symbolHeight: symbol?.height,
-      showName: block.showName !== false,
-      showPortNames: block.showPortNames !== false,
-      displayText: block.displayText ?? null,
-      displayTextFormat: blockTextFormat(block),
-      displayMath: blockTextFormat(block) === 'latex' ? mathByBlock.get(block.id) ?? null : null,
-      displayFormatted:
-        blockTextFormat(block) === 'markdown' ? formattedByBlock.get(block.id) ?? null : null,
-      displayPlain:
-        blockTextFormat(block) === 'plain' ? plainByBlock.get(block.id) ?? null : null,
-      showDisplayText: block.showDisplayText !== false,
-      displayTextOffsetX: block.displayTextOffset?.x ?? 0,
-      displayTextOffsetY: block.displayTextOffset?.y ?? 0,
-      nameOffsetX: block.nameOffset?.x ?? 0,
-      nameOffsetY: block.nameOffset?.y ?? 0,
-      appearance: block.style ?? null,
-      ports: doc.value.ports
-        .filter((port) => port.blockId === block.id)
-        .map((port) => {
-          const at = portAnchor(doc.value, port.id)
-          const symbolPort = port.symbolPortId ? symbol?.ports.find((pin) => pin.id === port.symbolPortId) : undefined
-          const guidedModel = symbol && !port.placed ? resolveGuidedPortModel(symbol, port, symbolPort) : null
-          const guided = Boolean(guidedModel)
-          const portName = logicalPortName(project.value, port)
-          const label =
-            guided && symbol && guidedModel
-              ? guidedPortLabelPlacement(
-                  symbol,
-                  guidedModel.pin,
-                  block.width,
-                  block.height,
-                  portName,
-                  guidedModel.u,
-                )
-              : null
-          return {
-            ...port,
-            name: portName,
-            top: (at?.y ?? block.y) - block.y,
-            left: (at?.x ?? block.x) - block.x,
-            labelLeft: label?.x,
-            labelTop: label?.y,
-            missing: Boolean(port.symbolPortId && symbol && !symbol.ports.some((pin) => pin.id === port.symbolPortId)),
-            guided,
-          }
-        }),
-      leads: symbol
-        ? doc.value.ports
-            .filter((port) => port.blockId === block.id && !port.placed)
-            .map((port) => {
-              const symbolPort = port.symbolPortId ? symbol.ports.find((pin) => pin.id === port.symbolPortId) : undefined
-              const model = resolveGuidedPortModel(symbol, port, symbolPort)
-              if (!model) return null
-              return radialLeadSegment(symbol, model.pin, block.width, block.height, model.u)
-            })
-            .filter((lead): lead is NonNullable<typeof lead> => lead !== null)
-        : [],
-      // A plain block such as Boundary has no symbol. A flush rectangle reuses SymbolFace so port names show inside the outline.
-      shapes: symbol ? symbol.shapes : null,
-      labels: symbol ? symbol.labels : [],
-      assets: doc.value.assets,
-      selected: selected.value.has(block.id),
-      handles:
-        selected.value.size === 1 &&
-        selected.value.has(block.id) &&
-        tool.value === 'select' &&
-        block.locked !== true,
-      locked: block.locked === true,
-      portsLive: tool.value === 'select',
-      selectedPort: selectedPort.value,
-      visiblePortMarks: visiblePortMarkIds(block.id),
-    },
-    draggable: tool.value === 'select' && !resizing.value && portDrag === null && block.locked !== true,
-    connectable: false,
-    style: {
-      width: `${block.width}px`,
-      height: `${block.height}px`,
-      padding: 0,
-      border: 'none',
-      background: 'transparent',
-      overflow: 'visible',
-      zIndex,
-    },
+function presentationContext(): DiagramPresentationContext {
+  return {
+    doc: doc.value,
+    project: project.value,
+    selected: selected.value,
+    tool: tool.value,
+    resizing: resizing.value,
+    portDragActive: portDrag !== null,
+    mathByBlock,
+    formattedByBlock,
+    plainByBlock,
+    mathByLabel,
+    formattedByLabel,
+    plainByLabel,
+    selectedPort: selectedPort.value,
+    visiblePortMarksForBlock: visiblePortMarkIds,
   }
-  })
+}
+
+const scopedPresentationActive = ref(false)
+const scopedFlowNodes = shallowRef<FlowNodeDescriptor[]>([])
+const scopedWires = shallowRef<WirePresentation[]>([])
+const scopedLabels = shallowRef<LabelPresentation[]>([])
+
+const scopedPresentationBuckets: ScopedPresentationBuckets = {
+  active: scopedPresentationActive,
+  flowNodes: scopedFlowNodes,
+  wires: scopedWires,
+  labels: scopedLabels,
+}
+
+const flowNodesFull = computed(() => {
+  recordFlowNodesComputedEval()
+  if (!scopedPresentationActive.value) recordFlowNodesFullEvaluation()
+  return buildAllFlowNodes(presentationContext())
+})
+
+const flowNodes = computed(() => {
+  if (scopedPresentationActive.value) {
+    recordScopedFlowNodesEvalBypass()
+    return scopedFlowNodes.value
+  }
+  return flowNodesFull.value
 })
 
 const netArrowAnalyses = computed(() => buildNetArrowAnalyses(doc.value))
@@ -742,22 +709,14 @@ const wireArrowRenderEpoch = computed(() => {
   return `${diagramArrowheadDefault(sheet)}\0${dirs}\0${overrides}`
 })
 
-const wires = computed(() => {
+const wiresFull = computed(() => {
   recordWiresComputedEval()
   wireArrowRenderEpoch.value
-  const analyses = netArrowAnalyses.value
-  return doc.value.segments.map((segment) => {
-    const markers = segmentArrowMarkers(doc.value, segment, analyses)
-    return {
-      id: segment.id,
-      points: segment.points,
-      start: segment.start,
-      end: segment.end,
-      markerStart: markers.markerStart,
-      markerEnd: markers.markerEnd,
-    }
-  })
+  if (!scopedPresentationActive.value) recordWiresFullEvaluation()
+  return buildAllWires(doc.value)
 })
+
+const wires = computed(() => (scopedPresentationActive.value ? scopedWires.value : wiresFull.value))
 
 const diagnostics = computed(() => symbolDiagnostics(doc.value))
 const updatePreview = ref<UpdatePreview | null>(null)
@@ -894,36 +853,13 @@ const blockFormattedPreview = ref<FormattedTextResult | null>(null)
 const plainPreview = ref<FormattedTextResult | null>(null)
 const blockPlainPreview = ref<FormattedTextResult | null>(null)
 
-const labels = computed(() => {
+const labelsFull = computed(() => {
   recordLabelsComputedEval()
-  return doc.value.labels.map((label) => {
-    const format = labelTextFormat(label)
-    const text = labelText(doc.value, label)
-    const fontSize = typeof label.fontSize === 'number' && label.fontSize > 0 ? label.fontSize : null
-    const math = format === 'latex' ? mathByLabel.get(label.id) ?? null : null
-    const formatted = format === 'markdown' ? formattedByLabel.get(label.id) ?? null : null
-    const plainLayout = format === 'plain' && typeof label.displayText === 'string' ? plainByLabel.get(label.id) ?? null : null
-    const textAlign = labelDisplayTextAlign(label)
-    const layoutWidth =
-      formatted?.ok ? formatted.width : math?.ok ? math.width : plainLayout?.ok ? plainLayout.width : 0
-    const anchorDx = layoutWidth > 0 ? wireLabelAnchorDx(layoutWidth, textAlign) : 0
-    const inheritedOnly = isNameLabel(label) && !label.displayText?.trim()
-    return {
-      id: label.id,
-      text,
-      format,
-      math,
-      formatted,
-      plain: plainLayout,
-      textAlign,
-      anchorDx,
-      inheritedOnly,
-      at: labelPlacement(doc.value, label.id),
-      fontSize,
-      visible: label.visible !== false,
-    }
-  })
+  if (!scopedPresentationActive.value) recordLabelsFullEvaluation()
+  return buildAllLabels(presentationContext())
 })
+
+const labels = computed(() => (scopedPresentationActive.value ? scopedLabels.value : labelsFull.value))
 
 watch(
   () =>
@@ -2507,6 +2443,7 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
   }
   navigation.value = location
   reveal(location)
+  clearScopedDiagramPresentation()
   doc.value = sheet
   const memory = viewMemory.get(viewKey(location))
   const kept = (memory?.selection ?? []).filter((id) => sheet.blocks.some((block) => block.id === id))
@@ -2526,7 +2463,38 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
   if (resolved.message) status.value = resolved.message
 }
 
+function clearScopedDiagramPresentation(): void {
+  resetScopedPresentation(scopedPresentationBuckets)
+  if (typeof document !== 'undefined') delete document.body.dataset.scopedPresentation
+}
+
+function ensureScopedPresentationCaptured(): void {
+  if (scopedPresentationActive.value) return
+  captureScopedPresentationFromFull(
+    scopedPresentationBuckets,
+    flowNodesFull.value,
+    wiresFull.value,
+    labelsFull.value,
+  )
+  recordPresentationCacheCapture()
+  if (typeof document !== 'undefined') document.body.dataset.scopedPresentation = '1'
+}
+
+function publishBlockPlacementPresentationPreview(moved: ReadonlySet<string>): void {
+  ensureScopedPresentationCaptured()
+  publishScopedBlockPlacementPreview(scopedPresentationBuckets, presentationContext(), moved)
+  recordSkippedFullRebindOnPreview()
+  const live = project.value
+  const sheetId = activeSheetId()
+  if (live && sheetId) {
+    const sheet = documentById(live, sheetId)
+    if (sheet && doc.value !== sheet) doc.value = sheet
+  }
+  refreshHistory()
+}
+
 function rebindAfterProject(): void {
+  clearScopedDiagramPresentation()
   recordRebindAfterProject()
   const current = project.value
   const location = navigation.value

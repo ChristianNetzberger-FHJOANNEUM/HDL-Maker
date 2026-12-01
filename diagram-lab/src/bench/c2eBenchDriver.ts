@@ -17,8 +17,14 @@ import {
   setC2eUserTiming,
   snapshotC2eGestureCounters,
 } from '../core/c2eInstrumentation'
-import { snapshotEditingInstrumentation } from '../core/editingInstrumentation'
-import { snapshotRenderPipelineInstrumentation } from '../core/renderPipelineInstrumentation'
+import { resetGeometryPlacementInstrumentation, snapshotGeometryPlacementInstrumentation } from '../core/geometryPlacementInstrumentation'
+import { resetEditingInstrumentation, snapshotEditingInstrumentation } from '../core/editingInstrumentation'
+import {
+  resetPresentationPublicationInstrumentation,
+  snapshotPresentationPublicationInstrumentation,
+} from '../core/presentationPublicationInstrumentation'
+import { snapshotRenderPipelineInstrumentation, resetRenderPipelineInstrumentation } from '../core/renderPipelineInstrumentation'
+import { resetNetArrowAnalysisInstrumentation, snapshotNetArrowAnalysisInstrumentation } from '../core/wireArrowheads'
 import type { BenchmarkRecipe } from './definitions'
 import { analyzeBlockEditTarget } from './editingTarget'
 import type { BenchmarkStageContext } from './browserAdapter'
@@ -45,6 +51,10 @@ export type C2eAsyncDiagnostics = {
   applyBlockPlacementsCalls: number
   labelPlacementCalls: number
   renderPipeline: ReturnType<typeof snapshotRenderPipelineInstrumentation>
+  presentation: ReturnType<typeof snapshotPresentationPublicationInstrumentation>
+  editing: ReturnType<typeof snapshotEditingInstrumentation>
+  geometryPlacement: ReturnType<typeof snapshotGeometryPlacementInstrumentation>
+  netArrow: ReturnType<typeof snapshotNetArrowAnalysisInstrumentation>
   frameIntervalMs: number[]
 }
 
@@ -65,6 +75,13 @@ export type C2eDriver = {
   mark: (name: string) => void
   settle: (frames: number) => Promise<{ frameDeltas: number[] }>
   readAsyncDiagnostics: () => C2eAsyncDiagnostics
+  scopedPresentationActive: () => boolean
+  vueFlowNodeTransform: (blockIndex: number) => {
+    blockId: string
+    transform: string
+    modelX: number
+    modelY: number
+  } | null
   history: () => { past: number; future: number; gesturing: boolean }
   waitGestureIdle: (timeoutMs: number) => Promise<boolean>
   verifyBlockDrag: (blockIndex: number, minDx: number) => { ok: boolean; message: string }
@@ -234,6 +251,11 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
     resetCounters() {
       resetBenchInstrumentation()
       resetC2eGestureCounters()
+      resetEditingInstrumentation()
+      resetGeometryPlacementInstrumentation()
+      resetPresentationPublicationInstrumentation()
+      resetRenderPipelineInstrumentation()
+      resetNetArrowAnalysisInstrumentation()
     },
 
     mark(name: string) {
@@ -268,8 +290,25 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
         applyBlockPlacementsCalls: bench.applyBlockPlacementsCalls,
         labelPlacementCalls: bench.labelPlacementCalls,
         renderPipeline: snapshotRenderPipelineInstrumentation(),
+        presentation: snapshotPresentationPublicationInstrumentation(),
+        editing: snapshotEditingInstrumentation(),
+        geometryPlacement: snapshotGeometryPlacementInstrumentation(),
+        netArrow: snapshotNetArrowAnalysisInstrumentation(),
         frameIntervalMs: [],
       }
+    },
+
+    scopedPresentationActive() {
+      return typeof document !== 'undefined' && document.body.dataset.scopedPresentation === '1'
+    },
+
+    vueFlowNodeTransform(blockIndex: number) {
+      const block = ctx.getDoc().blocks[blockIndex]
+      if (!block) return null
+      const el = document.querySelector(`.vue-flow__node[data-id="${block.id}"]`) as HTMLElement | null
+      if (!el) return null
+      const transform = el.style.transform
+      return { blockId: block.id, transform, modelX: block.x, modelY: block.y }
     },
 
     history() {
