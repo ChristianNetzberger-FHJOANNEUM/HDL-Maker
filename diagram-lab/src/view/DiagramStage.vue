@@ -137,7 +137,6 @@ import type { TextAlign } from '../core/textTypography'
 import { resolvePortDirection, symbolPinForPort, type PortDirection } from '../core/portDirection'
 import {
   automaticNetStatus,
-  buildNetArrowAnalyses,
   connectedSegmentGroups,
   diagramArrowheadDefault,
   effectiveArrowheadMode,
@@ -185,6 +184,11 @@ import {
 import { JsonProjectStorage, parseProject, sampleProject, serializeProject } from '../core/project'
 import { TransactionManager } from '../core/transaction'
 import { getBlockPlacementPreviewMovedIds, setBlockPlacementPreviewMovedIds } from '../core/gestureGeometryContext'
+import {
+  beginPreviewAttributionSample,
+  recordPreviewAttributionPhase,
+  timePreviewAttributionPhase,
+} from '../core/previewAttributionTiming'
 import {
   recordFlowNodesFullEvaluation,
   recordLabelsFullEvaluation,
@@ -599,6 +603,8 @@ const projectSheetAdapter = {
     const sheetId = activeSheetId()
     if (!manager || gestureLatch.isClosing) return
     recordGesturePreviewCall()
+    const tPreview0 = performance.now()
+    beginPreviewAttributionSample()
     manager.preview((proj) => {
       const sheet = documentById(proj, sheetId)
       if (sheet) apply(sheet)
@@ -606,9 +612,11 @@ const projectSheetAdapter = {
     const moved = getBlockPlacementPreviewMovedIds()
     if (moved && moved.size > 0) {
       publishBlockPlacementPresentationPreview(moved)
+      recordPreviewAttributionPhase('preview.syncTotal', performance.now() - tPreview0)
       return
     }
     rebindAfterProject()
+    recordPreviewAttributionPhase('preview.syncTotal', performance.now() - tPreview0)
   },
   commit(finalize?: (draft: DiagramDocument) => void): boolean {
     if (!transactions?.isGesturing) return false
@@ -698,8 +706,6 @@ const flowNodes = computed(() => {
   }
   return flowNodesFull.value
 })
-
-const netArrowAnalyses = computed(() => buildNetArrowAnalyses(doc.value))
 
 /** Inputs to automatic arrowheads — forces wire marker recompute when metadata changes without geometry edits. */
 const wireArrowRenderEpoch = computed(() => {
@@ -2470,13 +2476,15 @@ function clearScopedDiagramPresentation(): void {
 
 function ensureScopedPresentationCaptured(): void {
   if (scopedPresentationActive.value) return
-  captureScopedPresentationFromFull(
-    scopedPresentationBuckets,
-    flowNodesFull.value,
-    wiresFull.value,
-    labelsFull.value,
-  )
+  const capture0 = performance.now()
+  const nodes = timePreviewAttributionPhase('presentation.capture.evalFlowNodes', () => flowNodesFull.value)
+  const wiresBuilt = timePreviewAttributionPhase('presentation.capture.evalWires', () => wiresFull.value)
+  const labelsBuilt = timePreviewAttributionPhase('presentation.capture.evalLabels', () => labelsFull.value)
+  timePreviewAttributionPhase('presentation.capture.clone', () => {
+    captureScopedPresentationFromFull(scopedPresentationBuckets, nodes, wiresBuilt, labelsBuilt)
+  })
   recordPresentationCacheCapture()
+  recordPreviewAttributionPhase('presentation.capture', performance.now() - capture0)
   if (typeof document !== 'undefined') document.body.dataset.scopedPresentation = '1'
 }
 

@@ -1,6 +1,6 @@
 # D5d.0-OPT-4.0 — Local preview and reactivity architecture (review)
 
-**Status:** **OPT-4.1a** @ `202919c`; **OPT-4.1b functionally accepted** (14/14 RP) — closeout + git checkpoint pending commit; see [`d5d0-opt4-1b-closeout-report.md`](d5d0-opt4-1b-closeout-report.md). **Subjective performance objective not met.** Next: **OPT-4.1c.1** attribution (not speculative optimization).  
+**Status:** **OPT-4.1b** frozen @ `0f35646`; **OPT-4.1c.1** + **4.1c.1-T** attribution (diagnostic, uncommitted). Reports: [`d5d0-opt4-1c1-performance-attribution.md`](d5d0-opt4-1c1-performance-attribution.md), [`d5d0-opt4-1c1-t-browser-trace-attribution.md`](d5d0-opt4-1c1-t-browser-trace-attribution.md). Next: **4.1c.2** comparison, then **4.1c.3-A/B/C** by measured priority.  
 **Checkpoint:** `main` @ `91b328c` (OPT-3.2 closeout).  
 **Prior packages:** OPT-3.2 `5fabd40`, OPT-3.2-L `d3a48c0`, diagnostics `1260cc5`, closeout docs `91b328c`.  
 **Cross-refs:** [OPT-3.2 closeout](d5d0-opt3-2-closeout-report.md), [OPT-3.2-D](d5d0-opt3-2d-browser-bottleneck-attribution.md), [OPT-3.2-T](d5d0-opt3-2t-pointer-vs-p4-path-triage.md), [gesture baseline](d5d0-opt2-gesture-baseline-architecture.md), [canonical policy](diagram-lab-canonical-architecture-policy.md).
@@ -414,7 +414,10 @@ No speculative APIs in this review.
 | 2b | **OPT-4.0-A3** Ctrl+A + Fix1 | **Accepted** — [`d5d0-opt4-0a3-select-all.md`](d5d0-opt4-0a3-select-all.md) |
 | 3a | **OPT-4.1a** closure-local baseline restore (block drag) | **Accepted** — [`d5d0-opt4-1a-closeout-report.md`](d5d0-opt4-1a-closeout-report.md) |
 | 3b | **OPT-4.1b** local reactive publication | **Accepted** (functional) — [`d5d0-opt4-1b-closeout-report.md`](d5d0-opt4-1b-closeout-report.md) |
-| 4.1 | **OPT-4.1c.1** performance attribution | **Next** — C75 wall-time decomposition |
+| 4.1 | **OPT-4.1c.1** performance attribution | **Done** — [`d5d0-opt4-1c1-performance-attribution.md`](d5d0-opt4-1c1-performance-attribution.md) |
+| 4.1-T | **OPT-4.1c.1-T** trace + capture/settle split | **Done** — [`d5d0-opt4-1c1-t-browser-trace-attribution.md`](d5d0-opt4-1c1-t-browser-trace-attribution.md) |
+| 4.1b | **OPT-4.1c.2** checkpoint comparison | **Next** |
+| 4.1c | **OPT-4.1c.3-A/B/C** targeted optimization | Net arrow / capture eval / frame path — **after 4.1c.2** |
 | 4.2 | **OPT-4.1c.2** checkpoint comparison | After 4.1c.1 |
 | 4.3 | **OPT-4.1c.3** targeted optimization | Only if attribution justifies |
 | 4.4 | **OPT-4.1d** performance acceptance | After measurable gains |

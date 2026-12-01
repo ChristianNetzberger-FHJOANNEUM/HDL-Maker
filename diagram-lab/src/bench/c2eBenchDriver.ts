@@ -37,6 +37,15 @@ import {
   type Opt4aGeometryBaseline,
 } from '../core/opt4aSelfcheck'
 import { OPT4A_BLOCK_IDS } from './correctnessFixtures'
+import {
+  recipeFingerprint,
+  runOpt41c1CaptureBreakdown,
+  runOpt41c1ControlWallOnly,
+  runOpt41c1S1,
+  runOpt41c1S2,
+  runOpt41c1TSettleDetail,
+} from './opt41c1Attribution'
+import { runOpt41c2CheckpointSuite } from './opt41c2Comparison'
 
 export type C2eDriverPoint = { x: number; y: number }
 
@@ -129,6 +138,13 @@ export type C2eDriver = {
   setSidePanelsOpen: (open: boolean) => void
   focusSelectAllZone: (zone: 'stage' | 'props-chrome' | 'palette-chrome' | 'inspector-name') => void
   inspectorNameInputSelection: () => { start: number; end: number; valueLength: number } | null
+  opt41c1Fingerprint: () => ReturnType<typeof recipeFingerprint>
+  opt41c1S1: () => ReturnType<typeof runOpt41c1S1>
+  opt41c1S2: () => ReturnType<typeof runOpt41c1S2>
+  opt41c1ControlWall: () => ReturnType<typeof runOpt41c1ControlWallOnly>
+  opt41c1TCaptureBreakdown: () => ReturnType<typeof runOpt41c1CaptureBreakdown>
+  opt41c1TSettleDetail: () => ReturnType<typeof runOpt41c1TSettleDetail>
+  opt41c2CheckpointSuite: (checkpointId: string) => ReturnType<typeof runOpt41c2CheckpointSuite>
 }
 
 function nodeElement(blockId: string): Element | null {
@@ -549,6 +565,38 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
         end: input.selectionEnd ?? 0,
         valueLength: input.value.length,
       }
+    },
+
+    opt41c1Fingerprint() {
+      return recipeFingerprint(ctx, 0)
+    },
+
+    async opt41c1S1() {
+      return runOpt41c1S1(ctx, { warmup: 1, measuredRuns: 3, instrumented: true })
+    },
+
+    async opt41c1S2() {
+      return runOpt41c1S2(ctx, true)
+    },
+
+    async opt41c1ControlWall() {
+      return runOpt41c1ControlWallOnly(ctx)
+    },
+
+    async opt41c1TCaptureBreakdown() {
+      return runOpt41c1CaptureBreakdown(ctx)
+    },
+
+    async opt41c1TSettleDetail() {
+      return runOpt41c1TSettleDetail(ctx)
+    },
+
+    async opt41c2CheckpointSuite(checkpointId: string) {
+      return runOpt41c2CheckpointSuite(ctx, checkpointId, [
+        { topology: 'C', blocks: 25, seed: 1, geometry: 'simple', wiring: 'stubs' },
+        { topology: 'C', blocks: 50, seed: 1, geometry: 'simple', wiring: 'stubs' },
+        { topology: 'C', blocks: 75, seed: 1, geometry: 'simple', wiring: 'stubs' },
+      ])
     },
 
     async waitRigidPreview(before, block0Home, timeoutMs = 2500) {

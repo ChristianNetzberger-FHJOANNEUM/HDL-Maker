@@ -1,0 +1,1904 @@
+{
+  "id": "d5d0-opt41c1-t-trace-attribution",
+  "capturedAt": "2026-12-01T12:49:45.534Z",
+  "parentCheckpoint": "0f356469878d672a010d212786e07589459cfb8b",
+  "priorArtifact": "d5d0opt41c1-performance-attribution-2026-12-01.json",
+  "gitRevision": "0f356469878d672a010d212786e07589459cfb8b",
+  "gitDirty": true,
+  "traceAttempts": [
+    {
+      "mode": "cdp-headless-traceConfig",
+      "ok": false,
+      "error": "no trace stream"
+    },
+    {
+      "mode": "cdp-headed-traceConfig",
+      "ok": false,
+      "error": "no trace stream"
+    },
+    {
+      "mode": "playwright-trace",
+      "ok": true,
+      "artifact": "C:\\_Git\\HDL-Maker\\diagram-lab\\benchmark-results\\d5d0opt41c1-t-trace-playwright-2026-12-01.zip"
+    }
+  ],
+  "priorCdpError": "cdpSession.send: Protocol error (Tracing.start): Invalid parameters (4.1c.1)",
+  "captureBreakdown": {
+    "timing": {
+      "enabled": true,
+      "previewSamples": 1,
+      "phases": {
+        "gesture.beginGeometryContext": {
+          "calls": 1,
+          "totalMs": 4.200000002980232,
+          "medianMs": 4.200000002980232,
+          "maxMs": 4.200000002980232
+        },
+        "preview.closureRestore": {
+          "calls": 1,
+          "totalMs": 1.6000000014901161,
+          "medianMs": 1.6000000014901161,
+          "maxMs": 1.6000000014901161
+        },
+        "geometry.workingLookup": {
+          "calls": 1,
+          "totalMs": 0.3999999985098839,
+          "medianMs": 0.3999999985098839,
+          "maxMs": 0.3999999985098839
+        },
+        "geometry.applyBlockPlacements": {
+          "calls": 1,
+          "totalMs": 3.9000000059604645,
+          "medianMs": 3.9000000059604645,
+          "maxMs": 3.9000000059604645
+        },
+        "presentation.capture.evalFlowNodes": {
+          "calls": 1,
+          "totalMs": 143.90000000596046,
+          "medianMs": 143.90000000596046,
+          "maxMs": 143.90000000596046
+        },
+        "presentation.netArrow": {
+          "calls": 2,
+          "totalMs": 91,
+          "medianMs": 45.5,
+          "maxMs": 51.5
+        },
+        "presentation.capture.evalWires": {
+          "calls": 1,
+          "totalMs": 223.5,
+          "medianMs": 223.5,
+          "maxMs": 223.5
+        },
+        "presentation.capture.evalLabels": {
+          "calls": 1,
+          "totalMs": 480.79999999701977,
+          "medianMs": 480.79999999701977,
+          "maxMs": 480.79999999701977
+        },
+        "presentation.capture.clone": {
+          "calls": 1,
+          "totalMs": 0.6000000014901161,
+          "medianMs": 0.6000000014901161,
+          "maxMs": 0.6000000014901161
+        },
+        "presentation.capture": {
+          "calls": 1,
+          "totalMs": 848.9000000059605,
+          "medianMs": 848.9000000059605,
+          "maxMs": 848.9000000059605
+        },
+        "presentation.closure": {
+          "calls": 1,
+          "totalMs": 4.600000001490116,
+          "medianMs": 4.600000001490116,
+          "maxMs": 4.600000001490116
+        },
+        "presentation.scopedPatch": {
+          "calls": 1,
+          "totalMs": 50.20000000298023,
+          "medianMs": 50.20000000298023,
+          "maxMs": 50.20000000298023
+        },
+        "presentation.docAlias": {
+          "calls": 1,
+          "totalMs": 0,
+          "medianMs": 0,
+          "maxMs": 0
+        },
+        "preview.syncTotal": {
+          "calls": 1,
+          "totalMs": 906.8000000044703,
+          "medianMs": 906.8000000044703,
+          "maxMs": 906.8000000044703
+        }
+      },
+      "rawSamples": [
+        {
+          "phase": "gesture.beginGeometryContext",
+          "ms": 4.200000002980232,
+          "previewIndex": 0
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1.6000000014901161,
+          "previewIndex": 0
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.3999999985098839,
+          "previewIndex": 0
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 3.9000000059604645,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalFlowNodes",
+          "ms": 143.90000000596046,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 51.5,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalWires",
+          "ms": 223.5,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalLabels",
+          "ms": 480.79999999701977,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.clone",
+          "ms": 0.6000000014901161,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture",
+          "ms": 848.9000000059605,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 4.600000001490116,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 39.5,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 50.20000000298023,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 0
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 906.8000000044703,
+          "previewIndex": 0
+        }
+      ]
+    },
+    "publication": {
+      "scopedPublicationCalls": 1,
+      "skippedFullRebindCalls": 1,
+      "flowNodePatches": 1,
+      "flowNodeReplacements": 0,
+      "wirePatches": 15,
+      "labelPatches": 15,
+      "scopedFlowNodesEvalBypass": 0,
+      "presentationCacheCaptures": 1,
+      "flowNodesFullEvaluations": 1,
+      "wiresFullEvaluations": 1,
+      "labelsFullEvaluations": 1
+    }
+  },
+  "settleDetail": {
+    "steps": 5,
+    "steadySamples": [
+      {
+        "step": 2,
+        "syncMs": 62.600000001490116,
+        "waitToRafMs": 232.29999999701977,
+        "rafToNextTickMs": 0,
+        "settleTotalMs": 232.29999999701977,
+        "longTasksMs": 0,
+        "blockNodeUpdatesDuringSettle": 1
+      },
+      {
+        "step": 3,
+        "syncMs": 64.70000000298023,
+        "waitToRafMs": 243.39999999850988,
+        "rafToNextTickMs": 0,
+        "settleTotalMs": 243.39999999850988,
+        "longTasksMs": 307,
+        "blockNodeUpdatesDuringSettle": 1
+      },
+      {
+        "step": 4,
+        "syncMs": 59.5,
+        "waitToRafMs": 234.60000000149012,
+        "rafToNextTickMs": 0.10000000149011612,
+        "settleTotalMs": 234.70000000298023,
+        "longTasksMs": 0,
+        "blockNodeUpdatesDuringSettle": 1
+      },
+      {
+        "step": 5,
+        "syncMs": 60.69999999552965,
+        "waitToRafMs": 228.89999999850988,
+        "rafToNextTickMs": 0,
+        "settleTotalMs": 228.89999999850988,
+        "longTasksMs": 289,
+        "blockNodeUpdatesDuringSettle": 1
+      }
+    ],
+    "medians": {
+      "syncMs": 61.649999998509884,
+      "waitToRafMs": 233.44999999925494,
+      "rafToNextTickMs": 0,
+      "settleTotalMs": 233.5,
+      "longTasksMs": 144.5
+    },
+    "accounting": {
+      "syncAccum": 1319.2999999970198,
+      "settleAccum": 1175.6999999955297,
+      "wallAccum": 2495.1999999955297,
+      "remainderMs": 0.20000000298023224
+    },
+    "blockNode": {
+      "total": 79,
+      "distinctBlocks": 75,
+      "byBlockId": {
+        "blk_0": 5,
+        "blk_1": 1,
+        "blk_2": 1,
+        "blk_3": 1,
+        "blk_4": 1,
+        "blk_5": 1,
+        "blk_6": 1,
+        "blk_7": 1,
+        "blk_8": 1,
+        "blk_9": 1,
+        "blk_10": 1,
+        "blk_11": 1,
+        "blk_12": 1,
+        "blk_13": 1,
+        "blk_14": 1,
+        "blk_15": 1,
+        "blk_16": 1,
+        "blk_17": 1,
+        "blk_18": 1,
+        "blk_19": 1,
+        "blk_20": 1,
+        "blk_21": 1,
+        "blk_22": 1,
+        "blk_23": 1,
+        "blk_24": 1,
+        "blk_25": 1,
+        "blk_26": 1,
+        "blk_27": 1,
+        "blk_28": 1,
+        "blk_29": 1,
+        "blk_30": 1,
+        "blk_31": 1,
+        "blk_32": 1,
+        "blk_33": 1,
+        "blk_34": 1,
+        "blk_35": 1,
+        "blk_36": 1,
+        "blk_37": 1,
+        "blk_38": 1,
+        "blk_39": 1,
+        "blk_40": 1,
+        "blk_41": 1,
+        "blk_42": 1,
+        "blk_43": 1,
+        "blk_44": 1,
+        "blk_45": 1,
+        "blk_46": 1,
+        "blk_47": 1,
+        "blk_48": 1,
+        "blk_49": 1,
+        "blk_50": 1,
+        "blk_51": 1,
+        "blk_52": 1,
+        "blk_53": 1,
+        "blk_54": 1,
+        "blk_55": 1,
+        "blk_56": 1,
+        "blk_57": 1,
+        "blk_58": 1,
+        "blk_59": 1,
+        "blk_60": 1,
+        "blk_61": 1,
+        "blk_62": 1,
+        "blk_63": 1,
+        "blk_64": 1,
+        "blk_65": 1,
+        "blk_66": 1,
+        "blk_67": 1,
+        "blk_68": 1,
+        "blk_69": 1,
+        "blk_70": 1,
+        "blk_71": 1,
+        "blk_72": 1,
+        "blk_73": 1,
+        "blk_74": 1
+      },
+      "topBlocks": [
+        {
+          "blockId": "blk_0",
+          "count": 5
+        },
+        {
+          "blockId": "blk_1",
+          "count": 1
+        },
+        {
+          "blockId": "blk_2",
+          "count": 1
+        },
+        {
+          "blockId": "blk_3",
+          "count": 1
+        },
+        {
+          "blockId": "blk_4",
+          "count": 1
+        },
+        {
+          "blockId": "blk_5",
+          "count": 1
+        },
+        {
+          "blockId": "blk_6",
+          "count": 1
+        },
+        {
+          "blockId": "blk_7",
+          "count": 1
+        },
+        {
+          "blockId": "blk_8",
+          "count": 1
+        },
+        {
+          "blockId": "blk_9",
+          "count": 1
+        },
+        {
+          "blockId": "blk_10",
+          "count": 1
+        },
+        {
+          "blockId": "blk_11",
+          "count": 1
+        },
+        {
+          "blockId": "blk_12",
+          "count": 1
+        },
+        {
+          "blockId": "blk_13",
+          "count": 1
+        },
+        {
+          "blockId": "blk_14",
+          "count": 1
+        },
+        {
+          "blockId": "blk_15",
+          "count": 1
+        },
+        {
+          "blockId": "blk_16",
+          "count": 1
+        },
+        {
+          "blockId": "blk_17",
+          "count": 1
+        },
+        {
+          "blockId": "blk_18",
+          "count": 1
+        },
+        {
+          "blockId": "blk_19",
+          "count": 1
+        }
+      ],
+      "histogram": [
+        {
+          "blockId": "blk_0",
+          "count": 5
+        },
+        {
+          "blockId": "blk_1",
+          "count": 1
+        },
+        {
+          "blockId": "blk_10",
+          "count": 1
+        },
+        {
+          "blockId": "blk_11",
+          "count": 1
+        },
+        {
+          "blockId": "blk_12",
+          "count": 1
+        },
+        {
+          "blockId": "blk_13",
+          "count": 1
+        },
+        {
+          "blockId": "blk_14",
+          "count": 1
+        },
+        {
+          "blockId": "blk_15",
+          "count": 1
+        },
+        {
+          "blockId": "blk_16",
+          "count": 1
+        },
+        {
+          "blockId": "blk_17",
+          "count": 1
+        },
+        {
+          "blockId": "blk_18",
+          "count": 1
+        },
+        {
+          "blockId": "blk_19",
+          "count": 1
+        },
+        {
+          "blockId": "blk_2",
+          "count": 1
+        },
+        {
+          "blockId": "blk_20",
+          "count": 1
+        },
+        {
+          "blockId": "blk_21",
+          "count": 1
+        },
+        {
+          "blockId": "blk_22",
+          "count": 1
+        },
+        {
+          "blockId": "blk_23",
+          "count": 1
+        },
+        {
+          "blockId": "blk_24",
+          "count": 1
+        },
+        {
+          "blockId": "blk_25",
+          "count": 1
+        },
+        {
+          "blockId": "blk_26",
+          "count": 1
+        },
+        {
+          "blockId": "blk_27",
+          "count": 1
+        },
+        {
+          "blockId": "blk_28",
+          "count": 1
+        },
+        {
+          "blockId": "blk_29",
+          "count": 1
+        },
+        {
+          "blockId": "blk_3",
+          "count": 1
+        },
+        {
+          "blockId": "blk_30",
+          "count": 1
+        },
+        {
+          "blockId": "blk_31",
+          "count": 1
+        },
+        {
+          "blockId": "blk_32",
+          "count": 1
+        },
+        {
+          "blockId": "blk_33",
+          "count": 1
+        },
+        {
+          "blockId": "blk_34",
+          "count": 1
+        },
+        {
+          "blockId": "blk_35",
+          "count": 1
+        },
+        {
+          "blockId": "blk_36",
+          "count": 1
+        },
+        {
+          "blockId": "blk_37",
+          "count": 1
+        },
+        {
+          "blockId": "blk_38",
+          "count": 1
+        },
+        {
+          "blockId": "blk_39",
+          "count": 1
+        },
+        {
+          "blockId": "blk_4",
+          "count": 1
+        },
+        {
+          "blockId": "blk_40",
+          "count": 1
+        },
+        {
+          "blockId": "blk_41",
+          "count": 1
+        },
+        {
+          "blockId": "blk_42",
+          "count": 1
+        },
+        {
+          "blockId": "blk_43",
+          "count": 1
+        },
+        {
+          "blockId": "blk_44",
+          "count": 1
+        },
+        {
+          "blockId": "blk_45",
+          "count": 1
+        },
+        {
+          "blockId": "blk_46",
+          "count": 1
+        },
+        {
+          "blockId": "blk_47",
+          "count": 1
+        },
+        {
+          "blockId": "blk_48",
+          "count": 1
+        },
+        {
+          "blockId": "blk_49",
+          "count": 1
+        },
+        {
+          "blockId": "blk_5",
+          "count": 1
+        },
+        {
+          "blockId": "blk_50",
+          "count": 1
+        },
+        {
+          "blockId": "blk_51",
+          "count": 1
+        },
+        {
+          "blockId": "blk_52",
+          "count": 1
+        },
+        {
+          "blockId": "blk_53",
+          "count": 1
+        },
+        {
+          "blockId": "blk_54",
+          "count": 1
+        },
+        {
+          "blockId": "blk_55",
+          "count": 1
+        },
+        {
+          "blockId": "blk_56",
+          "count": 1
+        },
+        {
+          "blockId": "blk_57",
+          "count": 1
+        },
+        {
+          "blockId": "blk_58",
+          "count": 1
+        },
+        {
+          "blockId": "blk_59",
+          "count": 1
+        },
+        {
+          "blockId": "blk_6",
+          "count": 1
+        },
+        {
+          "blockId": "blk_60",
+          "count": 1
+        },
+        {
+          "blockId": "blk_61",
+          "count": 1
+        },
+        {
+          "blockId": "blk_62",
+          "count": 1
+        },
+        {
+          "blockId": "blk_63",
+          "count": 1
+        },
+        {
+          "blockId": "blk_64",
+          "count": 1
+        },
+        {
+          "blockId": "blk_65",
+          "count": 1
+        },
+        {
+          "blockId": "blk_66",
+          "count": 1
+        },
+        {
+          "blockId": "blk_67",
+          "count": 1
+        },
+        {
+          "blockId": "blk_68",
+          "count": 1
+        },
+        {
+          "blockId": "blk_69",
+          "count": 1
+        },
+        {
+          "blockId": "blk_7",
+          "count": 1
+        },
+        {
+          "blockId": "blk_70",
+          "count": 1
+        },
+        {
+          "blockId": "blk_71",
+          "count": 1
+        },
+        {
+          "blockId": "blk_72",
+          "count": 1
+        },
+        {
+          "blockId": "blk_73",
+          "count": 1
+        },
+        {
+          "blockId": "blk_74",
+          "count": 1
+        },
+        {
+          "blockId": "blk_8",
+          "count": 1
+        },
+        {
+          "blockId": "blk_9",
+          "count": 1
+        }
+      ]
+    },
+    "timing": {
+      "enabled": true,
+      "previewSamples": 5,
+      "phases": {
+        "gesture.beginGeometryContext": {
+          "calls": 1,
+          "totalMs": 5,
+          "medianMs": 5,
+          "maxMs": 5
+        },
+        "preview.closureRestore": {
+          "calls": 5,
+          "totalMs": 6.699999995529652,
+          "medianMs": 1.2999999970197678,
+          "maxMs": 1.6000000014901161
+        },
+        "geometry.workingLookup": {
+          "calls": 5,
+          "totalMs": 2.8000000044703484,
+          "medianMs": 0.6000000014901161,
+          "maxMs": 0.7000000029802322
+        },
+        "geometry.applyBlockPlacements": {
+          "calls": 5,
+          "totalMs": 18.299999997019768,
+          "medianMs": 3.399999998509884,
+          "maxMs": 4.5
+        },
+        "presentation.capture.evalFlowNodes": {
+          "calls": 1,
+          "totalMs": 165.69999999552965,
+          "medianMs": 165.69999999552965,
+          "maxMs": 165.69999999552965
+        },
+        "presentation.netArrow": {
+          "calls": 6,
+          "totalMs": 273.29999999701977,
+          "medianMs": 43.44999999925494,
+          "maxMs": 57.79999999701977
+        },
+        "presentation.capture.evalWires": {
+          "calls": 1,
+          "totalMs": 261,
+          "medianMs": 261,
+          "maxMs": 261
+        },
+        "presentation.capture.evalLabels": {
+          "calls": 1,
+          "totalMs": 586.8000000044703,
+          "medianMs": 586.8000000044703,
+          "maxMs": 586.8000000044703
+        },
+        "presentation.capture.clone": {
+          "calls": 1,
+          "totalMs": 0.29999999701976776,
+          "medianMs": 0.29999999701976776,
+          "maxMs": 0.29999999701976776
+        },
+        "presentation.capture": {
+          "calls": 1,
+          "totalMs": 1013.7999999970198,
+          "medianMs": 1013.7999999970198,
+          "maxMs": 1013.7999999970198
+        },
+        "presentation.closure": {
+          "calls": 5,
+          "totalMs": 25.899999998509884,
+          "medianMs": 5,
+          "maxMs": 6.399999998509884
+        },
+        "presentation.scopedPatch": {
+          "calls": 5,
+          "totalMs": 275.3999999985099,
+          "medianMs": 55.100000001490116,
+          "maxMs": 58.399999998509884
+        },
+        "presentation.docAlias": {
+          "calls": 5,
+          "totalMs": 0.10000000149011612,
+          "medianMs": 0,
+          "maxMs": 0.10000000149011612
+        },
+        "preview.syncTotal": {
+          "calls": 5,
+          "totalMs": 1319.1000000014901,
+          "medianMs": 62.600000001490116,
+          "maxMs": 1071.7999999970198
+        }
+      },
+      "rawSamples": [
+        {
+          "phase": "gesture.beginGeometryContext",
+          "ms": 5,
+          "previewIndex": 0
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1.1999999955296516,
+          "previewIndex": 0
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.6000000014901161,
+          "previewIndex": 0
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 3.2000000029802322,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalFlowNodes",
+          "ms": 165.69999999552965,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 57.79999999701977,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalWires",
+          "ms": 261,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalLabels",
+          "ms": 586.8000000044703,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.clone",
+          "ms": 0.29999999701976776,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture",
+          "ms": 1013.7999999970198,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 4.5,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 40.899999998509884,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 52.399999998509884,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 0
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 1071.7999999970198,
+          "previewIndex": 0
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1.2999999970197678,
+          "previewIndex": 1
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.7000000029802322,
+          "previewIndex": 1
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 4.5,
+          "previewIndex": 1
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 5.5,
+          "previewIndex": 1
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 43.899999998509884,
+          "previewIndex": 1
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 56,
+          "previewIndex": 1
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 1
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 62.600000001490116,
+          "previewIndex": 1
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1.4000000059604645,
+          "previewIndex": 2
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.6000000014901161,
+          "previewIndex": 2
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 3.899999998509884,
+          "previewIndex": 2
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 6.399999998509884,
+          "previewIndex": 2
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 45.399999998509884,
+          "previewIndex": 2
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 58.399999998509884,
+          "previewIndex": 2
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 2
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 64.70000000298023,
+          "previewIndex": 2
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1.6000000014901161,
+          "previewIndex": 3
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.3999999985098839,
+          "previewIndex": 3
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 3.2999999970197678,
+          "previewIndex": 3
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 4.5,
+          "previewIndex": 3
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 42.30000000447035,
+          "previewIndex": 3
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 53.5,
+          "previewIndex": 3
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0.10000000149011612,
+          "previewIndex": 3
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 59.399999998509884,
+          "previewIndex": 3
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1.1999999955296516,
+          "previewIndex": 4
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.5,
+          "previewIndex": 4
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 3.399999998509884,
+          "previewIndex": 4
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 5,
+          "previewIndex": 4
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 43,
+          "previewIndex": 4
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 55.100000001490116,
+          "previewIndex": 4
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 4
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 60.600000001490116,
+          "previewIndex": 4
+        }
+      ]
+    }
+  },
+  "cpuProfile": {
+    "ok": true
+  },
+  "cpuProfilePath": "C:\\_Git\\HDL-Maker\\diagram-lab\\benchmark-results\\d5d0opt41c1-t-cpu-profile-2026-12-01.json",
+  "settleDetailRepeat": {
+    "steps": 5,
+    "steadySamples": [
+      {
+        "step": 2,
+        "syncMs": 62.100000001490116,
+        "waitToRafMs": 239.29999999701977,
+        "rafToNextTickMs": 0,
+        "settleTotalMs": 239.29999999701977,
+        "longTasksMs": 0,
+        "blockNodeUpdatesDuringSettle": 1
+      },
+      {
+        "step": 3,
+        "syncMs": 61.29999999701977,
+        "waitToRafMs": 247.70000000298023,
+        "rafToNextTickMs": 0,
+        "settleTotalMs": 247.70000000298023,
+        "longTasksMs": 309,
+        "blockNodeUpdatesDuringSettle": 1
+      },
+      {
+        "step": 4,
+        "syncMs": 60.20000000298023,
+        "waitToRafMs": 290.70000000298023,
+        "rafToNextTickMs": 0,
+        "settleTotalMs": 290.70000000298023,
+        "longTasksMs": 0,
+        "blockNodeUpdatesDuringSettle": 1
+      },
+      {
+        "step": 5,
+        "syncMs": 69.10000000149012,
+        "waitToRafMs": 238.59999999403954,
+        "rafToNextTickMs": 0,
+        "settleTotalMs": 238.59999999403954,
+        "longTasksMs": 307,
+        "blockNodeUpdatesDuringSettle": 1
+      }
+    ],
+    "medians": {
+      "syncMs": 61.69999999925494,
+      "waitToRafMs": 243.5,
+      "rafToNextTickMs": 0,
+      "settleTotalMs": 243.5,
+      "longTasksMs": 153.5
+    },
+    "accounting": {
+      "syncAccum": 1395.3000000044703,
+      "settleAccum": 1266.6999999955297,
+      "wallAccum": 2662.2999999970198,
+      "remainderMs": 0.29999999701976776
+    },
+    "blockNode": {
+      "total": 79,
+      "distinctBlocks": 75,
+      "byBlockId": {
+        "blk_0": 5,
+        "blk_1": 1,
+        "blk_2": 1,
+        "blk_3": 1,
+        "blk_4": 1,
+        "blk_5": 1,
+        "blk_6": 1,
+        "blk_7": 1,
+        "blk_8": 1,
+        "blk_9": 1,
+        "blk_10": 1,
+        "blk_11": 1,
+        "blk_12": 1,
+        "blk_13": 1,
+        "blk_14": 1,
+        "blk_15": 1,
+        "blk_16": 1,
+        "blk_17": 1,
+        "blk_18": 1,
+        "blk_19": 1,
+        "blk_20": 1,
+        "blk_21": 1,
+        "blk_22": 1,
+        "blk_23": 1,
+        "blk_24": 1,
+        "blk_25": 1,
+        "blk_26": 1,
+        "blk_27": 1,
+        "blk_28": 1,
+        "blk_29": 1,
+        "blk_30": 1,
+        "blk_31": 1,
+        "blk_32": 1,
+        "blk_33": 1,
+        "blk_34": 1,
+        "blk_35": 1,
+        "blk_36": 1,
+        "blk_37": 1,
+        "blk_38": 1,
+        "blk_39": 1,
+        "blk_40": 1,
+        "blk_41": 1,
+        "blk_42": 1,
+        "blk_43": 1,
+        "blk_44": 1,
+        "blk_45": 1,
+        "blk_46": 1,
+        "blk_47": 1,
+        "blk_48": 1,
+        "blk_49": 1,
+        "blk_50": 1,
+        "blk_51": 1,
+        "blk_52": 1,
+        "blk_53": 1,
+        "blk_54": 1,
+        "blk_55": 1,
+        "blk_56": 1,
+        "blk_57": 1,
+        "blk_58": 1,
+        "blk_59": 1,
+        "blk_60": 1,
+        "blk_61": 1,
+        "blk_62": 1,
+        "blk_63": 1,
+        "blk_64": 1,
+        "blk_65": 1,
+        "blk_66": 1,
+        "blk_67": 1,
+        "blk_68": 1,
+        "blk_69": 1,
+        "blk_70": 1,
+        "blk_71": 1,
+        "blk_72": 1,
+        "blk_73": 1,
+        "blk_74": 1
+      },
+      "topBlocks": [
+        {
+          "blockId": "blk_0",
+          "count": 5
+        },
+        {
+          "blockId": "blk_1",
+          "count": 1
+        },
+        {
+          "blockId": "blk_2",
+          "count": 1
+        },
+        {
+          "blockId": "blk_3",
+          "count": 1
+        },
+        {
+          "blockId": "blk_4",
+          "count": 1
+        },
+        {
+          "blockId": "blk_5",
+          "count": 1
+        },
+        {
+          "blockId": "blk_6",
+          "count": 1
+        },
+        {
+          "blockId": "blk_7",
+          "count": 1
+        },
+        {
+          "blockId": "blk_8",
+          "count": 1
+        },
+        {
+          "blockId": "blk_9",
+          "count": 1
+        },
+        {
+          "blockId": "blk_10",
+          "count": 1
+        },
+        {
+          "blockId": "blk_11",
+          "count": 1
+        },
+        {
+          "blockId": "blk_12",
+          "count": 1
+        },
+        {
+          "blockId": "blk_13",
+          "count": 1
+        },
+        {
+          "blockId": "blk_14",
+          "count": 1
+        },
+        {
+          "blockId": "blk_15",
+          "count": 1
+        },
+        {
+          "blockId": "blk_16",
+          "count": 1
+        },
+        {
+          "blockId": "blk_17",
+          "count": 1
+        },
+        {
+          "blockId": "blk_18",
+          "count": 1
+        },
+        {
+          "blockId": "blk_19",
+          "count": 1
+        }
+      ],
+      "histogram": [
+        {
+          "blockId": "blk_0",
+          "count": 5
+        },
+        {
+          "blockId": "blk_1",
+          "count": 1
+        },
+        {
+          "blockId": "blk_10",
+          "count": 1
+        },
+        {
+          "blockId": "blk_11",
+          "count": 1
+        },
+        {
+          "blockId": "blk_12",
+          "count": 1
+        },
+        {
+          "blockId": "blk_13",
+          "count": 1
+        },
+        {
+          "blockId": "blk_14",
+          "count": 1
+        },
+        {
+          "blockId": "blk_15",
+          "count": 1
+        },
+        {
+          "blockId": "blk_16",
+          "count": 1
+        },
+        {
+          "blockId": "blk_17",
+          "count": 1
+        },
+        {
+          "blockId": "blk_18",
+          "count": 1
+        },
+        {
+          "blockId": "blk_19",
+          "count": 1
+        },
+        {
+          "blockId": "blk_2",
+          "count": 1
+        },
+        {
+          "blockId": "blk_20",
+          "count": 1
+        },
+        {
+          "blockId": "blk_21",
+          "count": 1
+        },
+        {
+          "blockId": "blk_22",
+          "count": 1
+        },
+        {
+          "blockId": "blk_23",
+          "count": 1
+        },
+        {
+          "blockId": "blk_24",
+          "count": 1
+        },
+        {
+          "blockId": "blk_25",
+          "count": 1
+        },
+        {
+          "blockId": "blk_26",
+          "count": 1
+        },
+        {
+          "blockId": "blk_27",
+          "count": 1
+        },
+        {
+          "blockId": "blk_28",
+          "count": 1
+        },
+        {
+          "blockId": "blk_29",
+          "count": 1
+        },
+        {
+          "blockId": "blk_3",
+          "count": 1
+        },
+        {
+          "blockId": "blk_30",
+          "count": 1
+        },
+        {
+          "blockId": "blk_31",
+          "count": 1
+        },
+        {
+          "blockId": "blk_32",
+          "count": 1
+        },
+        {
+          "blockId": "blk_33",
+          "count": 1
+        },
+        {
+          "blockId": "blk_34",
+          "count": 1
+        },
+        {
+          "blockId": "blk_35",
+          "count": 1
+        },
+        {
+          "blockId": "blk_36",
+          "count": 1
+        },
+        {
+          "blockId": "blk_37",
+          "count": 1
+        },
+        {
+          "blockId": "blk_38",
+          "count": 1
+        },
+        {
+          "blockId": "blk_39",
+          "count": 1
+        },
+        {
+          "blockId": "blk_4",
+          "count": 1
+        },
+        {
+          "blockId": "blk_40",
+          "count": 1
+        },
+        {
+          "blockId": "blk_41",
+          "count": 1
+        },
+        {
+          "blockId": "blk_42",
+          "count": 1
+        },
+        {
+          "blockId": "blk_43",
+          "count": 1
+        },
+        {
+          "blockId": "blk_44",
+          "count": 1
+        },
+        {
+          "blockId": "blk_45",
+          "count": 1
+        },
+        {
+          "blockId": "blk_46",
+          "count": 1
+        },
+        {
+          "blockId": "blk_47",
+          "count": 1
+        },
+        {
+          "blockId": "blk_48",
+          "count": 1
+        },
+        {
+          "blockId": "blk_49",
+          "count": 1
+        },
+        {
+          "blockId": "blk_5",
+          "count": 1
+        },
+        {
+          "blockId": "blk_50",
+          "count": 1
+        },
+        {
+          "blockId": "blk_51",
+          "count": 1
+        },
+        {
+          "blockId": "blk_52",
+          "count": 1
+        },
+        {
+          "blockId": "blk_53",
+          "count": 1
+        },
+        {
+          "blockId": "blk_54",
+          "count": 1
+        },
+        {
+          "blockId": "blk_55",
+          "count": 1
+        },
+        {
+          "blockId": "blk_56",
+          "count": 1
+        },
+        {
+          "blockId": "blk_57",
+          "count": 1
+        },
+        {
+          "blockId": "blk_58",
+          "count": 1
+        },
+        {
+          "blockId": "blk_59",
+          "count": 1
+        },
+        {
+          "blockId": "blk_6",
+          "count": 1
+        },
+        {
+          "blockId": "blk_60",
+          "count": 1
+        },
+        {
+          "blockId": "blk_61",
+          "count": 1
+        },
+        {
+          "blockId": "blk_62",
+          "count": 1
+        },
+        {
+          "blockId": "blk_63",
+          "count": 1
+        },
+        {
+          "blockId": "blk_64",
+          "count": 1
+        },
+        {
+          "blockId": "blk_65",
+          "count": 1
+        },
+        {
+          "blockId": "blk_66",
+          "count": 1
+        },
+        {
+          "blockId": "blk_67",
+          "count": 1
+        },
+        {
+          "blockId": "blk_68",
+          "count": 1
+        },
+        {
+          "blockId": "blk_69",
+          "count": 1
+        },
+        {
+          "blockId": "blk_7",
+          "count": 1
+        },
+        {
+          "blockId": "blk_70",
+          "count": 1
+        },
+        {
+          "blockId": "blk_71",
+          "count": 1
+        },
+        {
+          "blockId": "blk_72",
+          "count": 1
+        },
+        {
+          "blockId": "blk_73",
+          "count": 1
+        },
+        {
+          "blockId": "blk_74",
+          "count": 1
+        },
+        {
+          "blockId": "blk_8",
+          "count": 1
+        },
+        {
+          "blockId": "blk_9",
+          "count": 1
+        }
+      ]
+    },
+    "timing": {
+      "enabled": true,
+      "previewSamples": 5,
+      "phases": {
+        "gesture.beginGeometryContext": {
+          "calls": 1,
+          "totalMs": 5,
+          "medianMs": 5,
+          "maxMs": 5
+        },
+        "preview.closureRestore": {
+          "calls": 5,
+          "totalMs": 5.200000002980232,
+          "medianMs": 1,
+          "maxMs": 1.2000000029802322
+        },
+        "geometry.workingLookup": {
+          "calls": 5,
+          "totalMs": 3.0999999940395355,
+          "medianMs": 0.6999999955296516,
+          "maxMs": 0.7000000029802322
+        },
+        "geometry.applyBlockPlacements": {
+          "calls": 5,
+          "totalMs": 20.599999994039536,
+          "medianMs": 4.5,
+          "maxMs": 4.700000002980232
+        },
+        "presentation.capture.evalFlowNodes": {
+          "calls": 1,
+          "totalMs": 177.90000000596046,
+          "medianMs": 177.90000000596046,
+          "maxMs": 177.90000000596046
+        },
+        "presentation.netArrow": {
+          "calls": 6,
+          "totalMs": 287.79999999701977,
+          "medianMs": 43.94999999925494,
+          "maxMs": 63.899999998509884
+        },
+        "presentation.capture.evalWires": {
+          "calls": 1,
+          "totalMs": 262.5,
+          "medianMs": 262.5,
+          "maxMs": 262.5
+        },
+        "presentation.capture.evalLabels": {
+          "calls": 1,
+          "totalMs": 640.0999999940395,
+          "medianMs": 640.0999999940395,
+          "maxMs": 640.0999999940395
+        },
+        "presentation.capture.clone": {
+          "calls": 1,
+          "totalMs": 0.30000000447034836,
+          "medianMs": 0.30000000447034836,
+          "maxMs": 0.30000000447034836
+        },
+        "presentation.capture": {
+          "calls": 1,
+          "totalMs": 1080.8000000044703,
+          "medianMs": 1080.8000000044703,
+          "maxMs": 1080.8000000044703
+        },
+        "presentation.closure": {
+          "calls": 5,
+          "totalMs": 26.600000001490116,
+          "medianMs": 5.299999997019768,
+          "maxMs": 5.9000000059604645
+        },
+        "presentation.scopedPatch": {
+          "calls": 5,
+          "totalMs": 284.30000000447035,
+          "medianMs": 55.600000001490116,
+          "maxMs": 62.30000000447035
+        },
+        "presentation.docAlias": {
+          "calls": 5,
+          "totalMs": 0,
+          "medianMs": 0,
+          "maxMs": 0
+        },
+        "preview.syncTotal": {
+          "calls": 5,
+          "totalMs": 1395.3000000044703,
+          "medianMs": 62.100000001490116,
+          "maxMs": 1142.6000000014901
+        }
+      },
+      "rawSamples": [
+        {
+          "phase": "gesture.beginGeometryContext",
+          "ms": 5,
+          "previewIndex": 0
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1,
+          "previewIndex": 0
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.6999999955296516,
+          "previewIndex": 0
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 3.1999999955296516,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalFlowNodes",
+          "ms": 177.90000000596046,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 63.899999998509884,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalWires",
+          "ms": 262.5,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.evalLabels",
+          "ms": 640.0999999940395,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture.clone",
+          "ms": 0.30000000447034836,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.capture",
+          "ms": 1080.8000000044703,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 4.899999998509884,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 44.600000001490116,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 56.5,
+          "previewIndex": 0
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 0
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 1142.6000000014901,
+          "previewIndex": 0
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1,
+          "previewIndex": 1
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.7000000029802322,
+          "previewIndex": 1
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 4.700000002980232,
+          "previewIndex": 1
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 5.899999998509884,
+          "previewIndex": 1
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 43.100000001490116,
+          "previewIndex": 1
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 55.600000001490116,
+          "previewIndex": 1
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 1
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 62.100000001490116,
+          "previewIndex": 1
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1,
+          "previewIndex": 2
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.6999999955296516,
+          "previewIndex": 2
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 4.5,
+          "previewIndex": 2
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 5.299999997019768,
+          "previewIndex": 2
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 43.29999999701977,
+          "previewIndex": 2
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 55.099999994039536,
+          "previewIndex": 2
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 2
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 61.29999999701977,
+          "previewIndex": 2
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1,
+          "previewIndex": 3
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.5,
+          "previewIndex": 3
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 3.5,
+          "previewIndex": 3
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 4.600000001490116,
+          "previewIndex": 3
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 43.20000000298023,
+          "previewIndex": 3
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 54.80000000447035,
+          "previewIndex": 3
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 3
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 60.20000000298023,
+          "previewIndex": 3
+        },
+        {
+          "phase": "preview.closureRestore",
+          "ms": 1.2000000029802322,
+          "previewIndex": 4
+        },
+        {
+          "phase": "geometry.workingLookup",
+          "ms": 0.5,
+          "previewIndex": 4
+        },
+        {
+          "phase": "geometry.applyBlockPlacements",
+          "ms": 4.699999995529652,
+          "previewIndex": 4
+        },
+        {
+          "phase": "presentation.closure",
+          "ms": 5.9000000059604645,
+          "previewIndex": 4
+        },
+        {
+          "phase": "presentation.netArrow",
+          "ms": 49.69999999552965,
+          "previewIndex": 4
+        },
+        {
+          "phase": "presentation.scopedPatch",
+          "ms": 62.30000000447035,
+          "previewIndex": 4
+        },
+        {
+          "phase": "presentation.docAlias",
+          "ms": 0,
+          "previewIndex": 4
+        },
+        {
+          "phase": "preview.syncTotal",
+          "ms": 69.10000000149012,
+          "previewIndex": 4
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onUpdated } from 'vue'
+import { recordBlockNodeUpdateForBlock } from '../core/blockNodeAttribution'
 import { recordBlockNodeUpdate } from '../core/renderPipelineInstrumentation'
 import { closedBodyPaintFromStyle, cssColorWithAlpha } from '../core/blockStylePaint'
 import type { BlockStyle, ImageAsset, Port, SymbolLabel, SymbolShape } from '../core/document'
@@ -88,6 +89,7 @@ const handleLayout: Record<ResizeHandle, { x: string; y: string; cursor: string 
 
 onUpdated(() => {
   recordBlockNodeUpdate()
+  recordBlockNodeUpdateForBlock(props.blockId)
 })
 
 const handlePx = computed(() => {

@@ -24,7 +24,10 @@
     "verify:opt40a3-select-all-keyboard": "npm run build && tsx scripts/d5d0opt40a3-select-all-keyboard-verify.ts",
     "verify:opt41a-c75-evidence": "tsx scripts/d5d0opt41a-c75-evidence.ts",
     "verify:opt41b-browser": "npm run build && tsx scripts/d5d0opt41b-browser-verify.ts",
-    "verify:opt41b-group-scoped-pointer": "npm run build && tsx scripts/d5d0opt41b-group-scoped-pointer-verify.ts"
+    "verify:opt41b-group-scoped-pointer": "npm run build && tsx scripts/d5d0opt41b-group-scoped-pointer-verify.ts",
+    "bench:opt41c1-attribution": "npm run build && tsx scripts/d5d0opt41c1-performance-attribution.ts",
+    "bench:opt41c1-t-trace": "npm run build && tsx scripts/d5d0opt41c1-t-trace-attribution.ts",
+    "bench:opt41c2-checkpoint": "tsx scripts/d5d0opt41c2-checkpoint-comparison.ts"
   },
   "dependencies": {
     "@vue-flow/core": "^1.48.2",
