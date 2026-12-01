@@ -1,0 +1,47 @@
+{
+  "id": "d5d0-opt40a3-select-all-keyboard-verify",
+  "capturedAt": "2026-12-01T10:42:04.605Z",
+  "cases": [
+    {
+      "id": "sa1a-canvas-blocks",
+      "passed": true,
+      "detail": "blocks=5 nativeSel=0"
+    },
+    {
+      "id": "sa1a-no-native-text",
+      "passed": true,
+      "detail": "nativeSel=0"
+    },
+    {
+      "id": "sa5a-props-chrome-no-native",
+      "passed": true,
+      "detail": "nativeSel=0"
+    },
+    {
+      "id": "sa5b-inspector-field-select",
+      "passed": true,
+      "detail": "{\"start\":0,\"end\":13,\"valueLength\":13}"
+    },
+    {
+      "id": "sa5b-diagram-unchanged",
+      "passed": true,
+      "detail": "blocks=1"
+    },
+    {
+      "id": "sa5c-palette-no-native",
+      "passed": true,
+      "detail": "nativeSel=0"
+    },
+    {
+      "id": "sa8-clears-blocks",
+      "passed": true,
+      "detail": "blocks=0"
+    },
+    {
+      "id": "sa8-no-native-text",
+      "passed": true,
+      "detail": "nativeSel=0"
+    }
+  ],
+  "passed": true
+}

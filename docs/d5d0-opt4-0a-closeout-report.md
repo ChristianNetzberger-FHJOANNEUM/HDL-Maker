@@ -1,9 +1,9 @@
 # D5d.0-OPT-4.0-A — Final acceptance and closeout
 
 **Date:** 1 Dec 2026  
-**Package:** OPT-4.0-A1 (Fix1–Fix3) + OPT-4.0-A2 regression  
-**User acceptance:** **20/20** consolidated functional + **12/12** Fix3 manual matrix  
-**Suggested commit message:** `fix(diagram-lab): stabilize topology-aware group translation`
+**Package:** OPT-4.0-A (geometry + regression + Select All)  
+**User acceptance:** Group translation **20/20**; Select All **10/10**; **217** subset regressions; keyboard browser **9/9**  
+**Git:** `c31fbc2` (A geometry) · A3 checkpoint follows separately (`feat(diagram-lab): finalize select-all keyboard ownership`)
 
 ---
 
@@ -119,8 +119,8 @@ Treated as **non-blocking** with **unconfirmed root cause**. Not classified as c
 | 2 | **OPT-4.0-A** group translation Fix1–Fix3 | **Accepted** (this closeout) |
 | 3 | **OPT-4.0-A2** combinatorial regression | **Done** |
 | 4 | **Git checkpoint** | This commit (local, no push) |
-| 5 | **OPT-4.0-A3** Ctrl+A | Next small package |
-| 6 | **OPT-4.1** local preview / reactivity | Performance focus |
+| 5 | **OPT-4.0-A3** Ctrl+A + Fix1 keyboard ownership | **Accepted 10/10** — [`d5d0-opt4-0a3-select-all.md`](d5d0-opt4-0a3-select-all.md), [`d5d0-opt4-0a3-fix1-keyboard-event-ownership.md`](d5d0-opt4-0a3-fix1-keyboard-event-ownership.md) |
+| 6 | **OPT-4.1** local preview / reactivity | Next performance package |
 | 7 | Performance C1–C4 acceptance | After 4.1 minimum |
 
 ---

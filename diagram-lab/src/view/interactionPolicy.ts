@@ -128,3 +128,57 @@ export function nextEscapeAction(
   if (hasSelection) return 'clear-selection'
   return 'none'
 }
+
+export type BlockSelectability = { id: string; locked?: boolean }
+
+/**
+ * Marquee-replace mode on the active sheet: every unlocked block (OPT-4.0-A3).
+ * Decorative blocks are included; locked blocks are excluded.
+ */
+export function selectAllUnlockedBlockIds(blocks: readonly BlockSelectability[]): string[] {
+  return blocks.filter((block) => block.locked !== true).map((block) => block.id)
+}
+
+/** Do not change block selection mid-gesture (same policy as other document shortcuts). */
+export function blockSelectAllBlockedByGesture(gesturing: boolean, activePointerManipulation: boolean): boolean {
+  return gesturing || activePointerManipulation
+}
+
+export type SelectAllKeyboardZone = 'text-editing' | 'diagram-surface' | 'editor-chrome' | 'unknown'
+
+export type SelectAllKeyboardAction = 'native' | 'diagram-blocks' | 'suppress-only'
+
+/** Pure zone → action (headless selfcheck). */
+export function selectAllKeyboardAction(zone: SelectAllKeyboardZone): SelectAllKeyboardAction {
+  if (zone === 'text-editing') return 'native'
+  if (zone === 'diagram-surface') return 'diagram-blocks'
+  return 'suppress-only'
+}
+
+export function isSelectAllChord(key: string, ctrlOrMeta: boolean): boolean {
+  return ctrlOrMeta && key.toLowerCase() === 'a'
+}
+
+/** Diagram canvas / blocks (not side panels). */
+export function elementInDiagramSurface(element: Element | null): boolean {
+  if (!element) return false
+  return Boolean(
+    element.closest('.stage, .world, .vue-flow, .vue-flow__viewport, .vue-flow__pane, .vue-flow__node'),
+  )
+}
+
+/** Library, inspector, toolbar, footer, hierarchy — non-editable chrome. */
+export function elementInEditorChrome(element: Element | null): boolean {
+  if (!element) return false
+  if (elementInDiagramSurface(element)) return false
+  return Boolean(
+    element.closest('.palette, .props, header, footer, .hierarchy-chrome, [data-chrome], .toolbar, .tool-btn, .crumbs'),
+  )
+}
+
+export function resolveSelectAllKeyboardZone(active: Element | null): SelectAllKeyboardZone {
+  if (isTextEditingTarget(active)) return 'text-editing'
+  if (elementInDiagramSurface(active)) return 'diagram-surface'
+  if (elementInEditorChrome(active)) return 'editor-chrome'
+  return 'unknown'
+}

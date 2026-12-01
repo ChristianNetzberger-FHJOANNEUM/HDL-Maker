@@ -246,7 +246,12 @@ import {
   isDoublePress,
   isTextEditingTarget,
   panOnDragButtons,
+  blockSelectAllBlockedByGesture,
+  isSelectAllChord,
   nextEscapeAction,
+  resolveSelectAllKeyboardZone,
+  selectAllKeyboardAction,
+  selectAllUnlockedBlockIds,
   shouldBeginViewPan,
   spaceReleaseAction,
   wireDrawingShortcut,
@@ -3055,6 +3060,7 @@ function onNodeDoubleClick(payload: { node: { id: string } }): void {
 }
 
 function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchEvent }): void {
+  focusDiagramSurface()
   selectedPort.value = null
   selectedSegment.value = null
   selectedStroke.value = null
@@ -4344,6 +4350,7 @@ function portNearWorld(point: Point, reach = 14): { blockId: string; portId: str
 
 function onStagePointerDown(event: PointerEvent): void {
   if (!allowMarquee(tool.value, spaceHeld.value, event.button) || marquee.value) return
+  focusDiagramSurface()
   const start = clientToWorld(event)
   if (event.altKey) {
     const lockedId = blockIdAtPoint(doc.value, start, { lockedOnly: true })
@@ -4479,6 +4486,9 @@ function onWorldDblClick(event: MouseEvent): void {
 
 function onPointerDown(event: PointerEvent): void {
   lastPointerClient = { x: event.clientX, y: event.clientY }
+  if (event.button === 0 && !(event.target instanceof Element && event.target.closest('.props, .palette'))) {
+    focusDiagramSurface()
+  }
   // Viewport pan must not commit/cancel an open wire draft (D5b.5b).
   if (shouldBeginViewPan(event.button, spaceHeld.value)) {
     beginViewPan(event)
@@ -5197,6 +5207,60 @@ function typingTarget(target: EventTarget | null): boolean {
   return isTextEditingTarget(target)
 }
 
+function focusDiagramSurface(): void {
+  stageEl.value?.focus({ preventScroll: true })
+}
+
+function onEditorChromePointerDown(event: PointerEvent): void {
+  const target = event.target
+  if (!(target instanceof Element) || isTextEditingTarget(target)) return
+  const host = event.currentTarget
+  if (host instanceof HTMLElement) host.focus({ preventScroll: true })
+}
+
+function applySelectAllBlocks(): void {
+  selected.value = new Set(selectAllUnlockedBlockIds(doc.value.blocks))
+  selectedPort.value = null
+  selectedSegment.value = null
+  selectedStroke.value = null
+}
+
+function clearIncidentalNativeTextSelection(): void {
+  if (isTextEditingTarget(document.activeElement)) return
+  const sel = window.getSelection()
+  if (sel && !sel.isCollapsed) sel.removeAllRanges()
+}
+
+/** Capture phase — block browser Select All before default runs (OPT-4.0-A3-Fix1). */
+function onKeySelectAllCapture(event: KeyboardEvent): void {
+  if (!isSelectAllChord(event.key, event.ctrlKey || event.metaKey)) return
+  const action = selectAllKeyboardAction(resolveSelectAllKeyboardZone(document.activeElement))
+  if (action === 'native') return
+  event.preventDefault()
+  event.stopPropagation()
+  if (action !== 'diagram-blocks') return
+  if (
+    blockSelectAllBlockedByGesture(
+      edits().isGesturing,
+      Boolean(
+        resizeDrag ||
+          portDrag ||
+          drag ||
+          bendDrag ||
+          spanDrag ||
+          freeEndDrag ||
+          junctionDrag ||
+          labelDrag ||
+          displayTextDrag ||
+          nameDrag,
+      ),
+    )
+  ) {
+    return
+  }
+  applySelectAllBlocks()
+}
+
 function onKey(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     event.preventDefault()
@@ -5279,6 +5343,7 @@ function onKey(event: KeyboardEvent): void {
       selectedPort.value = null
       selectedSegment.value = null
       selectedStroke.value = null
+      clearIncidentalNativeTextSelection()
       return
     }
     return
@@ -5328,11 +5393,6 @@ function onKey(event: KeyboardEvent): void {
   if (command && key === 's') {
     event.preventDefault()
     void save()
-    return
-  }
-  if (command && key === 'a') {
-    event.preventDefault()
-    selected.value = new Set(doc.value.blocks.map((block) => block.id))
     return
   }
   if (command && key === 'c') {
@@ -5434,6 +5494,7 @@ function onPageHide(): void {
 
 let benchResizeObserver: ResizeObserver | undefined
 onMounted(() => {
+  window.addEventListener('keydown', onKeySelectAllCapture, { capture: true })
   window.addEventListener('keydown', onKey)
   window.addEventListener('keyup', onKeyUp)
   window.addEventListener('blur', onWindowBlur)
@@ -5463,6 +5524,9 @@ onMounted(() => {
         height: stageEl.value?.clientHeight ?? 0,
       }),
       getSidePanelsOpen: () => benchPanelsOpen.value,
+      setSidePanelsOpen: (open: boolean) => {
+        benchPanelsOpen.value = open
+      },
       edits,
       openInstalled,
       fitViewport: () => {
@@ -5481,6 +5545,7 @@ onMounted(() => {
 onUnmounted(() => {
   benchResizeObserver?.disconnect()
   cancelActiveDocumentGesture()
+  window.removeEventListener('keydown', onKeySelectAllCapture, { capture: true })
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('keyup', onKeyUp)
   window.removeEventListener('blur', onWindowBlur)
@@ -5505,6 +5570,9 @@ function benchContext() {
       }
     },
     getSidePanelsOpen: () => benchPanelsOpen.value,
+    setSidePanelsOpen: (open: boolean) => {
+      benchPanelsOpen.value = open
+    },
     edits,
     openInstalled,
     fitViewport: () => {
@@ -5536,7 +5604,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       'bench-panels-collapsed': props.benchWorkspace && !benchPanelsOpen,
     }"
   >
-    <header class="toolbar" data-toolbar="docked" data-toolbar-icons="only" role="banner">
+    <header class="toolbar" data-toolbar="docked" data-toolbar-icons="only" role="banner" tabindex="-1" @pointerdown="onEditorChromePointerDown">
       <div v-if="!props.benchWorkspace" class="toolbar-group" data-group="file" role="group" aria-label="Sheets and fixtures">
         <button type="button" class="tool-btn" title="New" aria-label="New" @click="newDiagram">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h5l3 3v9H4V2zm5 0v3h3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 9h4M8 7v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
@@ -5769,7 +5837,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       <input ref="fileEl" class="file" type="file" accept="application/json,.json" @change="onFile" />
       <input ref="libraryFile" class="file" type="file" accept="application/json,.json" @change="onLibraryFile" />
     </header>
-    <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="palette">
+    <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="palette" tabindex="-1" @pointerdown="onEditorChromePointerDown">
       <div v-if="project" class="tree" :data-tree-open="treeOpen">
         <button type="button" @click="treeOpen = !treeOpen">{{ treeOpen ? 'Hide tree' : 'Show tree' }}</button>
         <template v-if="treeOpen">
@@ -5841,6 +5909,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
     <div
       ref="stageEl"
       class="stage"
+      tabindex="-1"
       :class="stageCursorClass"
       :data-tool="tool"
       :data-space-pan="spaceHeld"
@@ -6128,7 +6197,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       </svg>
     </div>
     </div>
-    <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="props">
+    <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="props" tabindex="-1" @pointerdown="onEditorChromePointerDown">
       <p>Properties</p>
       <template v-if="!activeSymbol && !oneBlock">
         <p class="hint">Arrowheads (whole sheet)</p>
@@ -6747,7 +6816,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         </div>
       </template>
     </aside>
-    <footer>
+    <footer tabindex="-1" @pointerdown="onEditorChromePointerDown">
       <p class="status">{{ status }}</p>
     </footer>
     <div v-if="contextMenu" class="menu-back" @pointerdown="contextMenu = null">

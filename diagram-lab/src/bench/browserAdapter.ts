@@ -41,6 +41,7 @@ export type BenchmarkStageContext = {
   setViewport: (v: ViewportTransform) => void
   getCanvasSize: () => { width: number; height: number }
   getSidePanelsOpen: () => boolean
+  setSidePanelsOpen: (open: boolean) => void
   edits: () => EditSession
   openInstalled: (project: ReturnType<typeof createProject>, message: string) => void
   fitViewport: () => void

@@ -108,6 +108,10 @@ export type C2eDriver = {
   ) => Promise<{ ok: boolean; message: string }>
   selectBlocksByIndices: (indices: number[]) => Promise<void>
   countEndpointGaps: (tol?: number) => number
+  nativeTextSelectionLength: () => number
+  setSidePanelsOpen: (open: boolean) => void
+  focusSelectAllZone: (zone: 'stage' | 'props-chrome' | 'palette-chrome' | 'inspector-name') => void
+  inspectorNameInputSelection: () => { start: number; end: number; valueLength: number } | null
 }
 
 function nodeElement(blockId: string): Element | null {
@@ -455,6 +459,57 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
         if (end && Math.hypot(end.x - p1.x, end.y - p1.y) > tol) gaps += 1
       }
       return gaps
+    },
+
+    nativeTextSelectionLength() {
+      const sel = window.getSelection()
+      if (!sel || sel.isCollapsed) return 0
+      return sel.toString().length
+    },
+
+    setSidePanelsOpen(open) {
+      ctx.setSidePanelsOpen(open)
+    },
+
+    focusSelectAllZone(zone) {
+      const fire = (el: HTMLElement | null | undefined) => {
+        if (!el) return
+        el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+        el.focus({ preventScroll: true })
+      }
+      if (zone === 'stage') {
+        fire(document.querySelector<HTMLElement>('.stage'))
+        return
+      }
+      if (zone === 'props-chrome') {
+        const props = document.querySelector<HTMLElement>('.props')
+        const label = props?.querySelector('label, h3, p.hint, .hint')
+        fire((label as HTMLElement | null) ?? props)
+        return
+      }
+      if (zone === 'palette-chrome') {
+        const palette = document.querySelector<HTMLElement>('.palette')
+        const plain = palette?.querySelector('p')
+        fire((plain as HTMLElement | null) ?? palette)
+        return
+      }
+      if (zone === 'inspector-name') {
+        const id = ctx.getDoc().blocks[0]?.id
+        if (id) ctx.setSelectedBlockIds([id])
+        const input = document.querySelector<HTMLInputElement>('[data-block-name]')
+        input?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+        input?.focus()
+      }
+    },
+
+    inspectorNameInputSelection() {
+      const input = document.querySelector<HTMLInputElement>('[data-block-name]')
+      if (!input) return null
+      return {
+        start: input.selectionStart ?? 0,
+        end: input.selectionEnd ?? 0,
+        valueLength: input.value.length,
+      }
     },
 
     async waitRigidPreview(before, block0Home, timeoutMs = 2500) {

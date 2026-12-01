@@ -411,7 +411,7 @@ No speculative APIs in this review.
 | 1 | OPT-3.2 closeout | **Done** (`91b328c`) |
 | 2 | **OPT-4.0 architecture review** | **Done** (this document) |
 | 2a | **OPT-4.0-A** group translation Fix1–Fix3 | **Accepted** — [`d5d0-opt4-0a-closeout-report.md`](d5d0-opt4-0a-closeout-report.md) |
-| 2b | **OPT-4.0-A3** Ctrl+A | **Next** — review in [`d5d0-opt4-0a-group-translation-and-select-all-review.md`](d5d0-opt4-0a-group-translation-and-select-all-review.md) |
+| 2b | **OPT-4.0-A3** Ctrl+A + Fix1 | **Accepted** — [`d5d0-opt4-0a3-select-all.md`](d5d0-opt4-0a3-select-all.md) |
 | 3 | **OPT-4.1** local preview | **Not authorised** — approve per package |
 | 4 | OPT-4.1–4.5 preview implementation | **Not authorised** — approve per package |
 | 4 | Performance checkpoint C/50–C/100 | After 4.1+4.2 minimum |
