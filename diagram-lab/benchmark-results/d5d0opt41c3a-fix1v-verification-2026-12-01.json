@@ -1,0 +1,64 @@
+{
+  "id": "d5d0-opt41c3a-fix1v-verification",
+  "package": "OPT-4.1c.3-A + Fix1",
+  "capturedAt": "2026-12-01T16:00:00.000Z",
+  "diagnosticBaselineCommit": "851061a302870d4471c70b4a3c5b11b5a0f06b26",
+  "manualAcceptance": {
+    "cycle": "OPT-4.1c.3-A-Fix1",
+    "result": "PASS",
+    "checklist": "NA1–NA14",
+    "passCount": 14,
+    "failCount": 0,
+    "criticalDragRegression": false,
+    "browserConsole": "PASS (user)",
+    "devServerSmoke": "PASS (user manual acceptance on Vite dev; not re-run by agent)"
+  },
+  "qualityGates": {
+    "check": true,
+    "selfcheck": true,
+    "benchCorrectness": true,
+    "verifyBpsk2Ref": true
+  },
+  "automatedBrowser": {
+    "c75ScopedDrag": {
+      "script": "scripts/d5d0opt41b-browser-verify.ts",
+      "artifact": "d5d0opt41b-browser-reactive-verify-2026-12-01.json",
+      "pass": true,
+      "zeroUncaughtPageErrors": true
+    },
+    "groupScopedPointer": {
+      "script": "scripts/d5d0opt41b-group-scoped-pointer-verify.ts",
+      "artifact": "d5d0opt41b-group-scoped-pointer-verify-2026-12-01.json",
+      "pass": true,
+      "partialGroupMarqueeIndices": [2, 4],
+      "fullFiveBlockGroup": true,
+      "harnessNote": "Partial-group marquee→drag start is intermittently flaky (groupDragOrigin wait); same-day re-run passed without code change"
+    },
+    "groupGeometryRegression": {
+      "script": "scripts/d5d0opt40a-group-pointer-verify.ts",
+      "artifact": "d5d0opt40a-group-pointer-verify-2026-12-01.json",
+      "pass": true
+    }
+  },
+  "semanticReuseEvidence": {
+    "headlessSelfcheck": "runOpt41c3aSelfcheck (oracle parity, marker parity, publishScopedBlockPlacementPreview smoke)",
+    "attributionHarness": "d5d0opt41c1-performance-attribution-2026-12-01.json",
+    "steadyPresentationNetArrowMsApprox": 0,
+    "steadyBuildNetArrowAnalysesCalls": 0
+  },
+  "exceptionSafetyInvestigation": {
+    "scope": "OPT-4.1c.3-A semantic cache + scoped publish path",
+    "finding": "No new failure mode identified. Cache is gesture-local; cleared via clearGestureGeometryContext. A thrown error during scoped patch can leave partial Vue bucket state — same pre-existing scoped-publish hazard as OPT-4.1b; gesture cancel/undo paths exercised in manual NA.",
+    "broaderArchitecturalDefect": false,
+    "action": "none in this package"
+  },
+  "regressionTestIntegrity": {
+    "opt41c3aSelfcheckInSelfcheck": true,
+    "fix1ReferenceErrorGuard": "publishScopedBlockPlacementPreview smoke",
+    "pageerrorHook": "d5d0opt41b-browser-verify.ts zeroUncaughtPageErrors"
+  },
+  "buildConsistency": {
+    "verifyUsesProductionBuild": true,
+    "browserVerifyBuildFresh": true
+  }
+}

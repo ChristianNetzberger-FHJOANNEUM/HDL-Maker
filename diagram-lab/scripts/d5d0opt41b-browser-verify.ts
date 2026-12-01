@@ -69,6 +69,10 @@ async function main(): Promise<void> {
 
     const browser = await chromium.launch({ headless: true })
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const consoleErrors: string[] = []
+  page.on('pageerror', (err) => {
+    consoleErrors.push(String(err))
+  })
     await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120_000 })
     await page.waitForFunction(() => document.body.dataset.c2eDriver === 'ready', undefined, { timeout: 120_000 })
     await page.evaluate(() => {
@@ -303,8 +307,12 @@ async function main(): Promise<void> {
 
     const req = { ...(report.checks as Record<string, boolean>) }
     delete req.partialUsesScopedPublication
+    report.consolePageErrors = consoleErrors
+    const noRuntimeErrors = consoleErrors.length === 0
+    ;(report.checks as Record<string, boolean>).zeroUncaughtPageErrors = noRuntimeErrors
+
     report.summary = {
-      pass: Object.values(req).every((v) => v === true),
+      pass: Object.values(req).every((v) => v === true) && noRuntimeErrors,
       blockNodeUpdates: rp.blockNodeUpdateCalls,
       flowNodesFullEval: pres.flowNodesFullEvaluations,
       flowNodesEvalBypass: pres.scopedFlowNodesEvalBypass,
@@ -331,6 +339,10 @@ async function main(): Promise<void> {
   delete required.partialUsesScopedPublication
   if (partialNote) report.partialAutomationNote = partialNote
   if (!Object.values(required).every((v) => v)) process.exit(1)
+  if ((report.consolePageErrors as string[] | undefined)?.length) {
+    console.error('page errors:', report.consolePageErrors)
+    process.exit(1)
+  }
 }
 
 void main().catch((error) => {

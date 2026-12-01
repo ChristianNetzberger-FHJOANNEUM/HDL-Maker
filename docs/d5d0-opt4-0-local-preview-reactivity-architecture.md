@@ -1,6 +1,6 @@
 # D5d.0-OPT-4.0 — Local preview and reactivity architecture (review)
 
-**Status:** **OPT-4.1b** frozen @ `0f35646`; **OPT-4.1c.1** + **4.1c.1-T** attribution (diagnostic, uncommitted). Reports: [`d5d0-opt4-1c1-performance-attribution.md`](d5d0-opt4-1c1-performance-attribution.md), [`d5d0-opt4-1c1-t-browser-trace-attribution.md`](d5d0-opt4-1c1-t-browser-trace-attribution.md). Next: **4.1c.2** comparison, then **4.1c.3-A/B/C** by measured priority.  
+**Status:** **OPT-4.1b** frozen @ `0f35646`; diagnostic baseline **`851061a`**. **OPT-4.1c.3-A** semantic net-arrow reuse **accepted** — [`d5d0-opt4-1c3-a-closeout-report.md`](d5d0-opt4-1c3-a-closeout-report.md). **Next:** **4.1c.3-B** presentation capture, then **4.1c.3-C** deferred path.  
 **Checkpoint:** `main` @ `91b328c` (OPT-3.2 closeout).  
 **Prior packages:** OPT-3.2 `5fabd40`, OPT-3.2-L `d3a48c0`, diagnostics `1260cc5`, closeout docs `91b328c`.  
 **Cross-refs:** [OPT-3.2 closeout](d5d0-opt3-2-closeout-report.md), [OPT-3.2-D](d5d0-opt3-2d-browser-bottleneck-attribution.md), [OPT-3.2-T](d5d0-opt3-2t-pointer-vs-p4-path-triage.md), [gesture baseline](d5d0-opt2-gesture-baseline-architecture.md), [canonical policy](diagram-lab-canonical-architecture-policy.md).
@@ -416,8 +416,8 @@ No speculative APIs in this review.
 | 3b | **OPT-4.1b** local reactive publication | **Accepted** (functional) — [`d5d0-opt4-1b-closeout-report.md`](d5d0-opt4-1b-closeout-report.md) |
 | 4.1 | **OPT-4.1c.1** performance attribution | **Done** — [`d5d0-opt4-1c1-performance-attribution.md`](d5d0-opt4-1c1-performance-attribution.md) |
 | 4.1-T | **OPT-4.1c.1-T** trace + capture/settle split | **Done** — [`d5d0-opt4-1c1-t-browser-trace-attribution.md`](d5d0-opt4-1c1-t-browser-trace-attribution.md) |
-| 4.1b | **OPT-4.1c.2** checkpoint comparison | **Next** |
-| 4.1c | **OPT-4.1c.3-A/B/C** targeted optimization | Net arrow / capture eval / frame path — **after 4.1c.2** |
+| 4.1b | **OPT-4.1c.2** checkpoint comparison | **Done** (`851061a`) |
+| 4.1c | **OPT-4.1c.3-A/B/C** targeted optimization | **A accepted** — [`d5d0-opt4-1c3-a-closeout-report.md`](d5d0-opt4-1c3-a-closeout-report.md); **B** next; **C** planned |
 | 4.2 | **OPT-4.1c.2** checkpoint comparison | After 4.1c.1 |
 | 4.3 | **OPT-4.1c.3** targeted optimization | Only if attribution justifies |
 | 4.4 | **OPT-4.1d** performance acceptance | After measurable gains |

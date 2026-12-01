@@ -1,9 +1,9 @@
 {
   "meta": {
     "id": "d5d0-opt41c1-performance-attribution",
-    "capturedAt": "2026-12-01T12:41:57.535Z",
+    "capturedAt": "2026-12-01T13:57:35.902Z",
     "parentCheckpoint": "0f356469878d672a010d212786e07589459cfb8b",
-    "gitRevision": "0f356469878d672a010d212786e07589459cfb8b",
+    "gitRevision": "851061a302870d4471c70b4a3c5b11b5a0f06b26",
     "gitDirty": true,
     "buildMode": "production",
     "browser": "chromium-headless",
@@ -46,8 +46,8 @@
     }
   },
   "controlUninstrumented": {
-    "medianRunMs": 1570.3000000044703,
-    "medianPerStepMs": 57.899999998509884
+    "medianRunMs": 1156.2999999970198,
+    "medianPerStepMs": 15.300000000745058
   },
   "s1Sync": {
     "scenario": "S1-sync",
@@ -60,17 +60,17 @@
         "previewSteps": 10,
         "syncPreviewWallMs": {
           "samples": 1,
-          "median": 1624.8000000044703,
-          "p95": 1624.8000000044703,
-          "max": 1624.8000000044703,
-          "min": 1624.8000000044703
+          "median": 1300.3000000044703,
+          "p95": 1300.3000000044703,
+          "max": 1300.3000000044703,
+          "min": 1300.3000000044703
         },
         "perStepSyncMs": {
           "samples": 10,
-          "median": 58.95000000298023,
-          "p95": 630.1050000037988,
-          "max": 1096.8000000044703,
-          "min": 56.80000000447035
+          "median": 16.049999997019768,
+          "p95": 642.9100000031281,
+          "max": 1153.3000000044703,
+          "min": 15.299999997019768
         },
         "counters": {
           "c2e": {
@@ -132,487 +132,296 @@
             "longTaskDurationMs": 0
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 11
+            "buildNetArrowAnalysesCalls": 2
+          },
+          "semanticNetArrow": {
+            "reuseCalls": 10,
+            "invalidationCalls": 0,
+            "gestureInitBuilds": 1
           },
           "timing": {
             "enabled": true,
             "previewSamples": 10,
             "phases": {
-              "gesture.beginGeometryContext": {
+              "presentation.capture.evalFlowNodes": {
                 "calls": 1,
-                "totalMs": 4.399999998509884,
-                "medianMs": 4.399999998509884,
-                "maxMs": 4.399999998509884
+                "totalMs": 191.29999999701977,
+                "medianMs": 191.29999999701977,
+                "maxMs": 191.29999999701977
               },
-              "preview.closureRestore": {
-                "calls": 10,
-                "totalMs": 11.199999995529652,
-                "medianMs": 1.1000000014901161,
-                "maxMs": 1.3000000044703484
+              "presentation.capture.evalWires": {
+                "calls": 1,
+                "totalMs": 287,
+                "medianMs": 287,
+                "maxMs": 287
               },
-              "geometry.workingLookup": {
-                "calls": 10,
-                "totalMs": 3.6999999806284904,
-                "medianMs": 0.3999999985098839,
-                "maxMs": 0.5
+              "presentation.capture.evalLabels": {
+                "calls": 1,
+                "totalMs": 654.5,
+                "medianMs": 654.5,
+                "maxMs": 654.5
               },
-              "geometry.applyBlockPlacements": {
-                "calls": 10,
-                "totalMs": 29.00000000745058,
-                "medianMs": 2.8000000044703484,
-                "maxMs": 3.1999999955296516
-              },
-              "presentation.netArrow": {
-                "calls": 11,
-                "totalMs": 496.50000001490116,
-                "medianMs": 42.5,
-                "maxMs": 71
+              "presentation.capture.clone": {
+                "calls": 1,
+                "totalMs": 0.20000000298023224,
+                "medianMs": 0.20000000298023224,
+                "maxMs": 0.20000000298023224
               },
               "presentation.capture": {
                 "calls": 1,
-                "totalMs": 1039.5,
-                "medianMs": 1039.5,
-                "maxMs": 1039.5
+                "totalMs": 1133.1000000014901,
+                "medianMs": 1133.1000000014901,
+                "maxMs": 1133.1000000014901
               },
               "presentation.closure": {
                 "calls": 10,
-                "totalMs": 46.29999998956919,
-                "medianMs": 4.699999999254942,
-                "maxMs": 5.200000002980232
+                "totalMs": 46.19999999552965,
+                "medianMs": 4.5,
+                "maxMs": 5
+              },
+              "presentation.netArrow": {
+                "calls": 10,
+                "totalMs": 0,
+                "medianMs": 0,
+                "maxMs": 0
               },
               "presentation.scopedPatch": {
                 "calls": 10,
-                "totalMs": 535.5999999940395,
-                "medianMs": 53.69999999925494,
-                "maxMs": 54.5
-              },
-              "presentation.docAlias": {
-                "calls": 10,
-                "totalMs": 0.10000000149011612,
-                "medianMs": 0,
-                "maxMs": 0.10000000149011612
+                "totalMs": 113.5,
+                "medianMs": 11.449999999254942,
+                "maxMs": 11.699999995529652
               },
               "preview.syncTotal": {
                 "calls": 10,
-                "totalMs": 1624.5,
-                "medianMs": 58.850000001490116,
-                "maxMs": 1096.8000000044703
+                "totalMs": 1300.0000000074506,
+                "medianMs": 16.049999997019768,
+                "maxMs": 1153.2000000029802
               }
             },
             "rawSamples": [
               {
-                "phase": "gesture.beginGeometryContext",
-                "ms": 4.399999998509884,
+                "phase": "presentation.capture.evalFlowNodes",
+                "ms": 191.29999999701977,
                 "previewIndex": 0
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1,
+                "phase": "presentation.capture.evalWires",
+                "ms": 287,
                 "previewIndex": 0
               },
               {
-                "phase": "geometry.workingLookup",
-                "ms": 0.5,
+                "phase": "presentation.capture.evalLabels",
+                "ms": 654.5,
                 "previewIndex": 0
               },
               {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 2.5,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 71,
+                "phase": "presentation.capture.clone",
+                "ms": 0.20000000298023224,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture",
-                "ms": 1039.5,
+                "ms": 1133.1000000014901,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.closure",
-                "ms": 5.200000002980232,
+                "ms": 4.5,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 41.29999999701977,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 52.70000000298023,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 0
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 1096.8000000044703,
+                "phase": "presentation.scopedPatch",
+                "ms": 11.5,
                 "previewIndex": 0
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1,
-                "previewIndex": 1
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.3999999985098839,
-                "previewIndex": 1
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3,
-                "previewIndex": 1
+                "phase": "preview.syncTotal",
+                "ms": 1153.2000000029802,
+                "previewIndex": 0
               },
               {
                 "phase": "presentation.closure",
-                "ms": 4.899999998509884,
+                "ms": 4.800000004470348,
                 "previewIndex": 1
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 42.100000001490116,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 53.599999994039536,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 1
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 58.599999994039536,
+                "phase": "presentation.scopedPatch",
+                "ms": 11.5,
                 "previewIndex": 1
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1.1999999955296516,
-                "previewIndex": 2
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.5,
-                "previewIndex": 2
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.100000001490116,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 5.100000001490116,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 42.5,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 53.80000000447035,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 2
-              },
-              {
                 "phase": "preview.syncTotal",
-                "ms": 58.80000000447035,
-                "previewIndex": 2
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.2999999970197678,
-                "previewIndex": 3
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.29999999701976776,
-                "previewIndex": 3
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 2.8000000044703484,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.199999995529652,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 43.899999998509884,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 54.099999994039536,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 3
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 59.099999994039536,
-                "previewIndex": 3
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.0999999940395355,
-                "previewIndex": 4
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.29999999701976776,
-                "previewIndex": 4
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 2.8000000044703484,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.199999995529652,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 41.30000000447035,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 51.899999998509884,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0.10000000149011612,
-                "previewIndex": 4
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 56.80000000447035,
-                "previewIndex": 4
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.3000000044703484,
-                "previewIndex": 5
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.3999999985098839,
-                "previewIndex": 5
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.1999999955296516,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.700000002980232,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 43.100000001490116,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 54.5,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 5
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 59.69999999552965,
-                "previewIndex": 5
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.1000000014901161,
-                "previewIndex": 6
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.3999999985098839,
-                "previewIndex": 6
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.1999999955296516,
-                "previewIndex": 6
+                "ms": 16.099999994039536,
+                "previewIndex": 1
               },
               {
                 "phase": "presentation.closure",
                 "ms": 5,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.699999995529652,
+                "previewIndex": 2
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 16.600000001490116,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.5,
+                "previewIndex": 3
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 16.80000000447035,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.399999998509884,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.399999998509884,
+                "previewIndex": 4
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 19.100000001490116,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.399999998509884,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.200000002980232,
+                "previewIndex": 5
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.700000002980232,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.199999995529652,
                 "previewIndex": 6
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 42.30000000447035,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 53.899999998509884,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 6
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 58.899999998509884,
+                "phase": "presentation.scopedPatch",
+                "ms": 10.799999997019768,
                 "previewIndex": 6
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1,
+                "phase": "preview.syncTotal",
+                "ms": 15.299999997019768,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.5,
                 "previewIndex": 7
               },
               {
-                "phase": "geometry.workingLookup",
-                "ms": 0.3999999985098839,
+                "phase": "presentation.netArrow",
+                "ms": 0,
                 "previewIndex": 7
               },
               {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 2.8000000044703484,
+                "phase": "presentation.scopedPatch",
+                "ms": 11,
+                "previewIndex": 7
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.5,
                 "previewIndex": 7
               },
               {
                 "phase": "presentation.closure",
-                "ms": 4.0999999940395355,
-                "previewIndex": 7
+                "ms": 4.5,
+                "previewIndex": 8
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 43.80000000447035,
-                "previewIndex": 7
+                "ms": 0,
+                "previewIndex": 8
               },
               {
                 "phase": "presentation.scopedPatch",
-                "ms": 54.29999999701977,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 7
+                "ms": 11.300000004470348,
+                "previewIndex": 8
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 59.70000000298023,
-                "previewIndex": 7
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.1000000014901161,
-                "previewIndex": 8
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.29999999701976776,
-                "previewIndex": 8
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 2.8000000044703484,
+                "ms": 15.700000002980232,
                 "previewIndex": 8
               },
               {
                 "phase": "presentation.closure",
-                "ms": 4.699999995529652,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 42.5,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 53.399999998509884,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 8
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 58,
-                "previewIndex": 8
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.1000000014901161,
-                "previewIndex": 9
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.19999999552965164,
-                "previewIndex": 9
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 2.7999999970197678,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.200000002980232,
+                "ms": 4.899999998509884,
                 "previewIndex": 9
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 42.70000000298023,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 53.400000005960464,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 9
               },
               {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.600000001490116,
+                "previewIndex": 9
+              },
+              {
                 "phase": "preview.syncTotal",
-                "ms": 58.100000001490116,
+                "ms": 16,
                 "previewIndex": 9
               }
             ]
@@ -621,7 +430,8 @@
             "total": 0,
             "distinctBlocks": 0,
             "byBlockId": {},
-            "topBlocks": []
+            "topBlocks": [],
+            "histogram": []
           }
         }
       },
@@ -630,17 +440,17 @@
         "previewSteps": 10,
         "syncPreviewWallMs": {
           "samples": 1,
-          "median": 1825.1999999955297,
-          "p95": 1825.1999999955297,
-          "max": 1825.1999999955297,
-          "min": 1825.1999999955297
+          "median": 1254.7999999970198,
+          "p95": 1254.7999999970198,
+          "max": 1254.7999999970198,
+          "min": 1254.7999999970198
         },
         "perStepSyncMs": {
           "samples": 10,
-          "median": 63.849999997764826,
-          "p95": 717.7649999994773,
-          "max": 1233.6000000014901,
-          "min": 60.599999994039536
+          "median": 15.950000002980232,
+          "p95": 618.410000001638,
+          "max": 1107.2000000029802,
+          "min": 15.399999998509884
         },
         "counters": {
           "c2e": {
@@ -702,487 +512,296 @@
             "longTaskDurationMs": 0
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 11
+            "buildNetArrowAnalysesCalls": 2
+          },
+          "semanticNetArrow": {
+            "reuseCalls": 10,
+            "invalidationCalls": 0,
+            "gestureInitBuilds": 1
           },
           "timing": {
             "enabled": true,
             "previewSamples": 10,
             "phases": {
-              "gesture.beginGeometryContext": {
+              "presentation.capture.evalFlowNodes": {
                 "calls": 1,
-                "totalMs": 5.700000002980232,
-                "medianMs": 5.700000002980232,
-                "maxMs": 5.700000002980232
+                "totalMs": 178.69999999552965,
+                "medianMs": 178.69999999552965,
+                "maxMs": 178.69999999552965
               },
-              "preview.closureRestore": {
-                "calls": 10,
-                "totalMs": 12.299999997019768,
-                "medianMs": 1.2000000029802322,
-                "maxMs": 1.5
+              "presentation.capture.evalWires": {
+                "calls": 1,
+                "totalMs": 279.20000000298023,
+                "medianMs": 279.20000000298023,
+                "maxMs": 279.20000000298023
               },
-              "geometry.workingLookup": {
-                "calls": 10,
-                "totalMs": 4.500000014901161,
-                "medianMs": 0.45000000298023224,
-                "maxMs": 0.6000000014901161
+              "presentation.capture.evalLabels": {
+                "calls": 1,
+                "totalMs": 628.1000000014901,
+                "medianMs": 628.1000000014901,
+                "maxMs": 628.1000000014901
               },
-              "geometry.applyBlockPlacements": {
-                "calls": 10,
-                "totalMs": 39.10000001639128,
-                "medianMs": 3.150000002235174,
-                "maxMs": 8.100000001490116
-              },
-              "presentation.netArrow": {
-                "calls": 11,
-                "totalMs": 543.6000000089407,
-                "medianMs": 46,
-                "maxMs": 69.70000000298023
+              "presentation.capture.clone": {
+                "calls": 1,
+                "totalMs": 0.29999999701976776,
+                "medianMs": 0.29999999701976776,
+                "maxMs": 0.29999999701976776
               },
               "presentation.capture": {
                 "calls": 1,
-                "totalMs": 1170.7999999970198,
-                "medianMs": 1170.7999999970198,
-                "maxMs": 1170.7999999970198
+                "totalMs": 1086.2999999970198,
+                "medianMs": 1086.2999999970198,
+                "maxMs": 1086.2999999970198
               },
               "presentation.closure": {
                 "calls": 10,
-                "totalMs": 52.99999998509884,
-                "medianMs": 4.949999995529652,
-                "maxMs": 10
+                "totalMs": 49.30000000447035,
+                "medianMs": 4.599999997764826,
+                "maxMs": 8.5
+              },
+              "presentation.netArrow": {
+                "calls": 10,
+                "totalMs": 0,
+                "medianMs": 0,
+                "maxMs": 0
               },
               "presentation.scopedPatch": {
                 "calls": 10,
-                "totalMs": 594.6999999880791,
-                "medianMs": 57.45000000298023,
-                "maxMs": 79.09999999403954
-              },
-              "presentation.docAlias": {
-                "calls": 10,
-                "totalMs": 0.20000000298023224,
-                "medianMs": 0,
-                "maxMs": 0.10000000149011612
+                "totalMs": 114.60000000149012,
+                "medianMs": 11.050000000745058,
+                "maxMs": 15.200000002980232
               },
               "preview.syncTotal": {
                 "calls": 10,
-                "totalMs": 1824.8999999985099,
-                "medianMs": 63.79999999701977,
-                "maxMs": 1233.6000000014901
+                "totalMs": 1254.6000000014901,
+                "medianMs": 15.950000002980232,
+                "maxMs": 1107.2000000029802
               }
             },
             "rawSamples": [
               {
-                "phase": "gesture.beginGeometryContext",
-                "ms": 5.700000002980232,
+                "phase": "presentation.capture.evalFlowNodes",
+                "ms": 178.69999999552965,
                 "previewIndex": 0
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1.5,
+                "phase": "presentation.capture.evalWires",
+                "ms": 279.20000000298023,
                 "previewIndex": 0
               },
               {
-                "phase": "geometry.workingLookup",
-                "ms": 0.5,
+                "phase": "presentation.capture.evalLabels",
+                "ms": 628.1000000014901,
                 "previewIndex": 0
               },
               {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.2000000029802322,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 69.70000000298023,
+                "phase": "presentation.capture.clone",
+                "ms": 0.29999999701976776,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture",
-                "ms": 1170.7999999970198,
+                "ms": 1086.2999999970198,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.closure",
-                "ms": 5.100000001490116,
+                "ms": 8.5,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 45.100000001490116,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 56.70000000298023,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0.10000000149011612,
-                "previewIndex": 0
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 1233.6000000014901,
-                "previewIndex": 0
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.1000000014901161,
-                "previewIndex": 1
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.6000000014901161,
-                "previewIndex": 1
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.100000001490116,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.100000001490116,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 45.100000001490116,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 55.79999999701977,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
-                "previewIndex": 1
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 60.599999994039536,
-                "previewIndex": 1
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.1000000014901161,
-                "previewIndex": 2
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.3999999985098839,
-                "previewIndex": 2
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 2.7999999970197678,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.299999997019768,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 45.70000000298023,
-                "previewIndex": 2
+                "previewIndex": 0
               },
               {
                 "phase": "presentation.scopedPatch",
-                "ms": 56.5,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 2
+                "ms": 15.200000002980232,
+                "previewIndex": 0
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 61.20000000298023,
-                "previewIndex": 2
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.1999999955296516,
-                "previewIndex": 3
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.6000000014901161,
-                "previewIndex": 3
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 6.300000004470348,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 10,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 62.099999994039536,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 79.09999999403954,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 3
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 87.29999999701977,
-                "previewIndex": 3
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.2999999970197678,
-                "previewIndex": 4
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.29999999701976776,
-                "previewIndex": 4
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.5,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 45.70000000298023,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 56.900000005960464,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 4
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 62,
-                "previewIndex": 4
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.2000000029802322,
-                "previewIndex": 5
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.4000000059604645,
-                "previewIndex": 5
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3,
-                "previewIndex": 5
+                "ms": 1107.2000000029802,
+                "previewIndex": 0
               },
               {
                 "phase": "presentation.closure",
                 "ms": 4.5999999940395355,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.199999995529652,
+                "previewIndex": 1
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.699999995529652,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.600000001490116,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 10.899999998509884,
+                "previewIndex": 2
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.399999998509884,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.5,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11,
+                "previewIndex": 3
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.700000002980232,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.700000002980232,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.300000004470348,
+                "previewIndex": 4
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 16.100000001490116,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.800000004470348,
                 "previewIndex": 5
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 48.400000005960464,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 59.899999998509884,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 5
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 64.80000000447035,
+                "phase": "presentation.scopedPatch",
+                "ms": 11.300000004470348,
                 "previewIndex": 5
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1.2000000029802322,
-                "previewIndex": 6
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.4000000059604645,
-                "previewIndex": 6
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.100000001490116,
-                "previewIndex": 6
+                "phase": "preview.syncTotal",
+                "ms": 16,
+                "previewIndex": 5
               },
               {
                 "phase": "presentation.closure",
-                "ms": 4.799999997019768,
+                "ms": 4.300000004470348,
                 "previewIndex": 6
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 47.100000001490116,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 58.79999999701977,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 6
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 63.69999999552965,
+                "phase": "presentation.scopedPatch",
+                "ms": 11,
                 "previewIndex": 6
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1.2999999970197678,
-                "previewIndex": 7
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.5,
-                "previewIndex": 7
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.3000000044703484,
-                "previewIndex": 7
+                "phase": "preview.syncTotal",
+                "ms": 15.599999994039536,
+                "previewIndex": 6
               },
               {
                 "phase": "presentation.closure",
-                "ms": 5.399999998509884,
+                "ms": 4.399999998509884,
                 "previewIndex": 7
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 46,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 58.599999994039536,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 7
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 63.899999998509884,
+                "phase": "presentation.scopedPatch",
+                "ms": 10.899999998509884,
                 "previewIndex": 7
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1.1999999955296516,
-                "previewIndex": 8
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.5,
-                "previewIndex": 8
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.2000000029802322,
-                "previewIndex": 8
+                "phase": "preview.syncTotal",
+                "ms": 16,
+                "previewIndex": 7
               },
               {
                 "phase": "presentation.closure",
-                "ms": 5.100000001490116,
+                "ms": 4.299999997019768,
                 "previewIndex": 8
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 46.19999999552965,
+                "ms": 0,
                 "previewIndex": 8
               },
               {
                 "phase": "presentation.scopedPatch",
-                "ms": 58,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0.10000000149011612,
+                "ms": 11.100000001490116,
                 "previewIndex": 8
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 63.30000000447035,
+                "ms": 15.900000005960464,
                 "previewIndex": 8
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1.2000000029802322,
-                "previewIndex": 9
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.30000000447034836,
-                "previewIndex": 9
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 8.100000001490116,
-                "previewIndex": 9
-              },
-              {
                 "phase": "presentation.closure",
-                "ms": 5.0999999940395355,
+                "ms": 4.600000001490116,
                 "previewIndex": 9
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 42.5,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 54.399999998509884,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 9
               },
               {
+                "phase": "presentation.scopedPatch",
+                "ms": 10.699999995529652,
+                "previewIndex": 9
+              },
+              {
                 "phase": "preview.syncTotal",
-                "ms": 64.5,
+                "ms": 21,
                 "previewIndex": 9
               }
             ]
@@ -1191,7 +810,8 @@
             "total": 0,
             "distinctBlocks": 0,
             "byBlockId": {},
-            "topBlocks": []
+            "topBlocks": [],
+            "histogram": []
           }
         }
       },
@@ -1200,17 +820,17 @@
         "previewSteps": 10,
         "syncPreviewWallMs": {
           "samples": 1,
-          "median": 1475.8999999985099,
-          "p95": 1475.8999999985099,
-          "max": 1475.8999999985099,
-          "min": 1475.8999999985099
+          "median": 1222.6000000014901,
+          "p95": 1222.6000000014901,
+          "max": 1222.6000000014901,
+          "min": 1222.6000000014901
         },
         "perStepSyncMs": {
           "samples": 10,
-          "median": 57.19999999925494,
-          "p95": 556.424999999999,
-          "max": 963,
-          "min": 55.30000000447035
+          "median": 15.549999997019768,
+          "p95": 602.5399999983597,
+          "max": 1080.7999999970198,
+          "min": 14.399999998509884
         },
         "counters": {
           "c2e": {
@@ -1272,303 +892,197 @@
             "longTaskDurationMs": 0
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 11
+            "buildNetArrowAnalysesCalls": 2
+          },
+          "semanticNetArrow": {
+            "reuseCalls": 10,
+            "invalidationCalls": 0,
+            "gestureInitBuilds": 1
           },
           "timing": {
             "enabled": true,
             "previewSamples": 10,
             "phases": {
-              "gesture.beginGeometryContext": {
+              "presentation.capture.evalFlowNodes": {
                 "calls": 1,
-                "totalMs": 5.600000001490116,
-                "medianMs": 5.600000001490116,
-                "maxMs": 5.600000001490116
+                "totalMs": 173,
+                "medianMs": 173,
+                "maxMs": 173
               },
-              "preview.closureRestore": {
-                "calls": 10,
-                "totalMs": 10.899999998509884,
-                "medianMs": 1,
-                "maxMs": 1.3999999985098839
+              "presentation.capture.evalWires": {
+                "calls": 1,
+                "totalMs": 270.19999999552965,
+                "medianMs": 270.19999999552965,
+                "maxMs": 270.19999999552965
               },
-              "geometry.workingLookup": {
-                "calls": 10,
-                "totalMs": 3.6000000089406967,
-                "medianMs": 0.3500000014901161,
-                "maxMs": 0.5
+              "presentation.capture.evalLabels": {
+                "calls": 1,
+                "totalMs": 619.9000000059605,
+                "medianMs": 619.9000000059605,
+                "maxMs": 619.9000000059605
               },
-              "geometry.applyBlockPlacements": {
-                "calls": 10,
-                "totalMs": 32.49999999254942,
-                "medianMs": 3.2999999970197678,
-                "maxMs": 3.5
-              },
-              "presentation.netArrow": {
-                "calls": 11,
-                "totalMs": 460.9999999925494,
-                "medianMs": 40.899999998509884,
-                "maxMs": 52.100000001490116
+              "presentation.capture.clone": {
+                "calls": 1,
+                "totalMs": 0.29999999701976776,
+                "medianMs": 0.29999999701976776,
+                "maxMs": 0.29999999701976776
               },
               "presentation.capture": {
                 "calls": 1,
-                "totalMs": 901.3000000044703,
-                "medianMs": 901.3000000044703,
-                "maxMs": 901.3000000044703
+                "totalMs": 1063.3999999985099,
+                "medianMs": 1063.3999999985099,
+                "maxMs": 1063.3999999985099
               },
               "presentation.closure": {
                 "calls": 10,
-                "totalMs": 48.400000013411045,
-                "medianMs": 4.800000000745058,
-                "maxMs": 6
+                "totalMs": 47.400000005960464,
+                "medianMs": 4.75,
+                "maxMs": 5.399999998509884
               },
-              "presentation.scopedPatch": {
-                "calls": 10,
-                "totalMs": 522.2999999895692,
-                "medianMs": 52,
-                "maxMs": 55.599999994039536
-              },
-              "presentation.docAlias": {
+              "presentation.netArrow": {
                 "calls": 10,
                 "totalMs": 0,
                 "medianMs": 0,
                 "maxMs": 0
               },
+              "presentation.scopedPatch": {
+                "calls": 10,
+                "totalMs": 108.79999999701977,
+                "medianMs": 10.799999997019768,
+                "maxMs": 12.399999998509884
+              },
               "preview.syncTotal": {
                 "calls": 10,
-                "totalMs": 1475.6999999955297,
-                "medianMs": 57.19999999925494,
-                "maxMs": 962.7999999970198
+                "totalMs": 1222.3999999985099,
+                "medianMs": 15.549999997019768,
+                "maxMs": 1080.7999999970198
               }
             },
             "rawSamples": [
               {
-                "phase": "gesture.beginGeometryContext",
-                "ms": 5.600000001490116,
+                "phase": "presentation.capture.evalFlowNodes",
+                "ms": 173,
                 "previewIndex": 0
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1.3999999985098839,
+                "phase": "presentation.capture.evalWires",
+                "ms": 270.19999999552965,
                 "previewIndex": 0
               },
               {
-                "phase": "geometry.workingLookup",
-                "ms": 0.3999999985098839,
+                "phase": "presentation.capture.evalLabels",
+                "ms": 619.9000000059605,
                 "previewIndex": 0
               },
               {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.399999998509884,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 52.100000001490116,
+                "phase": "presentation.capture.clone",
+                "ms": 0.29999999701976776,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture",
-                "ms": 901.3000000044703,
+                "ms": 1063.3999999985099,
                 "previewIndex": 0
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 6,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 41.399999998509884,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 55.599999994039536,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 0
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 962.7999999970198,
-                "previewIndex": 0
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.2999999970197678,
-                "previewIndex": 1
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.3999999985098839,
-                "previewIndex": 1
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.2999999970197678,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.200000002980232,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 40.899999998509884,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 52,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 1
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 57.399999998509884,
-                "previewIndex": 1
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1,
-                "previewIndex": 2
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.3999999985098839,
-                "previewIndex": 2
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.700000002980232,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 39.899999998509884,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 50.80000000447035,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 2
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 55.30000000447035,
-                "previewIndex": 2
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1.1000000014901161,
-                "previewIndex": 3
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.4000000059604645,
-                "previewIndex": 3
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.5,
-                "previewIndex": 3
               },
               {
                 "phase": "presentation.closure",
                 "ms": 4.899999998509884,
-                "previewIndex": 3
+                "previewIndex": 0
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 41.399999998509884,
-                "previewIndex": 3
+                "ms": 0,
+                "previewIndex": 0
               },
               {
                 "phase": "presentation.scopedPatch",
-                "ms": 52.5,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.docAlias",
-                "ms": 0,
-                "previewIndex": 3
+                "ms": 11.299999997019768,
+                "previewIndex": 0
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 58,
-                "previewIndex": 3
-              },
-              {
-                "phase": "preview.closureRestore",
-                "ms": 1,
-                "previewIndex": 4
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.30000000447034836,
-                "previewIndex": 4
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.3000000044703484,
-                "previewIndex": 4
+                "ms": 1080.7999999970198,
+                "previewIndex": 0
               },
               {
                 "phase": "presentation.closure",
-                "ms": 4.5,
+                "ms": 5.300000004470348,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 12.399999998509884,
+                "previewIndex": 1
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 18,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.299999997019768,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 10.699999995529652,
+                "previewIndex": 2
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.899999998509884,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.100000001490116,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 9.899999998509884,
+                "previewIndex": 3
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.100000001490116,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.300000004470348,
                 "previewIndex": 4
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 40.69999999552965,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 51.19999999552965,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 4
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 56.19999999552965,
+                "phase": "presentation.scopedPatch",
+                "ms": 10,
                 "previewIndex": 4
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1,
-                "previewIndex": 5
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.29999999701976776,
-                "previewIndex": 5
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.2999999970197678,
-                "previewIndex": 5
+                "phase": "preview.syncTotal",
+                "ms": 14.399999998509884,
+                "previewIndex": 4
               },
               {
                 "phase": "presentation.closure",
@@ -1577,182 +1091,97 @@
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 40.70000000298023,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 52,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 5
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 57,
+                "phase": "presentation.scopedPatch",
+                "ms": 10.799999997019768,
                 "previewIndex": 5
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 0.8999999985098839,
-                "previewIndex": 6
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.30000000447034836,
-                "previewIndex": 6
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.100000001490116,
-                "previewIndex": 6
+                "phase": "preview.syncTotal",
+                "ms": 14.899999998509884,
+                "previewIndex": 5
               },
               {
                 "phase": "presentation.closure",
-                "ms": 3.899999998509884,
+                "ms": 5.399999998509884,
                 "previewIndex": 6
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 40.399999998509884,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 50.600000001490116,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 6
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 55.30000000447035,
+                "phase": "presentation.scopedPatch",
+                "ms": 11.400000005960464,
                 "previewIndex": 6
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1,
-                "previewIndex": 7
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.29999999701976776,
-                "previewIndex": 7
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.100000001490116,
-                "previewIndex": 7
+                "phase": "preview.syncTotal",
+                "ms": 16.900000005960464,
+                "previewIndex": 6
               },
               {
                 "phase": "presentation.closure",
-                "ms": 5.300000004470348,
+                "ms": 4.899999998509884,
                 "previewIndex": 7
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 39.399999998509884,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 50.899999998509884,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 7
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 55.69999999552965,
+                "phase": "presentation.scopedPatch",
+                "ms": 10.800000004470348,
                 "previewIndex": 7
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1.2000000029802322,
-                "previewIndex": 8
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.30000000447034836,
-                "previewIndex": 8
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.399999998509884,
-                "previewIndex": 8
+                "phase": "preview.syncTotal",
+                "ms": 15.5,
+                "previewIndex": 7
               },
               {
                 "phase": "presentation.closure",
-                "ms": 5,
+                "ms": 4.799999997019768,
                 "previewIndex": 8
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 42,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 53.19999999552965,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 8
               },
               {
-                "phase": "preview.syncTotal",
-                "ms": 58.5,
+                "phase": "presentation.scopedPatch",
+                "ms": 10.799999997019768,
                 "previewIndex": 8
               },
               {
-                "phase": "preview.closureRestore",
-                "ms": 1,
-                "previewIndex": 9
-              },
-              {
-                "phase": "geometry.workingLookup",
-                "ms": 0.5,
-                "previewIndex": 9
-              },
-              {
-                "phase": "geometry.applyBlockPlacements",
-                "ms": 3.0999999940395355,
-                "previewIndex": 9
+                "phase": "preview.syncTotal",
+                "ms": 15.599999994039536,
+                "previewIndex": 8
               },
               {
                 "phase": "presentation.closure",
-                "ms": 5.200000002980232,
+                "ms": 4.700000002980232,
                 "previewIndex": 9
               },
               {
                 "phase": "presentation.netArrow",
-                "ms": 42.100000001490116,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 53.5,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.docAlias",
                 "ms": 0,
                 "previewIndex": 9
               },
               {
+                "phase": "presentation.scopedPatch",
+                "ms": 10.700000002980232,
+                "previewIndex": 9
+              },
+              {
                 "phase": "preview.syncTotal",
-                "ms": 59.5,
+                "ms": 15.300000004470348,
                 "previewIndex": 9
               }
             ]
@@ -1761,99 +1190,100 @@
             "total": 0,
             "distinctBlocks": 0,
             "byBlockId": {},
-            "topBlocks": []
+            "topBlocks": [],
+            "histogram": []
           }
         }
       }
     ],
-    "medianRunWallMs": 1624.8000000044703,
-    "medianPerStepMs": 58.95000000298023
+    "medianRunWallMs": 1254.7999999970198,
+    "medianPerStepMs": 15.950000002980232
   },
   "s2Paced": {
     "scenario": "S2-paced",
     "steps": 10,
-    "totalWallMs": 4705.19999999553,
-    "syncAccumMs": 1863.5999999940395,
-    "settleAccumMs": 2841.4000000059605,
+    "totalWallMs": 3728.89999999851,
+    "syncAccumMs": 1202.9999999925494,
+    "settleAccumMs": 2525.8000000044703,
     "stepsSamples": [
       {
         "step": 1,
-        "syncMs": 1288.1999999955297,
-        "settleMs": 282.90000000596046,
+        "syncMs": 1047.5999999940395,
+        "settleMs": 262.30000000447035,
         "frameDeltas": [
-          282.90000000596046
+          262.30000000447035
         ]
       },
       {
         "step": 2,
-        "syncMs": 64.40000000596046,
-        "settleMs": 274,
+        "syncMs": 16.799999997019768,
+        "settleMs": 284.20000000298023,
         "frameDeltas": [
-          274
+          284.20000000298023
         ]
       },
       {
         "step": 3,
-        "syncMs": 59.599999994039536,
-        "settleMs": 298.40000000596046,
+        "syncMs": 17.5,
+        "settleMs": 247.5,
         "frameDeltas": [
-          298.40000000596046
+          247.5
         ]
       },
       {
         "step": 4,
-        "syncMs": 65.5,
-        "settleMs": 293.5,
+        "syncMs": 16.299999997019768,
+        "settleMs": 250.89999999850988,
         "frameDeltas": [
-          293.5
+          250.89999999850988
         ]
       },
       {
         "step": 5,
-        "syncMs": 63.79999999701977,
-        "settleMs": 281,
+        "syncMs": 16.900000005960464,
+        "settleMs": 245.89999999850988,
         "frameDeltas": [
-          281
+          245.89999999850988
         ]
       },
       {
         "step": 6,
-        "syncMs": 63.5,
-        "settleMs": 278.3999999985099,
+        "syncMs": 18.100000001490116,
+        "settleMs": 247.79999999701977,
         "frameDeltas": [
-          278.3999999985099
+          247.79999999701977
         ]
       },
       {
         "step": 7,
-        "syncMs": 62.80000000447035,
-        "settleMs": 283.19999999552965,
+        "syncMs": 16.399999998509884,
+        "settleMs": 246.89999999850988,
         "frameDeltas": [
-          283.19999999552965
+          246.89999999850988
         ]
       },
       {
         "step": 8,
-        "syncMs": 62.70000000298023,
-        "settleMs": 280.5,
+        "syncMs": 20,
+        "settleMs": 250.40000000596046,
         "frameDeltas": [
-          280.5
+          250.40000000596046
         ]
       },
       {
         "step": 9,
-        "syncMs": 64.09999999403954,
-        "settleMs": 288.5,
+        "syncMs": 16.799999997019768,
+        "settleMs": 246.10000000149012,
         "frameDeltas": [
-          288.5
+          246.10000000149012
         ]
       },
       {
         "step": 10,
-        "syncMs": 69,
-        "settleMs": 281,
+        "syncMs": 16.600000001490116,
+        "settleMs": 243.79999999701977,
         "frameDeltas": [
-          281
+          243.79999999701977
         ]
       }
     ],
@@ -1917,487 +1347,296 @@
         "longTaskDurationMs": 0
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 11
+        "buildNetArrowAnalysesCalls": 2
+      },
+      "semanticNetArrow": {
+        "reuseCalls": 20,
+        "invalidationCalls": 0,
+        "gestureInitBuilds": 2
       },
       "timing": {
         "enabled": true,
         "previewSamples": 10,
         "phases": {
-          "gesture.beginGeometryContext": {
+          "presentation.capture.evalFlowNodes": {
             "calls": 1,
-            "totalMs": 6.399999998509884,
-            "medianMs": 6.399999998509884,
-            "maxMs": 6.399999998509884
+            "totalMs": 173.10000000149012,
+            "medianMs": 173.10000000149012,
+            "maxMs": 173.10000000149012
           },
-          "preview.closureRestore": {
-            "calls": 10,
-            "totalMs": 17.49999999254942,
-            "medianMs": 1.5499999970197678,
-            "maxMs": 3.5
+          "presentation.capture.evalWires": {
+            "calls": 1,
+            "totalMs": 266.1000000014901,
+            "medianMs": 266.1000000014901,
+            "maxMs": 266.1000000014901
           },
-          "geometry.workingLookup": {
-            "calls": 10,
-            "totalMs": 7.599999979138374,
-            "medianMs": 0.6999999992549419,
-            "maxMs": 1.1999999955296516
+          "presentation.capture.evalLabels": {
+            "calls": 1,
+            "totalMs": 585.3999999985099,
+            "medianMs": 585.3999999985099,
+            "maxMs": 585.3999999985099
           },
-          "geometry.applyBlockPlacements": {
-            "calls": 10,
-            "totalMs": 50.79999998956919,
-            "medianMs": 4.949999999254942,
-            "maxMs": 7.299999997019768
-          },
-          "presentation.netArrow": {
-            "calls": 11,
-            "totalMs": 503.8999999836087,
-            "medianMs": 43.20000000298023,
-            "maxMs": 72.39999999850988
+          "presentation.capture.clone": {
+            "calls": 1,
+            "totalMs": 0.29999999701976776,
+            "medianMs": 0.29999999701976776,
+            "maxMs": 0.29999999701976776
           },
           "presentation.capture": {
             "calls": 1,
-            "totalMs": 1225.5,
-            "medianMs": 1225.5,
-            "maxMs": 1225.5
+            "totalMs": 1024.8999999985099,
+            "medianMs": 1024.8999999985099,
+            "maxMs": 1024.8999999985099
           },
           "presentation.closure": {
             "calls": 10,
-            "totalMs": 60.80000001192093,
-            "medianMs": 5.899999998509884,
-            "maxMs": 7.800000004470348
+            "totalMs": 52.30000000447035,
+            "medianMs": 5.25000000372529,
+            "maxMs": 5.799999997019768
+          },
+          "presentation.netArrow": {
+            "calls": 10,
+            "totalMs": 0,
+            "medianMs": 0,
+            "maxMs": 0
           },
           "presentation.scopedPatch": {
             "calls": 10,
-            "totalMs": 559.7000000178814,
-            "medianMs": 56.150000002235174,
-            "maxMs": 58.5
-          },
-          "presentation.docAlias": {
-            "calls": 10,
-            "totalMs": 0.09999999403953552,
-            "medianMs": 0,
-            "maxMs": 0.09999999403953552
+            "totalMs": 115.90000000596046,
+            "medianMs": 11.350000005215406,
+            "maxMs": 13.900000005960464
           },
           "preview.syncTotal": {
             "calls": 10,
-            "totalMs": 1863.3999999985099,
-            "medianMs": 63.899999998509884,
-            "maxMs": 1288.0999999940395
+            "totalMs": 1202.9999999925494,
+            "medianMs": 16.850000001490116,
+            "maxMs": 1047.5999999940395
           }
         },
         "rawSamples": [
           {
-            "phase": "gesture.beginGeometryContext",
-            "ms": 6.399999998509884,
+            "phase": "presentation.capture.evalFlowNodes",
+            "ms": 173.10000000149012,
             "previewIndex": 0
           },
           {
-            "phase": "preview.closureRestore",
-            "ms": 1.5,
+            "phase": "presentation.capture.evalWires",
+            "ms": 266.1000000014901,
             "previewIndex": 0
           },
           {
-            "phase": "geometry.workingLookup",
-            "ms": 1,
+            "phase": "presentation.capture.evalLabels",
+            "ms": 585.3999999985099,
             "previewIndex": 0
           },
           {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 5.299999997019768,
-            "previewIndex": 0
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 72.39999999850988,
+            "phase": "presentation.capture.clone",
+            "ms": 0.29999999701976776,
             "previewIndex": 0
           },
           {
             "phase": "presentation.capture",
-            "ms": 1225.5,
+            "ms": 1024.8999999985099,
             "previewIndex": 0
           },
           {
             "phase": "presentation.closure",
-            "ms": 6.100000001490116,
+            "ms": 5.600000001490116,
             "previewIndex": 0
           },
           {
             "phase": "presentation.netArrow",
-            "ms": 41.399999998509884,
-            "previewIndex": 0
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 54.29999999701977,
-            "previewIndex": 0
-          },
-          {
-            "phase": "presentation.docAlias",
             "ms": 0,
             "previewIndex": 0
           },
           {
-            "phase": "preview.syncTotal",
-            "ms": 1288.0999999940395,
+            "phase": "presentation.scopedPatch",
+            "ms": 11.799999997019768,
             "previewIndex": 0
           },
           {
-            "phase": "preview.closureRestore",
-            "ms": 1.5,
-            "previewIndex": 1
-          },
-          {
-            "phase": "geometry.workingLookup",
-            "ms": 0.7999999970197678,
-            "previewIndex": 1
-          },
-          {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 5.299999997019768,
-            "previewIndex": 1
+            "phase": "preview.syncTotal",
+            "ms": 1047.5999999940395,
+            "previewIndex": 0
           },
           {
             "phase": "presentation.closure",
-            "ms": 5.800000004470348,
+            "ms": 5.300000004470348,
             "previewIndex": 1
           },
           {
             "phase": "presentation.netArrow",
-            "ms": 44.5,
-            "previewIndex": 1
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 56.900000005960464,
-            "previewIndex": 1
-          },
-          {
-            "phase": "presentation.docAlias",
             "ms": 0,
             "previewIndex": 1
           },
           {
-            "phase": "preview.syncTotal",
-            "ms": 64.40000000596046,
+            "phase": "presentation.scopedPatch",
+            "ms": 11.5,
             "previewIndex": 1
           },
           {
-            "phase": "preview.closureRestore",
-            "ms": 1.5999999940395355,
-            "previewIndex": 2
-          },
-          {
-            "phase": "geometry.workingLookup",
-            "ms": 0.5,
-            "previewIndex": 2
-          },
-          {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 4.300000004470348,
-            "previewIndex": 2
+            "phase": "preview.syncTotal",
+            "ms": 16.799999997019768,
+            "previewIndex": 1
           },
           {
             "phase": "presentation.closure",
-            "ms": 5.5,
+            "ms": 4.899999998509884,
             "previewIndex": 2
           },
           {
             "phase": "presentation.netArrow",
-            "ms": 40.79999999701977,
+            "ms": 0,
             "previewIndex": 2
           },
           {
             "phase": "presentation.scopedPatch",
-            "ms": 52.600000001490116,
-            "previewIndex": 2
-          },
-          {
-            "phase": "presentation.docAlias",
-            "ms": 0.09999999403953552,
+            "ms": 10.899999998509884,
             "previewIndex": 2
           },
           {
             "phase": "preview.syncTotal",
-            "ms": 59.599999994039536,
+            "ms": 17.5,
             "previewIndex": 2
           },
           {
-            "phase": "preview.closureRestore",
-            "ms": 1.6000000014901161,
-            "previewIndex": 3
-          },
-          {
-            "phase": "geometry.workingLookup",
-            "ms": 0.5999999940395355,
-            "previewIndex": 3
-          },
-          {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 4.4000000059604645,
-            "previewIndex": 3
-          },
-          {
             "phase": "presentation.closure",
-            "ms": 5.399999998509884,
+            "ms": 5,
             "previewIndex": 3
           },
           {
             "phase": "presentation.netArrow",
-            "ms": 46.29999999701977,
-            "previewIndex": 3
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 58.5,
-            "previewIndex": 3
-          },
-          {
-            "phase": "presentation.docAlias",
             "ms": 0,
             "previewIndex": 3
           },
           {
-            "phase": "preview.syncTotal",
-            "ms": 65.5,
+            "phase": "presentation.scopedPatch",
+            "ms": 10.899999998509884,
             "previewIndex": 3
           },
           {
-            "phase": "preview.closureRestore",
-            "ms": 1.3999999985098839,
-            "previewIndex": 4
-          },
-          {
-            "phase": "geometry.workingLookup",
-            "ms": 0.7000000029802322,
-            "previewIndex": 4
-          },
-          {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 5.100000001490116,
-            "previewIndex": 4
+            "phase": "preview.syncTotal",
+            "ms": 16.299999997019768,
+            "previewIndex": 3
           },
           {
             "phase": "presentation.closure",
-            "ms": 5.899999998509884,
+            "ms": 5.300000004470348,
             "previewIndex": 4
           },
           {
             "phase": "presentation.netArrow",
-            "ms": 43.399999998509884,
-            "previewIndex": 4
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 56.399999998509884,
-            "previewIndex": 4
-          },
-          {
-            "phase": "presentation.docAlias",
             "ms": 0,
             "previewIndex": 4
           },
           {
-            "phase": "preview.syncTotal",
-            "ms": 63.79999999701977,
+            "phase": "presentation.scopedPatch",
+            "ms": 11.400000005960464,
             "previewIndex": 4
           },
           {
-            "phase": "preview.closureRestore",
-            "ms": 1.6000000014901161,
+            "phase": "preview.syncTotal",
+            "ms": 16.900000005960464,
+            "previewIndex": 4
+          },
+          {
+            "phase": "presentation.closure",
+            "ms": 5.799999997019768,
             "previewIndex": 5
           },
           {
-            "phase": "geometry.workingLookup",
-            "ms": 0.6000000014901161,
+            "phase": "presentation.netArrow",
+            "ms": 0,
             "previewIndex": 5
           },
           {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 4.299999997019768,
+            "phase": "presentation.scopedPatch",
+            "ms": 12.100000001490116,
             "previewIndex": 5
+          },
+          {
+            "phase": "preview.syncTotal",
+            "ms": 18.100000001490116,
+            "previewIndex": 5
+          },
+          {
+            "phase": "presentation.closure",
+            "ms": 4.699999995529652,
+            "previewIndex": 6
+          },
+          {
+            "phase": "presentation.netArrow",
+            "ms": 0,
+            "previewIndex": 6
+          },
+          {
+            "phase": "presentation.scopedPatch",
+            "ms": 10.799999997019768,
+            "previewIndex": 6
+          },
+          {
+            "phase": "preview.syncTotal",
+            "ms": 16.399999998509884,
+            "previewIndex": 6
           },
           {
             "phase": "presentation.closure",
             "ms": 5.200000002980232,
-            "previewIndex": 5
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 44.79999999701977,
-            "previewIndex": 5
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 56.70000000298023,
-            "previewIndex": 5
-          },
-          {
-            "phase": "presentation.docAlias",
-            "ms": 0,
-            "previewIndex": 5
-          },
-          {
-            "phase": "preview.syncTotal",
-            "ms": 63.5,
-            "previewIndex": 5
-          },
-          {
-            "phase": "preview.closureRestore",
-            "ms": 1.5,
-            "previewIndex": 6
-          },
-          {
-            "phase": "geometry.workingLookup",
-            "ms": 0.6999999955296516,
-            "previewIndex": 6
-          },
-          {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 4.5999999940395355,
-            "previewIndex": 6
-          },
-          {
-            "phase": "presentation.closure",
-            "ms": 6.700000002980232,
-            "previewIndex": 6
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 42.399999998509884,
-            "previewIndex": 6
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 55.900000005960464,
-            "previewIndex": 6
-          },
-          {
-            "phase": "presentation.docAlias",
-            "ms": 0,
-            "previewIndex": 6
-          },
-          {
-            "phase": "preview.syncTotal",
-            "ms": 62.80000000447035,
-            "previewIndex": 6
-          },
-          {
-            "phase": "preview.closureRestore",
-            "ms": 1.5,
             "previewIndex": 7
           },
           {
-            "phase": "geometry.workingLookup",
-            "ms": 0.7999999970197678,
+            "phase": "presentation.netArrow",
+            "ms": 0,
             "previewIndex": 7
           },
           {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 4.799999997019768,
+            "phase": "presentation.scopedPatch",
+            "ms": 13.900000005960464,
+            "previewIndex": 7
+          },
+          {
+            "phase": "preview.syncTotal",
+            "ms": 20,
             "previewIndex": 7
           },
           {
             "phase": "presentation.closure",
-            "ms": 6.5,
-            "previewIndex": 7
+            "ms": 5.199999995529652,
+            "previewIndex": 8
           },
           {
             "phase": "presentation.netArrow",
-            "ms": 42.5,
-            "previewIndex": 7
+            "ms": 0,
+            "previewIndex": 8
           },
           {
             "phase": "presentation.scopedPatch",
-            "ms": 55.70000000298023,
-            "previewIndex": 7
-          },
-          {
-            "phase": "presentation.docAlias",
-            "ms": 0,
-            "previewIndex": 7
+            "ms": 11.299999997019768,
+            "previewIndex": 8
           },
           {
             "phase": "preview.syncTotal",
-            "ms": 62.70000000298023,
-            "previewIndex": 7
-          },
-          {
-            "phase": "preview.closureRestore",
-            "ms": 1.7999999970197678,
-            "previewIndex": 8
-          },
-          {
-            "phase": "geometry.workingLookup",
-            "ms": 0.6999999955296516,
-            "previewIndex": 8
-          },
-          {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 5.399999998509884,
+            "ms": 16.799999997019768,
             "previewIndex": 8
           },
           {
             "phase": "presentation.closure",
-            "ms": 5.899999998509884,
-            "previewIndex": 8
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 43.20000000298023,
-            "previewIndex": 8
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 55.80000000447035,
-            "previewIndex": 8
-          },
-          {
-            "phase": "presentation.docAlias",
-            "ms": 0,
-            "previewIndex": 8
-          },
-          {
-            "phase": "preview.syncTotal",
-            "ms": 64,
-            "previewIndex": 8
-          },
-          {
-            "phase": "preview.closureRestore",
-            "ms": 3.5,
-            "previewIndex": 9
-          },
-          {
-            "phase": "geometry.workingLookup",
-            "ms": 1.1999999955296516,
-            "previewIndex": 9
-          },
-          {
-            "phase": "geometry.applyBlockPlacements",
-            "ms": 7.299999997019768,
-            "previewIndex": 9
-          },
-          {
-            "phase": "presentation.closure",
-            "ms": 7.800000004470348,
+            "ms": 5.300000004470348,
             "previewIndex": 9
           },
           {
             "phase": "presentation.netArrow",
-            "ms": 42.19999999552965,
-            "previewIndex": 9
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 56.899999998509884,
-            "previewIndex": 9
-          },
-          {
-            "phase": "presentation.docAlias",
             "ms": 0,
             "previewIndex": 9
           },
           {
+            "phase": "presentation.scopedPatch",
+            "ms": 11.300000004470348,
+            "previewIndex": 9
+          },
+          {
             "phase": "preview.syncTotal",
-            "ms": 69,
+            "ms": 16.600000001490116,
             "previewIndex": 9
           }
         ]
@@ -2563,6 +1802,308 @@
             "blockId": "blk_19",
             "count": 1
           }
+        ],
+        "histogram": [
+          {
+            "blockId": "blk_0",
+            "count": 10
+          },
+          {
+            "blockId": "blk_1",
+            "count": 1
+          },
+          {
+            "blockId": "blk_10",
+            "count": 1
+          },
+          {
+            "blockId": "blk_11",
+            "count": 1
+          },
+          {
+            "blockId": "blk_12",
+            "count": 1
+          },
+          {
+            "blockId": "blk_13",
+            "count": 1
+          },
+          {
+            "blockId": "blk_14",
+            "count": 1
+          },
+          {
+            "blockId": "blk_15",
+            "count": 1
+          },
+          {
+            "blockId": "blk_16",
+            "count": 1
+          },
+          {
+            "blockId": "blk_17",
+            "count": 1
+          },
+          {
+            "blockId": "blk_18",
+            "count": 1
+          },
+          {
+            "blockId": "blk_19",
+            "count": 1
+          },
+          {
+            "blockId": "blk_2",
+            "count": 1
+          },
+          {
+            "blockId": "blk_20",
+            "count": 1
+          },
+          {
+            "blockId": "blk_21",
+            "count": 1
+          },
+          {
+            "blockId": "blk_22",
+            "count": 1
+          },
+          {
+            "blockId": "blk_23",
+            "count": 1
+          },
+          {
+            "blockId": "blk_24",
+            "count": 1
+          },
+          {
+            "blockId": "blk_25",
+            "count": 1
+          },
+          {
+            "blockId": "blk_26",
+            "count": 1
+          },
+          {
+            "blockId": "blk_27",
+            "count": 1
+          },
+          {
+            "blockId": "blk_28",
+            "count": 1
+          },
+          {
+            "blockId": "blk_29",
+            "count": 1
+          },
+          {
+            "blockId": "blk_3",
+            "count": 1
+          },
+          {
+            "blockId": "blk_30",
+            "count": 1
+          },
+          {
+            "blockId": "blk_31",
+            "count": 1
+          },
+          {
+            "blockId": "blk_32",
+            "count": 1
+          },
+          {
+            "blockId": "blk_33",
+            "count": 1
+          },
+          {
+            "blockId": "blk_34",
+            "count": 1
+          },
+          {
+            "blockId": "blk_35",
+            "count": 1
+          },
+          {
+            "blockId": "blk_36",
+            "count": 1
+          },
+          {
+            "blockId": "blk_37",
+            "count": 1
+          },
+          {
+            "blockId": "blk_38",
+            "count": 1
+          },
+          {
+            "blockId": "blk_39",
+            "count": 1
+          },
+          {
+            "blockId": "blk_4",
+            "count": 1
+          },
+          {
+            "blockId": "blk_40",
+            "count": 1
+          },
+          {
+            "blockId": "blk_41",
+            "count": 1
+          },
+          {
+            "blockId": "blk_42",
+            "count": 1
+          },
+          {
+            "blockId": "blk_43",
+            "count": 1
+          },
+          {
+            "blockId": "blk_44",
+            "count": 1
+          },
+          {
+            "blockId": "blk_45",
+            "count": 1
+          },
+          {
+            "blockId": "blk_46",
+            "count": 1
+          },
+          {
+            "blockId": "blk_47",
+            "count": 1
+          },
+          {
+            "blockId": "blk_48",
+            "count": 1
+          },
+          {
+            "blockId": "blk_49",
+            "count": 1
+          },
+          {
+            "blockId": "blk_5",
+            "count": 1
+          },
+          {
+            "blockId": "blk_50",
+            "count": 1
+          },
+          {
+            "blockId": "blk_51",
+            "count": 1
+          },
+          {
+            "blockId": "blk_52",
+            "count": 1
+          },
+          {
+            "blockId": "blk_53",
+            "count": 1
+          },
+          {
+            "blockId": "blk_54",
+            "count": 1
+          },
+          {
+            "blockId": "blk_55",
+            "count": 1
+          },
+          {
+            "blockId": "blk_56",
+            "count": 1
+          },
+          {
+            "blockId": "blk_57",
+            "count": 1
+          },
+          {
+            "blockId": "blk_58",
+            "count": 1
+          },
+          {
+            "blockId": "blk_59",
+            "count": 1
+          },
+          {
+            "blockId": "blk_6",
+            "count": 1
+          },
+          {
+            "blockId": "blk_60",
+            "count": 1
+          },
+          {
+            "blockId": "blk_61",
+            "count": 1
+          },
+          {
+            "blockId": "blk_62",
+            "count": 1
+          },
+          {
+            "blockId": "blk_63",
+            "count": 1
+          },
+          {
+            "blockId": "blk_64",
+            "count": 1
+          },
+          {
+            "blockId": "blk_65",
+            "count": 1
+          },
+          {
+            "blockId": "blk_66",
+            "count": 1
+          },
+          {
+            "blockId": "blk_67",
+            "count": 1
+          },
+          {
+            "blockId": "blk_68",
+            "count": 1
+          },
+          {
+            "blockId": "blk_69",
+            "count": 1
+          },
+          {
+            "blockId": "blk_7",
+            "count": 1
+          },
+          {
+            "blockId": "blk_70",
+            "count": 1
+          },
+          {
+            "blockId": "blk_71",
+            "count": 1
+          },
+          {
+            "blockId": "blk_72",
+            "count": 1
+          },
+          {
+            "blockId": "blk_73",
+            "count": 1
+          },
+          {
+            "blockId": "blk_74",
+            "count": 1
+          },
+          {
+            "blockId": "blk_8",
+            "count": 1
+          },
+          {
+            "blockId": "blk_9",
+            "count": 1
+          }
         ]
       }
     }
@@ -2573,8 +2114,8 @@
     "holdMs": 2000,
     "holdPreviewsDelta": 0,
     "holdBlockNodeDelta": 0,
-    "syncGestureMs": 8471.79999999702,
-    "settleAfterUpMs": 34.900000005960464,
+    "syncGestureMs": 8099.19999999553,
+    "settleAfterUpMs": 34.70000000298023,
     "midGesture": {
       "scoped": true,
       "diag": {
@@ -2644,7 +2185,7 @@
           "workingLookupSegments": 12375
         },
         "netArrow": {
-          "buildNetArrowAnalysesCalls": 12
+          "buildNetArrowAnalysesCalls": 2
         },
         "frameIntervalMs": []
       }

@@ -1,6 +1,6 @@
 {
   "id": "d5d0-opt41b-group-scoped-pointer-verify",
-  "capturedAt": "2026-12-01T12:32:35.672Z",
+  "capturedAt": "2026-12-01T15:09:14.062Z",
   "fixture": "my-test1-junction-waypoint-5block.json",
   "partialGroup": {
     "indices": [
@@ -78,7 +78,7 @@
           "workingLookupSegments": 200
         },
         "netArrow": {
-          "buildNetArrowAnalysesCalls": 11
+          "buildNetArrowAnalysesCalls": 2
         },
         "frameIntervalMs": []
       }
@@ -150,7 +150,7 @@
         "workingLookupSegments": 240
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 13
+        "buildNetArrowAnalysesCalls": 3
       },
       "frameIntervalMs": []
     }
@@ -225,7 +225,7 @@
           "workingLookupSegments": 240
         },
         "netArrow": {
-          "buildNetArrowAnalysesCalls": 13
+          "buildNetArrowAnalysesCalls": 2
         },
         "frameIntervalMs": []
       }
@@ -299,7 +299,7 @@
         "workingLookupSegments": 280
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 15
+        "buildNetArrowAnalysesCalls": 3
       },
       "frameIntervalMs": []
     }

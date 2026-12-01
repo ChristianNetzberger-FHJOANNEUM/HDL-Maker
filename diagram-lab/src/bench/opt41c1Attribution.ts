@@ -12,6 +12,7 @@ import { resetGeometryPlacementInstrumentation, snapshotGeometryPlacementInstrum
 import { resetPresentationPublicationInstrumentation, snapshotPresentationPublicationInstrumentation } from '../core/presentationPublicationInstrumentation'
 import { resetRenderPipelineInstrumentation, snapshotRenderPipelineInstrumentation } from '../core/renderPipelineInstrumentation'
 import { resetNetArrowAnalysisInstrumentation, snapshotNetArrowAnalysisInstrumentation } from '../core/wireArrowheads'
+import { resetSemanticNetArrowInstrumentation, snapshotSemanticNetArrowInstrumentation } from '../core/gestureSemanticNetArrow'
 import { resetC2eGestureCounters, snapshotC2eGestureCounters } from '../core/c2eInstrumentation'
 import {
   resetPreviewAttributionTiming,
@@ -50,6 +51,7 @@ export function snapshotCounters() {
     presentation: snapshotPresentationPublicationInstrumentation(),
     render: snapshotRenderPipelineInstrumentation(),
     netArrow: snapshotNetArrowAnalysisInstrumentation(),
+    semanticNetArrow: snapshotSemanticNetArrowInstrumentation(),
     timing: snapshotPreviewAttributionTiming(),
     blockNode: snapshotBlockNodeAttribution(),
   }
@@ -158,6 +160,7 @@ export async function runOpt41c1S1(
     resetPresentationPublicationInstrumentation()
     resetRenderPipelineInstrumentation()
     resetNetArrowAnalysisInstrumentation()
+    resetSemanticNetArrowInstrumentation()
     resetC2eGestureCounters()
     resetBlockNodeAttribution()
     beginBenchGesture(ctx)
@@ -210,6 +213,7 @@ export async function runOpt41c1S2(ctx: BenchmarkStageContext, instrumented: boo
   resetPresentationPublicationInstrumentation()
   resetRenderPipelineInstrumentation()
   resetNetArrowAnalysisInstrumentation()
+  resetSemanticNetArrowInstrumentation()
   resetC2eGestureCounters()
   resetBlockNodeAttribution()
   const block = ctx.getDoc().blocks[0]!

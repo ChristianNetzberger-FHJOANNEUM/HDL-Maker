@@ -11,7 +11,7 @@ import {
   recordScopedPresentationPublish,
   recordWirePresentationPatch,
 } from '../core/presentationPublicationInstrumentation'
-import { buildNetArrowAnalyses } from '../core/wireArrowheads'
+import { netArrowAnalysesForOrdinaryBlockPlacementPreview } from '../core/gestureSemanticNetArrow'
 import {
   buildFlowNodeForBlock,
   buildLabelForId,
@@ -64,7 +64,9 @@ export function publishScopedBlockPlacementPreview(
     const closure = timePreviewAttributionPhase('presentation.closure', () =>
       computeBlockPlacementPresentationClosure(ctx.doc, movedBlockIds),
     )
-    const analyses = timePreviewAttributionPhase('presentation.netArrow', () => buildNetArrowAnalyses(ctx.doc))
+    const analyses = timePreviewAttributionPhase('presentation.netArrow', () =>
+      netArrowAnalysesForOrdinaryBlockPlacementPreview(ctx.doc, { ordinaryBlockPlacementPreview: true }),
+    )
 
     const blockIndex = new Map(buckets.flowNodes.value.map((node, index) => [node.id, index]))
     for (const blockId of closure.blockIds) {

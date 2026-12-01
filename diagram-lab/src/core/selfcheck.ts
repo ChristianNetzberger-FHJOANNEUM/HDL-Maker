@@ -203,6 +203,7 @@ import { runOpt4aSubsetSelfcheck } from './opt4aSubsetSelfcheck'
 import { runOpt4a3SelectAllSelfcheck } from './opt4a3SelectAllSelfcheck'
 import { runOpt41aSelfcheck } from './opt41aSelfcheck'
 import { runOpt41bSelfcheck } from './opt41bSelfcheck'
+import { runOpt41c3aSelfcheck } from './opt41c3aSelfcheck'
 import { runOpt32lSelfcheck } from './opt32lSelfcheck'
 import { GestureCloseLatch, actionForInterrupt, actionForRedoWhileGesturing } from '../view/gestureGuard'
 import {
@@ -7876,6 +7877,7 @@ runOpt4aSubsetSelfcheck(check)
 runOpt4a3SelectAllSelfcheck(check)
 runOpt41aSelfcheck(check)
 runOpt41bSelfcheck(check)
+runOpt41c3aSelfcheck(check)
 
 if (failures.length) {
   throw new Error(failures.join('\n'))

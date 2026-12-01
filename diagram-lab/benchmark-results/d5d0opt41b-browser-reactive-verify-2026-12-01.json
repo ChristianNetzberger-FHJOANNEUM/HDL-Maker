@@ -1,7 +1,7 @@
 {
   "id": "d5d0-opt41b-browser-reactive-verify",
-  "capturedAt": "2026-12-01T11:37:08.530Z",
-  "gitHead": "202919c45208416276518bbfe5a17a3213155cc7",
+  "capturedAt": "2026-12-01T15:04:06.374Z",
+  "gitHead": "851061a302870d4471c70b4a3c5b11b5a0f06b26",
   "checks": {
     "c75PreviewRigid": true,
     "c75HoldStable": true,
@@ -15,10 +15,11 @@
     "fullGroupSelected": true,
     "cancelRestoredHome": true,
     "scopedActiveDuringC75": true,
-    "partialUsesScopedPublication": false
+    "partialUsesScopedPublication": false,
+    "zeroUncaughtPageErrors": true
   },
   "c75SingleBlock": {
-    "gestureWallMs": 8241,
+    "gestureWallMs": 10626,
     "previewRigidMid": true,
     "holdDigestStable": true,
     "commit": {
@@ -108,7 +109,7 @@
             "workingLookupSegments": 2250
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 3
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -195,7 +196,7 @@
             "workingLookupSegments": 3375
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 4
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -282,7 +283,7 @@
             "workingLookupSegments": 4500
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 5
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -369,7 +370,7 @@
             "workingLookupSegments": 5625
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 6
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -456,7 +457,7 @@
             "workingLookupSegments": 6750
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 7
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -543,7 +544,7 @@
             "workingLookupSegments": 7875
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 8
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -630,7 +631,7 @@
             "workingLookupSegments": 9000
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 9
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -717,7 +718,7 @@
             "workingLookupSegments": 10125
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 10
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -804,7 +805,7 @@
             "workingLookupSegments": 11250
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 11
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -891,7 +892,7 @@
             "workingLookupSegments": 12375
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 12
+            "buildNetArrowAnalysesCalls": 2
           },
           "frameIntervalMs": []
         }
@@ -964,18 +965,19 @@
         "workingLookupSegments": 14625
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 14
+        "buildNetArrowAnalysesCalls": 3
       },
       "frameIntervalMs": []
     }
   },
   "fullGroupDeferToOpt40a": true,
   "netArrowAnalysis": {
-    "c75GestureCalls": 12,
+    "c75GestureCalls": 2,
     "note": "Semantic analysis uses net membership and port direction, not block x/y; called once per scoped publish."
   },
+  "consolePageErrors": [],
   "summary": {
-    "pass": false,
+    "pass": true,
     "blockNodeUpdates": 160,
     "flowNodesFullEval": 2,
     "flowNodesEvalBypass": 11,
@@ -1075,7 +1077,7 @@
         "workingLookupSegments": 180
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 11
+        "buildNetArrowAnalysesCalls": 4
       },
       "frameIntervalMs": []
     },
@@ -1146,7 +1148,7 @@
         "workingLookupSegments": 0
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 2
+        "buildNetArrowAnalysesCalls": 3
       },
       "frameIntervalMs": []
     },
@@ -1217,7 +1219,7 @@
         "workingLookupSegments": 0
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 2
+        "buildNetArrowAnalysesCalls": 3
       },
       "frameIntervalMs": []
     },

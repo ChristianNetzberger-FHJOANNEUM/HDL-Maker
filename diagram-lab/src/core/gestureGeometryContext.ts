@@ -18,6 +18,7 @@ import {
   recordGeometryTopologyIndexReuse,
   recordGeometryWorkingLookupBuild,
 } from './geometryPlacementInstrumentation'
+import { beginGestureSemanticNetArrow, clearGestureSemanticNetArrow } from './gestureSemanticNetArrow'
 
 export type GestureGeometryContext = {
   topology: GeometryTopologyIndex
@@ -46,11 +47,13 @@ export function beginGestureGeometryContext(project: DiagramProject, activeDocum
   const topology = buildGeometryTopologyIndex(doc)
   recordGeometryTopologyIndexBuild()
   active = { topology, working: null }
+  beginGestureSemanticNetArrow(doc)
 }
 
 export function clearGestureGeometryContext(): void {
   active = null
   blockPlacementPreviewMovedIds = null
+  clearGestureSemanticNetArrow()
 }
 
 export function getGestureGeometryContext(): GestureGeometryContext | null {
