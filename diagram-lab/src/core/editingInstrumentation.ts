@@ -8,6 +8,8 @@ export type EditingInstrumentationSnapshot = {
   editPreviewBaselineRestores: number
   projectPreviewBaselineRestores: number
   projectPreviewSheetLocalRestores: number
+  projectPreviewClosureLocalRestores: number
+  projectPreviewClosureFieldsRestored: number
   projectPreviewActiveDocumentClones: number
   projectPreviewInactiveDocumentAliases: number
   projectGestureBaselineCaptures: number
@@ -18,6 +20,8 @@ export type EditingInstrumentationSnapshot = {
 let editPreviewBaselineRestores = 0
 let projectPreviewBaselineRestores = 0
 let projectPreviewSheetLocalRestores = 0
+let projectPreviewClosureLocalRestores = 0
+let projectPreviewClosureFieldsRestored = 0
 let projectPreviewActiveDocumentClones = 0
 let projectPreviewInactiveDocumentAliases = 0
 let projectGestureBaselineCaptures = 0
@@ -28,6 +32,8 @@ export function resetEditingInstrumentation(): void {
   editPreviewBaselineRestores = 0
   projectPreviewBaselineRestores = 0
   projectPreviewSheetLocalRestores = 0
+  projectPreviewClosureLocalRestores = 0
+  projectPreviewClosureFieldsRestored = 0
   projectPreviewActiveDocumentClones = 0
   projectPreviewInactiveDocumentAliases = 0
   projectGestureBaselineCaptures = 0
@@ -40,6 +46,8 @@ export function snapshotEditingInstrumentation(): EditingInstrumentationSnapshot
     editPreviewBaselineRestores,
     projectPreviewBaselineRestores,
     projectPreviewSheetLocalRestores,
+    projectPreviewClosureLocalRestores,
+    projectPreviewClosureFieldsRestored,
     projectPreviewActiveDocumentClones,
     projectPreviewInactiveDocumentAliases,
     projectGestureBaselineCaptures,
@@ -61,6 +69,16 @@ export function recordProjectPreviewBaselineRestore(): void {
 export function recordProjectPreviewSheetLocalRestore(): void {
   if (!isBenchInstrumentationEnabled()) return
   projectPreviewSheetLocalRestores += 1
+}
+
+export function recordProjectPreviewClosureLocalRestore(): void {
+  if (!isBenchInstrumentationEnabled()) return
+  projectPreviewClosureLocalRestores += 1
+}
+
+export function recordProjectPreviewClosureFieldsRestored(count: number): void {
+  if (!isBenchInstrumentationEnabled()) return
+  projectPreviewClosureFieldsRestored += count
 }
 
 export function recordProjectPreviewActiveDocumentClone(): void {

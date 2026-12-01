@@ -26,6 +26,17 @@ export type GestureGeometryContext = {
 
 let active: GestureGeometryContext | null = null
 
+/** When set before preview, TransactionManager uses closure-local restore (OPT-4.1a). */
+let blockPlacementPreviewMovedIds: ReadonlySet<string> | null = null
+
+export function setBlockPlacementPreviewMovedIds(movedBlockIds: ReadonlySet<string> | null): void {
+  blockPlacementPreviewMovedIds = movedBlockIds
+}
+
+export function getBlockPlacementPreviewMovedIds(): ReadonlySet<string> | null {
+  return blockPlacementPreviewMovedIds
+}
+
 export function beginGestureGeometryContext(project: DiagramProject, activeDocumentId: string): void {
   const doc = documentById(project, activeDocumentId)
   if (!doc) {
@@ -39,6 +50,7 @@ export function beginGestureGeometryContext(project: DiagramProject, activeDocum
 
 export function clearGestureGeometryContext(): void {
   active = null
+  blockPlacementPreviewMovedIds = null
 }
 
 export function getGestureGeometryContext(): GestureGeometryContext | null {

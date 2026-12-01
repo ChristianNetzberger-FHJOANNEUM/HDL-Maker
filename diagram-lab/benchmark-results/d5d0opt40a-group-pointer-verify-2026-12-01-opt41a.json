@@ -1,0 +1,90 @@
+{
+  "id": "d5d0-opt40a-group-pointer-verify",
+  "capturedAt": "2026-12-01T10:57:17.027Z",
+  "fixture": "my-test1-junction-waypoint-5block.json",
+  "steps": 24,
+  "stepPx": 3,
+  "fullGroup": {
+    "displacement": {
+      "dx": 10,
+      "dy": 10
+    },
+    "previewChecks": [
+      {
+        "step": 4,
+        "ok": true,
+        "message": "rigid Δ(5.888429752066116,4.121900826446279) ok (20 segments, 4 junctions)"
+      },
+      {
+        "step": 8,
+        "ok": true,
+        "message": "rigid Δ(12.954545454545453,8.243801652892614) ok (20 segments, 4 junctions)"
+      },
+      {
+        "step": 10,
+        "ok": true,
+        "message": "rigid Δ(16.48760330578513,10.010330578512423) ok (20 segments, 4 junctions)"
+      },
+      {
+        "step": 12,
+        "ok": true,
+        "message": "rigid Δ(20.020661157024804,12.365702479338893) ok (20 segments, 4 junctions)"
+      },
+      {
+        "step": 16,
+        "ok": true,
+        "message": "rigid Δ(27.08677685950414,16.48760330578517) ok (20 segments, 4 junctions)"
+      },
+      {
+        "step": 20,
+        "ok": true,
+        "message": "rigid Δ(34.152892561983464,20.60950413223145) ok (20 segments, 4 junctions)"
+      },
+      {
+        "step": 24,
+        "ok": true,
+        "message": "rigid Δ(41.219008264462815,25.320247933884332) ok (20 segments, 4 junctions)"
+      }
+    ],
+    "holdDigestStable": true,
+    "commit": {
+      "ok": true,
+      "message": "rigid Δ(10,10) ok (20 segments, 4 junctions)"
+    },
+    "refreshAllCalls": 0,
+    "undoRestoredHome": true
+  },
+  "partialCases": [
+    {
+      "name": "both-circles",
+      "endpointGaps": 0,
+      "selected": 2,
+      "pass": true
+    },
+    {
+      "name": "two-rects",
+      "endpointGaps": 0,
+      "selected": 2,
+      "pass": true
+    },
+    {
+      "name": "mixed-pair",
+      "endpointGaps": 0,
+      "selected": 2,
+      "pass": true
+    },
+    {
+      "name": "three-mixed",
+      "endpointGaps": 0,
+      "selected": 3,
+      "pass": true
+    },
+    {
+      "name": "four-blocks",
+      "endpointGaps": 0,
+      "selected": 4,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

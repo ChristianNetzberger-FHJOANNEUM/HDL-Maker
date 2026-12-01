@@ -1,0 +1,55 @@
+{
+  "id": "d5d0-opt41a-c75-closure-evidence",
+  "capturedAt": "2026-12-01T11:13:21.224Z",
+  "recipe": "C/75 blocks=75 seed=1 stubs",
+  "mutationHull": {
+    "blocks": 1,
+    "junctions": 0,
+    "segments": 15
+  },
+  "previews": 3,
+  "editing": {
+    "editPreviewBaselineRestores": 0,
+    "projectPreviewBaselineRestores": 0,
+    "projectPreviewSheetLocalRestores": 0,
+    "projectPreviewClosureLocalRestores": 3,
+    "projectPreviewClosureFieldsRestored": 48,
+    "projectPreviewActiveDocumentClones": 0,
+    "projectPreviewInactiveDocumentAliases": 0,
+    "projectGestureBaselineCaptures": 1,
+    "editCommitSerializeCalls": 0,
+    "projectCommitSerializeCalls": 0
+  },
+  "geometryPlacement": {
+    "topologyIndexBuilds": 1,
+    "topologyIndexReuses": 3,
+    "topologyIndexInvalidations": 0,
+    "workingLookupBuilds": 3,
+    "placementCalls": 3,
+    "portsInspected": 45,
+    "portsCaptured": 45,
+    "segmentsScanned": 90,
+    "refreshAllCalls": 0,
+    "refreshSegmentCalls": 45,
+    "affectedClosureSegments": 45,
+    "movedBlocksMax": 1,
+    "workingLookupBlocks": 225,
+    "workingLookupPorts": 3375,
+    "workingLookupSegments": 3375
+  },
+  "identity": {
+    "projectRefStable": true,
+    "activeDocumentRefStable": true,
+    "unaffectedBlockRefStable": true,
+    "unaffectedPortRefStable": true,
+    "sampleSegmentOutsideHullRefStable": true,
+    "blocksTotal": 75,
+    "portsTotal": 1125,
+    "segmentsTotal": 1125
+  },
+  "remainingGlobal": {
+    "rebindAfterProjectPerPreview": "DiagramStage (not measured headless)",
+    "flowNodesFullSheet": true,
+    "workingLookupBuildPerPreview": 3
+  }
+}

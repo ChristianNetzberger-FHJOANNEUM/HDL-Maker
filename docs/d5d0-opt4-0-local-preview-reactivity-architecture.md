@@ -1,6 +1,6 @@
 # D5d.0-OPT-4.0 — Local preview and reactivity architecture (review)
 
-**Status:** Architecture review complete — **no implementation authorised**.  
+**Status:** **OPT-4.1a accepted** — [`d5d0-opt4-1a-closeout-report.md`](d5d0-opt4-1a-closeout-report.md). **OPT-4.1b** (local reactive publication) is the next package; 4.1c+ not started.  
 **Checkpoint:** `main` @ `91b328c` (OPT-3.2 closeout).  
 **Prior packages:** OPT-3.2 `5fabd40`, OPT-3.2-L `d3a48c0`, diagnostics `1260cc5`, closeout docs `91b328c`.  
 **Cross-refs:** [OPT-3.2 closeout](d5d0-opt3-2-closeout-report.md), [OPT-3.2-D](d5d0-opt3-2d-browser-bottleneck-attribution.md), [OPT-3.2-T](d5d0-opt3-2t-pointer-vs-p4-path-triage.md), [gesture baseline](d5d0-opt2-gesture-baseline-architecture.md), [canonical policy](diagram-lab-canonical-architecture-policy.md).
@@ -412,8 +412,9 @@ No speculative APIs in this review.
 | 2 | **OPT-4.0 architecture review** | **Done** (this document) |
 | 2a | **OPT-4.0-A** group translation Fix1–Fix3 | **Accepted** — [`d5d0-opt4-0a-closeout-report.md`](d5d0-opt4-0a-closeout-report.md) |
 | 2b | **OPT-4.0-A3** Ctrl+A + Fix1 | **Accepted** — [`d5d0-opt4-0a3-select-all.md`](d5d0-opt4-0a3-select-all.md) |
-| 3 | **OPT-4.1** local preview | **Not authorised** — approve per package |
-| 4 | OPT-4.1–4.5 preview implementation | **Not authorised** — approve per package |
+| 3a | **OPT-4.1a** closure-local baseline restore (block drag) | **Accepted** — [`d5d0-opt4-1a-closeout-report.md`](d5d0-opt4-1a-closeout-report.md) |
+| 3b | **OPT-4.1b** local reactive publication | **Next** |
+| 4 | OPT-4.1c–4.5 verification / resize-port migration | After 4.1b minimum |
 | 4 | Performance checkpoint C/50–C/100 | After 4.1+4.2 minimum |
 | 5 | Reassess OPT-3.3 resize / OPT-3.4 port drag | After OPT-4 publication pattern |
 
@@ -441,4 +442,4 @@ New (this review, uncommitted until authorised):
 
 ## 19. Handoff
 
-Await explicit approval of **OPT-4.1** (and co-required **OPT-4.2**) before any production change. Use **C/75 single-block drag** as the reference gesture for the first package acceptance matrix.
+**OPT-4.1a** landed (closure restore). Proceed with **OPT-4.1b** scoped presentation publication per [`d5d0-opt4-1a-closeout-report.md`](d5d0-opt4-1a-closeout-report.md) §6. **OPT-4.2** (resize/port drag restore migration) remains after the publication pattern is proven. Reference gesture: **C/75 single-block drag**.

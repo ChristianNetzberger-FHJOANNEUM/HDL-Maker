@@ -4,7 +4,7 @@
  * Not wired into DiagramStage yet — that is D5b.3.
  */
 
-import type { DiagramProject } from './component'
+import { documentById, type DiagramProject } from './component'
 import {
   recordProjectCommitSerialize,
   recordProjectGestureBaselineCapture,
@@ -18,7 +18,15 @@ import {
   type GestureBaselineHandle,
   type GesturePreviewRestore,
 } from './gestureBaseline'
-import { beginGestureGeometryContext, clearGestureGeometryContext } from './gestureGeometryContext'
+import {
+  beginGestureGeometryContext,
+  clearGestureGeometryContext,
+  getBlockPlacementPreviewMovedIds,
+} from './gestureGeometryContext'
+import {
+  restoreActiveSheetInPlaceFromBaseline,
+  restoreClosureLocalBlockPlacementPreview,
+} from './gestureClosureLocal'
 
 export type { GestureBeginOptions, GesturePreviewRestore } from './gestureBaseline'
 import { parseProject, serializeProject } from './project'
@@ -212,11 +220,11 @@ export class TransactionManager {
     if (!this.gesture) return { ok: false, message: 'No gesture is open.' }
     // Always rebuild from baseline — move/resize set absolute fields; duplicate adds rows.
     try {
-      this.restoreLiveProjectFromGestureBaseline()
+      this.restoreLiveProjectFromGestureBaseline('preview')
       apply(this.store.get())
       return { ok: true, value: undefined }
     } catch (error) {
-      this.restoreLiveProjectFromGestureBaseline()
+      this.restoreLiveProjectFromGestureBaseline('cancel')
       this.gesture = null
       clearGestureGeometryContext()
       const message = error instanceof Error ? error.message : 'Preview failed.'
@@ -248,7 +256,7 @@ export class TransactionManager {
 
   cancel(): void {
     if (!this.gesture) return
-    this.restoreLiveProjectFromGestureBaseline()
+    this.restoreLiveProjectFromGestureBaseline('cancel')
     this.gesture = null
     clearGestureGeometryContext()
     // Future is untouched — cancelled gestures must not discard redo.
@@ -287,7 +295,7 @@ export class TransactionManager {
   /** Clear undo/redo. Leaves the live project and the saved fingerprint as they are. */
   resetHistory(): void {
     if (this.gesture) {
-      this.restoreLiveProjectFromGestureBaseline()
+      this.restoreLiveProjectFromGestureBaseline('cancel')
       this.gesture = null
       clearGestureGeometryContext()
     }
@@ -319,10 +327,30 @@ export class TransactionManager {
     while (this.past.length > this.limit) this.past.shift()
   }
 
-  private restoreLiveProjectFromGestureBaseline(): void {
+  private restoreLiveProjectFromGestureBaseline(mode: 'preview' | 'cancel' = 'preview'): void {
     if (!this.gesture) return
     const { baseline, baselineHandle, previewRestore, activeDocumentId } = this.gesture
     if (previewRestore === 'sheet-local' && baselineHandle && activeDocumentId) {
+      const moved = getBlockPlacementPreviewMovedIds()
+      const useClosure =
+        mode === 'preview' && moved !== null && moved.size > 0 && !forceSheetClonePreviewRestoreForTests
+      if (useClosure) {
+        restoreClosureLocalBlockPlacementPreview(
+          baselineHandle,
+          activeDocumentId,
+          this.store.get(),
+          moved,
+        )
+        return
+      }
+      if (mode === 'cancel' && moved !== null) {
+        const liveDoc = documentById(this.store.get(), activeDocumentId)
+        const baselineDoc = baselineHandle.documentsById.get(activeDocumentId)
+        if (liveDoc && baselineDoc) {
+          restoreActiveSheetInPlaceFromBaseline(liveDoc, baselineDoc as import('./document').DiagramDocument)
+        }
+        return
+      }
       recordProjectPreviewSheetLocalRestore()
       this.store.set(restoreProjectForSheetLocalPreview(baselineHandle, activeDocumentId))
       return
@@ -370,4 +398,11 @@ function isProject(value: unknown): value is DiagramProject {
 
 function byteLength(text: string): number {
   return new TextEncoder().encode(text).length
+}
+
+/** Test-only: force legacy full active-sheet clone before each preview. */
+let forceSheetClonePreviewRestoreForTests = false
+
+export function setForceSheetClonePreviewRestoreForTests(on: boolean): void {
+  forceSheetClonePreviewRestoreForTests = on
 }

@@ -184,6 +184,7 @@ import {
 } from '../core/hierarchy'
 import { JsonProjectStorage, parseProject, sampleProject, serializeProject } from '../core/project'
 import { TransactionManager } from '../core/transaction'
+import { setBlockPlacementPreviewMovedIds } from '../core/gestureGeometryContext'
 import { digitalProject, generalProject, signalProject } from '../core/references'
 import {
   addBoundPin,
@@ -3203,6 +3204,7 @@ function onDragStart(event: NodeDragEvent): void {
 function applyGroupBlockDragPreview(dx: number, dy: number): void {
   const active = drag
   if (!active || active.cancelled || active.mode !== 'move') return
+  setBlockPlacementPreviewMovedIds(new Set(active.origin.keys()))
   edits().preview((draft) => {
     const placements = new Map<string, { x: number; y: number }>()
     for (const [blockId, start] of active.origin) placements.set(blockId, { x: start.x + dx, y: start.y + dy })
@@ -3224,6 +3226,7 @@ function onDrag(event: NodeDragEvent): void {
   drag.lastDy = dy
   const origin = drag.origin
   if (drag.mode === 'duplicate') {
+    setBlockPlacementPreviewMovedIds(null)
     const sourceIds = drag.sourceIds
     edits().preview((draft) => {
       // Baseline keeps originals; each preview rebuilds copies under the pointer (D5c.6).

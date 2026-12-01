@@ -21,7 +21,8 @@
     "bench:c2e": "npm run build && tsx scripts/d5d0c2e-pointer-gesture.ts",
     "bench:c2e-port-verify": "npm run build && tsx scripts/d5d0c2e-port-verify-c75.ts",
     "verify:opt40a-group-pointer": "npm run build && tsx scripts/d5d0opt40a-group-pointer-verify.ts",
-    "verify:opt40a3-select-all-keyboard": "npm run build && tsx scripts/d5d0opt40a3-select-all-keyboard-verify.ts"
+    "verify:opt40a3-select-all-keyboard": "npm run build && tsx scripts/d5d0opt40a3-select-all-keyboard-verify.ts",
+    "verify:opt41a-c75-evidence": "tsx scripts/d5d0opt41a-c75-evidence.ts"
   },
   "dependencies": {
     "@vue-flow/core": "^1.48.2",
