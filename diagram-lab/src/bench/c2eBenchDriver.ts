@@ -23,7 +23,14 @@ import type { BenchmarkRecipe } from './definitions'
 import { analyzeBlockEditTarget } from './editingTarget'
 import type { BenchmarkStageContext } from './browserAdapter'
 import { emptyDocument } from '../core/edit'
-import { portAnchor } from '../core/geometry'
+import { endpointPoint, portAnchor } from '../core/geometry'
+import { parseProject, serializeProject } from '../core/project'
+import {
+  assertUniformRigidGroupTranslation,
+  captureOpt4aGeometryBaseline,
+  type Opt4aGeometryBaseline,
+} from '../core/opt4aSelfcheck'
+import { OPT4A_BLOCK_IDS } from './correctnessFixtures'
 
 export type C2eDriverPoint = { x: number; y: number }
 
@@ -81,6 +88,26 @@ export type C2eDriver = {
   ) => { ok: boolean; message: string }
   undo: () => void
   getBlockPosition: (blockIndex: number) => { x: number; y: number } | null
+  openProjectJson: (json: string) => Promise<void>
+  worldToClient: (worldX: number, worldY: number) => C2eDriverPoint | null
+  diagramExtent: () => { x1: number; y1: number; x2: number; y2: number }
+  captureGeometryBaseline: () => Opt4aGeometryBaseline
+  verifyUniformRigidTranslation: (
+    before: Opt4aGeometryBaseline,
+    dx: number,
+    dy: number,
+  ) => { ok: boolean; message: string }
+  setSelectTool: () => void
+  selectedBlockCount: () => number
+  geometryDigest: () => string
+  groupDragOriginSize: () => number
+  waitRigidPreview: (
+    before: Opt4aGeometryBaseline,
+    block0Home: { x: number; y: number },
+    timeoutMs?: number,
+  ) => Promise<{ ok: boolean; message: string }>
+  selectBlocksByIndices: (indices: number[]) => Promise<void>
+  countEndpointGaps: (tol?: number) => number
 }
 
 function nodeElement(blockId: string): Element | null {
@@ -91,6 +118,10 @@ function centerOf(el: Element | null): C2eDriverPoint | null {
   if (!el) return null
   const rect = el.getBoundingClientRect()
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+}
+
+function stageRect(): DOMRect | null {
+  return document.querySelector('.stage')?.getBoundingClientRect() ?? null
 }
 
 export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
@@ -317,6 +348,133 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
 
     undo() {
       ctx.edits().undo()
+    },
+
+    async openProjectJson(json: string) {
+      const project = parseProject(json)
+      ctx.openInstalled(project, 'OPT-4.0-A1 fixture loaded.')
+      await nextTick()
+      ctx.fitViewport()
+      await nextTick()
+      for (let i = 0; i < 3; i += 1) {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        await nextTick()
+      }
+      const block0 = ctx.getDoc().blocks[0]
+      homeBlock0 = block0 ? { x: block0.x, y: block0.y } : null
+    },
+
+    worldToClient(worldX: number, worldY: number) {
+      const rect = stageRect()
+      if (!rect) return null
+      const vp = ctx.getViewport()
+      return {
+        x: rect.left + vp.x + worldX * vp.zoom,
+        y: rect.top + vp.y + worldY * vp.zoom,
+      }
+    },
+
+    diagramExtent() {
+      const doc = ctx.getDoc()
+      let x1 = Infinity
+      let y1 = Infinity
+      let x2 = -Infinity
+      let y2 = -Infinity
+      for (const block of doc.blocks) {
+        x1 = Math.min(x1, block.x)
+        y1 = Math.min(y1, block.y)
+        x2 = Math.max(x2, block.x + block.width)
+        y2 = Math.max(y2, block.y + block.height)
+      }
+      const pad = 24
+      return { x1: x1 - pad, y1: y1 - pad, x2: x2 + pad, y2: y2 + pad }
+    },
+
+    captureGeometryBaseline() {
+      return captureOpt4aGeometryBaseline(ctx.getDoc())
+    },
+
+    verifyUniformRigidTranslation(before, dx, dy) {
+      const after = captureOpt4aGeometryBaseline(ctx.getDoc())
+      const moved = new Set(OPT4A_BLOCK_IDS)
+      for (const blockId of OPT4A_BLOCK_IDS) {
+        const b = before.blockPositions[blockId]
+        const a = after.blockPositions[blockId]
+        if (!b || !a) continue
+        const bdx = a.x - b.x
+        const bdy = a.y - b.y
+        if (Math.abs(bdx - dx) > 0.5 || Math.abs(bdy - dy) > 0.5) {
+          return {
+            ok: false,
+            message: `block ${blockId} Δ(${bdx},${bdy}) differs from lead Δ(${dx},${dy})`,
+          }
+        }
+      }
+      const errors = assertUniformRigidGroupTranslation(before, after, moved, dx, dy)
+      if (errors.length > 0) return { ok: false, message: errors[0] ?? 'geometry mismatch' }
+      return { ok: true, message: `rigid Δ(${dx},${dy}) ok (${ctx.getDoc().segments.length} segments, ${ctx.getDoc().junctions.length} junctions)` }
+    },
+
+    setSelectTool() {
+      const btn = document.querySelector<HTMLButtonElement>('[data-tool-id="select"]')
+      btn?.click()
+    },
+
+    selectedBlockCount() {
+      return ctx.getSelectedBlockIds().length
+    },
+
+    geometryDigest() {
+      return JSON.stringify(captureOpt4aGeometryBaseline(ctx.getDoc()))
+    },
+
+    groupDragOriginSize() {
+      const raw = document.body.dataset.groupDragOrigin
+      return raw ? Number(raw) : 0
+    },
+
+    async selectBlocksByIndices(indices: number[]) {
+      driver.setSelectTool()
+      const ids = indices
+        .map((index) => ctx.getDoc().blocks[index]?.id)
+        .filter((id): id is string => Boolean(id))
+      ctx.setSelectedBlockIds(ids)
+      await nextTick()
+      await driver.settle(1)
+    },
+
+    countEndpointGaps(tol = 0.5) {
+      const doc = ctx.getDoc()
+      let gaps = 0
+      for (const segment of doc.segments) {
+        const start = endpointPoint(doc, segment.start)
+        const end = endpointPoint(doc, segment.end)
+        const p0 = segment.points[0]
+        const p1 = segment.points[segment.points.length - 1]
+        if (start && Math.hypot(start.x - p0.x, start.y - p0.y) > tol) gaps += 1
+        if (end && Math.hypot(end.x - p1.x, end.y - p1.y) > tol) gaps += 1
+      }
+      return gaps
+    },
+
+    async waitRigidPreview(before, block0Home, timeoutMs = 2500) {
+      const start = performance.now()
+      while (performance.now() - start < timeoutMs) {
+        const block = ctx.getDoc().blocks[0]
+        if (block) {
+          const dx = block.x - block0Home.x
+          const dy = block.y - block0Home.y
+          if (Math.hypot(dx, dy) > 0.01) {
+            const check = driver.verifyUniformRigidTranslation(before, dx, dy)
+            if (check.ok) return check
+          }
+        }
+        await driver.settle(1)
+      }
+      const block = ctx.getDoc().blocks[0]
+      const dx = block ? block.x - block0Home.x : 0
+      const dy = block ? block.y - block0Home.y : 0
+      return driver.verifyUniformRigidTranslation(before, dx, dy)
     },
   }
 

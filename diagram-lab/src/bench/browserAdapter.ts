@@ -44,6 +44,8 @@ export type BenchmarkStageContext = {
   edits: () => EditSession
   openInstalled: (project: ReturnType<typeof createProject>, message: string) => void
   fitViewport: () => void
+  getSelectedBlockIds: () => readonly string[]
+  setSelectedBlockIds: (ids: readonly string[]) => void
 }
 
 export type ViewportMeasureDiagnostics = {

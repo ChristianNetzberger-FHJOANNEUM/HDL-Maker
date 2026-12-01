@@ -2,6 +2,7 @@
 
 import myTest1Json from '../../fixtures/reference/my-test1.json'
 import myTest1M8Json from '../../fixtures/reference/my-test1-m8-hierarchical-boundary.json'
+import opt4aJunctionWaypointJson from '../../fixtures/reference/my-test1-junction-waypoint-5block.json'
 import { createProject, type DiagramProject } from '../core/component'
 import { parseProject } from '../core/project'
 import { parseDocument, serialize, type DiagramDocument } from '../core/document'
@@ -112,6 +113,19 @@ export const M8_SEGMENT_ID = 'seg_a2ea8ab7a2c5' as const
 
 export function loadMyTest1M8Project(): DiagramProject {
   return parseProject(JSON.stringify(myTest1M8Json))
+}
+
+export const OPT4A_ROOT_DOC_ID = 'doc_4150a2a5df70' as const
+export const OPT4A_BLOCK_IDS = [
+  'blk_4bdc81f2711b',
+  'blk_536ee8718649',
+  'blk_8e781fac9f8f',
+  'blk_4df8ee0d3e72',
+  'blk_077fbebbb5f1',
+] as const
+
+export function loadOpt4aJunctionWaypointProject(): DiagramProject {
+  return parseProject(JSON.stringify(opt4aJunctionWaypointJson))
 }
 
 export function projectWithRootSheet(): { project: ReturnType<typeof createProject>; rootId: string } {

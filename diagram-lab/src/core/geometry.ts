@@ -23,6 +23,7 @@ import {
 } from './benchInstrumentation'
 import {
   blockPlacementRefreshClosure,
+  placementClosureFullyOnMovedBlocks,
   segmentIdsIncidentOnBlocks,
   type GeometryTopologyIndex,
   type GeometryWorkingLookup,
@@ -885,6 +886,137 @@ export function capturePortAnchorsForMovedBlocks(
   return { anchors, inspected, captured }
 }
 
+const PLACEMENT_DELTA_EPS = 1e-6
+
+/** Shared Δ from placement targets vs pre-move snapshot (stable across preview restore). */
+function uniformDeltaFromPlacements(
+  blockBefore: ReadonlyMap<string, Point>,
+  placements: ReadonlyMap<string, Point>,
+): { dx: number; dy: number } | null {
+  let dx: number | null = null
+  let dy: number | null = null
+  for (const [blockId, target] of placements) {
+    const prev = blockBefore.get(blockId)
+    if (!prev) return null
+    const bdx = target.x - prev.x
+    const bdy = target.y - prev.y
+    if (dx === null) {
+      dx = bdx
+      dy = bdy
+    } else {
+      const udx = dx
+      const udy = dy
+      if (
+        Math.abs(bdx - udx) > PLACEMENT_DELTA_EPS ||
+        (udy !== null && Math.abs(bdy - udy) > PLACEMENT_DELTA_EPS)
+      ) {
+        return null
+      }
+    }
+  }
+  if (dx === null || dy === null || (Math.abs(dx) < PLACEMENT_DELTA_EPS && Math.abs(dy) < PLACEMENT_DELTA_EPS)) {
+    return null
+  }
+  return { dx, dy }
+}
+
+/** Shared Δ when every moved block underwent the same displacement (group / multi-nudge). */
+function uniformPlacementDelta(
+  blockBefore: ReadonlyMap<string, Point>,
+  lookup: GeometryWorkingLookup,
+  moved: ReadonlySet<string>,
+): { dx: number; dy: number } | null {
+  let dx: number | null = null
+  let dy: number | null = null
+  for (const blockId of moved) {
+    const prev = blockBefore.get(blockId)
+    const live = lookup.blockById.get(blockId)
+    if (!prev || !live) continue
+    const bdx = live.x - prev.x
+    const bdy = live.y - prev.y
+    if (dx === null) {
+      dx = bdx
+      dy = bdy
+    } else {
+      const udx = dx
+      const udy = dy
+      if (
+        Math.abs(bdx - udx) > PLACEMENT_DELTA_EPS ||
+        (udy !== null && Math.abs(bdy - udy) > PLACEMENT_DELTA_EPS)
+      ) {
+        return null
+      }
+    }
+  }
+  if (dx === null || dy === null || (Math.abs(dx) < PLACEMENT_DELTA_EPS && Math.abs(dy) < PLACEMENT_DELTA_EPS)) {
+    return null
+  }
+  return { dx, dy }
+}
+
+function segmentHasPortOffMovedBlocks(
+  segment: Segment,
+  lookup: GeometryWorkingLookup,
+  moved: ReadonlySet<string>,
+): boolean {
+  if (segment.start.kind === 'port') {
+    const block = blockIdForPortLookup(lookup, segment.start.portId)
+    if (block && !moved.has(block)) return true
+  }
+  if (segment.end.kind === 'port') {
+    const block = blockIdForPortLookup(lookup, segment.end.portId)
+    if (block && !moved.has(block)) return true
+  }
+  return false
+}
+
+function junctionMovableWithUniformGroup(
+  junctionId: string,
+  topology: GeometryTopologyIndex,
+  lookup: GeometryWorkingLookup,
+  moved: ReadonlySet<string>,
+): boolean {
+  for (const segId of topology.segmentsByJunctionId.get(junctionId) ?? []) {
+    const segment = lookup.segmentById.get(segId)
+    if (!segment) continue
+    if (segmentHasPortOffMovedBlocks(segment, lookup, moved)) return false
+  }
+  return true
+}
+
+/**
+ * OPT-4.0-A1: When every moved block shares one Δ, rigid-translate junctions and all
+ * branched manual wires whose port endpoints lie on moved blocks only. Skips full
+ * `refreshSegment` on those ids so junction waypoints are not re-pinned to stale coords.
+ */
+function translateBranchedWiresForUniformGroup(
+  doc: DiagramDocument,
+  topology: GeometryTopologyIndex,
+  lookup: GeometryWorkingLookup,
+  moved: ReadonlySet<string>,
+  blockBefore: ReadonlyMap<string, Point>,
+  placements: ReadonlyMap<string, Point>,
+): ReadonlySet<string> {
+  const delta =
+    uniformDeltaFromPlacements(blockBefore, placements) ?? uniformPlacementDelta(blockBefore, lookup, moved)
+  if (!delta) return new Set()
+  for (const junction of doc.junctions) {
+    if (!junctionMovableWithUniformGroup(junction.id, topology, lookup, moved)) continue
+    junction.x += delta.dx
+    junction.y += delta.dy
+  }
+  const skipRefresh = new Set<string>()
+  const closure = blockPlacementRefreshClosure(topology, lookup, moved)
+  for (const segId of closure) {
+    const segment = lookup.segmentById.get(segId)
+    if (!segment) continue
+    if (segmentHasPortOffMovedBlocks(segment, lookup, moved)) continue
+    translateSegmentGeometry(segment, delta.dx, delta.dy)
+    skipRefresh.add(segId)
+  }
+  return skipRefresh
+}
+
 function translateAttachedStubsByPortDeltasIndexed(
   lookup: GeometryWorkingLookup,
   topology: GeometryTopologyIndex,
@@ -934,46 +1066,61 @@ export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyM
     block.x = target.x
     block.y = target.y
   }
-  const deltas = portAnchorDeltas(doc, portBefore)
-  const stubSegmentsScanned = translateAttachedStubsByPortDeltasIndexed(lookup, topology, deltas)
-  const candidateSegmentIds = segmentIdsIncidentOnBlocks(topology, moved)
+  const groupDelta =
+    moved.size > 1
+      ? (uniformDeltaFromPlacements(blockBefore, placements) ?? uniformPlacementDelta(blockBefore, lookup, moved))
+      : uniformPlacementDelta(blockBefore, lookup, moved)
+  let stubSegmentsScanned = 0
   let rigidSegmentsScanned = 0
-  for (const segId of candidateSegmentIds) {
-    rigidSegmentsScanned += 1
-    const segment = lookup.segmentById.get(segId)
-    if (!segment) continue
-    if (!manualPortWireBothEndsOnBlocksLookup(segment, lookup, moved)) continue
-    const startBlock = blockIdForPortLookup(lookup, (segment.start as { kind: 'port'; portId: string }).portId)!
-    const endBlock = blockIdForPortLookup(lookup, (segment.end as { kind: 'port'; portId: string }).portId)!
-    const prevStart = blockBefore.get(startBlock)
-    const prevEnd = blockBefore.get(endBlock)
-    if (!prevStart || !prevEnd) continue
-    const liveStart = lookup.blockById.get(startBlock)!
-    const liveEnd = lookup.blockById.get(endBlock)!
-    const dxStart = liveStart.x - prevStart.x
-    const dyStart = liveStart.y - prevStart.y
-    const dxEnd = liveEnd.x - prevEnd.x
-    const dyEnd = liveEnd.y - prevEnd.y
-    if (dxStart !== dxEnd || dyStart !== dyEnd) continue
-    if (dxStart === 0 && dyStart === 0) continue
-    translateSegmentGeometry(segment, dxStart, dyStart)
+  const rigidClosureEligible =
+    groupDelta !== null && moved.size > 1 && placementClosureFullyOnMovedBlocks(topology, lookup, moved)
+  let skipPlacementRefresh: ReadonlySet<string>
+  if (rigidClosureEligible) {
+    skipPlacementRefresh = translateBranchedWiresForUniformGroup(doc, topology, lookup, moved, blockBefore, placements)
+  } else {
+    const deltas = portAnchorDeltas(doc, portBefore)
+    stubSegmentsScanned = translateAttachedStubsByPortDeltasIndexed(lookup, topology, deltas)
+    const candidateSegmentIds = segmentIdsIncidentOnBlocks(topology, moved)
+    for (const segId of candidateSegmentIds) {
+      rigidSegmentsScanned += 1
+      const segment = lookup.segmentById.get(segId)
+      if (!segment) continue
+      if (!manualPortWireBothEndsOnBlocksLookup(segment, lookup, moved)) continue
+      const startBlock = blockIdForPortLookup(lookup, (segment.start as { kind: 'port'; portId: string }).portId)!
+      const endBlock = blockIdForPortLookup(lookup, (segment.end as { kind: 'port'; portId: string }).portId)!
+      const prevStart = blockBefore.get(startBlock)
+      const prevEnd = blockBefore.get(endBlock)
+      if (!prevStart || !prevEnd) continue
+      const liveStart = lookup.blockById.get(startBlock)!
+      const liveEnd = lookup.blockById.get(endBlock)!
+      const dxStart = liveStart.x - prevStart.x
+      const dyStart = liveStart.y - prevStart.y
+      const dxEnd = liveEnd.x - prevEnd.x
+      const dyEnd = liveEnd.y - prevEnd.y
+      if (dxStart !== dxEnd || dyStart !== dyEnd) continue
+      if (dxStart === 0 && dyStart === 0) continue
+      translateSegmentGeometry(segment, dxStart, dyStart)
+    }
+    skipPlacementRefresh = new Set()
   }
-  if (blockPlacementRefreshMode === 'full') {
+  const uniformMultiBlock = rigidClosureEligible
+  if (blockPlacementRefreshMode === 'full' && !uniformMultiBlock) {
     placementStatsForApply(moved.size, portsCaptured, portsInspected, stubSegmentsScanned + rigidSegmentsScanned, 1)
     refreshAll(doc)
     return
   }
   const closure = blockPlacementRefreshClosure(topology, lookup, moved)
+  const refreshIds = closure.filter((segId) => !skipPlacementRefresh.has(segId))
   placementStatsForApply(
     moved.size,
     portsCaptured,
     portsInspected,
     stubSegmentsScanned + rigidSegmentsScanned,
     0,
-    closure.length,
+    refreshIds.length,
     closure.length,
   )
-  refreshSegmentsById(doc, lookup, closure)
+  refreshSegmentsById(doc, lookup, refreshIds)
 }
 
 /** Group drag / keyboard nudge (any cardinality). */

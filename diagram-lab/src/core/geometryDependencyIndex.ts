@@ -117,6 +117,42 @@ export function workingLookupBuildStats(doc: DiagramDocument): WorkingLookupStat
  * Complete segment refresh closure for block placement: ports on moved blocks,
  * plus junction-connected peers (deterministic sorted ids).
  */
+/** Block ids owning a port endpoint on any segment in the placement refresh closure. */
+export function blockIdsIncidentOnPlacementClosure(
+  topology: GeometryTopologyIndex,
+  lookup: GeometryWorkingLookup,
+  movedBlockIds: ReadonlySet<string>,
+): ReadonlySet<string> {
+  const out = new Set<string>()
+  for (const segId of blockPlacementRefreshClosure(topology, lookup, movedBlockIds)) {
+    const segment = lookup.segmentById.get(segId)
+    if (!segment) continue
+    if (segment.start.kind === 'port') {
+      const blockId = lookup.portById.get(segment.start.portId)?.blockId
+      if (blockId) out.add(blockId)
+    }
+    if (segment.end.kind === 'port') {
+      const blockId = lookup.portById.get(segment.end.portId)?.blockId
+      if (blockId) out.add(blockId)
+    }
+  }
+  return out
+}
+
+/** True when every block anchoring the refresh closure lies in the moved placement set. */
+export function placementClosureFullyOnMovedBlocks(
+  topology: GeometryTopologyIndex,
+  lookup: GeometryWorkingLookup,
+  movedBlockIds: ReadonlySet<string>,
+): boolean {
+  const incident = blockIdsIncidentOnPlacementClosure(topology, lookup, movedBlockIds)
+  if (incident.size === 0) return false
+  for (const blockId of incident) {
+    if (!movedBlockIds.has(blockId)) return false
+  }
+  return true
+}
+
 export function blockPlacementRefreshClosure(
   topology: GeometryTopologyIndex,
   lookup: GeometryWorkingLookup,

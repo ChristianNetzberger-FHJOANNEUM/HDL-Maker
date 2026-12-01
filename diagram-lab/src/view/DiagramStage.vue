@@ -270,6 +270,8 @@ type Drag = {
   sourceIds: string[]
   baseX: number
   baseY: number
+  /** World-space pointer at drag start — canonical preview Δ (not Vue Flow node.position). */
+  pointerOrigin: Point
   cancelled: boolean
   mode: 'move' | 'duplicate'
   /** Last preview’s created block ids (duplicate mode). */
@@ -3155,6 +3157,9 @@ function onResizeCancel(): void {
 
 function onDragStart(event: NodeDragEvent): void {
   if (tool.value !== 'select') return
+  // Vue Flow may emit drag-start more than once during multi-select drag; re-entering
+  // would recapture baseline/origin mid-gesture and destabilize preview geometry.
+  if (drag) return
   if (edits().isGesturing) cancelActiveDocumentGesture()
   const id = event.node.id
   const dragged = doc.value.blocks.find((item) => item.id === id)
@@ -3170,11 +3175,14 @@ function onDragStart(event: NodeDragEvent): void {
   }
   const base = origin.get(id)
   if (!base) return
+  const ev = event.event
+  if (!(ev instanceof MouseEvent)) return
   drag = {
     origin,
     sourceIds: [...origin.keys()],
     baseX: base.x,
     baseY: base.y,
+    pointerOrigin: clientToWorld(ev),
     cancelled: false,
     mode,
     createdIds: [],
@@ -3182,13 +3190,30 @@ function onDragStart(event: NodeDragEvent): void {
     lastDy: 0,
   }
   beginSheetLocalDocumentGesture()
+  if (typeof document !== 'undefined') document.body.dataset.groupDragOrigin = String(origin.size)
   if (mode === 'duplicate') status.value = 'Duplicating… release to place, Esc to cancel.'
+}
+
+function applyGroupBlockDragPreview(dx: number, dy: number): void {
+  const active = drag
+  if (!active || active.cancelled || active.mode !== 'move') return
+  edits().preview((draft) => {
+    const placements = new Map<string, { x: number; y: number }>()
+    for (const [blockId, start] of active.origin) placements.set(blockId, { x: start.x + dx, y: start.y + dy })
+    moveBlocksGroup(draft, placements)
+  })
 }
 
 function onDrag(event: NodeDragEvent): void {
   if (!drag || drag.cancelled || gestureLatch.isClosing) return
-  const dx = event.node.position.x - drag.baseX
-  const dy = event.node.position.y - drag.baseY
+  const ev = event.event
+  if (!(ev instanceof MouseEvent)) return
+  // Ignore Vue Flow drag events caused by programmatic node position rebinding during preview.
+  const c2eBench = typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready'
+  if (!ev.isTrusted && !c2eBench) return
+  const world = clientToWorld(ev)
+  const dx = world.x - drag.pointerOrigin.x
+  const dy = world.y - drag.pointerOrigin.y
   drag.lastDx = dx
   drag.lastDy = dy
   const origin = drag.origin
@@ -3201,23 +3226,24 @@ function onDrag(event: NodeDragEvent): void {
     })
     return
   }
-  edits().preview((draft) => {
-    const placements = new Map<string, { x: number; y: number }>()
-    for (const [blockId, start] of origin) placements.set(blockId, { x: start.x + dx, y: start.y + dy })
-    moveBlocksGroup(draft, placements)
-  })
+  applyGroupBlockDragPreview(dx, dy)
 }
 
 function onDragStop(): void {
   const current = drag
   if (!current || current.cancelled || gestureLatch.isClosing) {
     drag = null
+    if (typeof document !== 'undefined') delete document.body.dataset.groupDragOrigin
     return
+  }
+  if (current.mode === 'move') {
+    applyGroupBlockDragPreview(current.lastDx, current.lastDy)
   }
   const mode = current.mode
   const ids = mode === 'duplicate' ? current.createdIds : [...current.origin.keys()]
   const moved = duplicateDragMoved(current.lastDx, current.lastDy)
   drag = null
+  if (typeof document !== 'undefined') delete document.body.dataset.groupDragOrigin
   if (mode === 'duplicate' && !moved) {
     cancelActiveDocumentGesture()
     status.value = 'Duplicate cancelled (no move).'
@@ -4293,7 +4319,7 @@ function commitNumber(field: 'x' | 'y' | 'width' | 'height', event: Event): void
   status.value = 'Block updated.'
 }
 
-function clientToWorld(event: PointerEvent): Point {
+function clientToWorld(event: Pick<PointerEvent, 'clientX' | 'clientY'>): Point {
   const rect = stageEl.value?.getBoundingClientRect()
   return {
     x: (event.clientX - (rect?.left ?? 0) - viewport.value.x) / viewport.value.zoom,
@@ -5442,6 +5468,13 @@ onMounted(() => {
       fitViewport: () => {
         fitToken.value += 1
       },
+      getSelectedBlockIds: () => [...selected.value],
+      setSelectedBlockIds: (ids: readonly string[]) => {
+        selected.value = new Set(ids)
+        selectedPort.value = null
+        selectedSegment.value = null
+        selectedStroke.value = null
+      },
     })
   }
 })
@@ -5476,6 +5509,13 @@ function benchContext() {
     openInstalled,
     fitViewport: () => {
       fitToken.value += 1
+    },
+    getSelectedBlockIds: () => [...selected.value],
+    setSelectedBlockIds: (ids: readonly string[]) => {
+      selected.value = new Set(ids)
+      selectedPort.value = null
+      selectedSegment.value = null
+      selectedStroke.value = null
     },
   }
 }

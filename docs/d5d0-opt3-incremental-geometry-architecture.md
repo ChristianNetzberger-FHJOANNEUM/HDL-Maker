@@ -1,6 +1,6 @@
 # D5d.0-OPT-3.0 — Incremental geometry architecture (design)
 
-**Status:** Architecture accepted; **OPT-3.1 implemented** (see [`d5d0-opt3-1-geometry-dependency-index.md`](d5d0-opt3-1-geometry-dependency-index.md)). OPT-3.2+ not started.  
+**Status:** OPT-3.1–3.2-L **implemented** and closed (`91b328c`). Remaining performance → **[OPT-4.0](d5d0-opt4-0-local-preview-reactivity-architecture.md)** (preview/reactivity, not further geometry micro-fixes).  
 **Depends on:** OPT-2.1 `f04f325`, G3 `9898054`, OPT-2.2 `9bc94d1`, M8 `4073bfb`.  
 **Cross-refs:** [`d5d0-opt22-opt-closeout-report.md`](d5d0-opt22-opt-closeout-report.md), [`d5d0-opt21-g3-fixed-waypoint-group-translate.md`](d5d0-opt21-g3-fixed-waypoint-group-translate.md), [`d5d0-opt22-m8-wire-translation-investigation.md`](d5d0-opt22-m8-wire-translation-investigation.md).
 

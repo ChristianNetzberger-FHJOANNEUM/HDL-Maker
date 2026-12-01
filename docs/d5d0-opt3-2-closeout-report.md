@@ -2,7 +2,7 @@
 
 **Status:** Git checkpoint complete (four commits on `main`; push not authorised).  
 **Prior packages:** OPT-3.1 `35327f3` · OPT-3.2 `5fabd40` · OPT-3.2-L `d3a48c0` · diagnostics `1260cc5` · docs closeout (this commit).  
-**Next authorised direction:** OPT-4.0 architecture review (not implementation).
+**Next:** OPT-4.0-A **accepted** — [`d5d0-opt4-0a-closeout-report.md`](d5d0-opt4-0a-closeout-report.md). **OPT-4.0-A3** (Ctrl+A) then **OPT-4.1** (preview) per [`d5d0-opt4-0-local-preview-reactivity-architecture.md`](d5d0-opt4-0-local-preview-reactivity-architecture.md).
 
 ---
 
@@ -268,3 +268,4 @@ Logical separation — **four commits** recommended:
 
 - [`d5d0-opt3-2-incremental-block-translation.md`](d5d0-opt3-2-incremental-block-translation.md) — link to this closeout.
 - [`d5d0-opt3-2l-fix-canonical-label-placement.md`](d5d0-opt3-2l-fix-canonical-label-placement.md) — acceptance 7/7, R10 limitations.
+- [`d5d0-opt4-0-local-preview-reactivity-architecture.md`](d5d0-opt4-0-local-preview-reactivity-architecture.md) — OPT-4.0 review; frozen paced baseline; packages 4.1–4.5.

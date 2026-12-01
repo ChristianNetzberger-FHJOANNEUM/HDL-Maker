@@ -17,6 +17,7 @@ import {
   findSymbolGuide,
   isBlockAttachedStub,
   moveBlock,
+  moveBlocksGroup,
   pinLocal,
   pinOnBorder,
   blockGuideUValues,
@@ -397,10 +398,26 @@ export function snapBlocks(
   spacing: number = DEFAULT_SNAP_SPACING,
 ): void {
   if (!enabled) return
+  if (blockIds.length > 1) {
+    const leader = doc.blocks.find((item) => item.id === blockIds[0])
+    if (!leader) return
+    const snapX = snapValue(leader.x, true, spacing)
+    const snapY = snapValue(leader.y, true, spacing)
+    const dx = snapX - leader.x
+    const dy = snapY - leader.y
+    if (dx === 0 && dy === 0) return
+    const placements = new Map<string, Point>()
+    for (const id of blockIds) {
+      const block = doc.blocks.find((item) => item.id === id)
+      if (!block) continue
+      placements.set(id, { x: block.x + dx, y: block.y + dy })
+    }
+    if (placements.size > 0) moveBlocksGroup(doc, placements)
+    return
+  }
   for (const id of blockIds) {
     const block = doc.blocks.find((item) => item.id === id)
     if (!block) continue
-    // Route through moveBlock so attached Port↔Free stubs follow the snap delta.
     moveBlock(doc, id, snapValue(block.x, true, spacing), snapValue(block.y, true, spacing))
   }
 }
