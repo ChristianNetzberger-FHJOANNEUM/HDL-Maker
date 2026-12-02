@@ -1,0 +1,800 @@
+{
+  "id": "d5d0-opt41c3b-spatial-wire-probe",
+  "capturedAt": "2026-12-01T20:16:34.415Z",
+  "buildLabel": "package-B-uncommitted",
+  "diagramLabRoot": "c:\\_Git\\HDL-Maker\\.worktrees\\fb99336-stability\\diagram-lab",
+  "gitHead": "fb993362465b69f219759b194bc9f7d4b0c5bdc8",
+  "useBenchDriver": true,
+  "port": 4172,
+  "pageErrors": [],
+  "samples": [
+    {
+      "clientX": 454,
+      "clientY": 258.17125,
+      "fracX": 0.15,
+      "fracY": 0.12,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 258.17125,
+      "fracX": 0.35,
+      "fracY": 0.12,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 258.17125,
+      "fracX": 0.5,
+      "fracY": 0.12,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 258.17125,
+      "fracX": 0.65,
+      "fracY": 0.12,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 258.17125,
+      "fracX": 0.85,
+      "fracY": 0.12,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 368.94125,
+      "fracX": 0.15,
+      "fracY": 0.28,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 368.94125,
+      "fracX": 0.35,
+      "fracY": 0.28,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 368.94125,
+      "fracX": 0.5,
+      "fracY": 0.28,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 368.94125,
+      "fracX": 0.65,
+      "fracY": 0.28,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 368.94125,
+      "fracX": 0.85,
+      "fracY": 0.28,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 479.71125,
+      "fracX": 0.15,
+      "fracY": 0.44,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 479.71125,
+      "fracX": 0.35,
+      "fracY": 0.44,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 479.71125,
+      "fracX": 0.5,
+      "fracY": 0.44,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 479.71125,
+      "fracX": 0.65,
+      "fracY": 0.44,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 479.71125,
+      "fracX": 0.85,
+      "fracY": 0.44,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 590.48125,
+      "fracX": 0.15,
+      "fracY": 0.6,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 590.48125,
+      "fracX": 0.35,
+      "fracY": 0.6,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 590.48125,
+      "fracX": 0.5,
+      "fracY": 0.6,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 590.48125,
+      "fracX": 0.65,
+      "fracY": 0.6,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 590.48125,
+      "fracX": 0.85,
+      "fracY": 0.6,
+      "topTag": "rect",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "rect",
+        "rect",
+        "svg",
+        "div.block.symbol",
+        "div.vue-flow__node.vue-flow__node-block.nopan.draggable",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 701.25125,
+      "fracX": 0.15,
+      "fracY": 0.76,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 701.25125,
+      "fracX": 0.35,
+      "fracY": 0.76,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 701.25125,
+      "fracX": 0.5,
+      "fracY": 0.76,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 701.25125,
+      "fracX": 0.65,
+      "fracY": 0.76,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 701.25125,
+      "fracX": 0.85,
+      "fracY": 0.76,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 784.32875,
+      "fracX": 0.15,
+      "fracY": 0.88,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 784.32875,
+      "fracX": 0.35,
+      "fracY": 0.88,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 784.32875,
+      "fracX": 0.5,
+      "fracY": 0.88,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 784.32875,
+      "fracX": 0.65,
+      "fracY": 0.88,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 784.32875,
+      "fracX": 0.85,
+      "fracY": 0.88,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    }
+  ],
+  "stageLayout": {
+    "stage": {
+      "w": 1160,
+      "h": 692.3125,
+      "top": 175.09375,
+      "left": 280
+    },
+    "world": {
+      "w": 910.6893310546875,
+      "h": 543.5186157226562,
+      "top": 40.62660217285156,
+      "left": 289.6415100097656
+    },
+    "pane": {
+      "w": 1160,
+      "h": 692.3125,
+      "top": 175.09375,
+      "left": 280
+    },
+    "worldPointerEvents": "auto",
+    "worldDrawing": true,
+    "panePointerEvents": "auto",
+    "tool": "wire"
+  },
+  "postConditions": {
+    "fitViewport": "not-exposed-on-driver"
+  },
+  "summary": {
+    "total": 30,
+    "draftStarted": 30,
+    "byRow": [
+      {
+        "fracY": 0.12,
+        "ok": 5,
+        "n": 5
+      },
+      {
+        "fracY": 0.28,
+        "ok": 5,
+        "n": 5
+      },
+      {
+        "fracY": 0.44,
+        "ok": 5,
+        "n": 5
+      },
+      {
+        "fracY": 0.6,
+        "ok": 5,
+        "n": 5
+      },
+      {
+        "fracY": 0.76,
+        "ok": 5,
+        "n": 5
+      },
+      {
+        "fracY": 0.88,
+        "ok": 5,
+        "n": 5
+      }
+    ],
+    "dominantTopTags": {
+      "DIV": 25,
+      "polyline": 4,
+      "rect": 1
+    }
+  }
+}
