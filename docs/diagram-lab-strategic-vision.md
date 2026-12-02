@@ -452,18 +452,38 @@ Do not add empty interfaces, placeholder classes, or unused abstractions merely 
 
 ---
 
+## 3.12 Scientific Content Authoring & Universal Multimedia (2026-12-02)
+
+Peer strategic pillar alongside HDL engineering: reusable symbols, scientific artwork, multimedia, classroom capture, and Obsidian/Ginko publication — **on the same hierarchical diagram core** (≤50 blocks/sheet target; hierarchy for larger projects).
+
+**Planning only** until Phase **S** (INT-1 manual acceptance) completes. Does **not** authorise implementation or re-open the OPT-4 performance campaign.
+
+| Document | Role |
+| --- | --- |
+| [diagram-lab-scientific-content-authoring-vision.md](diagram-lab-scientific-content-authoring-vision.md) | Product vision, vertical slice |
+| [adr-universal-symbol-artwork-and-asset-architecture.md](adr-universal-symbol-artwork-and-asset-architecture.md) | Symbol / artwork / asset ADR |
+| [diagram-lab-multimedia-and-live-capture-roadmap.md](diagram-lab-multimedia-and-live-capture-roadmap.md) | Media, capture, storage, packages |
+| [diagram-lab-viewer-obsidian-ginko-integration-roadmap.md](diagram-lab-viewer-obsidian-ginko-integration-roadmap.md) | D5e/D5f, hosts |
+| [diagram-lab-scientific-authoring-and-laboratory-pilots.md](diagram-lab-scientific-authoring-and-laboratory-pilots.md) | Pilots A3–A6, phases L/M/V/P |
+
+Cross-reference stability baseline: [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md).
+
+---
+
 ## 11. Relationship to the current roadmap
 
 Current priorities remain unchanged:
 
 - Finish approved wire-editing work (including remaining S-gates as freigegeben).  
+- **Complete INT-1 manual acceptance** before treating stabilization as closed.  
 - Preserve architectural invariants (shared history, gesture preview from baseline, sheet net-name identity, toolbar as chrome).  
 - Complete application pilot **A2** (symbol library) as released — findings first, no auto-implement.  
-- Run the D5d performance campaign when released.  
+- **D5d performance campaign suspended** for C50 stability-first target; benchmark infra retained.  
 - Continue Diagram-Lab D-series and HDL-Maker Studio per their own roadmaps.  
-- Prepare reusable Vue library per D5f when due.
+- Prepare reusable Vue library per D5f when due.  
+- Scientific authoring / multimedia docs above are **orientation** until a separate freigabe opens L0/L1.
 
-Future specialisations — including Python Simulation Studio — must **not** delay these activities.
+Future specialisations — including Python Simulation Studio — must **not** delay stabilization activities.
 
 ---
 
