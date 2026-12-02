@@ -1,7 +1,7 @@
 # Diagram Lab — L0 Symbol & Library Architecture (Contracts)
 
-**Status:** Preparation only — **no L1 implementation** without explicit freigabe.  
-**Prerequisite:** W1 accepted (stub continuation).  
+**Status:** L1a authorized — browser provider implemented; local/remote providers documented only.  
+**Prerequisite:** W1 accepted (stub continuation), baseline `6e6a0e7`.  
 **Related:** [diagram-lab-next-phase-w-l0-proposal.md](diagram-lab-next-phase-w-l0-proposal.md), [adr-universal-symbol-artwork-and-asset-architecture.md](adr-universal-symbol-artwork-and-asset-architecture.md), [component-library-system-architecture.md](component-library-system-architecture.md).
 
 ---
@@ -10,7 +10,7 @@
 
 Smallest path to: **design a block → save as reusable symbol → place again → portable JSON reopen** — reference motif: scientific **signal generator / oscillator**.
 
-L0 = contracts + inventory + L1 slice proposal. **No** new UI packages, no L2 import work here.
+L0 = contracts + inventory + L1 slice. **L1a accepted** (2026-12-02). L2a proposal prepared; **no** L2 implementation without freigabe.
 
 ---
 
@@ -110,20 +110,57 @@ Preserve: embedded symbols, instance/shared port rules, explicit revisions, hier
 
 ## 6. Deferred (explicit)
 
-Library Manager polish UI, Symbol Editor V1, L2 artwork import, multimedia, ZIP storage, ERC, wire packages beyond W1, performance, Package B/C.
+Library Manager polish UI, Symbol Editor V1, L2 artwork import, multimedia, ZIP storage, ERC, wire packages beyond W1, performance, Package B/C, **FA1 file access lifecycle** ([diagram-lab-file-access-audit.md](diagram-lab-file-access-audit.md)).
 
 ---
 
-## 7. Decisions requiring your approval
+## 7. Decisions (accepted for L1a)
 
-1. L1a scope (block→library save + persistent storage) vs wider Library Manager UI in one step.  
-2. Default `portPolicy` for saved scientific symbols (`instance` recommended for generators with ad-hoc ports).  
-3. Library file location (beside project vs user profile) for first adapter.  
-4. Whether first pilot symbol is **fixed generic block** only or includes **image shape** (L2 overlap).
+**Outcome:** L1a **shipped** — see [diagram-lab-l1a-acceptance.md](diagram-lab-l1a-acceptance.md).
+
+| Topic | Decision |
+| --- | --- |
+| L1a scope | Minimal productive workflow only — no Library Manager redesign |
+| `portPolicy` for generic scientific symbols | Default **`instance`** on block export; configurable per save |
+| Persistence | **IndexedDB** in browser profile + JSON import/export backup |
+| Local backend provider | Architecturally prepared (`LibraryStorage`); **not implemented** in L1a |
+| Remote URL provider | Documented future provider; **not implemented** in L1a |
 
 ---
 
-## 8. Documentation touchpoints
+## 8. Universal Library System (providers)
 
-This file supersedes repeated L0 narrative in chat only; strategic vision docs remain source for multimedia/Obsidian.  
-Update [diagram-lab-next-phase-w-l0-proposal.md](diagram-lab-next-phase-w-l0-proposal.md) status when L1 is authorized.
+One canonical model (`SymbolDefinition`, `SymbolLibrary`, `LibraryStorage`). Additional sources are **providers**, not parallel catalog engines.
+
+| Provider | Role | L1a |
+| --- | --- | --- |
+| **Built-in** | Read-only standard catalogs (`builtinLibraries`) | Unchanged |
+| **Browser** | User symbols in IndexedDB (`IndexedDbLibraryStorage`) | **Implemented** |
+| **Publication (same-origin)** | Static JSON + assets co-hosted with course scriptum (Nuxt/Vercel); read-only | **Planned** — see [diagram-lab-library-publication-education.md](diagram-lab-library-publication-education.md) |
+| **Local workspace** | FastAPI / files / Git / large assets | Future |
+| **Remote URL (advanced)** | Arbitrary HTTPS catalogs, CORS, cache, explicit refresh | After publication milestone |
+
+**Browser storage caveats:** IndexedDB is scoped to **origin** (scheme, host, port) and **browser profile**. Use export/import for portability; prefer one stable production origin.
+
+**Future remote libraries (documentation):** version fields, checksums, local cache, explicit updates, read-only default, no automatic execution of downloaded HDL/Python/JS, SVG/asset sanitization as today. Students use published JSON **without** a local backend.
+
+**Palette UX (progressive):** built-ins shown as `Standard — …`; user library **My Library**. Additional providers appear as more library rows later — no palette redesign required.
+
+---
+
+## 9. L1a implementation map
+
+| Mechanism | Location |
+| --- | --- |
+| `exportBlockAsLibrarySymbol` | `diagram-lab/src/core/libraryExport.ts` |
+| IndexedDB storage | `diagram-lab/src/core/indexedDbLibraryStorage.ts` |
+| UI load/save/import/export | `DiagramStage.vue`, `SymbolPalette.vue` |
+| Acceptance | [diagram-lab-l1a-acceptance.md](diagram-lab-l1a-acceptance.md) |
+
+---
+
+## 10. Documentation touchpoints
+
+Strategic vision docs remain source for multimedia/Obsidian.  
+[diagram-lab-l1a-acceptance.md](diagram-lab-l1a-acceptance.md) consolidates L1-01…L1-07 with L1a-01…L1a-17.  
+Course scriptum and static library publication: [diagram-lab-library-publication-education.md](diagram-lab-library-publication-education.md).

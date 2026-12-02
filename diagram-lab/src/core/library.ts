@@ -75,8 +75,8 @@ export function emptyUserLibrary(): SymbolLibrary {
   return {
     schemaVersion: LIBRARY_SCHEMA,
     id: 'lib_user',
-    name: 'User',
-    description: 'Symbols saved from the editor.',
+    name: 'My Library',
+    description: 'Your saved symbols (browser). Export a backup JSON anytime.',
     version: 1,
     origin: 'user',
     builtin: false,
@@ -182,6 +182,8 @@ function bodyRecord(symbol: SymbolDefinition, assets: ImageAsset[]) {
     ports: symbol.ports,
     labels: symbol.labels,
     guides: symbol.guides ?? [],
+    portPolicy: symbol.portPolicy,
+    instanceDefaults: symbol.instanceDefaults,
     shapes: symbol.shapes.map((shape) => {
       if (shape.kind !== 'image') return shape
       const checksum = assets.find((asset) => asset.id === shape.assetId)?.checksum ?? shape.assetId
@@ -242,10 +244,49 @@ export function duplicateDefinition(symbol: SymbolDefinition): SymbolDefinition 
   return copy
 }
 
-function ensureCategory(library: SymbolLibrary, categoryId: string | undefined): void {
+function isPlaceholderCategoryName(category: SymbolCategory): boolean {
+  return category.name === category.id
+}
+
+/** Merge category catalog metadata before symbols (L1a-Fix2). */
+export function mergeCategoryCatalog(target: SymbolLibrary, incoming: SymbolLibrary): LibraryDiagnostic[] {
+  const diagnostics: LibraryDiagnostic[] = []
+  for (const incomingCat of incoming.categories ?? []) {
+    if (typeof incomingCat.id !== 'string' || typeof incomingCat.name !== 'string' || incomingCat.id.length === 0) continue
+    const existing = target.categories.find((item) => item.id === incomingCat.id)
+    if (!existing) {
+      target.categories.push({ id: incomingCat.id, name: incomingCat.name })
+      continue
+    }
+    if (isPlaceholderCategoryName(existing) && !isPlaceholderCategoryName(incomingCat)) {
+      existing.name = incomingCat.name
+      continue
+    }
+    if (existing.name !== incomingCat.name) {
+      diagnostics.push({
+        kind: 'version-conflict',
+        symbolId: null,
+        message: `Category “${existing.name}” (${existing.id}) was kept; the imported file proposed “${incomingCat.name}”.`,
+      })
+    }
+  }
+  return diagnostics
+}
+
+function categoryNameFor(library: SymbolLibrary, categoryId: string | undefined): string | undefined {
+  if (!categoryId) return undefined
+  return library.categories.find((item) => item.id === categoryId)?.name
+}
+
+function ensureCategory(library: SymbolLibrary, categoryId: string | undefined, preferredName?: string): void {
   if (!categoryId) return
-  if (library.categories.some((item) => item.id === categoryId)) return
-  library.categories.push({ id: categoryId, name: categoryId })
+  const trimmed = preferredName?.trim()
+  const existing = library.categories.find((item) => item.id === categoryId)
+  if (existing) {
+    if (trimmed && isPlaceholderCategoryName(existing)) existing.name = trimmed
+    return
+  }
+  library.categories.push({ id: categoryId, name: trimmed && trimmed.length > 0 ? trimmed : categoryId })
 }
 
 /**
@@ -326,7 +367,7 @@ export function saveSymbolToLibrary(
       ],
     }
   }
-  ensureCategory(library, copy.categoryId)
+  ensureCategory(library, copy.categoryId, categoryNameFor(library, copy.categoryId))
   if (existing) {
     existing.categoryId = copy.categoryId
     return { ok: true }
@@ -364,7 +405,7 @@ export function publishSymbolRevision(
   }
   copy.revision = (existing?.revision ?? 0) + 1
   copy.bodyChecksum = symbolFingerprint(copy, pool)
-  ensureCategory(library, copy.categoryId)
+  ensureCategory(library, copy.categoryId, categoryNameFor(library, copy.categoryId))
   if (!existing) {
     library.assets.push(...moved.pending)
     library.symbols.push(copy)
@@ -405,7 +446,7 @@ export function mergeLibrary(target: SymbolLibrary, incoming: SymbolLibrary): Li
     return [{ kind: 'invalid', symbolId: null, message: 'A built-in library cannot be replaced.' }]
   }
   if (!target.assets) target.assets = []
-  const diagnostics: LibraryDiagnostic[] = []
+  const diagnostics: LibraryDiagnostic[] = [...mergeCategoryCatalog(target, incoming)]
   const seen = new Set<string>()
   const versionDiffers = incoming.id === target.id && incoming.version !== target.version
   for (const symbol of incoming.symbols) {
@@ -427,7 +468,8 @@ export function mergeLibrary(target: SymbolLibrary, incoming: SymbolLibrary): Li
     const copy = remapSymbol(symbol, moved.map)
     const existing = target.symbols.find((item) => item.id === symbol.id)
     if (!existing) {
-      ensureCategory(target, copy.categoryId)
+      const preferredName = categoryNameFor(incoming, copy.categoryId)
+      ensureCategory(target, copy.categoryId, preferredName)
       target.assets.push(...moved.pending)
       target.symbols.push(copy)
       continue

@@ -17,7 +17,17 @@ import {
   sortedBlockIdsForPaint,
   type StackOp,
 } from '../core/arrangement'
-import { parseDocument, serialize, type DiagramDocument, type Point, type Port, type PortSide, type RenderLayer, type SymbolDefinition } from '../core/document'
+import {
+  createId,
+  parseDocument,
+  serialize,
+  type DiagramDocument,
+  type Point,
+  type Port,
+  type PortSide,
+  type RenderLayer,
+  type SymbolDefinition,
+} from '../core/document'
 import {
   BLOCK_TEMPLATES,
   type BlockTemplate,
@@ -220,7 +230,6 @@ import {
   adoptLibrarySymbol,
   duplicateDefinition,
   emptyUserLibrary,
-  JsonLibraryStorage,
   mergeLibrary,
   parseLibrary,
   placeLibrarySymbol,
@@ -232,6 +241,9 @@ import {
   type LibraryDiagnostic,
   type SymbolLibrary,
 } from '../core/library'
+import { exportBlockAsLibrarySymbol } from '../core/libraryExport'
+import { defaultSymbolNameFromBlock, palettePreviewFromSymbol } from '../core/symbolInstanceDefaults'
+import { createBrowserLibraryStorage } from '../core/indexedDbLibraryStorage'
 import { EditSession } from '../core/session'
 import { attachD5d0cStageHooks } from '../bench/d5d0cStageHooks'
 import { c2eMark, recordGesturePreviewCall, recordRebindAfterProject } from '../core/c2eInstrumentation'
@@ -421,7 +433,7 @@ const flowBridge = ref<{
 } | null>(null)
 const storage = new JsonRecordStorage()
 const projectStorage = new JsonProjectStorage()
-const libraryStorage = new JsonLibraryStorage()
+const libraryStorage = createBrowserLibraryStorage()
 const builtins = builtinLibraries()
 const userLibrary = ref<SymbolLibrary>(emptyUserLibrary())
 const libraryDiagnostics = ref<LibraryDiagnostic[]>([])
@@ -2015,6 +2027,14 @@ function editFromPalette(symbol: SymbolDefinition): void {
   status.value = 'Editing the copy stored in this document. The library itself is unchanged.'
 }
 
+async function persistUserLibrary(): Promise<void> {
+  try {
+    await libraryStorage.save(userLibrary.value)
+  } catch (error) {
+    status.value = error instanceof Error ? error.message : 'The user library could not be saved to browser storage.'
+  }
+}
+
 function copyToUserLibrary(symbol: SymbolDefinition): void {
   const copy = duplicateDefinition(symbol)
   copy.categoryId = 'cat_user'
@@ -2024,8 +2044,120 @@ function copyToUserLibrary(symbol: SymbolDefinition): void {
     status.value = result.diagnostics[0]?.message ?? 'The copy was not saved.'
     return
   }
-  void libraryStorage.save(userLibrary.value)
+  void persistUserLibrary()
   status.value = `${copy.name} is in the user library. The original symbol was not changed.`
+}
+
+const librarySaveOpen = ref(false)
+const librarySaveBlockId = ref<string | null>(null)
+const librarySaveName = ref('')
+const librarySaveCategoryId = ref('cat_user')
+const librarySaveNewCategoryName = ref('')
+const librarySavePortPolicy = ref<'instance' | 'shared'>('instance')
+
+const librarySavePreviewSymbol = computed(() => {
+  const blockId = librarySaveBlockId.value
+  if (!blockId) return null
+  const name = librarySaveName.value.trim() || 'Symbol'
+  const categoryId =
+    librarySaveCategoryId.value === '__new__'
+      ? 'cat_user'
+      : librarySaveCategoryId.value || userLibrary.value.categories[0]?.id || 'cat_user'
+  const exported = exportBlockAsLibrarySymbol(doc.value, blockId, name, {
+    portPolicy: librarySavePortPolicy.value,
+    categoryId,
+  })
+  return exported.ok ? exported.symbol : null
+})
+
+const librarySavePreviewFace = computed(() => {
+  const symbol = librarySavePreviewSymbol.value
+  return symbol ? palettePreviewFromSymbol(symbol) : null
+})
+
+const librarySavePreviewPins = computed((): FacePin[] => {
+  const symbol = librarySavePreviewSymbol.value
+  if (!symbol) return []
+  return symbol.ports.map((pin) => {
+    const at = pinPoint(symbol.width, symbol.height, pin)
+    return {
+      id: pin.id,
+      name: pin.name,
+      side: pin.side,
+      x: at.x,
+      y: at.y,
+      free: typeof pin.x === 'number' && typeof pin.y === 'number',
+      guided: false,
+    }
+  })
+})
+
+function resolveLibrarySaveCategoryId(): string {
+  if (librarySaveCategoryId.value !== '__new__') {
+    return librarySaveCategoryId.value || userLibrary.value.categories[0]?.id || 'cat_user'
+  }
+  const name = librarySaveNewCategoryName.value.trim()
+  if (!name) return 'cat_user'
+  const existing = userLibrary.value.categories.find((item) => item.name.toLowerCase() === name.toLowerCase())
+  if (existing) return existing.id
+  const id = createId('cat')
+  userLibrary.value.categories.push({ id, name })
+  return id
+}
+
+function openSaveBlockAsLibraryDialog(): void {
+  const block = oneBlock.value
+  if (!block?.symbolId) {
+    status.value = 'Only a symbol block can be saved to the library.'
+    return
+  }
+  if (block.componentId) {
+    status.value = 'Component instances cannot be saved as library symbols in L1a.'
+    return
+  }
+  librarySaveBlockId.value = block.id
+  librarySaveName.value = defaultSymbolNameFromBlock(block)
+  librarySaveCategoryId.value = 'cat_user'
+  librarySaveNewCategoryName.value = ''
+  librarySavePortPolicy.value = 'instance'
+  librarySaveOpen.value = true
+}
+
+function cancelLibrarySaveDialog(): void {
+  librarySaveOpen.value = false
+  librarySaveBlockId.value = null
+}
+
+function confirmSaveBlockAsLibrarySymbol(): void {
+  const blockId = librarySaveBlockId.value
+  const name = librarySaveName.value.trim()
+  if (!blockId || !name) {
+    status.value = 'A symbol name is required.'
+    return
+  }
+  const categoryId = resolveLibrarySaveCategoryId()
+  const exported = exportBlockAsLibrarySymbol(doc.value, blockId, name, {
+    portPolicy: librarySavePortPolicy.value,
+    categoryId,
+  })
+  if (!exported.ok) {
+    status.value = exported.reason
+    return
+  }
+  exported.symbol.categoryId = categoryId
+  const result = saveSymbolToLibrary(userLibrary.value, exported.symbol, doc.value.assets)
+  libraryDiagnostics.value = result.ok ? [] : result.diagnostics
+  if (!result.ok) {
+    status.value = result.diagnostics[0]?.message ?? 'The symbol was not saved.'
+    return
+  }
+  void persistUserLibrary()
+  cancelLibrarySaveDialog()
+  status.value = `“${exported.symbol.name}” was saved to My Library. This diagram is unchanged.`
+}
+
+function saveSelectedBlockAsLibrarySymbol(): void {
+  openSaveBlockAsLibraryDialog()
 }
 
 function removeFromUserLibrary(symbolId: string): void {
@@ -2034,7 +2166,7 @@ function removeFromUserLibrary(symbolId: string): void {
     status.value = 'A built-in symbol cannot be deleted.'
     return
   }
-  void libraryStorage.save(userLibrary.value)
+  void persistUserLibrary()
   status.value = 'Removed from the user library. Documents that already contain it are unchanged.'
 }
 
@@ -2047,7 +2179,7 @@ function saveOpenSymbol(): void {
     status.value = result.diagnostics[0]?.message ?? 'The symbol was not saved.'
     return
   }
-  void libraryStorage.save(userLibrary.value)
+  void persistUserLibrary()
   status.value = 'Saved in the user library. Diagrams that already copied it are not changed.'
 }
 
@@ -2087,7 +2219,7 @@ async function onLibraryFile(event: Event): Promise<void> {
       return
     }
     libraryDiagnostics.value = mergeLibrary(userLibrary.value, incoming)
-    await libraryStorage.save(userLibrary.value)
+    await persistUserLibrary()
     status.value = libraryDiagnostics.value.length === 0 ? 'Library imported.' : 'Import finished with a diagnosis. Nothing was overwritten.'
   } catch (error) {
     status.value = error instanceof Error ? error.message : 'Could not import the library.'
@@ -2201,7 +2333,7 @@ function publishOpenSymbol(): void {
     status.value = result.diagnostics[0]?.message ?? 'The revision was not published.'
     return
   }
-  void libraryStorage.save(userLibrary.value)
+  void persistUserLibrary()
   status.value = `Published revision ${result.revision}. Diagrams that already copied it are not changed.`
 }
 
@@ -5582,6 +5714,15 @@ function onPageHide(): void {
 
 let benchResizeObserver: ResizeObserver | undefined
 onMounted(() => {
+  void (async () => {
+    try {
+      userLibrary.value = await libraryStorage.load('lib_user')
+    } catch (error) {
+      if (error instanceof Error && error.message !== 'Library not found.') {
+        status.value = error.message
+      }
+    }
+  })()
   window.addEventListener('keydown', onKeySelectAllCapture, { capture: true })
   window.addEventListener('keydown', onKey)
   window.addEventListener('keyup', onKeyUp)
@@ -5923,7 +6064,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <span class="zoom" title="Sheet status">{{ doc.blocks.length }} · {{ viewport.zoom.toFixed(2) }}×</span>
       </div>
       <input ref="fileEl" class="file" type="file" accept="application/json,.json" @change="onFile" />
-      <input ref="libraryFile" class="file" type="file" accept="application/json,.json" @change="onLibraryFile" />
+      <input ref="libraryFile" class="file" data-library-import type="file" accept="application/json,.json" @change="onLibraryFile" />
     </header>
     <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="palette" tabindex="-1" @pointerdown="onEditorChromePointerDown">
       <div v-if="project" class="tree" :data-tree-open="treeOpen">
@@ -6866,6 +7007,14 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <label>Height <input :value="oneBlock.height" type="number" @change="commitNumber('height', $event)" /></label>
       </template>
       <p v-else-if="!selectedNet" class="hint">{{ selected.size }} selected</p>
+      <button
+        v-if="oneBlock?.symbolId && !oneBlock.componentId"
+        type="button"
+        data-save-block-as-library-symbol
+        @click="saveSelectedBlockAsLibrarySymbol"
+      >
+        Save block as library symbol
+      </button>
       <button v-if="oneBlock?.symbolId" @click="separateInstance">Separate definition</button>
       <button v-if="oneBlock?.symbolId || activeSymbol" @click="compareWithLibrary">Compare library</button>
       <div
@@ -7016,6 +7165,62 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <div class="benchgen-actions">
           <button type="button" data-prefs-reset @click="resetPrefsToDefaults">Reset to defaults</button>
           <button type="button" data-prefs-close @click="preferencesOpen = false">Close</button>
+        </div>
+      </div>
+    </div>
+    <div v-if="librarySaveOpen" class="menu-back" data-library-save-dialog @pointerdown.self="cancelLibrarySaveDialog">
+      <div class="open-as prefs-dialog" role="dialog" aria-label="Save block as library symbol" @pointerdown.stop>
+        <h3>Save block as library symbol</h3>
+        <div v-if="librarySavePreviewSymbol" class="library-save-preview" data-library-save-preview>
+          <svg
+            :viewBox="`0 0 ${librarySavePreviewSymbol.width} ${librarySavePreviewSymbol.height}`"
+            width="160"
+            height="96"
+          >
+            <SymbolFace
+              :width="librarySavePreviewSymbol.width"
+              :height="librarySavePreviewSymbol.height"
+              :shapes="librarySavePreviewSymbol.shapes"
+              :labels="librarySavePreviewSymbol.labels"
+              :pins="librarySavePreviewPins"
+              :flush-body="librarySavePreviewFace?.flushBody === true"
+              :body-fill="librarySavePreviewFace?.bodyFill"
+              :body-stroke="librarySavePreviewFace?.bodyStroke"
+              :show-port-names="librarySavePreviewFace?.showPortNames !== false"
+            />
+          </svg>
+          <p v-if="librarySavePreviewFace?.caption" class="hint">{{ librarySavePreviewFace.caption }}</p>
+        </div>
+        <label>
+          Symbol name
+          <input v-model="librarySaveName" data-library-save-name type="text" autocomplete="off" />
+        </label>
+        <p class="hint">Library: My Library</p>
+        <label>
+          Category
+          <select v-model="librarySaveCategoryId" data-library-save-category>
+            <option v-for="category in userLibrary.categories" :key="category.id" :value="category.id">
+              {{ category.name }}
+            </option>
+            <option value="__new__">New category…</option>
+          </select>
+        </label>
+        <label v-if="librarySaveCategoryId === '__new__'">
+          New category name
+          <input v-model="librarySaveNewCategoryName" data-library-save-new-category type="text" autocomplete="off" />
+        </label>
+        <label>
+          Port policy
+          <select v-model="librarySavePortPolicy" data-library-save-port-policy>
+            <option value="instance">Instance-owned ports</option>
+            <option value="shared">Shared symbol ports</option>
+          </select>
+        </label>
+        <div class="stack-actions">
+          <button type="button" data-library-save-cancel @click="cancelLibrarySaveDialog">Cancel</button>
+          <button type="button" data-library-save-confirm :disabled="!librarySaveName.trim()" @click="confirmSaveBlockAsLibrarySymbol">
+            Save symbol
+          </button>
         </div>
       </div>
     </div>

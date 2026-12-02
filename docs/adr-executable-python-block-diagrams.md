@@ -94,6 +94,37 @@ Do **not** design a universal simulation kernel prematurely. Feedback (e.g. A1 c
 
 ---
 
+## 5a. Execution providers (strategic extension, 2026-12-02)
+
+One **functional contract** (ports, parameters, optional state) may be satisfied by different **execution providers**. Providers are hosts/backends — not duplicate diagram cores.
+
+| Provider | Role | When |
+| --- | --- | --- |
+| **None (graphical)** | Artwork + ports only; L1a/L2 symbols | Default; must work offline with no engine |
+| **Restricted expressions** | Safe math on parameters (no arbitrary `eval`) | In-browser teaching widgets; smallest trust surface |
+| **JavaScript functions** | Browser-native blocks for lightweight interactivity | Same-origin course packs; strict CSP + no auto-run on load |
+| **Python (FastAPI / local backend)** | Batch/array dataflow, files, NumPy | Existing Studio direction; isolated worker |
+| **Pyodide (optional)** | Browser Python without local server | Heavier bundle; same explicit-run and resource limits as native Python |
+| **HDL simulation** | GHDL / vendor flows | HDL-Maker Studio; unchanged by this note |
+
+**Separation of concerns (mandatory):**
+
+| Layer | Persists in diagram JSON | Runtime-only |
+| --- | --- | --- |
+| Artwork and presentation | Yes (`SymbolDefinition`, `ImageAsset`, styles) | — |
+| Port interface | Yes | — |
+| Parameters / functional contract | Yes (when added) | — |
+| Implementation source (Py, JS, VHDL ref) | Sidecar or extension — TBD | — |
+| Simulation state, probes, plots | No | Yes |
+
+**Progression:** (1) **acyclic array dataflow** first; (2) deterministic stateful / synchronous discrete time; (3) batch vector Python on backend; (4) continuous/hybrid via adapter study (BDSim). **JavaScript** and **expressions** are optional parallel front-ends for the **same port contract**, not a second symbol model.
+
+**Authorization and isolation:** explicit user run; timeouts; memory/CPU caps; no network/filesystem unless policy allows; **never** auto-execute on open, import, or remote library fetch; prefer **restricted expression evaluators** over raw `eval` / unconstrained `exec`.
+
+Consolidates with [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) and HDL roadmap — **no new milestone IDs**, **no schema fields** in this update.
+
+---
+
 ## 6. Backend architecture (conceptual)
 
 ```text

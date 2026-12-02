@@ -756,6 +756,16 @@ button:disabled {
   pointer-events: none;
 }
 
+.palette-caption {
+  display: block;
+  font-size: 10px;
+  color: #5c6773;
+  max-width: 72px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .palette-actions {
   display: flex;
   flex-wrap: wrap;

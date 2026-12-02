@@ -261,7 +261,28 @@ export type SymbolDefinition = {
    * `shared` or omitted — definition pins propagate via `applySymbol` (legacy default).
    */
   portPolicy?: 'instance' | 'shared'
+  /**
+   * Default instance presentation when placing from this symbol (L1a-Fix1).
+   * Geometry lives on shapes; fill, caption, and visibility live here.
+   */
+  instanceDefaults?: SymbolInstanceDefaults
 }
+
+/** Reusable block presentation stored on a symbol definition (not sheet position or connectivity). */
+export type SymbolInstanceDefaults = Partial<
+  Pick<
+    Block,
+    | 'style'
+    | 'showName'
+    | 'showPortNames'
+    | 'displayText'
+    | 'showDisplayText'
+    | 'displayTextOffset'
+    | 'textFormat'
+    | 'fontSize'
+    | 'textAlign'
+  >
+>
 
 /** Electrical identity. Coordinates do not belong here. */
 export type Net = {

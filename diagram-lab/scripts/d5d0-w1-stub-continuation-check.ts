@@ -2,7 +2,8 @@
  * W1 — browser stub continuation + spatial sanity (pointer on free-end hit).
  */
 
-import { spawn, type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
+import { spawnVitePreview, stopPreviewServer } from './previewHarness'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -33,15 +34,12 @@ async function main(): Promise<void> {
   const json = readFileSync(MY_TEST2, 'utf8')
   const issues: string[] = []
   let proc: ChildProcess | null = null
+  let browser: Awaited<ReturnType<(typeof import('playwright'))['chromium']['launch']>> | null = null
   try {
     const { chromium } = await import('playwright')
-    proc = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
-      cwd: ROOT,
-      shell: true,
-      stdio: 'pipe',
-    })
+    proc = spawnVitePreview(ROOT, PORT)
     await waitForPreview(proc)
-    const browser = await chromium.launch({ headless: true })
+    browser = await chromium.launch({ headless: true })
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
     page.on('pageerror', (e) => issues.push(`pageerror: ${e}`))
     page.on('console', (msg) => {
@@ -108,9 +106,9 @@ async function main(): Promise<void> {
         console.warn(`W1: lower-band wire start inconclusive on fixture (${JSON.stringify(lowBand)}) — use spatial probe + manual W1-14`)
       }
     }
-    await browser.close()
   } finally {
-    proc?.kill()
+    await browser?.close().catch(() => undefined)
+    stopPreviewServer(proc)
   }
   if (issues.length) {
     console.error('W1 stub continuation check FAILED')

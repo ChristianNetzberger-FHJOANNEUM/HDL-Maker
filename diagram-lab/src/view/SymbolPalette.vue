@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { SymbolDefinition } from '../core/document'
+import { closedBodyPaintFromStyle } from '../core/blockStylePaint'
 import { guidedPinPoint, guidedPortLabelPlacement, isFreePin, isGuidedPin, pinPoint, radialLeadSegment } from '../core/geometry'
 import type { LibraryDiagnostic, SymbolLibrary } from '../core/library'
+import { palettePreviewFromSymbol } from '../core/symbolInstanceDefaults'
 import SymbolFace, { type FaceLead, type FacePin } from './SymbolFace.vue'
 
 const props = defineProps<{
@@ -66,6 +68,10 @@ function leadsOf(symbol: SymbolDefinition): FaceLead[] {
     .filter((lead): lead is FaceLead => lead !== null)
 }
 
+function instancePreview(symbol: SymbolDefinition) {
+  return palettePreviewFromSymbol(symbol)
+}
+
 function onLibrary(event: Event): void {
   libraryId.value = (event.target as HTMLSelectElement).value
   categoryId.value = 'all'
@@ -105,7 +111,9 @@ function onUp(event: PointerEvent): void {
     <label>
       Library
       <select :value="selectedLibrary?.id" @change="onLibrary">
-        <option v-for="library in libraries" :key="library.id" :value="library.id">{{ library.name }}</option>
+        <option v-for="library in libraries" :key="library.id" :value="library.id">
+          {{ library.builtin ? `Standard — ${library.name}` : library.name }}
+        </option>
       </select>
     </label>
     <label>
@@ -130,9 +138,23 @@ function onUp(event: PointerEvent): void {
       @pointerup="onUp"
     >
       <svg class="palette-preview" :viewBox="`0 0 ${symbol.width} ${symbol.height}`" width="72" height="48">
-        <SymbolFace :width="symbol.width" :height="symbol.height" :shapes="symbol.shapes" :labels="symbol.labels" :assets="selectedLibrary?.assets ?? []" :pins="pinsOf(symbol)" :leads="leadsOf(symbol)" />
+        <SymbolFace
+          :width="symbol.width"
+          :height="symbol.height"
+          :shapes="symbol.shapes"
+          :labels="symbol.labels"
+          :assets="selectedLibrary?.assets ?? []"
+          :pins="pinsOf(symbol)"
+          :leads="leadsOf(symbol)"
+          :flush-body="instancePreview(symbol).flushBody"
+          :body-fill="instancePreview(symbol).bodyFill"
+          :body-stroke="instancePreview(symbol).bodyStroke"
+          :body-paint="symbol.instanceDefaults?.style ? closedBodyPaintFromStyle(symbol.instanceDefaults.style) : undefined"
+          :show-port-names="instancePreview(symbol).showPortNames"
+        />
       </svg>
       <span>{{ symbol.name }}</span>
+      <span v-if="instancePreview(symbol).caption" class="palette-caption">{{ instancePreview(symbol).caption }}</span>
       <span class="palette-actions">
         <button type="button" @pointerdown.stop @click.stop="emit('edit', symbol)">Edit</button>
         <button type="button" @pointerdown.stop @click.stop="emit('copy', symbol)">Copy</button>

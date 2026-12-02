@@ -5,6 +5,7 @@ import { symbolFingerprint } from './compare'
 import { createId, type DiagramDocument, type Point, type SymbolDefinition, type SymbolPort, type SymbolShape } from './document'
 import { defaultGuideUForSide, refreshAll, symbolGuidedPortRing } from './geometry'
 import { setSymbolPortDirection as applySymbolPortDirection, type PortDirection } from './portDirection'
+import { applySymbolInstanceDefaults } from './symbolInstanceDefaults'
 
 export type SymbolDiagnostic = {
   instanceId: string
@@ -81,6 +82,7 @@ export function instantiateSymbol(
     symbolId,
   }
   applyPlacementHints(block, placement)
+  applySymbolInstanceDefaults(block, symbol.instanceDefaults)
   doc.blocks.push(block)
   for (const pin of symbol.ports) {
     doc.ports.push({

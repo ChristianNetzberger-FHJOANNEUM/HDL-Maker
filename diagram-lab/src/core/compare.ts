@@ -39,6 +39,8 @@ export function symbolFingerprint(symbol: SymbolDefinition, assets: ImageAsset[]
     ports: [...symbol.ports].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
     labels: [...symbol.labels].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
     guides: [...(symbol.guides ?? [])].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+    portPolicy: symbol.portPolicy,
+    instanceDefaults: symbol.instanceDefaults ?? null,
     shapes: symbol.shapes.map((shape) => shapeKey(shape, assets)),
   })
   return sha256Sync(new TextEncoder().encode(body))

@@ -2,7 +2,8 @@
  * INT-1 — detect browser SVG path parse errors on load (toolbar icons, etc.).
  */
 
-import { spawn, type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
+import { spawnVitePreview, stopPreviewServer } from './previewHarness'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -39,16 +40,13 @@ async function main(): Promise<void> {
   const json = readFileSync(MY_TEST2, 'utf8')
   const issues: string[] = []
   let proc: ChildProcess | null = null
+  let browser: Awaited<ReturnType<(typeof import('playwright'))['chromium']['launch']>> | null = null
   try {
     const { chromium } = await import('playwright')
-    proc = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
-      cwd: ROOT,
-      shell: true,
-      stdio: 'pipe',
-    })
+    proc = spawnVitePreview(ROOT, PORT)
     await waitForPreview(proc)
     await new Promise((r) => setTimeout(r, 500))
-    const browser = await chromium.launch({ headless: true })
+    browser = await chromium.launch({ headless: true })
     const page = await browser.newPage()
     page.on('console', (msg) => {
       const text = msg.text()
@@ -70,7 +68,8 @@ async function main(): Promise<void> {
     if (badDom.length > 0) issues.push(`DOM malformed d: ${badDom.join(' | ')}`)
     await browser.close()
   } finally {
-    if (proc && proc.exitCode === null) proc.kill()
+    await browser?.close().catch(() => undefined)
+    stopPreviewServer(proc)
   }
 
   if (issues.length > 0) {

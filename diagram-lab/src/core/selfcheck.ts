@@ -113,7 +113,20 @@ import {
 import { auditAssets, base64ToBytes, inspectImage, sha256, sha256Sync } from './assets'
 import { PICTURE_SOURCES, pictureAssets } from './pictures'
 import { builtinLibraries } from './catalog'
-import { cloneSymbol, emptyUserLibrary, mergeLibrary, parseLibrary, placeLibrarySymbol, publishSymbolRevision, removeLibrarySymbol, saveSymbolToLibrary, serializeLibrary } from './library'
+import {
+  cloneSymbol,
+  emptyUserLibrary,
+  mergeCategoryCatalog,
+  mergeLibrary,
+  parseLibrary,
+  placeLibrarySymbol,
+  publishSymbolRevision,
+  removeLibrarySymbol,
+  saveSymbolToLibrary,
+  serializeLibrary,
+} from './library'
+import { exportBlockAsLibrarySymbol } from './libraryExport'
+import { sameInstanceDefaults } from './symbolInstanceDefaults'
 import {
   attachedStubsForBlocks,
   emptyDocument,
@@ -718,6 +731,93 @@ check(reopened.symbols[0]?.id === 'sym_and' && reopened.blocks.length === 2 && r
 check(reopened.labels[0]?.anchor.kind === 'segment' && reopened.segments[0]?.start.kind === 'port' && reopened.segments[0].start.portId === yPort?.id, 'port ids and the label anchor survive without the library')
 librarySession.undo()
 check(libraryLive.blocks.length === 1, 'one undo removes one library placement')
+
+const genericBlock = catalogs.find((library) => library.id === 'lib_general')?.symbols.find((symbol) => symbol.id === 'sym_block')
+if (genericBlock) {
+  const exportDoc = emptyDocument()
+  const placeGen = placeLibrarySymbol(exportDoc, genericBlock, { x: 100, y: 200 }, 'OSC1')
+  check(placeGen.ok, 'L1a-R0: place generic block for export')
+  const block = exportDoc.blocks[0]
+  const beforeX = block?.x
+  if (block) {
+    setBlockStyle(exportDoc, block.id, { fill: '#2ecc71', stroke: '#1c2430' })
+    setBlockFields(exportDoc, block.id, {
+      width: 100,
+      height: 60,
+      showName: false,
+      showPortNames: false,
+      displayText: '**OSCILLATOR**\n\\(\\cos(\\omega t)\\)',
+      textFormat: 'markdown',
+    })
+    exportDoc.ports = exportDoc.ports.filter((port) => port.blockId !== block.id || port.name === 'out')
+  }
+  const afterConfig = serialize(exportDoc)
+  const exported = block ? exportBlockAsLibrarySymbol(exportDoc, block.id, 'Oscillator', { portPolicy: 'instance' }) : { ok: false as const, reason: '' }
+  check(exported.ok, 'L1a-R1: export configured block as library symbol')
+  if (exported.ok && block) {
+    check(exported.symbol.portPolicy === 'instance', 'L1a-R2: instance port policy for scientific symbols')
+    check(exported.symbol.id !== genericBlock.id, 'L1a-R3: new library symbol id')
+    check(exported.symbol.width === 100 && exported.symbol.height === 60, 'L1a-R4: dimensions follow the block instance')
+    check(exportDoc.blocks[0]?.x === beforeX && exportDoc.blocks.length === 1, 'L1a-R5: export does not change the source diagram')
+    check(serialize(exportDoc) === afterConfig, 'L1a-R5b: export does not mutate source document bytes')
+    check(exported.symbol.instanceDefaults?.style?.fill === '#2ecc71', 'L1a-F1: green fill captured on symbol')
+    check(exported.symbol.instanceDefaults?.textFormat === 'markdown', 'L1a-F2: markdown format captured')
+    check(exported.symbol.instanceDefaults?.showName === false, 'L1a-F3: hidden instance name captured')
+    check(exported.symbol.instanceDefaults?.showPortNames === false, 'L1a-F4: hidden port names captured')
+    check(Boolean(exported.symbol.instanceDefaults?.displayText?.includes('OSCILLATOR')), 'L1a-F5: display text captured')
+    const lib = emptyUserLibrary()
+    const saved = saveSymbolToLibrary(lib, exported.symbol, exportDoc.assets)
+    check(saved.ok, 'L1a-R6: save exported symbol to user library')
+    const stored = parseLibrary(serializeLibrary(lib)).symbols[0]
+    check(sameInstanceDefaults(stored?.instanceDefaults, exported.symbol.instanceDefaults), 'L1a-F6: JSON library round-trip keeps defaults')
+    const placed = emptyDocument()
+    const placedOk = placeLibrarySymbol(placed, exported.symbol, { x: 40, y: 40 }, 'Oscillator', lib.assets)
+    check(placedOk.ok && placed.blocks.length === 1 && placed.blocks[0]?.name === 'Oscillator', 'L1a-R7: place uses symbol name when first instance')
+    check(placed.symbols[0]?.id === exported.symbol.id, 'L1a-R8: embedded definition in placed diagram')
+    const instance = placed.blocks[0]
+    check(instance?.style?.fill === '#2ecc71', 'L1a-F7: placed instance keeps fill colour')
+    check(instance?.showName === false, 'L1a-F8: placed instance hides logical name')
+    check(instance?.showPortNames === false, 'L1a-F9: placed instance hides port names')
+    check(instance?.textFormat === 'markdown' && Boolean(instance?.displayText?.includes('OSCILLATOR')), 'L1a-F10: placed instance keeps caption')
+    const reopened = parseDocument(serialize(placed))
+    const reopenedBlock = reopened.blocks[0]
+    check(
+      reopenedBlock?.style?.fill === '#2ecc71' && Boolean(reopenedBlock?.displayText?.includes('OSCILLATOR')),
+      'L1a-F11: diagram save/load keeps presentation',
+    )
+    check(reopened.symbols[0]?.instanceDefaults?.style?.fill === '#2ecc71', 'L1a-F12: embedded symbol keeps defaults without library file')
+    const catSources = createId('cat')
+    const catDsp = createId('cat')
+    const catLib = emptyUserLibrary()
+    catLib.categories.push({ id: catSources, name: 'Signal Sources' }, { id: catDsp, name: 'Signal Processing' })
+    const oscB = exportBlockAsLibrarySymbol(exportDoc, block.id, 'Oscillator B', { categoryId: catSources })
+    check(oscB.ok, 'L1a-C0: export for category fixture')
+    if (oscB.ok) {
+      saveSymbolToLibrary(catLib, oscB.symbol, exportDoc.assets)
+      const dspExport = exportBlockAsLibrarySymbol(exportDoc, block.id, 'FIR', { categoryId: catDsp })
+      if (dspExport.ok) saveSymbolToLibrary(catLib, { ...dspExport.symbol, id: createId('sym') }, exportDoc.assets)
+      check(catLib.categories.some((item) => item.name === 'Signal Sources'), 'L1a-C1: export keeps category names')
+      const fileRound = parseLibrary(serializeLibrary(catLib))
+      check(
+        fileRound.categories.some((item) => item.id === catSources && item.name === 'Signal Sources'),
+        'L1a-C2: JSON round-trip keeps category metadata',
+      )
+      const placeholderTarget = emptyUserLibrary()
+      placeholderTarget.categories.push({ id: catSources, name: catSources }, { id: catDsp, name: catDsp })
+      mergeCategoryCatalog(placeholderTarget, fileRound)
+      check(
+        placeholderTarget.categories.find((item) => item.id === catSources)?.name === 'Signal Sources',
+        'L1a-C3: mergeCategoryCatalog upgrades placeholders from file metadata',
+      )
+      const chrome = emptyUserLibrary()
+      chrome.categories.push({ id: catSources, name: catSources }, { id: catDsp, name: catDsp })
+      mergeLibrary(chrome, fileRound)
+      check(chrome.categories.find((item) => item.id === catSources)?.name === 'Signal Sources', 'L1a-C4: import upgrades placeholder category labels')
+      check(chrome.categories.find((item) => item.id === catDsp)?.name === 'Signal Processing', 'L1a-C5: second category name preserved')
+      check(chrome.symbols.length === catLib.symbols.length, 'L1a-C6: import kept symbol count')
+    }
+  }
+}
 
 const oldFile = parseDocument(JSON.stringify({ schemaVersion: 1, id: 'doc_old', blocks: [], ports: [], nets: [], segments: [], labels: [], strokes: [] }))
 check(oldFile.assets.length === 0 && oldFile.symbols.length === 0, 'a document without assets still loads')

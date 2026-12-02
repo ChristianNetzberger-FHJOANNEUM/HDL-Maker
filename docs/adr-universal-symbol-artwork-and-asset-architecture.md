@@ -44,7 +44,7 @@
 
 | Capability | Notes |
 | --- | --- |
-| “Save **block** as symbol” (instance props) | Block templates exist; full round-trip not productised |
+| “Save **block** as symbol” (instance props) | **L1a** — `exportBlockAsLibrarySymbol` + `instanceDefaults`; see [diagram-lab-l1a-acceptance.md](diagram-lab-l1a-acceptance.md) |
 | Library categories UI | Model has `categories`; UI limited |
 | Project-scoped libraries | Only built-in + user lib pattern today |
 | Aspect on instance resize vs artwork | `resizeAspect` symbol-level; block resize rules partial |
