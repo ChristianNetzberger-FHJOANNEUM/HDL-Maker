@@ -1,0 +1,877 @@
+{
+  "id": "d5d0-opt41c3b-spatial-wire-probe",
+  "capturedAt": "2026-12-02T12:33:53.330Z",
+  "buildLabel": "91b328c",
+  "diagramLabRoot": "c:\\_Git\\HDL-Maker\\.worktrees\\91b328c-stability\\diagram-lab",
+  "gitHead": "91b328c012e69101bab43b288827695a916164d9",
+  "useBenchDriver": false,
+  "port": 4174,
+  "pageErrors": [],
+  "samples": [
+    {
+      "clientX": 387,
+      "clientY": 176.32,
+      "fracX": 0.15,
+      "fracY": 0.12,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 583,
+      "clientY": 176.32,
+      "fracX": 0.35,
+      "fracY": 0.12,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 730,
+      "clientY": 176.32,
+      "fracX": 0.5,
+      "fracY": 0.12,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 877,
+      "clientY": 176.32,
+      "fracX": 0.65,
+      "fracY": 0.12,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1073,
+      "clientY": 176.32,
+      "fracX": 0.85,
+      "fracY": 0.12,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 387,
+      "clientY": 302.08000000000004,
+      "fracX": 0.15,
+      "fracY": 0.28,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 583,
+      "clientY": 302.08000000000004,
+      "fracX": 0.35,
+      "fracY": 0.28,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 730,
+      "clientY": 302.08000000000004,
+      "fracX": 0.5,
+      "fracY": 0.28,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 877,
+      "clientY": 302.08000000000004,
+      "fracX": 0.65,
+      "fracY": 0.28,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1073,
+      "clientY": 302.08000000000004,
+      "fracX": 0.85,
+      "fracY": 0.28,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 387,
+      "clientY": 427.84,
+      "fracX": 0.15,
+      "fracY": 0.44,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 583,
+      "clientY": 427.84,
+      "fracX": 0.35,
+      "fracY": 0.44,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 730,
+      "clientY": 427.84,
+      "fracX": 0.5,
+      "fracY": 0.44,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 877,
+      "clientY": 427.84,
+      "fracX": 0.65,
+      "fracY": 0.44,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1073,
+      "clientY": 427.84,
+      "fracX": 0.85,
+      "fracY": 0.44,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 387,
+      "clientY": 553.5999999999999,
+      "fracX": 0.15,
+      "fracY": 0.6,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 583,
+      "clientY": 553.5999999999999,
+      "fracX": 0.35,
+      "fracY": 0.6,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 730,
+      "clientY": 553.5999999999999,
+      "fracX": 0.5,
+      "fracY": 0.6,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 877,
+      "clientY": 553.5999999999999,
+      "fracX": 0.65,
+      "fracY": 0.6,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1073,
+      "clientY": 553.5999999999999,
+      "fracX": 0.85,
+      "fracY": 0.6,
+      "inWorldBounds": false,
+      "topIsPane": false,
+      "topTag": "rect",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "rect",
+        "rect",
+        "svg",
+        "div.block.symbol",
+        "div.vue-flow__node.vue-flow__node-block.nopan.draggable",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 387,
+      "clientY": 679.36,
+      "fracX": 0.15,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 583,
+      "clientY": 679.36,
+      "fracX": 0.35,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 730,
+      "clientY": 679.36,
+      "fracX": 0.5,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 877,
+      "clientY": 679.36,
+      "fracX": 0.65,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1073,
+      "clientY": 679.36,
+      "fracX": 0.85,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 387,
+      "clientY": 773.68,
+      "fracX": 0.15,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 583,
+      "clientY": 773.68,
+      "fracX": 0.35,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 730,
+      "clientY": 773.68,
+      "fracX": 0.5,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 877,
+      "clientY": 773.68,
+      "fracX": 0.65,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    },
+    {
+      "clientX": 1073,
+      "clientY": 773.68,
+      "fracX": 0.85,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab",
+        "div",
+        "body"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "draftHint": true
+      }
+    }
+  ],
+  "stageLayout": {
+    "stage": {
+      "w": 980,
+      "h": 786,
+      "top": 82,
+      "left": 240
+    },
+    "world": {
+      "w": 708.969970703125,
+      "h": 568.6228637695312,
+      "top": 52.75547409057617,
+      "left": 203.42173767089844
+    },
+    "pane": {
+      "w": 980,
+      "h": 786,
+      "top": 82,
+      "left": 240
+    },
+    "gapBottomPx": 246.62166213989258,
+    "gapTopPx": -29.244525909423828,
+    "worldPointerEvents": "auto",
+    "worldDrawing": true,
+    "panePointerEvents": "auto",
+    "tool": "wire"
+  },
+  "postConditions": {
+    "fitViewport": "not-exposed-on-driver"
+  },
+  "summary": {
+    "total": 30,
+    "gapBottomPx": 246.62166213989258,
+    "pointsOutsideWorld": 14,
+    "paneTopHits": 28,
+    "wirePreviewCount": 0,
+    "byRow": [
+      {
+        "fracY": 0.12,
+        "outsideWorld": 1,
+        "paneTop": 5,
+        "preview": 0,
+        "n": 5
+      },
+      {
+        "fracY": 0.28,
+        "outsideWorld": 1,
+        "paneTop": 4,
+        "preview": 0,
+        "n": 5
+      },
+      {
+        "fracY": 0.44,
+        "outsideWorld": 1,
+        "paneTop": 5,
+        "preview": 0,
+        "n": 5
+      },
+      {
+        "fracY": 0.6,
+        "outsideWorld": 1,
+        "paneTop": 4,
+        "preview": 0,
+        "n": 5
+      },
+      {
+        "fracY": 0.76,
+        "outsideWorld": 5,
+        "paneTop": 5,
+        "preview": 0,
+        "n": 5
+      },
+      {
+        "fracY": 0.88,
+        "outsideWorld": 5,
+        "paneTop": 5,
+        "preview": 0,
+        "n": 5
+      }
+    ],
+    "dominantTopTags": {
+      "DIV": 28,
+      "polyline": 1,
+      "rect": 1
+    }
+  }
+}

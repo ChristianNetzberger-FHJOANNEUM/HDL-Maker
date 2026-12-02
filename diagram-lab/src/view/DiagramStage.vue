@@ -3614,7 +3614,19 @@ function guidedPortContext(port: { blockId: string; symbolPortId?: string | null
 }
 
 function onPortDown(blockId: string, portId: string, event: PointerEvent): void {
-  if (tool.value !== 'select' || event.button !== 0 || resizing.value) return
+  if (event.button !== 0 || resizing.value) return
+  if (tool.value === 'wire') {
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    focusDiagramSurface()
+    const port = doc.value.ports.find((item) => item.id === portId && item.blockId === blockId)
+    if (!port) return
+    const at = portAnchor(doc.value, portId)
+    if (!at) return
+    const hit = snapFreeHit(snapTarget(doc.value, at))
+    applyWirePointerHit(event, hit)
+    return
+  }
+  if (tool.value !== 'select') return
   if (edits().isGesturing) cancelActiveDocumentGesture()
   const port = doc.value.ports.find((item) => item.id === portId && item.blockId === blockId)
   if (!port) return
@@ -4327,6 +4339,96 @@ function portNearWorld(point: Point, reach = 14): { blockId: string; portId: str
   return best ? { blockId: best.blockId, portId: best.portId } : null
 }
 
+function isCanvasDrawingTool(current: EditorTool): boolean {
+  return current === 'wire' || current === 'port' || current === 'freehand'
+}
+
+/** World-SVG children that own their own pointer handlers — stage must not steal these. */
+const WORLD_OWNED_INTERACTIVE =
+  'svg.world .bend, svg.world .bend-hit, svg.world .free-end, svg.world .free-end-hit, svg.world .ink, svg.world .hit, svg.world .junction, svg.world .label-group, svg.world .label-hit'
+
+function isVueFlowEmptyCanvasTarget(target: Element): boolean {
+  if (target.closest(`.vue-flow__node, .props, .palette, button, input, select, textarea, ${WORLD_OWNED_INTERACTIVE}`)) return false
+  return Boolean(target.closest('.vue-flow__pane, .vue-flow__viewport'))
+}
+
+function shouldRouteStageCanvasPointer(event: PointerEvent): boolean {
+  if (event.button !== 0 || shouldBeginViewPan(event.button, spaceHeld.value)) return false
+  if (!isCanvasDrawingTool(tool.value)) return false
+  const target = event.target
+  if (!(target instanceof Element)) return false
+  return isVueFlowEmptyCanvasTarget(target)
+}
+
+function shouldRouteStageCanvasPointerMove(event: PointerEvent): boolean {
+  if (!isCanvasDrawingTool(tool.value) || marquee.value || viewPan) return false
+  const target = event.target
+  if (!(target instanceof Element)) return false
+  if (target.closest('svg.world')) return false
+  return isVueFlowEmptyCanvasTarget(target)
+}
+
+function applyWirePointerHit(event: PointerEvent, hit: ReturnType<typeof snapFreeHit>): void {
+  if (wireDraft.value && hit.kind === 'free') {
+    const stamp = { t: performance.now(), x: event.clientX, y: event.clientY }
+    const doubled = isDoublePress(wireFreePress, stamp) || event.detail >= 2
+    wireFreePress = stamp
+    if (doubled) {
+      finishWireStubAt(hit.point)
+      return
+    }
+  } else {
+    wireFreePress = null
+  }
+  const step = wireClick(wireDraft.value, hit)
+  if (step.commit) acceptWire(step.commit)
+  else {
+    wireDraft.value = step.draft
+    status.value = step.message
+  }
+}
+
+function handleCanvasPointerDown(event: PointerEvent, captureTarget: Element | null): void {
+  lastPointerClient = { x: event.clientX, y: event.clientY }
+  if (event.button === 0 && !(event.target instanceof Element && event.target.closest('.props, .palette'))) {
+    focusDiagramSurface()
+  }
+  if (shouldBeginViewPan(event.button, spaceHeld.value)) {
+    beginViewPan(event)
+    return
+  }
+  if (event.button !== 0) return
+  if (tool.value === 'port') {
+    const hit = nearestBlockBorder(doc.value.blocks, clientToWorld(event), activeSnapEnabled(), portReach(), activeSnapSpacing())
+    portPreview.value = hit
+    if (!hit) {
+      status.value = 'Choose a point on a block edge.'
+      return
+    }
+    confirmPort(hit)
+    return
+  }
+  if (tool.value === 'wire') {
+    const world = clientToWorld(event)
+    const hit = snapFreeHit(snapTarget(doc.value, world))
+    applyWirePointerHit(event, hit)
+    return
+  }
+  if (tool.value !== 'freehand') return
+  status.value = 'Drawing.'
+  const point = clientToWorld(event)
+  drawing.value = [{ ...point, pressure: event.pressure || 0.5 }]
+  captureTarget?.setPointerCapture?.(event.pointerId)
+}
+
+/** Capture phase — Vue Flow pane would otherwise consume empty-canvas hits below the transformed world SVG. */
+function onStageCanvasPointerDownCapture(event: PointerEvent): void {
+  if (!shouldRouteStageCanvasPointer(event)) return
+  handleCanvasPointerDown(event, event.currentTarget instanceof Element ? event.currentTarget : null)
+  event.preventDefault()
+  event.stopPropagation()
+}
+
 function onStagePointerDown(event: PointerEvent): void {
   if (!allowMarquee(tool.value, spaceHeld.value, event.button) || marquee.value) return
   focusDiagramSurface()
@@ -4353,6 +4455,10 @@ function onStageAuxMouseDown(event: MouseEvent): void {
 }
 
 function onStagePointerMove(event: PointerEvent): void {
+  if (shouldRouteStageCanvasPointerMove(event)) {
+    onPointerMove(event)
+    return
+  }
   if (!marquee.value) return
   const point = clientToWorld(event)
   marquee.value = { ...marquee.value, width: point.x - marquee.value.x, height: point.y - marquee.value.y }
@@ -4464,56 +4570,8 @@ function onWorldDblClick(event: MouseEvent): void {
 }
 
 function onPointerDown(event: PointerEvent): void {
-  lastPointerClient = { x: event.clientX, y: event.clientY }
-  if (event.button === 0 && !(event.target instanceof Element && event.target.closest('.props, .palette'))) {
-    focusDiagramSurface()
-  }
-  // Viewport pan must not commit/cancel an open wire draft (D5b.5b).
-  if (shouldBeginViewPan(event.button, spaceHeld.value)) {
-    beginViewPan(event)
-    return
-  }
-  if (event.button !== 0) return
-  if (tool.value === 'port') {
-    const hit = nearestBlockBorder(doc.value.blocks, clientToWorld(event), activeSnapEnabled(), portReach(), activeSnapSpacing())
-    portPreview.value = hit
-    if (!hit) {
-      status.value = 'Choose a point on a block edge.'
-      return
-    }
-    confirmPort(hit)
-    return
-  }
-  if (tool.value === 'wire') {
-    const world = clientToWorld(event)
-    // Connectivity hit-test first; grid snap only free points (P4a).
-    const hit = snapFreeHit(snapTarget(doc.value, world))
-    // D5c.5 / S5a: double-press on free space finishes an open stub (Port→free).
-    // PointerEvent.detail is always 0 on pointerdown — use client-space timing instead.
-    if (wireDraft.value && hit.kind === 'free') {
-      const stamp = { t: performance.now(), x: event.clientX, y: event.clientY }
-      const doubled = isDoublePress(wireFreePress, stamp) || event.detail >= 2
-      wireFreePress = stamp
-      if (doubled) {
-        finishWireStubAt(hit.point)
-        return
-      }
-    } else {
-      wireFreePress = null
-    }
-    const step = wireClick(wireDraft.value, hit)
-    if (step.commit) acceptWire(step.commit)
-    else {
-      wireDraft.value = step.draft
-      status.value = step.message
-    }
-    return
-  }
-  if (tool.value !== 'freehand') return
-  status.value = 'Drawing.'
-  const point = clientToWorld(event)
-  drawing.value = [{ ...point, pressure: event.pressure || 0.5 }]
-  ;(event.currentTarget as Element).setPointerCapture?.(event.pointerId)
+  const captureTarget = event.currentTarget instanceof Element ? event.currentTarget : null
+  handleCanvasPointerDown(event, captureTarget)
 }
 
 function onPointerMove(event: PointerEvent): void {
@@ -5769,7 +5827,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3 3 7l4 4V8.5c3 0 5 1 6 3-.5-3.5-2.5-5-6-5V3z" fill="currentColor"/></svg>
         </button>
         <button type="button" class="tool-btn" data-action="redo" :disabled="!canRedo" :title="project ? 'Redo — Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y' : 'Redo — Ctrl/Cmd+Shift+Z or Y'" aria-label="Redo" @click="redo">
-          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3d4 4-4 4V8.5c-3 0-5 1-6 3 .5-3.5 2.5-5 6-5V3z" fill="currentColor"/></svg>
+          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3l4 4-4 4V8.5c-3 0-5 1-6 3-.5-3.5 2.5-5 6-5V3z" fill="currentColor"/></svg>
         </button>
       </div>
       <span class="toolbar-sep" aria-hidden="true" />
@@ -5881,7 +5939,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3 4 8l5 5V9.5h4v-3H9V3z" fill="currentColor"/></svg>
         </button>
         <button type="button" class="tool-btn" title="Forward" aria-label="Forward" :disabled="!canNavForward" @click="goForward">
-          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3d5 5-5 5V9.5H3v-3h4V3z" fill="currentColor"/></svg>
+          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3l5 5-5 5V9.5H3v-3h4V3z" fill="currentColor"/></svg>
         </button>
         <span v-if="sharedLabel" class="hint">{{ sharedLabel }}</span>
       </div>
@@ -5910,6 +5968,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       :data-bindings="bindings"
       :data-anchors="anchors"
       :data-block-pos="blockPositions"
+      @pointerdown.capture="onStageCanvasPointerDownCapture"
       @pointerdown="onStagePointerDown"
       @pointermove="onStagePointerMove"
       @pointerup="onStagePointerUp"

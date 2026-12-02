@@ -1,0 +1,75 @@
+{
+  "id": "d5d0-opt41c3b-stability-audit",
+  "capturedAt": "2026-12-01T19:47:48.041Z",
+  "gitHead": "84b3f26fdb0353b45eb2c5ecfef7b0d5d83e5625",
+  "myTest2Path": "C:\\Users\\net\\Downloads\\my-test2.json",
+  "buildLabel": "current-working-tree",
+  "cases": [
+    {
+      "id": "T2-fresh-load-my-test2-wire",
+      "ok": false,
+      "note": "scopedBeforeWire=false",
+      "segmentsBefore": 21,
+      "segmentsAfter": 21,
+      "segmentDelta": 0,
+      "statusAfter": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+      "wirePaths": 0,
+      "wirePreviewVisible": false,
+      "scopedPresentation": false,
+      "consoleErrors": []
+    },
+    {
+      "id": "T3-minimal-recipe-wire",
+      "ok": false,
+      "note": "scopedBeforeWire=false",
+      "segmentsBefore": 75,
+      "segmentsAfter": 75,
+      "segmentDelta": 0,
+      "statusAfter": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+      "wirePaths": 0,
+      "wirePreviewVisible": false,
+      "scopedPresentation": false,
+      "consoleErrors": []
+    },
+    {
+      "id": "block-drag-then-wire-my-test2",
+      "ok": false,
+      "note": "scopedBeforeWire=false",
+      "segmentsBefore": 21,
+      "segmentsAfter": 21,
+      "segmentDelta": 0,
+      "statusAfter": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+      "wirePaths": 0,
+      "wirePreviewVisible": false,
+      "scopedPresentation": false,
+      "consoleErrors": []
+    },
+    {
+      "id": "five-block-fresh-wire",
+      "ok": false,
+      "note": "scopedBeforeWire=false",
+      "segmentsBefore": 20,
+      "segmentsAfter": 20,
+      "segmentDelta": 0,
+      "statusAfter": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+      "wirePaths": 0,
+      "wirePreviewVisible": false,
+      "scopedPresentation": false,
+      "consoleErrors": []
+    },
+    {
+      "id": "five-block-drag-then-wire",
+      "ok": false,
+      "note": "scopedBeforeWire=false",
+      "segmentsBefore": 20,
+      "segmentsAfter": 20,
+      "segmentDelta": 0,
+      "statusAfter": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+      "wirePaths": 0,
+      "wirePreviewVisible": false,
+      "scopedPresentation": false,
+      "consoleErrors": []
+    }
+  ],
+  "globalConsoleErrors": []
+}
