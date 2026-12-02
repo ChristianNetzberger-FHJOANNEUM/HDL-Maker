@@ -51,6 +51,8 @@ import {
   createIndependentNet,
   deleteSegment,
   ensureNetByName,
+  freeEndContinuationHit,
+  isFreeEndContinuationStart,
   isNameLabel,
   labelText,
   labelTextFormat,
@@ -5049,6 +5051,211 @@ function isPortFreeLike(segment: { start: { kind: string }; end: { kind: string 
   const gridTip = { x: Math.round((lAt.x + 60) / 20) * 20, y: Math.round((lAt.y + 40) / 20) * 20 }
   placeFreeEnd(live, live.segments[0]!.id, 'end', gridTip)
   check(near(freeOf(live.segments[0]!)!, gridTip), 'S5b: snapped tip lands on grid point')
+}
+
+// --- W1 stub continuation (extend existing segment via wire draft) ---
+{
+  const near = (a: { x: number; y: number }, b: { x: number; y: number }, eps = 1) => Math.hypot(a.x - b.x, a.y - b.y) < eps
+  const freeOf = (segment: { start: { kind: string; x?: number; y?: number }; end: { kind: string; x?: number; y?: number } }) => {
+    if (segment.end.kind === 'free') return { x: segment.end.x!, y: segment.end.y! }
+    if (segment.start.kind === 'free') return { x: segment.start.x!, y: segment.start.y! }
+    return null
+  }
+
+  let sheet = emptyDocument()
+  const left = placeTemplate(sheet, BLOCK_TEMPLATES[1], false)
+  const right = placeTemplate(sheet, BLOCK_TEMPLATES[1], false)
+  sheet.blocks.find((block) => block.id === right)!.x = 380
+  const pOut = addPortAt(sheet, left, 'right', 0.5) ?? ''
+  const pIn = addPortAt(sheet, right, 'left', 0.5) ?? ''
+  const outAt = portAnchor(sheet, pOut)!
+  const inAt = portAnchor(sheet, pIn)!
+  commitWire(sheet, [outAt, { x: outAt.x + 40, y: outAt.y }], { kind: 'port', portId: pOut, point: outAt }, { kind: 'free', point: { x: outAt.x + 40, y: outAt.y } })
+  const horiz = sheet.segments[0]!
+  const netBefore = horiz.netId
+  const nameBefore = sheet.nets.find((net) => net.id === netBefore)?.name ?? ''
+  const ptsBefore = horiz.points.map((point) => ({ ...point }))
+  const endHit = freeEndContinuationHit(sheet, horiz.id, 'end')
+  check(endHit !== null && isFreeEndContinuationStart(sheet, endHit), 'W1: horizontal stub is continuation-eligible')
+  if (!endHit) throw new Error('W1 fixture')
+  const draft0 = wireClick(null, endHit).draft!
+  check(draft0.start.kind === 'end' && near(draft0.points[0]!, endHit.point), 'W1: draft seeds at exact free tip')
+  const draft1 = wireClick(draft0, { kind: 'free', point: { x: endHit.point.x + 40, y: endHit.point.y } }).draft!
+  const portDone = wireClick(draft1, { kind: 'port', portId: pIn, point: inAt })
+  check(portDone.commit !== null && portDone.draft === null, 'W1: horizontal continuation commits on port')
+  const beforeSegCount = sheet.segments.length
+  const extend = commitWire(sheet, portDone.commit!.points, portDone.commit!.start, portDone.commit!.end)
+  check(extend.ok && sheet.segments.length === beforeSegCount, 'W1: extension reuses segment id')
+  if (extend.ok) check(extend.segmentId === horiz.id && horiz.netId === netBefore, 'W1: net identity preserved')
+  check(horiz.end.kind === 'port' && horiz.end.portId === pIn, 'W1: horizontal stub completes at port')
+  check(near(horiz.points[0]!, ptsBefore[0]!), 'W1: original port leg preserved')
+  check(stubGeometrySane(horiz.points), 'W1: extended horizontal geometry sane')
+
+  // Vertical continuation + free finish (double-click path via finishFree).
+  commitWire(sheet, [outAt, { x: outAt.x, y: outAt.y + 50 }], { kind: 'port', portId: pOut, point: outAt }, { kind: 'free', point: { x: outAt.x, y: outAt.y + 50 } })
+  const vert = sheet.segments[1]!
+  const vEnd = freeEndContinuationHit(sheet, vert.id, 'end')!
+  const vDraft = wireClick(wireClick(null, vEnd).draft!, { kind: 'free', point: { x: vEnd.point.x, y: vEnd.point.y + 30 } }).draft!
+  const vFree = finishFree(vDraft!, { x: vEnd.point.x + 60, y: vEnd.point.y + 30 })
+  const vResult = commitWire(sheet, vFree.points, vFree.start, vFree.end)
+  check(vResult.ok && vert.end.kind === 'free', 'W1: vertical continuation finishes at new free end')
+  check(stubGeometrySane(vert.points), 'W1: vertical continuation geometry sane')
+
+  // Cancellation: draft only, no document writes.
+  const cancelDoc = emptyDocument()
+  const cBlock = placeTemplate(cancelDoc, BLOCK_TEMPLATES[1], false)
+  const cPort = addPortAt(cancelDoc, cBlock, 'right', 0.5) ?? ''
+  const cAt = portAnchor(cancelDoc, cPort)!
+  commitWire(cancelDoc, [cAt, { x: cAt.x + 24, y: cAt.y }], { kind: 'port', portId: cPort, point: cAt }, { kind: 'free', point: { x: cAt.x + 24, y: cAt.y } })
+  const cancelSeg = cancelDoc.segments[0]!
+  const snapBefore = JSON.stringify(cancelSeg)
+  const cHit = freeEndContinuationHit(cancelDoc, cancelSeg.id, 'end')!
+  const cDraft = wireClick(wireClick(null, cHit).draft!, { kind: 'free', point: { x: cHit.point.x + 20, y: cHit.point.y } }).draft!
+  const cBack = undoWireStep(cDraft)
+  const cCancelled = undoWireStep(cBack.draft!)
+  check(cCancelled.cancelled && cCancelled.draft === null, 'W1: undo to start cancels continuation draft')
+  check(JSON.stringify(cancelDoc.segments[0]) === snapBefore, 'W1: cancel continuation leaves document unchanged')
+
+  // Global undo/redo of one continuation.
+  let live = emptyDocument()
+  const liveBlock = placeTemplate(live, BLOCK_TEMPLATES[1], false)
+  const livePort = addPortAt(live, liveBlock, 'right', 0.5) ?? ''
+  const liveAt = portAnchor(live, livePort)!
+  commitWire(live, [liveAt, { x: liveAt.x + 32, y: liveAt.y }], { kind: 'port', portId: livePort, point: liveAt }, { kind: 'free', point: { x: liveAt.x + 32, y: liveAt.y } })
+  const session = new EditSession(
+    () => live,
+    (next) => {
+      live = next
+    },
+  )
+  const undoBaseline = serialize(live)
+  const lSeg = live.segments[0]!
+  const lHit = freeEndContinuationHit(live, lSeg.id, 'end')!
+  const lDone = wireClick(wireClick(null, lHit).draft!, { kind: 'free', point: { x: lHit.point.x + 40, y: lHit.point.y } })
+  const lCommit = finishFree(lDone.draft!, { x: lHit.point.x + 48, y: lHit.point.y + 8 })
+  session.execute((doc) => {
+    commitWire(doc, lCommit.points, lCommit.start, lCommit.end)
+  })
+  check(serialize(live) !== undoBaseline, 'W1: completion mutates document')
+  session.undo()
+  check(serialize(live) === undoBaseline, 'W1: undo restores original stub')
+  session.redo()
+  check(near(freeOf(live.segments[0]!)!, { x: lHit.point.x + 48, y: lHit.point.y + 8 }), 'W1: redo restores continuation')
+
+  // Port-connected end cannot continue.
+  const portOnly = emptyDocument()
+  const poA = placeTemplate(portOnly, BLOCK_TEMPLATES[1], false)
+  const poB = placeTemplate(portOnly, BLOCK_TEMPLATES[1], false)
+  portOnly.blocks.find((block) => block.id === poB)!.x = 300
+  const po1 = addPortAt(portOnly, poA, 'right', 0.5) ?? ''
+  const po2 = addPortAt(portOnly, poB, 'left', 0.5) ?? ''
+  const poAt1 = portAnchor(portOnly, po1)!
+  const poAt2 = portAnchor(portOnly, po2)!
+  commitWire(portOnly, [poAt1, poAt2], { kind: 'port', portId: po1, point: poAt1 }, { kind: 'port', portId: po2, point: poAt2 })
+  const fakeEnd = { kind: 'end' as const, segmentId: portOnly.segments[0]!.id, which: 'end' as const, point: poAt2 }
+  check(!isFreeEndContinuationStart(portOnly, fakeEnd), 'W1: port end is not continuation-eligible')
+}
+
+// --- W1.12 structural connection rules (continuation completion = commitWire → extendSegment) ---
+{
+  const sheet = emptyDocument()
+  const src = placeTemplate(sheet, BLOCK_TEMPLATES[1], false)
+  const dst = placeTemplate(sheet, BLOCK_TEMPLATES[1], false)
+  sheet.blocks.find((block) => block.id === dst)!.x = 380
+  const pOut = addPortAt(sheet, src, 'right', 0.5) ?? ''
+  const pIn = addPortAt(sheet, dst, 'left', 0.5) ?? ''
+  const outAt = portAnchor(sheet, pOut)!
+  const inAt = portAnchor(sheet, pIn)!
+  commitWire(sheet, [outAt, { x: outAt.x + 40, y: outAt.y }], { kind: 'port', portId: pOut, point: outAt }, { kind: 'free', point: { x: outAt.x + 40, y: outAt.y } })
+  const seg = sheet.segments[0]!
+  const baseline = serialize(sheet)
+  const endHit = freeEndContinuationHit(sheet, seg.id, 'end')!
+  if (!endHit) throw new Error('W1.12 fixture')
+
+  // Cross-net port (same rule as S5b.2 / probeWire).
+  const crossSheet = parseDocument(baseline)
+  const otherNet = createIndependentNet(crossSheet, 'iso')
+  const lone = placeTemplate(crossSheet, BLOCK_TEMPLATES[1], false)
+  crossSheet.blocks.find((block) => block.id === lone)!.y = 280
+  const pIso = addPortAt(crossSheet, lone, 'left', 0.5) ?? ''
+  const isoAt = portAnchor(crossSheet, pIso)!
+  crossSheet.segments.push({
+    id: createId('seg'),
+    netId: otherNet,
+    routed: 'manual',
+    points: [{ x: isoAt.x - 40, y: isoAt.y }, isoAt],
+    start: { kind: 'free', x: isoAt.x - 40, y: isoAt.y },
+    end: { kind: 'port', portId: pIso },
+  })
+  const crossBaseline = serialize(crossSheet)
+  const crossSeg = crossSheet.segments[0]!
+  const crossEnd = freeEndContinuationHit(crossSheet, crossSeg.id, 'end')!
+  const crossDraft = wireClick(wireClick(null, crossEnd).draft!, { kind: 'free', point: { x: crossEnd.point.x + 24, y: crossEnd.point.y } }).draft!
+  const crossCommit = wireClick(crossDraft, { kind: 'port', portId: pIso, point: isoAt }).commit
+  check(crossCommit !== null, 'W1.12: wireClick forms commit for cross-net target')
+  const crossResult = commitWire(crossSheet, crossCommit!.points, crossCommit!.start, crossCommit!.end)
+  check(!crossResult.ok && crossResult.reason.includes('Merge'), 'W1.12: cross-net refused at commitWire')
+  check(serialize(crossSheet) === crossBaseline, 'W1.12: cross-net refusal leaves document unchanged')
+
+  // Self source port: wire-tool path uses probeWire only; S5b.2 drag still refuses.
+  const selfDoc = parseDocument(baseline)
+  const selfSeg = selfDoc.segments[0]!
+  const selfEnd = freeEndContinuationHit(selfDoc, selfSeg.id, 'end')!
+  const selfCommit = wireClick(wireClick(null, selfEnd).draft!, { kind: 'port', portId: pOut, point: outAt }).commit
+  check(selfCommit !== null, 'W1.12: self-port commit candidate')
+  check(probeWire(selfDoc, selfCommit!.start, selfCommit!.end).ok, 'W1.12: self-port passes probeWire on extension path')
+  check(!probeConnectFreeEnd(selfDoc, selfSeg.id, 'end', { kind: 'port', portId: pOut, point: outAt }).ok, 'W1.12: self-port still refused for S5b.2 drag probe')
+
+  // Same-net compatible port succeeds; history would be one edit (model-only).
+  const okDoc = parseDocument(baseline)
+  const okSeg = okDoc.segments[0]!
+  const okEnd = freeEndContinuationHit(okDoc, okSeg.id, 'end')!
+  const okInAt = portAnchor(okDoc, pIn)!
+  const portHit = { kind: 'port' as const, portId: pIn, point: okInAt }
+  const okDraft0 = wireClick(null, okEnd).draft!
+  const okDraft1 = wireClick(okDraft0, { kind: 'free', point: { x: okEnd.point.x + 40, y: okEnd.point.y } }).draft!
+  const okDone = wireClick(okDraft1, portHit)
+  const okCommit = okDone.commit
+  check(okCommit !== null, `W1.12: valid port commit candidate (${okDone.message || 'no commit'})`)
+  if (okCommit) {
+    const okResult = commitWire(okDoc, okCommit.points, okCommit.start, okCommit.end)
+    check(okResult.ok && okDoc.segments.length === 1 && okSeg.end.kind === 'port', 'W1.12: same-net port extension succeeds')
+  }
+
+  // Port direction does not gate connectivity (presentation / arrows only).
+  const dirDoc = parseDocument(baseline)
+  setPortDirection(dirDoc, pOut, 'out')
+  setPortDirection(dirDoc, pIn, 'out')
+  const dirEnd = freeEndContinuationHit(dirDoc, dirDoc.segments[0]!.id, 'end')!
+  const dirDone = wireClick(wireClick(null, dirEnd).draft!, { kind: 'free', point: { x: dirEnd.point.x + 36, y: dirEnd.point.y + 18 } })
+  const dirDone2 = wireClick(dirDone.draft!, portHit)
+  const dirCommit = dirDone2.commit
+  const dirResult = dirCommit ? commitWire(dirDoc, dirCommit.points, dirCommit.start, dirCommit.end) : { ok: false, reason: dirDone2.message }
+  check(dirResult.ok, 'W1.12: out→out port directions do not block commitWire')
+
+  // Zero-length probe.
+  check(!probeWire(parseDocument(baseline), okEnd, { kind: 'free', point: { ...okEnd.point } }).ok, 'W1.12: coincident start/end refused')
+
+  // Stub-to-stub via another free end (different net): refused; not a supported W1 merge UX.
+  const joinDoc = parseDocument(baseline)
+  commitWire(
+    joinDoc,
+    [{ x: inAt.x, y: inAt.y + 80 }, { x: inAt.x - 30, y: inAt.y + 80 }],
+    { kind: 'free', point: { x: inAt.x, y: inAt.y + 80 } },
+    { kind: 'free', point: { x: inAt.x - 30, y: inAt.y + 80 } },
+  )
+  const joinBaseline = serialize(joinDoc)
+  const joinStub = joinDoc.segments[joinDoc.segments.length - 1]!
+  const joinOther = freeEndContinuationHit(joinDoc, joinStub.id, 'end')!
+  const joinFrom = freeEndContinuationHit(joinDoc, joinDoc.segments[0]!.id, 'end')!
+  const joinCommit = wireClick(
+    wireClick(wireClick(null, joinFrom).draft!, { kind: 'free', point: { x: joinFrom.point.x, y: joinFrom.point.y + 40 } }).draft!,
+    joinOther,
+  ).commit
+  check(joinCommit !== null, 'W1.12: other free end forms commit candidate')
+  const joinResult = commitWire(joinDoc, joinCommit!.points, joinCommit!.start, joinCommit!.end)
+  check(!joinResult.ok && joinResult.reason.includes('Merge'), 'W1.12: cross-net stub-to-stub refused')
+  check(serialize(joinDoc) === joinBaseline, 'W1.12: stub-to-stub refusal leaves document unchanged')
 }
 
 {

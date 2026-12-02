@@ -377,6 +377,10 @@ button:disabled {
   cursor: move;
 }
 
+.wire-tool-active .free-end-hit {
+  cursor: crosshair;
+}
+
 .free-end {
   fill: #fff;
   stroke: #1d6fd6;
@@ -390,6 +394,17 @@ button:disabled {
   fill: none;
   stroke: #7a8794;
   stroke-width: 1.2;
+}
+
+.wire-tool-active .free-end.continue-ready,
+.wire-tool-active .free-end.tip.continue-ready {
+  stroke: #1d6fd6;
+  stroke-width: 2;
+  fill: #e8f2fc;
+}
+
+.wire-tool-active .free-end.tip.continue-ready {
+  fill: #e8f2fc;
 }
 
 .ink {

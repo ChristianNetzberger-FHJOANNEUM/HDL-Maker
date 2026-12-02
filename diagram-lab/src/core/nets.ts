@@ -4,6 +4,24 @@ import { endpointPoint, orthogonalTo, pointOnEdge, portAnchor, refreshAll, refre
 
 export const SNAP = 14
 
+/** W1: exact continuation anchor at a free stub end (no grid snap). */
+export function freeEndContinuationHit(
+  doc: DiagramDocument,
+  segmentId: string,
+  which: 'start' | 'end',
+): Extract<SnapHit, { kind: 'end' }> | null {
+  const segment = doc.segments.find((item) => item.id === segmentId)
+  if (!segment) return null
+  const endpoint = which === 'start' ? segment.start : segment.end
+  if (endpoint.kind !== 'free' || typeof endpoint.x !== 'number' || typeof endpoint.y !== 'number') return null
+  return { kind: 'end', segmentId, which, point: { x: endpoint.x, y: endpoint.y } }
+}
+
+/** True when `hit` targets a free end that may seed a wire continuation draft (W1). */
+export function isFreeEndContinuationStart(doc: DiagramDocument, hit: SnapHit): boolean {
+  return hit.kind === 'end' && freeEndContinuationHit(doc, hit.segmentId, hit.which) !== null
+}
+
 export type SnapHit =
   | { kind: 'port'; portId: string; point: Point }
   | { kind: 'junction'; junctionId: string; point: Point }

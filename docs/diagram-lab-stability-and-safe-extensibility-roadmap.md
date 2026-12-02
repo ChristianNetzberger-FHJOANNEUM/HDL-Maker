@@ -1,6 +1,6 @@
 # Diagram Lab — Stability Baseline, Pointer Contract, and Safe Extensibility Roadmap
 
-**Status:** Stabilization **complete** (2026-12-02). Baseline **fb99336 + INT-1/INT-14**; Package B **archived** outside `src/`. Performance campaign **suspended** (C50 target). Next: **W** then **L0/L1** per [diagram-lab-next-phase-w-l0-proposal.md](diagram-lab-next-phase-w-l0-proposal.md) — not started without freigabe.  
+**Status:** Stabilization **complete** (2026-12-02). Baseline **fb99336 + INT-1/INT-14**; Package B **archived** outside `src/`. Performance campaign **suspended** (C50 target). **W1** stub continuation — manual **16/18 PASS**; W1-12/W1-18 automated — [diagram-lab-w1-stub-continuation.md](diagram-lab-w1-stub-continuation.md) (checkpoint pending authorization). **L0/L1** per [diagram-lab-next-phase-w-l0-proposal.md](diagram-lab-next-phase-w-l0-proposal.md) — not started without freigabe.  
 **Companion audit:** [d5d0-opt4-1c3-b-stability-architecture-audit.md](d5d0-opt4-1c3-b-stability-architecture-audit.md) (§13–§22).  
 **Evidence:** `diagram-lab/benchmark-results/d5d0opt41c3b-spatial-wire-probe-*-2026-12-0*.json`, `diagram-lab/audit-evidence/my-test2.json`.
 
@@ -152,7 +152,7 @@ Status key: **Verified** (selfcheck/docs/acceptance) · **Partial** · **Defect*
 | --- | --- | --- |
 | Port-to-port wire creation | **Verified** | `wireClick` + `commitWire`; selfcheck |
 | Port-to-free stub (finish) | **Verified** | S5a / D5c.5 double-click / `finishFree` |
-| Continue open stub in **Wire** tool from existing free end | **Missing** | Drawing starts via new `wireClick(null, hit)` only; no “pick up stub” in wire mode |
+| Continue open stub in **Wire** tool from existing free end | **Accepted (W1)** | [diagram-lab-w1-stub-continuation.md](diagram-lab-w1-stub-continuation.md) |
 | Free-end → port connect | **Partial** | S5b.2 snap on **drag**; not same as wire-tool continuation from stub |
 | Stub-to-stub connection | **Partial** | By-name / unique net rules; no single-gesture stub merge in wire tool |
 | Branching from existing segment | **Partial** | Junction model + placement; wire tool commits to junction/port — **branch UX** not fully documented as wire-tool flow |
@@ -178,9 +178,10 @@ Ordered for **stability first**; each item needs interaction + model gate, not p
 
 1. **INT-1** — Full-canvas wire tool delivery (blocks acceptance of PB10).
 2. **INT-2** — Wire-mode port forwarding (or shared hit router) without breaking port drag in select mode.
-3. **WIRE-1** — Continue existing stub from wire tool (reuse `wireClick` with draft seeded from segment endpoint).
-4. **WIRE-2** — Local simplify command (wrap `simplifyOrthogonal` on selected segment, transactional).
-5. **WIRE-3** — Insert block into wire / register + clock (see §6 examples).
+3. **W1 / WIRE-1** — Continue existing stub from wire tool (**accepted**).
+4. **WIRE-CONN-1** (backlog) — Unify structural connection probes: wire-tool `probeWire` vs select drag `probeConnectFreeEnd` (e.g. self-port). Pre-W1 asymmetry; not a W1 blocker. Target: one canonical probe per operation class.
+5. **WIRE-2** — Local simplify command (wrap `simplifyOrthogonal` on selected segment, transactional).
+6. **WIRE-3** — Insert block into wire / register + clock (see §6 examples).
 
 ---
 

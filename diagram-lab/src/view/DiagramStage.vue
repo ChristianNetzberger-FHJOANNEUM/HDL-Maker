@@ -113,6 +113,8 @@ import {
   resetLabelTypography,
   setRouted,
   snapTarget,
+  freeEndContinuationHit,
+  isFreeEndContinuationStart,
   type LabelTextFormat,
   type SnapHit,
 } from '../core/nets'
@@ -1135,8 +1137,26 @@ const wirePreview = computed(() => {
   const draft = wireDraft.value
   if (!draft) return null
   const last = draft.points[draft.points.length - 1]
-  return [...draft.points, ...orthogonalTo(last, wireHover.value, draft.elbow).slice(1)]
+  const tail = [...draft.points, ...orthogonalTo(last, wireHover.value, draft.elbow).slice(1)]
+  const draftStart = draft.start
+  if (draftStart.kind === 'end') {
+    const segment = doc.value.segments.find((item) => item.id === draftStart.segmentId)
+    if (segment && segment.points.length >= 2) return [...segment.points, ...tail.slice(1)]
+  }
+  return tail
 })
+
+const wireContinuationHover = computed((): Extract<SnapHit, { kind: 'end' }> | null => {
+  if (tool.value !== 'wire' || wireDraft.value) return null
+  const hit = snapTarget(doc.value, wireHover.value)
+  if (hit.kind !== 'end' || !isFreeEndContinuationStart(doc.value, hit)) return null
+  return hit
+})
+
+function wireContinuationReady(segmentId: string, which: 'start' | 'end'): boolean {
+  const target = wireContinuationHover.value
+  return target?.segmentId === segmentId && target.which === which
+}
 
 const selectedNet = computed(() => {
   const segment = doc.value.segments.find((item) => item.id === selectedSegment.value)
@@ -4368,6 +4388,15 @@ function shouldRouteStageCanvasPointerMove(event: PointerEvent): boolean {
   return isVueFlowEmptyCanvasTarget(target)
 }
 
+function resolveWirePointerHit(hit: SnapHit): SnapHit | { refused: string } {
+  if (!wireDraft.value && hit.kind === 'end') {
+    if (!isFreeEndContinuationStart(doc.value, hit)) return { refused: 'This endpoint cannot continue.' }
+    const exact = freeEndContinuationHit(doc.value, hit.segmentId, hit.which)
+    return exact ?? hit
+  }
+  return snapFreeHit(hit)
+}
+
 function applyWirePointerHit(event: PointerEvent, hit: ReturnType<typeof snapFreeHit>): void {
   if (wireDraft.value && hit.kind === 'free') {
     const stamp = { t: performance.now(), x: event.clientX, y: event.clientY }
@@ -4410,8 +4439,12 @@ function handleCanvasPointerDown(event: PointerEvent, captureTarget: Element | n
   }
   if (tool.value === 'wire') {
     const world = clientToWorld(event)
-    const hit = snapFreeHit(snapTarget(doc.value, world))
-    applyWirePointerHit(event, hit)
+    const resolved = resolveWirePointerHit(snapTarget(doc.value, world))
+    if ('refused' in resolved) {
+      status.value = resolved.refused
+      return
+    }
+    applyWirePointerHit(event, resolved)
     return
   }
   if (tool.value !== 'freehand') return
@@ -4817,6 +4850,24 @@ function freeEndNear(segment: { start: { kind: string; x?: number; y?: number };
     if (dist <= reach && (!best || dist < best.dist)) best = { which: 'end', dist }
   }
   return best?.which ?? null
+}
+
+function onFreeEndDown(segmentId: string, which: 'start' | 'end', event: PointerEvent): void {
+  if (event.button !== 0) return
+  if (tool.value === 'wire') {
+    event.stopPropagation()
+    focusDiagramSurface()
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    const hit = freeEndContinuationHit(doc.value, segmentId, which)
+    if (!hit) {
+      status.value = 'This endpoint cannot continue.'
+      return
+    }
+    applyWirePointerHit(event, hit)
+    return
+  }
+  if (tool.value !== 'select') return
+  startFreeEnd(segmentId, which, event)
 }
 
 function startFreeEnd(segmentId: string, which: 'start' | 'end', event: PointerEvent): void {
@@ -5947,7 +5998,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       ref="stageEl"
       class="stage"
       tabindex="-1"
-      :class="stageCursorClass"
+      :class="[stageCursorClass, { 'wire-tool-active': tool === 'wire' }]"
       :data-tool="tool"
       :data-space-pan="spaceHeld"
       :data-doc-id="doc.id"
@@ -6153,11 +6204,14 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
               :cx="wire.start.x"
               :cy="wire.start.y"
               :r="freeEndHitR"
-              @pointerdown="startFreeEnd(wire.id, 'start', $event)"
+              @pointerdown="onFreeEndDown(wire.id, 'start', $event)"
             />
             <circle
               class="free-end"
-              :class="{ tip: !wireSelected(wire.id) }"
+              :class="{
+                tip: !wireSelected(wire.id),
+                'continue-ready': wireContinuationReady(wire.id, 'start'),
+              }"
               :cx="wire.start.x"
               :cy="wire.start.y"
               :r="wireSelected(wire.id) ? freeEndHandleR : freeEndTipR"
@@ -6169,11 +6223,14 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
               :cx="wire.end.x"
               :cy="wire.end.y"
               :r="freeEndHitR"
-              @pointerdown="startFreeEnd(wire.id, 'end', $event)"
+              @pointerdown="onFreeEndDown(wire.id, 'end', $event)"
             />
             <circle
               class="free-end"
-              :class="{ tip: !wireSelected(wire.id) }"
+              :class="{
+                tip: !wireSelected(wire.id),
+                'continue-ready': wireContinuationReady(wire.id, 'end'),
+              }"
               :cx="wire.end.x"
               :cy="wire.end.y"
               :r="wireSelected(wire.id) ? freeEndHandleR : freeEndTipR"

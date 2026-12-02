@@ -1,16 +1,16 @@
 # Next development packages — W (Wire Maturity) and L0 (Architecture)
 
-**Status:** Proposal for user review — **not authorized for implementation.**  
-**Prerequisite:** Stabilization checkpoint INT-1 complete (14/14 manual acceptance).  
+**Status:** **W accepted** — L0 contracts in [diagram-lab-l0-symbol-library-architecture.md](diagram-lab-l0-symbol-library-architecture.md). **L1 not authorized.**  
+**Prerequisite:** W1 accepted; stabilization INT-1 complete.  
 **Related:** [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md), [adr-universal-symbol-artwork-and-asset-architecture.md](adr-universal-symbol-artwork-and-asset-architecture.md).
 
 ---
 
-## W — Essential Wire Editing Maturity (proposed first)
+## W — Essential Wire Editing Maturity
 
-**Problem:** Wire tool cannot “pick up” an existing free stub endpoint; users must use select-mode free-end drag (S5b) instead of continuous wire-tool authoring.
+**Status:** **W1 accepted** — see [diagram-lab-w1-stub-continuation.md](diagram-lab-w1-stub-continuation.md).
 
-**Smallest vertical slice (proposal):**
+**Original problem (solved):**
 
 | Step | Behaviour | Model touchpoints |
 | --- | --- | --- |
