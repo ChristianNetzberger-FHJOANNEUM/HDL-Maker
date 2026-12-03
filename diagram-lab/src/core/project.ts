@@ -283,3 +283,8 @@ export function sampleProject(): DiagramProject {
   stageSheet.nets.push({ id: 'net_stage_tick', name: 'tick' })
   return project
 }
+
+/** Manual H1a acceptance fixture: shared Counter (U1/U2), nested Stage, unimplemented Buffer. */
+export function h1aAcceptanceProject(): DiagramProject {
+  return sampleProject()
+}

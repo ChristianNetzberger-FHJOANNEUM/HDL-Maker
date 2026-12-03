@@ -1484,6 +1484,29 @@ check(Boolean(d4bBroken.message) && d4bBroken.location.steps.length === 0 && d4b
     'WS1-F11: distinct documents produce distinct tab keys',
   )
 }
+{
+  const h1aGfx = createProject('Gfx hierarchy probe')
+  const h1aSheet = documentById(h1aGfx, h1aGfx.rootDocumentId)!
+  const g1 = createId('blk')
+  const g2 = createId('blk')
+  h1aSheet.blocks.push(
+    { id: g1, name: 'PanelA', x: 40, y: 40, width: 120, height: 72 },
+    { id: g2, name: 'PanelB', x: 220, y: 40, width: 120, height: 72 },
+  )
+  const gfxPreview = previewExtract(h1aGfx, h1aSheet.id, [g1, g2])
+  check(gfxPreview.ok && gfxPreview.ports.length === 0, 'H1a-G1: two blocks without nets can preview Make Hierarchy')
+  const gfxExtract = extractComponent(h1aGfx, h1aSheet.id, [g1, g2], 'Panels')
+  check(gfxExtract.ok && gfxExtract.project.components.some((item) => item.name === 'Panels'), 'H1a-G2: portless Make Hierarchy creates a component')
+  if (gfxExtract.ok) {
+    const panels = gfxExtract.project.components.find((item) => item.name === 'Panels')
+    const panelsChildId = panels?.implementation.kind === 'diagram' ? panels.implementation.documentId : undefined
+    const gfxChild = panelsChildId ? documentById(gfxExtract.project, panelsChildId) : null
+    check(Boolean(gfxChild && !gfxChild.blocks.some((block) => block.name === 'Boundary')), 'H1a-G3: portless implementation has no boundary block')
+    const gfxInst = panels ? documentById(gfxExtract.project, gfxExtract.project.rootDocumentId)?.blocks.find((block) => block.componentId === panels.id) : undefined
+    const gfxFlat = gfxInst ? expandComponent(gfxExtract.project, gfxExtract.project.rootDocumentId, gfxInst.id) : null
+    check(Boolean(gfxFlat?.ok && gfxFlat.value.blockIds.length === 2), 'H1a-G4: portless flatten restores both blocks')
+  }
+}
 const d4bBox = { project: d4b }
 const d4bSessions = new DocumentSessions(
   (id) => documentById(d4bBox.project, id),
@@ -2084,7 +2107,7 @@ const bareRoot = documentById(bareHeld.project, bareHeld.project.rootDocumentId)
 if (bareRoot) bareRoot.blocks.push({ id: 'blk_bare', name: 'Plain', x: 40, y: 40, width: 180, height: 90 })
 const bareOpened = openAsDiagram(bareHeld.project, bareHeld.project.rootDocumentId, 'blk_bare')
 const bareChild = bareOpened.ok ? documentById(bareOpened.project, bareOpened.value.documentId) : null
-check(Boolean(bareOpened.ok && bareChild && bareChild.ports.length === 0 && bareChild.blocks.some((block) => block.name === 'Boundary')), 'a block without ports gets an empty interface')
+  check(Boolean(bareOpened.ok && bareChild && bareChild.ports.length === 0 && !bareChild.blocks.some((block) => block.name === 'Boundary')), 'a block without ports gets no boundary object')
 const abstract = addComponent(createProject('Abstract'), { name: 'Latch', ports: [{ id: 'ifp_latch', name: 'q' }], implementation: { kind: 'none' } })
 const abstractPlaced = abstract.ok ? instantiateComponent(abstract.project, abstract.project.rootDocumentId, abstract.value.componentId, { x: 30, y: 30 }, 'Latch') : null
 const abstractSheet = abstractPlaced && abstractPlaced.ok ? documentById(abstractPlaced.project, abstractPlaced.project.rootDocumentId) : null

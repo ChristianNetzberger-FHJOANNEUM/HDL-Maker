@@ -3,6 +3,7 @@ import {
   documentById,
   findCycles,
   instancesOf,
+  type ComponentDefinition,
   type DiagramProject,
   type ProjectResult,
 } from './component'
@@ -478,15 +479,17 @@ export function extractComponent(
     if (plan) port.interfacePortId = interfaceOf.get(plan.netId)
   }
   releaseUnboundSymbolPorts(sheet, blockId)
-  const boundary = { id: createId('blk'), name: 'Boundary', x: 40, y: 80, width, height }
-  child.blocks.push(boundary)
   const boundaryOf = new Map<string, string>()
-  for (const port of ports) {
-    const plan = inspected.ports.find((item) => item.name === port.name)
-    if (!plan) continue
-    const id = createId('prt')
-    boundaryOf.set(plan.netId, id)
-    child.ports.push({ id, blockId: boundary.id, name: port.name, side: plan.side, t: pins.find((pin) => pin.name === port.name && pin.side === plan.side)?.t ?? 0.5, interfacePortId: port.id })
+  if (ports.length > 0) {
+    const boundary = { id: createId('blk'), name: 'Boundary', x: 40, y: 80, width, height }
+    child.blocks.push(boundary)
+    for (const port of ports) {
+      const plan = inspected.ports.find((item) => item.name === port.name)
+      if (!plan) continue
+      const id = createId('prt')
+      boundaryOf.set(plan.netId, id)
+      child.ports.push({ id, blockId: boundary.id, name: port.name, side: plan.side, t: pins.find((pin) => pin.name === port.name && pin.side === plan.side)?.t ?? 0.5, interfacePortId: port.id })
+    }
   }
   for (const item of crossing) {
     const portId = [...sheet.ports.filter((port) => port.blockId === blockId)].find((port) => port.interfacePortId === interfaceOf.get(item.netId))?.id
@@ -550,6 +553,20 @@ function boundaryBlock(document: DiagramDocument): { id: string } | null {
   return found[0] ?? null
 }
 
+function isEmptyBoundaryBlock(document: DiagramDocument, block: { id: string; componentId?: string; name: string }): boolean {
+  return !block.componentId && block.name === 'Boundary' && !document.ports.some((port) => port.blockId === block.id)
+}
+
+/** Blocks that flatten into the parent — excludes the interface boundary when used. */
+function implementationContentBlocks(document: DiagramDocument, component: ComponentDefinition) {
+  const boundary = boundaryBlock(document)
+  if (component.ports.length > 0) {
+    if (!boundary) return []
+    return document.blocks.filter((item) => item.id !== boundary.id)
+  }
+  return document.blocks.filter((item) => !isEmptyBoundaryBlock(document, item))
+}
+
 export function previewExpand(project: DiagramProject, documentId: string, blockId: string): ExpandPreview {
   const notes: string[] = []
   const document = documentById(project, documentId)
@@ -563,9 +580,15 @@ export function previewExpand(project: DiagramProject, documentId: string, block
   }
   const child = documentById(project, component.implementation.documentId)
   if (!child || child.id === document.id) return { ok: false, message: `${component.name} has no diagram to expand. The project was not changed.`, notes: ['The implementation diagram is missing.'] }
+  const hasInterface = component.ports.length > 0
   const boundary = boundaryBlock(child)
-  if (!boundary) return { ok: false, message: `${component.name} has no single Boundary block. The project was not changed.`, notes: [`${component.name} has no single Boundary block.`] }
-  const connectors = child.ports.filter((port) => port.blockId === boundary.id)
+  if (hasInterface && !boundary) {
+    return { ok: false, message: `${component.name} has no single Boundary block. The project was not changed.`, notes: [`${component.name} has no single Boundary block.`] }
+  }
+  if (!hasInterface && boundary && child.ports.some((port) => port.blockId === boundary.id)) {
+    return { ok: false, message: `${component.name} has a boundary port without a logical interface. The project was not changed.`, notes: ['A boundary port has no logical port.'] }
+  }
+  const connectors = hasInterface && boundary ? child.ports.filter((port) => port.blockId === boundary.id) : []
   const seen = new Set<string>()
   for (const port of connectors) {
     if (!port.interfacePortId || !component.ports.some((item) => item.id === port.interfacePortId)) {
@@ -597,7 +620,7 @@ export function previewExpand(project: DiagramProject, documentId: string, block
     if (cited.size > 1) notes.push(`Net ${net.name || net.id} joins two boundary ports.`)
   }
   if (notes.length > 0) return { ok: false, message: `${notes[0]} The project was not changed.`, notes }
-  const moving = child.blocks.filter((item) => item.id !== boundary.id).map((item) => item.name)
+  const moving = implementationContentBlocks(child, component).map((item) => item.name)
   notes.push(`Other instances of ${component.name} keep the shared definition.`)
   return { ok: true, blockId, blockName: block.name, componentName: component.name, moving, notes }
 }
@@ -619,16 +642,17 @@ export function expandComponent(
   const block = source?.blocks.find((item) => item.id === blockId)
   const component = block?.componentId ? componentById(project, block.componentId) : null
   const child = component?.implementation.documentId ? documentById(project, component.implementation.documentId) : null
+  const hasInterface = (component?.ports.length ?? 0) > 0
   const boundary = child ? boundaryBlock(child) : null
-  if (!source || !block || !component || !child || !boundary) return fail(project, 'The project was not changed.')
+  if (!source || !block || !component || !child) return fail(project, 'The project was not changed.')
+  if (hasInterface && !boundary) return fail(project, 'The project was not changed.')
   const next = cloneProject(project)
   const sheet = documentById(next, documentId)
   const diagram = documentById(next, child.id)
   const instance = sheet?.blocks.find((item) => item.id === blockId)
   if (!sheet || !diagram || !instance) return fail(project, 'The project was not changed.')
-  const edge = boundaryBlock(diagram)
-  if (!edge) return fail(project, 'The project was not changed.')
-  const content = diagram.blocks.filter((item) => item.id !== edge.id)
+  const edge = hasInterface ? boundary : null
+  const content = implementationContentBlocks(diagram, component)
   const minX = content.length ? Math.min(...content.map((item) => item.x)) : instance.x
   const minY = content.length ? Math.min(...content.map((item) => item.y)) : instance.y
   const dx = instance.x - minX
@@ -640,7 +664,7 @@ export function expandComponent(
     const adopted = adoptLibrarySymbol(sheet, symbol, diagram.assets)
     if (!adopted.ok) return fail(project, `${adopted.message} The project was not changed.`)
   }
-  const connectorIds = new Set(diagram.ports.filter((port) => port.blockId === edge.id).map((port) => port.id))
+  const connectorIds = edge ? new Set(diagram.ports.filter((port) => port.blockId === edge.id).map((port) => port.id)) : new Set<string>()
   const interfaceOfPort = new Map(diagram.ports.filter((port) => connectorIds.has(port.id) && port.interfacePortId).map((port) => [port.id, port.interfacePortId ?? '']))
   const portMap = new Map<string, string>()
   const blockMap = new Map<string, string>()

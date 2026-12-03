@@ -181,7 +181,19 @@ import {
   type BenchTopology,
   type BenchWiring,
 } from '../core/benchgen'
-import { addComponent, createProject, documentById, instancesOf, instantiateComponent, removeComponent, validateProject, type DiagramProject, type InstanceStep, type ProjectResult } from '../core/component'
+import {
+  addComponent,
+  componentById,
+  createProject,
+  documentById,
+  instancesOf,
+  instantiateComponent,
+  removeComponent,
+  validateProject,
+  type DiagramProject,
+  type InstanceStep,
+  type ProjectResult,
+} from '../core/component'
 import {
   duplicateComponent,
   expandComponent,
@@ -193,7 +205,7 @@ import {
   type ExpandPreview,
   type ExtractPreview,
 } from '../core/hierarchy'
-import { JsonProjectStorage, parseProject, sampleProject, serializeProject } from '../core/project'
+import { h1aAcceptanceProject, JsonProjectStorage, parseProject, sampleProject, serializeProject } from '../core/project'
 import { TransactionManager } from '../core/transaction'
 import { getBlockPlacementPreviewMovedIds, setBlockPlacementPreviewMovedIds } from '../core/gestureGeometryContext'
 import {
@@ -278,6 +290,7 @@ import {
   locationForSheetTab,
   pickTabAfterClose,
   sheetTabKeyFromLocation,
+  sheetTabLabelForDocument,
   viewMemoryKeyForLocation,
   type SheetTabState,
 } from '../core/sheetTabs'
@@ -425,6 +438,7 @@ const openAsBlock = ref<string | null>(null)
 const contextMenu = ref<ContextMenu | null>(null)
 const extractPlan = ref<ExtractPreview | null>(null)
 const expandPlan = ref<ExpandPreview | null>(null)
+const makeUniqueDialog = ref<{ blockId: string; name: string } | null>(null)
 const componentName = ref('Processing')
 const interfaceName = ref('in')
 const interfaceSide = ref<PortSide>('left')
@@ -1490,6 +1504,30 @@ const gridLines = computed(() => {
 })
 
 const oneBlock = computed(() => (selected.value.size === 1 ? doc.value.blocks.find((block) => selected.value.has(block.id)) ?? null : null))
+
+const selectedBlockComponent = computed(() => {
+  const block = oneBlock.value
+  const current = project.value
+  if (!block?.componentId || !current) return null
+  return componentById(current, block.componentId)
+})
+
+const selectedComponentInstanceCount = computed(() => {
+  const comp = selectedBlockComponent.value
+  if (!comp || !project.value) return 0
+  return instancesOf(project.value, comp.id).length
+})
+
+const selectedBlockSymbolName = computed(() => {
+  const block = oneBlock.value
+  if (!block) return null
+  const symId = block.symbolId ?? selectedBlockComponent.value?.symbolId
+  if (!symId) return null
+  return doc.value.symbols.find((item) => item.id === symId)?.name ?? null
+})
+
+const renameComponentDraft = ref('')
+const renameComponentFromInstance = ref(false)
 
 const selectedBlockDisplayAlign = computed((): TextAlign => {
   const block = oneBlock.value
@@ -2856,7 +2894,98 @@ function applyProject<T>(make: (current: DiagramProject) => ProjectResult<T>, do
     return
   }
   rebindAfterProject()
+  syncTabsAfterProjectChange()
   status.value = done(result.value)
+}
+
+function refreshAllSheetTabLabels(): void {
+  const current = project.value
+  if (!current) return
+  for (const tab of sheetTabs.value) {
+    const location = resolveLocation(current, tab.steps).location
+    tab.label = sheetTabLabelForDocument(current, location)
+  }
+}
+
+function syncTabsAfterProjectChange(): void {
+  const current = project.value
+  const location = navigation.value
+  if (!current || !location) return
+  syncSheetTabFromLocation(location)
+  refreshAllSheetTabLabels()
+}
+
+function tryOpenInstanceDiagram(blockId: string): void {
+  const current = project.value
+  const location = navigation.value
+  if (!current || !location) return
+  const move = descend(current, location, blockId)
+  if (move.kind === 'ok') showLocation(move.location, true)
+}
+
+function openMakeUniqueDialog(blockId: string): void {
+  const current = project.value
+  const block = doc.value.blocks.find((item) => item.id === blockId)
+  if (!current || !block?.componentId) return
+  const component = componentById(current, block.componentId)
+  const base = component?.name ?? block.name
+  makeUniqueDialog.value = { blockId, name: `${base}_copy` }
+  contextMenu.value = null
+}
+
+function confirmMakeUnique(): void {
+  const dialog = makeUniqueDialog.value
+  if (!dialog) return
+  const block = doc.value.blocks.find((item) => item.id === dialog.blockId)
+  if (!block) return
+  const sheetId = doc.value.id
+  const chosenName = dialog.name.trim()
+  makeUniqueDialog.value = null
+  const manager = transactions
+  if (!project.value || !manager) return
+  releaseGesture()
+  const result = manager.transact('Make unique', (current) => {
+    const unique = makeUnique(current, sheetId, block.id)
+    if (!unique.ok) return { ok: false as const, message: unique.message }
+    if (!chosenName) return { ok: true as const, project: unique.project, value: unique.value }
+    const renamed = renameComponent(unique.project, unique.value.componentId, chosenName)
+    if (!renamed.ok) return { ok: false as const, message: renamed.message }
+    return { ok: true as const, project: renamed.project, value: unique.value }
+  })
+  if (!result.ok) {
+    status.value = result.message
+    refreshHistory()
+    return
+  }
+  rebindAfterProject()
+  syncTabsAfterProjectChange()
+  interfaceFocus.value = result.value.componentId
+  const copy = project.value?.components.find((item) => item.id === result.value.componentId)
+  if (copy) componentName.value = copy.name
+  selected.value = new Set([block.id])
+  tryOpenInstanceDiagram(block.id)
+  status.value = `${block.name} now references ${copy?.name ?? 'its own definition'}. Other instances keep the original.`
+}
+
+function blockSupportsFlatten(blockId: string): boolean {
+  const block = doc.value.blocks.find((item) => item.id === blockId)
+  const current = project.value
+  if (!block?.componentId || !current) return false
+  const component = current.components.find((item) => item.id === block.componentId)
+  return Boolean(component && component.implementation.kind === 'diagram')
+}
+
+function blockSupportsMakeUnique(blockId: string): boolean {
+  const block = doc.value.blocks.find((item) => item.id === blockId)
+  const current = project.value
+  if (!block?.componentId || !current) return false
+  return instancesOf(current, block.componentId).length >= 2
+}
+
+function proposeFlattenForBlock(blockId: string): void {
+  selected.value = new Set([blockId])
+  contextMenu.value = null
+  proposeFlatten()
 }
 
 function openInstalled(created: DiagramProject, message: string): void {
@@ -3008,7 +3137,44 @@ function renameFocused(): void {
   applyProject(
     (current) => renameComponent(current, component.id, name),
     () => `${name} renamed. Instances keep their own names.`,
+    'Rename component',
   )
+}
+
+function beginRenameComponentFromInstance(): void {
+  const component = selectedBlockComponent.value
+  if (!component) return
+  renameComponentDraft.value = component.name
+  renameComponentFromInstance.value = true
+  interfaceFocus.value = component.id
+}
+
+function cancelRenameComponentFromInstance(): void {
+  renameComponentFromInstance.value = false
+}
+
+function confirmRenameComponentFromInstance(): void {
+  const component = selectedBlockComponent.value
+  if (!component) return
+  const name = renameComponentDraft.value.trim()
+  if (!name) return
+  applyProject(
+    (current) => renameComponent(current, component.id, name),
+    () => {
+      renameComponentFromInstance.value = false
+      const count = project.value ? instancesOf(project.value, component.id).length : 0
+      return count > 1
+        ? `${name} renamed. ${count} instances on this project share this definition.`
+        : `${name} renamed. Instance names were not changed.`
+    },
+    'Rename component',
+  )
+}
+
+function openSelectedImplementation(): void {
+  const block = oneBlock.value
+  if (!block) return
+  tryOpenInstanceDiagram(block.id)
 }
 
 function duplicateFocused(): void {
@@ -3034,19 +3200,22 @@ function deleteFocused(): void {
   )
 }
 
-function proposeExtract(): void {
+function proposeMakeHierarchy(): void {
   const current = project.value
   if (!current) return
   const preview = previewExtract(current, doc.value.id, [...selected.value])
   extractPlan.value = preview
   expandPlan.value = null
-  status.value = preview.ok ? `Extract would add ${preview.ports.length} ports. Nothing has changed yet.` : preview.message
+  if (preview.ok && !componentName.value.trim()) componentName.value = 'Subsystem'
+  status.value = preview.ok
+    ? `Make Hierarchy would add ${preview.ports.length} interface port(s). Nothing has changed yet.`
+    : preview.message
 }
 
-function confirmExtract(): void {
+function confirmMakeHierarchy(): void {
   const plan = extractPlan.value
   if (!plan?.ok) return
-  const name = componentName.value.trim() || 'Block'
+  const name = componentName.value.trim() || 'Subsystem'
   const ids = [...plan.blockIds]
   const sheetId = doc.value.id
   applyProject(
@@ -3055,22 +3224,26 @@ function confirmExtract(): void {
       extractPlan.value = null
       interfaceFocus.value = value.componentId
       selected.value = new Set([value.blockId])
-      return `${name} replaces the selection. Open it with a double-click.`
+      tryOpenInstanceDiagram(value.blockId)
+      return `${name} replaces the selection. Double-click the instance any time to open its diagram.`
     },
+    'Make Hierarchy',
   )
 }
 
-function proposeExpand(): void {
+function proposeFlatten(): void {
   const block = expandTarget.value
   const current = project.value
   if (!block || !current) return
   const preview = previewExpand(current, doc.value.id, block.id)
   expandPlan.value = preview
   extractPlan.value = null
-  status.value = preview.ok ? `Expand would replace ${block.name}. Other instances stay. Nothing has changed yet.` : preview.message
+  status.value = preview.ok
+    ? `Flatten Hierarchy would inline ${block.name}. Other instances stay. Nothing has changed yet.`
+    : preview.message
 }
 
-function confirmExpand(): void {
+function confirmFlatten(): void {
   const plan = expandPlan.value
   if (!plan?.ok) return
   const sheetId = doc.value.id
@@ -3079,24 +3252,20 @@ function confirmExpand(): void {
     (value) => {
       expandPlan.value = null
       selected.value = new Set(value.blockIds)
-      return `${plan.blockName} was replaced by its diagram. The shared definition remains for the other instances.`
+      return `${plan.blockName} was flattened into this sheet. The shared definition remains for other instances.`
     },
+    'Flatten Hierarchy',
   )
 }
 
-function makeUniqueSelected(): void {
+function startMakeUniqueFromSelection(): void {
   const block = oneBlock.value
   if (!block) return
-  const sheetId = doc.value.id
-  applyProject(
-    (current) => makeUnique(current, sheetId, block.id),
-    (value) => {
-      interfaceFocus.value = value.componentId
-      const copy = project.value?.components.find((item) => item.id === value.componentId)
-      if (copy) componentName.value = copy.name
-      return `${block.name} has its own definition. The other instances still share the original.`
-    },
-  )
+  openMakeUniqueDialog(block.id)
+}
+
+function loadH1aAcceptance(): void {
+  openInstalled(h1aAcceptanceProject(), 'H1a sample: U1 and U2 share Counter. Use Hierarchy commands in the Components panel.')
 }
 
 function loadProject(): void {
@@ -6030,6 +6199,9 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <button type="button" class="tool-btn" data-benchgen="open" title="Synthetic bench (D5d.0-A)" aria-label="Synthetic bench" @click="openSyntheticBenchDialog">
           <span class="tool-glyph">Σ</span>
         </button>
+        <button type="button" class="tool-btn" title="H1a sample" aria-label="H1a sample" data-load-h1a @click="loadH1aAcceptance">
+          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h6l2 2v10H4V2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 9h5M7 12h4M7 6h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
         <button type="button" class="tool-btn" title="Project" aria-label="Project" @click="loadProject">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h5l1 1.5H14v8H2V4z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
         </button>
@@ -6852,7 +7024,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           @click="focusComponent(item.id)"
         >{{ item.name }} <span v-if="instancesOf(project, item.id).length">({{ instancesOf(project, item.id).length }})</span></button>
         <template v-if="focusedComponent">
-          <button type="button" data-rename-component @click="renameFocused">Rename</button>
+          <button type="button" data-rename-component @click="renameFocused">Rename component</button>
           <button type="button" data-place-component @click="placeFocused">Place on sheet</button>
           <button type="button" data-duplicate-component @click="duplicateFocused">Duplicate definition</button>
           <button type="button" data-delete-component @click="deleteFocused">Delete</button>
@@ -6882,28 +7054,33 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           </div>
           <p v-for="note in interfaceNotes" :key="note.message" class="hint" data-interface-note>{{ note.message }}</p>
         </template>
-        <button type="button" data-extract :disabled="selected.size < 2" @click="proposeExtract">Extract component</button>
-        <div v-if="extractPlan" class="extract-plan" data-extract-preview :data-extract-ok="extractPlan.ok">
-          <p v-if="!extractPlan.ok">{{ extractPlan.message }}</p>
-          <template v-else>
-            <p v-for="port in extractPlan.ports" :key="port.netId" class="hint" :data-extract-port="port.name">{{ port.name }} on the {{ port.side }}, from net {{ port.netName || port.netId }}</p>
-            <p v-if="extractPlan.ports.length === 0" class="hint">No nets leave the selection.</p>
-            <p v-for="(note, index) in extractPlan.notes" :key="index" class="hint">{{ note }}</p>
-            <button type="button" data-extract-confirm @click="confirmExtract">Create component</button>
-          </template>
-          <button type="button" data-extract-cancel @click="extractPlan = null">Cancel</button>
-        </div>
-        <button type="button" data-expand :disabled="!expandTarget" @click="proposeExpand">Expand component</button>
-        <div v-if="expandPlan" class="extract-plan" data-expand-preview :data-expand-ok="expandPlan.ok">
-          <p v-if="!expandPlan.ok">{{ expandPlan.message }}</p>
-          <template v-else>
-            <p class="hint">{{ expandPlan.moving.join(', ') || 'No inner blocks' }}</p>
-            <p v-for="(note, index) in expandPlan.notes" :key="index" class="hint">{{ note }}</p>
-            <button type="button" data-expand-confirm @click="confirmExpand">Replace instance</button>
-          </template>
-          <button type="button" data-expand-cancel @click="expandPlan = null">Cancel</button>
-        </div>
-        <button type="button" data-make-unique :disabled="!canMakeUnique" @click="makeUniqueSelected">Make unique</button>
+        <section class="hierarchy-ops" data-hierarchy-ops aria-label="Hierarchy">
+          <p>Hierarchy</p>
+          <p class="hint">Make Hierarchy needs two or more selected blocks on this sheet.</p>
+          <button type="button" data-make-hierarchy :disabled="selected.size < 2" @click="proposeMakeHierarchy">Make Hierarchy</button>
+          <div v-if="extractPlan" class="extract-plan" data-make-hierarchy-preview :data-extract-ok="extractPlan.ok">
+            <p v-if="!extractPlan.ok">{{ extractPlan.message }}</p>
+            <template v-else>
+              <label>Component name <input v-model="componentName" data-make-hierarchy-name /></label>
+              <p v-for="port in extractPlan.ports" :key="port.netId" class="hint" :data-extract-port="port.name">{{ port.name }} on the {{ port.side }}, from net {{ port.netName || port.netId }}</p>
+              <p v-if="extractPlan.ports.length === 0" class="hint">No nets cross the selection boundary.</p>
+              <p v-for="(note, index) in extractPlan.notes" :key="index" class="hint">{{ note }}</p>
+              <button type="button" data-make-hierarchy-confirm @click="confirmMakeHierarchy">Make Hierarchy</button>
+            </template>
+            <button type="button" data-make-hierarchy-cancel @click="extractPlan = null">Cancel</button>
+          </div>
+          <button type="button" data-flatten-hierarchy :disabled="!expandTarget" @click="proposeFlatten">Flatten Hierarchy</button>
+          <div v-if="expandPlan" class="extract-plan" data-flatten-hierarchy-preview :data-expand-ok="expandPlan.ok">
+            <p v-if="!expandPlan.ok">{{ expandPlan.message }}</p>
+            <template v-else>
+              <p class="hint">{{ expandPlan.moving.join(', ') || 'No inner blocks' }}</p>
+              <p v-for="(note, index) in expandPlan.notes" :key="index" class="hint">{{ note }}</p>
+              <button type="button" data-flatten-hierarchy-confirm @click="confirmFlatten">Flatten Hierarchy</button>
+            </template>
+            <button type="button" data-flatten-hierarchy-cancel @click="expandPlan = null">Cancel</button>
+          </div>
+          <button type="button" data-make-unique :disabled="!canMakeUnique" @click="startMakeUniqueFromSelection">Make Unique</button>
+        </section>
       </section>
       <p v-if="sharedLabel" class="hint">{{ sharedLabel }}</p>
       <template v-if="activePort">
@@ -6931,7 +7108,43 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <p class="hint">{{ activePort.placed ? 'This instance keeps its own position.' : 'The symbol pin supplies the position.' }}</p>
       </template>
       <template v-else-if="oneBlock">
-        <label>Name <input :value="oneBlock.name" data-block-name @change="commitName" /></label>
+        <section class="block-properties" data-properties-instance aria-label="Instance">
+          <p class="hint">Instance</p>
+          <label>Instance name <input :value="oneBlock.name" data-block-name data-instance-name @change="commitName" /></label>
+        </section>
+        <section v-if="selectedBlockComponent" class="block-properties" data-properties-component aria-label="Component">
+          <p class="hint">Component</p>
+          <p v-if="!renameComponentFromInstance" class="hint" data-component-definition-name>
+            Component name: <strong>{{ selectedBlockComponent.name }}</strong>
+          </p>
+          <p v-if="!renameComponentFromInstance" class="hint" data-component-instance-count>
+            {{ selectedComponentInstanceCount }} instance{{ selectedComponentInstanceCount === 1 ? '' : 's' }} in project
+          </p>
+          <p v-if="selectedBlockSymbolName" class="hint" data-symbol-definition-name>Symbol name: {{ selectedBlockSymbolName }}</p>
+          <template v-if="renameComponentFromInstance">
+            <label>
+              Component name
+              <input v-model="renameComponentDraft" data-rename-component-name />
+            </label>
+            <p v-if="selectedComponentInstanceCount > 1" class="hint" data-rename-component-shared-hint>
+              This renames the shared definition used by {{ selectedComponentInstanceCount }} instances. Instance names stay unchanged.
+            </p>
+            <button type="button" data-rename-component-confirm @click="confirmRenameComponentFromInstance">Rename component</button>
+            <button type="button" data-rename-component-cancel @click="cancelRenameComponentFromInstance">Cancel</button>
+          </template>
+          <template v-else>
+            <button type="button" data-rename-component-from-instance @click="beginRenameComponentFromInstance">Rename component…</button>
+            <button type="button" data-make-unique-from-instance :disabled="!canMakeUnique" @click="startMakeUniqueFromSelection">Make Unique…</button>
+            <button
+              type="button"
+              data-open-implementation
+              :disabled="selectedBlockComponent.implementation.kind !== 'diagram'"
+              @click="openSelectedImplementation"
+            >
+              Open implementation
+            </button>
+          </template>
+        </section>
         <p class="hint">Arrangement (P6)</p>
         <label>
           Layer
@@ -6994,6 +7207,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           Reset name position
         </button>
         <p class="hint">Drag instance name on a selected block to reposition.</p>
+        <p class="hint" data-properties-appearance>Appearance</p>
         <label>
           Text format
           <select data-block-text-format :value="selectedBlockTextFormat" @change="commitBlockTextFormat">
@@ -7123,7 +7337,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <input data-block-show-ports type="checkbox" :checked="oneBlock.showPortNames !== false" @change="commitBlockVisibility('showPortNames', $event)" />
           Show port names
         </label>
-        <p class="hint">Appearance</p>
+        <p class="hint">Block style</p>
         <label class="colour">
           Fill colour
           <input
@@ -7278,6 +7492,30 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       <div class="context-menu" data-context-menu :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }" @pointerdown.stop>
         <template v-if="contextMenu.kind === 'block'">
           <button type="button" data-context-action @click="runContextAction">{{ blockOpenKind(contextMenu.blockId) === 'diagram' ? 'Open implementation' : 'Open as…' }}</button>
+          <button
+            v-if="project && selected.size >= 2"
+            type="button"
+            data-make-hierarchy
+            @click="proposeMakeHierarchy(); contextMenu = null"
+          >
+            Make Hierarchy
+          </button>
+          <button
+            v-if="blockSupportsFlatten(contextMenu.blockId)"
+            type="button"
+            data-flatten-hierarchy
+            @click="proposeFlattenForBlock(contextMenu.blockId)"
+          >
+            Flatten Hierarchy
+          </button>
+          <button
+            v-if="blockSupportsMakeUnique(contextMenu.blockId)"
+            type="button"
+            data-make-unique
+            @click="openMakeUniqueDialog(contextMenu.blockId)"
+          >
+            Make Unique
+          </button>
           <p class="hint">Arrange</p>
           <button type="button" data-stack-front @click="selected = new Set([contextMenu.blockId]); runStackOrder('front'); contextMenu = null">Bring to front</button>
           <button type="button" data-stack-forward @click="selected = new Set([contextMenu.blockId]); runStackOrder('forward'); contextMenu = null">Bring forward</button>
@@ -7288,6 +7526,15 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <button type="button" data-context-action="paste" @click="runStageContextPaste">Paste</button>
           <button type="button" data-context-action="select" @click="chooseEditorTool('select'); contextMenu = null">Select tool</button>
         </template>
+      </div>
+    </div>
+    <div v-if="makeUniqueDialog" class="menu-back" data-make-unique-dialog @pointerdown.self="makeUniqueDialog = null">
+      <div class="open-as" role="dialog" aria-label="Make Unique" @pointerdown.stop>
+        <p>Make Unique</p>
+        <p class="hint">Other instances keep the shared definition.</p>
+        <label>Definition name <input v-model="makeUniqueDialog.name" data-make-unique-name /></label>
+        <button type="button" data-make-unique-confirm @click="confirmMakeUnique">Make Unique</button>
+        <button type="button" data-make-unique-cancel @click="makeUniqueDialog = null">Cancel</button>
       </div>
     </div>
     <div v-if="openAsBlock" class="menu-back" data-open-as @pointerdown.self="dismissOpenAs">

@@ -554,6 +554,15 @@ button:disabled {
   background: #f0f4f8;
 }
 
+.hierarchy-ops {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #d5dbe3;
+}
+
 .sheet-tabs {
   display: flex;
   flex-wrap: nowrap;

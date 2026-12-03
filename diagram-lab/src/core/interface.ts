@@ -444,11 +444,13 @@ export function createImplementation(
   const target = componentById(next, componentId)
   if (!target) return fail(project, 'That component is not in the project.')
   const child = emptyDocument()
-  const boundary = boundaryBlock(child)
-  for (const pin of target.ports) {
-    placeOnBlock(child, boundary.id, pin, sideFor(next, componentId, pin.id, 'left'))
+  if (target.ports.length > 0) {
+    const boundary = boundaryBlock(child)
+    for (const pin of target.ports) {
+      placeOnBlock(child, boundary.id, pin, sideFor(next, componentId, pin.id, 'left'))
+    }
+    restack(child, boundary.id, target.ports.map((port) => port.id))
   }
-  restack(child, boundary.id, target.ports.map((port) => port.id))
   next.documents.push(child)
   target.implementation = { kind: 'diagram', documentId: child.id }
   return { ok: true, project: next, value: { documentId: child.id } }
@@ -512,17 +514,19 @@ export function openAsDiagram(
   for (const item of logical) item.port.interfacePortId = item.interfacePortId
   const componentId = createId('cmp')
   const child = emptyDocument()
-  const boundary = boundaryBlock(child)
-  for (const item of logical) {
-    child.ports.push({
-      id: createId('prt'),
-      blockId: boundary.id,
-      name: item.port.name,
-      side: item.port.side,
-      t: item.port.t,
-      ...(item.port.placed ? { placed: true } : {}),
-      interfacePortId: item.interfacePortId,
-    })
+  if (logical.length > 0) {
+    const boundary = boundaryBlock(child)
+    for (const item of logical) {
+      child.ports.push({
+        id: createId('prt'),
+        blockId: boundary.id,
+        name: item.port.name,
+        side: item.port.side,
+        t: item.port.t,
+        ...(item.port.placed ? { placed: true } : {}),
+        interfacePortId: item.interfacePortId,
+      })
+    }
   }
   next.documents.push(child)
   next.components.push({

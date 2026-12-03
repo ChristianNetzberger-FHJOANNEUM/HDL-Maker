@@ -1,7 +1,7 @@
 # Diagram Lab — Universal Hierarchy and Component Transformations
 
-**Status:** Investigation + WS1-Fix1 implementation (tabs only).  
-**Baseline:** `4c31547`.
+**Status:** **H1a + H1a-Fix1** accepted; H1b catalog deferred.  
+**Baseline:** `4c30b97` (WS1); H1a checkpoint follows WS1.
 
 ---
 
@@ -9,12 +9,12 @@
 
 | User-facing intent | Core function | UI in `DiagramStage.vue` | Tests |
 | --- | --- | --- | --- |
-| **Make Hierarchy** (extract) | `extractComponent`, `previewExtract` | Extract component + preview panel | `selfcheck` d4d* suite |
-| **Flatten Hierarchy** | `expandComponent`, `previewExpand` | Expand (context on instance) | `selfcheck` d4d* |
-| **Make Unique** | `makeUnique` | Make unique | `selfcheck` d4d* |
+| **Make Hierarchy** (extract) | `extractComponent`, `previewExtract` | **H1a:** Hierarchy panel + context menu | `selfcheck` d4d*, H1a-G* |
+| **Flatten Hierarchy** | `expandComponent`, `previewExpand` | **H1a:** Hierarchy panel + context menu | `selfcheck` d4d* |
+| **Make Unique** | `makeUnique` | **H1a:** dialog + rename | `selfcheck` d4d*, browser script |
 | **Clone component definition** | `duplicateComponent` | (limited / internal) | `selfcheck` |
 | **Open as diagram** | `openAsDiagram`, `createImplementation` | Open As flow | `selfcheck` openAs |
-| **Rename definition** | `renameComponent` | Properties | partial |
+| **Rename definition** | `renameComponent` | Properties **Component** (+ legacy Components list) | selfcheck + H1a browser |
 | **Edit shared definition** | Navigate + `TransactionManager` | Hierarchy / tabs | navigation tests |
 | **Place library symbol** | `placeLibrarySymbol` | Palette | L1a/L2a |
 | **Publish symbol revision** | `publishSymbolRevision` | Symbol editor (frozen) | L2a |
@@ -40,11 +40,12 @@
 
 **Connectivity model (verified):** Instance ports use `interfacePortId` + bindings to symbol pins — ids, not string equality (`interface.ts`, `makeUnique` remaps).
 
-**Gaps vs future universal hierarchy:**
+**Graphics-only hierarchy (H1a-Fix1):** ≥2 blocks, no crossing nets → component + impl **without** Boundary block; flatten supported (`H1a-G3/G4`).
 
-- No first-class support for **graphics-only** selections without ports (may work if no crossing nets; needs dedicated eligibility rules).
-- No automatic Make Hierarchy from mixed artwork (UA1 objects not implemented).
-- UI copy says “Extract component” not “Make Hierarchy”.
+**Remaining gaps:**
+
+- No automatic Make Hierarchy from mixed artwork beyond blocks (UA1 strokes/labels not in extract closure).
+- Stroke and label objects are not BlockGroup members today.
 
 ---
 
@@ -74,7 +75,7 @@ All hierarchy mutations use `ProjectResult` + `cloneProject` + full project repl
 | --- | --- |
 | Parent sheet port | `interfacePortId`, `blockId`, `symbolPortId` via bindings |
 | Component definition | `ports[]` logical interface |
-| Child boundary block | Connector ports mapped to interface |
+| Child boundary block | Connector ports mapped to interface (created **only** when `component.ports.length > 0`) |
 | Nets | Stable `netId`; name is display |
 
 `inspectExtract` builds `AnalyzedNet` roles: `in`, `out`, `split`, `bridge` — used for segment/junction splitting.

@@ -22,8 +22,10 @@
 
 | Concept | Representation | Verified |
 | --- | --- | --- |
-| Instance name | `block.name` (e.g. U2) | Yes |
-| Component definition | `component.id`, `component.name` | Yes |
+| Instance name | `block.name` (e.g. U2) | Yes — shown in Properties **Instance** |
+| Component definition | `component.id`, `component.name` | Yes — **Component** section; rename via `renameComponent` |
+| Display text | `block.displayText` | Yes — independent of instance/component names |
+| Symbol definition name | `SymbolDefinition.name` | Yes — read-only hint in Properties when bound |
 | Document | `DiagramDocument.id` | Yes |
 | Symbol | `SymbolDefinition.id` | Yes |
 | Library entry | `SymbolLibrary` + revision fields | Yes (`library.ts`) |

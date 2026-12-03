@@ -77,6 +77,9 @@ export function buildFlowNodeForBlock(ctx: DiagramPresentationContext, blockId: 
   const { doc, project, selected, tool, resizing, portDragActive, selectedPort } = ctx
   const block = doc.blocks.find((item) => item.id === blockId)
   if (!block) return null
+  if (!block.componentId && block.name === 'Boundary' && !doc.ports.some((port) => port.blockId === block.id)) {
+    return null
+  }
   const symbol = block.symbolId ? doc.symbols.find((item) => item.id === block.symbolId) : undefined
   const zIndex = paintZIndex(doc, block.id)
   return {
