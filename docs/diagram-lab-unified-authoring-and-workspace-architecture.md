@@ -94,7 +94,7 @@ After user confirms **technical** L2a-Fix2 behavior (isolation, save, gates) —
 | `Net`, `Segment`, `Junction` | Wires | Yes |
 | `Label` | Wire/name/note text (plain/markdown/latex) | Annotation on nets |
 | `Stroke` | Freehand ink (`points`, pressure) | **No** — graphical only |
-| `BlockGroup` | Named selection of blocks | Organizational |
+| `BlockGroup` | Named selection of blocks | Organizational — inventory [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md) (G0) |
 | `SymbolDefinition[]` | Embedded library copies | Definition only |
 | `ImageAsset[]` | Embedded binaries | Referenced by symbol shapes |
 
@@ -526,7 +526,7 @@ Full acceptance doc: [diagram-lab-ws1-sheet-tabs-acceptance.md](diagram-lab-ws1-
 
 1. **WS1** — done (checkpointed).  
 2. **WS2** — [diagram-lab-ws2-editing-context-architecture.md](diagram-lab-ws2-editing-context-architecture.md) (WS2a→b→c).  
-3. **H1a/H1b** — hierarchy UX + project components palette (**may parallel WS2** — no TM per tab required).  
+3. **H1a** — hierarchy UX **accepted** — [diagram-lab-h1a-hierarchy-operations-acceptance.md](diagram-lab-h1a-hierarchy-operations-acceptance.md); **G0** groups — [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md); **H1b** catalog next.  
 4. Make Hierarchy / Flatten UX (reuse `extract`/`expand`).  
 5. UA1 → UA2–UA5 → portable publish → viewer/presentation.
 
