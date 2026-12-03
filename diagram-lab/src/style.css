@@ -354,6 +354,15 @@ button:disabled {
   vector-effect: non-scaling-stroke;
 }
 
+.group-outline {
+  fill: none;
+  stroke: #1d6fd6;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+  vector-effect: non-scaling-stroke;
+}
+
 /* P0: bend chrome only when selected; geometry size is screen-constant via JS. */
 .bend-hit {
   fill: transparent;

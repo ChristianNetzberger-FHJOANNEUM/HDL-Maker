@@ -1,6 +1,6 @@
 # Diagram Lab — Group/Ungroup Architecture (G0 Investigation)
 
-**Status:** Read-only architecture investigation (G0). **No production implementation authorized.**  
+**Status:** G0 (`c11da92`). **G1/G2 + Fix1–Fix3 accepted** — [diagram-lab-g1-g2-acceptance.md](diagram-lab-g1-g2-acceptance.md) (local checkpoint; no push).  
 **Baseline:** H1a accepted on top of WS1 `4c30b97`.  
 **Related:** [diagram-lab-universal-hierarchy-and-component-transformations.md](diagram-lab-universal-hierarchy-and-component-transformations.md), [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md).
 
@@ -52,18 +52,19 @@ Blocks are **not** duplicated inside groups; membership is by reference only (ma
 | `applyBlockPlacements` | `geometry.ts` | **Fully implemented** — rigid closure, stub follow, segment refresh (OPT4.x) |
 | Group drag preview | `DiagramStage.vue` (`applyGroupBlockDragPreview`, gesture + `TransactionManager`) | **Fully implemented** for **current selection**, not for implicit group expansion |
 
-### 2.4 UI / interaction
+### 2.4 UI / interaction (post–G1/G2)
 
 | Surface | Location | Status |
 | --- | --- | --- |
-| Toolbar **Group** | `DiagramStage.vue` ~6298 | **Wired** → `groupSelection()` |
-| Toolbar **Ungroup** | same ~6301 | **Wired** → `ungroupSelection()` — **always enabled** but often no-op |
-| `groupSelection` | `DiagramStage.vue` ~3765 | **Partially implemented** — `edits().execute` → `groupBlocks` |
-| `ungroupSelection` | ~3775 | **Partially implemented** — requires all members in `selected` |
-| `duplicateSelection` | ~3788 | **Partially** — uses `duplicateGroup` only when selection **exactly equals** one group’s member set |
-| Context menu / shortcuts | — | **Missing** (no Ctrl+G search hits) |
-| Inspector / properties for group | — | **Missing** |
-| Click member → select whole group | — | **Missing** |
+| Toolbar **Group** / **Ungroup** | `DiagramStage.vue` | **G1** — `data-group-action`, labeled transactions |
+| `groupSelection` / `ungroupSelection` | `DiagramStage.vue` | **G1** — ungroup via `activeGroup` or wholly contained groups |
+| Selection | `onNodeClick`, marquee | **G1** — member → whole group; **Alt+click** single member; `expandSelectionToCompleteGroups` |
+| Group outline | SVG `data-group-outline` | **G1** |
+| Inspector | `data-group-inspector` | **G1** — name + member count |
+| Context menu Group/Ungroup/Duplicate | `DiagramStage.vue` | **G1/G2-Fix2** — `applyBlockContextSelection`; Duplicate uses `duplicateSelection` |
+| `duplicateSelection` / Shift+drag | `DiagramStage.vue` | **G2** — `duplicateGroup` when selection matches one group |
+| Copy/paste | `captureFragment` / `pasteFragment` | **G2** — junction closure + group metadata (see acceptance doc) |
+| Keyboard shortcuts | — | **Still missing** (Ctrl+G deferred) |
 | Vue Flow parent nodes | — | **Not used** (no `parentId`) |
 
 ### 2.5 Project mode / transactions
@@ -290,3 +291,13 @@ Groups are the **lowest** persistent reuse tier: sheet-local membership without 
 **G3** (resize/rotate) is explicitly **out of G1/G2** — see [diagram-lab-universal-design-reuse-and-macro-library-architecture.md](diagram-lab-universal-design-reuse-and-macro-library-architecture.md) §10.
 
 **Do not** implement ML1 or G3 in the G1/G2 code package.
+
+---
+
+## 16. G1/G2 design invariants (accepted)
+
+- **One** fragment engine for clipboard, duplicate, and shift-drag (`captureFragment` / `pasteFragment`).
+- **Topology-aware** group translation via `moveBlocksGroup` / `applyBlockPlacements`.
+- **Source immutability** on copy — post-paste refresh scoped to new segment ids (`refreshDocumentSegmentsById`).
+- **Explicit** selection vs `BlockGroup` membership vs wire transformation closure.
+- **Shared** duplicate eligibility (`canDuplicateSelection`) across UI surfaces.

@@ -69,6 +69,14 @@ import {
   type ResizeHandle,
 } from '../core/edit'
 import {
+  boundsOfBlocks,
+  expandSelectionToCompleteGroups,
+  groupMatchingSelection,
+  groupsWhollyContainedInSelection,
+  primaryGroupForBlock,
+  renameGroup,
+} from '../core/groups'
+import {
   DEFAULT_EDITOR_PREFERENCES,
   loadEditorPreferences,
   normalizeSpacing,
@@ -205,7 +213,7 @@ import {
   type ExpandPreview,
   type ExtractPreview,
 } from '../core/hierarchy'
-import { h1aAcceptanceProject, JsonProjectStorage, parseProject, sampleProject, serializeProject } from '../core/project'
+import { g1g2AcceptanceProject, h1aAcceptanceProject, JsonProjectStorage, parseProject, sampleProject, serializeProject } from '../core/project'
 import { TransactionManager } from '../core/transaction'
 import { getBlockPlacementPreviewMovedIds, setBlockPlacementPreviewMovedIds } from '../core/gestureGeometryContext'
 import {
@@ -351,6 +359,8 @@ type Drag = {
   pointerOrigin: Point
   cancelled: boolean
   mode: 'move' | 'duplicate'
+  /** When duplicating a complete group selection, preserve group metadata in preview. */
+  duplicateGroupId: string | null
   /** Last preview’s created block ids (duplicate mode). */
   createdIds: string[]
   lastDx: number
@@ -708,6 +718,34 @@ const projectSheetAdapter = {
 function edits(): EditSession {
   if (project.value) return projectSheetAdapter as unknown as EditSession
   return sheetSession
+}
+
+/** Sheet edit with an explicit project transaction label (Group, Ungroup, Paste, …). */
+function executeSheetTransaction(label: string, apply: (draft: DiagramDocument) => void): boolean {
+  const manager = ensureProjectTransactions()
+  const sheetId = activeSheetId()
+  if (!project.value || !manager) {
+    edits().execute(apply)
+    return true
+  }
+  if (manager.isGesturing) {
+    manager.cancel()
+    rebindAfterProject()
+  }
+  const result = manager.transact(label, (proj) => {
+    const sheet = documentById(proj, sheetId)
+    if (!sheet) return { ok: false as const, message: 'The sheet is not in the project.' }
+    apply(sheet)
+    return proj
+  })
+  if (result.ok) {
+    rebindAfterProject()
+    const pinned = project.value ? documentById(project.value, sheetId) : null
+    if (pinned) doc.value = pinned
+    return true
+  }
+  status.value = result.message
+  return false
 }
 
 function presentationContext(): DiagramPresentationContext {
@@ -1504,6 +1542,45 @@ const gridLines = computed(() => {
 })
 
 const oneBlock = computed(() => (selected.value.size === 1 ? doc.value.blocks.find((block) => selected.value.has(block.id)) ?? null : null))
+
+const activeGroup = computed(() => groupMatchingSelection(doc.value, selected.value))
+
+const canUngroupSelection = computed(
+  () =>
+    activeGroup.value != null ||
+    groupsWhollyContainedInSelection(doc.value, selected.value).length > 0,
+)
+
+/** Shared eligibility for Duplicate (toolbar, keyboard, context menu). */
+const canDuplicateSelection = computed(() => selected.value.size > 0)
+
+function applyBlockContextSelection(blockId: string, event: MouseEvent): void {
+  if (event.altKey) {
+    selected.value = new Set([blockId])
+    return
+  }
+  const group = primaryGroupForBlock(doc.value, blockId)
+  if (group) {
+    selected.value = new Set(group.blockIds)
+    return
+  }
+  if (selected.value.has(blockId) && selected.value.size > 1) return
+  selected.value = new Set([blockId])
+}
+
+const groupSelectionOutline = computed(() => {
+  const group = activeGroup.value
+  if (!group) return null
+  const bounds = boundsOfBlocks(doc.value, group.blockIds)
+  if (!bounds) return null
+  const pad = 8
+  return {
+    x: bounds.x - pad,
+    y: bounds.y - pad,
+    width: bounds.width + pad * 2,
+    height: bounds.height + pad * 2,
+  }
+})
 
 const selectedBlockComponent = computed(() => {
   const block = oneBlock.value
@@ -3268,6 +3345,13 @@ function loadH1aAcceptance(): void {
   openInstalled(h1aAcceptanceProject(), 'H1a sample: U1 and U2 share Counter. Use Hierarchy commands in the Components panel.')
 }
 
+function loadG1g2Acceptance(): void {
+  openInstalled(
+    g1g2AcceptanceProject(),
+    'G1/G2 sample: GfxA/GfxB (graphical), W1/W2 (wired + junction). Alt+click edits one member; toolbar Group/Ungroup.',
+  )
+}
+
 function loadProject(): void {
   const sample = sampleProject()
   const root = documentById(sample, sample.rootDocumentId)
@@ -3358,7 +3442,7 @@ function onBlockContext(blockId: string, event: MouseEvent): void {
   }
   const kind = blockOpenKind(blockId)
   if (kind === 'boundary' || kind === 'missing') return
-  selected.value = new Set([blockId])
+  applyBlockContextSelection(blockId, event)
   contextMenu.value = { kind: 'block', blockId, x: event.clientX, y: event.clientY }
 }
 
@@ -3522,6 +3606,7 @@ function onNodeDoubleClick(payload: { node: { id: string } }): void {
 }
 
 function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchEvent }): void {
+  if (payload.event instanceof MouseEvent && payload.event.button !== 0) return
   focusDiagramSurface()
   selectedPort.value = null
   selectedSegment.value = null
@@ -3535,10 +3620,16 @@ function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchE
     const next = new Set(selected.value)
     if (next.has(id)) next.delete(id)
     else next.add(id)
-    selected.value = next
+    selected.value = new Set(expandSelectionToCompleteGroups(doc.value, [...next]))
     return
   }
-  if (!selected.value.has(id)) selected.value = new Set([id])
+  if (alt) {
+    selected.value = new Set([id])
+    return
+  }
+  const group = primaryGroupForBlock(doc.value, id)
+  if (group) selected.value = new Set(group.blockIds)
+  else selected.value = new Set([id])
 }
 
 function onResizeStart(blockId: string, handle: ResizeHandle, event: PointerEvent): void {
@@ -3632,10 +3723,16 @@ function onDragStart(event: NodeDragEvent): void {
   const id = event.node.id
   const dragged = doc.value.blocks.find((item) => item.id === id)
   if (dragged?.locked) return
-  const shift = event.event instanceof MouseEvent && event.event.shiftKey
+  const ev = event.event
+  if (!(ev instanceof MouseEvent)) return
+  const shift = ev.shiftKey
   const mode = blockDragMode(shift)
   // Shift+drag on a block duplicates; do not treat as marquee (marquee starts on empty canvas).
-  if (!selected.value.has(id)) selected.value = new Set([id])
+  if (!selected.value.has(id)) {
+    const alt = ev.altKey
+    const group = !alt ? primaryGroupForBlock(doc.value, id) : null
+    selected.value = new Set(group ? group.blockIds : [id])
+  }
   const origin = new Map<string, Point>()
   for (const blockId of selected.value) {
     const block = doc.value.blocks.find((item) => item.id === blockId)
@@ -3643,8 +3740,7 @@ function onDragStart(event: NodeDragEvent): void {
   }
   const base = origin.get(id)
   if (!base) return
-  const ev = event.event
-  if (!(ev instanceof MouseEvent)) return
+  const match = groupMatchingSelection(doc.value, selected.value)
   drag = {
     origin,
     sourceIds: [...origin.keys()],
@@ -3653,6 +3749,7 @@ function onDragStart(event: NodeDragEvent): void {
     pointerOrigin: clientToWorld(ev),
     cancelled: false,
     mode,
+    duplicateGroupId: mode === 'duplicate' && match ? match.id : null,
     createdIds: [],
     lastDx: 0,
     lastDy: 0,
@@ -3686,13 +3783,20 @@ function onDrag(event: NodeDragEvent): void {
   drag.lastDx = dx
   drag.lastDy = dy
   const origin = drag.origin
-  if (drag.mode === 'duplicate') {
+  const active = drag
+  if (active.mode === 'duplicate') {
     setBlockPlacementPreviewMovedIds(null)
-    const sourceIds = drag.sourceIds
+    const groupId = active.duplicateGroupId
     edits().preview((draft) => {
       // Baseline keeps originals; each preview rebuilds copies under the pointer (D5c.6).
-      const map = duplicateBlocks(draft, sourceIds, dx, dy)
-      drag!.createdIds = [...map.values()]
+      if (groupId) {
+        const nextGroupId = duplicateGroup(draft, groupId, dx, dy)
+        const copy = nextGroupId ? draft.groups.find((item) => item.id === nextGroupId) : null
+        active.createdIds = copy ? [...copy.blockIds] : []
+      } else {
+        const map = duplicateBlocks(draft, active.sourceIds, dx, dy)
+        active.createdIds = [...map.values()]
+      }
     })
     return
   }
@@ -3764,25 +3868,44 @@ function onNudge(id: string, dx: number, dy: number): void {
 
 function groupSelection(): void {
   const ids = [...selected.value]
+  if (ids.length < 2) {
+    status.value = 'Select at least two blocks.'
+    return
+  }
   let created = ''
-  edits().execute((draft) => {
+  const ok = executeSheetTransaction('Group', (draft) => {
     created = groupBlocks(draft, ids) ?? ''
   })
+  if (!ok) return
   refreshHistory()
   status.value = created ? 'Group created.' : 'Select at least two blocks.'
 }
 
 function ungroupSelection(): void {
-  const groups = doc.value.groups.filter((group) => group.blockIds.length > 0 && group.blockIds.every((id) => selected.value.has(id)))
+  const groups =
+    activeGroup.value != null
+      ? [activeGroup.value]
+      : groupsWhollyContainedInSelection(doc.value, selected.value)
   if (groups.length === 0) {
-    status.value = 'Select every block of a group.'
+    status.value = 'Select a group, or click one member (Alt+click edits a single member).'
     return
   }
-  edits().execute((draft) => {
+  executeSheetTransaction('Ungroup', (draft) => {
     for (const group of groups) ungroup(draft, group.id)
   })
   refreshHistory()
-  status.value = 'Group removed.'
+  status.value = groups.length === 1 ? 'Group removed.' : `${groups.length} groups removed.`
+}
+
+function commitActiveGroupName(event: Event): void {
+  const group = activeGroup.value
+  if (!group) return
+  const name = (event.target as HTMLInputElement).value
+  executeSheetTransaction('Rename group', (draft) => {
+    renameGroup(draft, group.id, name)
+  })
+  refreshHistory()
+  status.value = 'Group renamed.'
 }
 
 function duplicateSelection(): void {
@@ -3791,10 +3914,10 @@ function duplicateSelection(): void {
     status.value = 'Select a block to duplicate.'
     return
   }
-  // Flat blocks and component instances share duplicateBlocks; hierarchy "Place on sheet" is separate.
-  const group = doc.value.groups.find((item) => item.blockIds.length === ids.length && item.blockIds.every((id) => selected.value.has(id)))
+  const group = groupMatchingSelection(doc.value, selected.value)
   let created: string[] = []
-  edits().execute((draft) => {
+  const label = group ? 'Duplicate group' : 'Duplicate'
+  const ok = executeSheetTransaction(label, (draft) => {
     if (group) {
       const id = duplicateGroup(draft, group.id, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
       created = draft.groups.find((item) => item.id === id)?.blockIds ?? []
@@ -3802,6 +3925,7 @@ function duplicateSelection(): void {
       created = [...duplicateBlocks(draft, ids, DUPLICATE_OFFSET, DUPLICATE_OFFSET).values()]
     }
   })
+  if (!ok) return
   selected.value = new Set(created)
   selectedPort.value = null
   selectedSegment.value = null
@@ -3829,9 +3953,10 @@ function paste(): void {
   const dy = DUPLICATE_OFFSET * clipPasteCount
   let created: string[] = []
   const fragment = clip
-  edits().execute((draft) => {
+  const ok = executeSheetTransaction('Paste', (draft) => {
     created = pasteFragment(draft, fragment, dx, dy)
   })
+  if (!ok) return
   selected.value = new Set(created)
   selectedPort.value = null
   selectedSegment.value = null
@@ -4989,7 +5114,8 @@ function onStagePointerUp(): void {
         block.y + block.height > y1,
     )
     .map((block) => block.id)
-  selected.value = box.shift ? new Set([...selected.value, ...hits]) : new Set(hits)
+  const base = box.shift ? new Set([...selected.value, ...hits]) : new Set(hits)
+  selected.value = new Set(expandSelectionToCompleteGroups(doc.value, [...base]))
   if (hits.length > 0 || !box.shift) {
     selectedPort.value = null
     selectedSegment.value = null
@@ -6202,6 +6328,9 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <button type="button" class="tool-btn" title="H1a sample" aria-label="H1a sample" data-load-h1a @click="loadH1aAcceptance">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h6l2 2v10H4V2z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 9h5M7 12h4M7 6h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
         </button>
+        <button type="button" class="tool-btn" title="G1/G2 sample" aria-label="G1/G2 sample" data-load-g1g2 @click="loadG1g2Acceptance">
+          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="9" y="9" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M7 4.5h2V9" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
         <button type="button" class="tool-btn" title="Project" aria-label="Project" @click="loadProject">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h5l1 1.5H14v8H2V4z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
         </button>
@@ -6295,13 +6424,37 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       </div>
       <span class="toolbar-sep" aria-hidden="true" />
       <div class="toolbar-group" data-group="edit" role="group" aria-label="Edit">
-        <button type="button" class="tool-btn" :disabled="selected.size < 2" title="Group" aria-label="Group" @click="groupSelection">
+        <button
+          type="button"
+          class="tool-btn"
+          data-group-action="group"
+          :disabled="selected.size < 2"
+          title="Group selected blocks"
+          aria-label="Group"
+          @click="groupSelection"
+        >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 4.5h2.5V9" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
         </button>
-        <button type="button" class="tool-btn" title="Ungroup" aria-label="Ungroup" @click="ungroupSelection">
+        <button
+          type="button"
+          class="tool-btn"
+          data-group-action="ungroup"
+          :disabled="!canUngroupSelection"
+          title="Ungroup — select a group or all its members"
+          aria-label="Ungroup"
+          @click="ungroupSelection"
+        >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 3.5h2.5M11.5 6V8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
         </button>
-        <button type="button" class="tool-btn" :disabled="selected.size === 0" title="Duplicate — Ctrl/Cmd+D · or Shift+drag" aria-label="Duplicate" @click="duplicateSelection">
+        <button
+          type="button"
+          class="tool-btn"
+          data-duplicate-selection
+          :disabled="!canDuplicateSelection"
+          title="Duplicate — Ctrl/Cmd+D · or Shift+drag"
+          aria-label="Duplicate"
+          @click="duplicateSelection"
+        >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 10V3.5A1.5 1.5 0 0 1 4.5 2H11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
         </button>
         <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !selectedStroke && !selectedSegment" title="Delete — Del" aria-label="Delete" @click="removeSelection">
@@ -6771,6 +6924,15 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         />
         <path v-if="drawing" :d="outline(drawing, 8)" class="ink live" />
         <rect v-if="marqueeBox" class="marquee" :x="marqueeBox.x" :y="marqueeBox.y" :width="marqueeBox.width" :height="marqueeBox.height" />
+        <rect
+          v-if="groupSelectionOutline"
+          class="group-outline"
+          data-group-outline
+          :x="groupSelectionOutline.x"
+          :y="groupSelectionOutline.y"
+          :width="groupSelectionOutline.width"
+          :height="groupSelectionOutline.height"
+        />
         <g
           v-for="label in labels"
           :key="label.id"
@@ -6818,7 +6980,15 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
     </div>
     <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="props" tabindex="-1" @pointerdown="onEditorChromePointerDown">
       <p>Properties</p>
-      <template v-if="!activeSymbol && !oneBlock">
+      <template v-if="activeGroup">
+        <p data-group-inspector>Group</p>
+        <label>
+          Name
+          <input data-group-name :value="activeGroup.name" @change="commitActiveGroupName" />
+        </label>
+        <p class="hint" data-group-member-count>{{ activeGroup.blockIds.length }} members · Alt+click selects one member</p>
+      </template>
+      <template v-if="!activeSymbol && !oneBlock && !activeGroup">
         <p class="hint">Arrowheads (whole sheet)</p>
         <label>
           Diagram default
@@ -7492,6 +7662,31 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       <div class="context-menu" data-context-menu :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }" @pointerdown.stop>
         <template v-if="contextMenu.kind === 'block'">
           <button type="button" data-context-action @click="runContextAction">{{ blockOpenKind(contextMenu.blockId) === 'diagram' ? 'Open implementation' : 'Open as…' }}</button>
+          <button
+            v-if="selected.size >= 2"
+            type="button"
+            data-group-action="group"
+            @click="groupSelection(); contextMenu = null"
+          >
+            Group
+          </button>
+          <button
+            v-if="canUngroupSelection"
+            type="button"
+            data-group-action="ungroup"
+            @click="ungroupSelection(); contextMenu = null"
+          >
+            Ungroup
+          </button>
+          <button
+            v-if="canDuplicateSelection"
+            type="button"
+            data-context-duplicate
+            data-duplicate-selection
+            @click="duplicateSelection(); contextMenu = null"
+          >
+            Duplicate
+          </button>
           <button
             v-if="project && selected.size >= 2"
             type="button"

@@ -6,12 +6,14 @@ import {
   type BlockStyle,
   type DiagramDocument,
   type Endpoint,
+  type Junction,
   type Label,
   type Net,
   type Point,
   type Port,
   type Segment,
 } from './document'
+import { pruneSingletonGroups } from './groups'
 import {
   capturePortAnchors,
   findSymbolGuide,
@@ -26,6 +28,7 @@ import {
   portAnchorDeltas,
   projectOntoEllipseGuide,
   refreshAll,
+  refreshDocumentSegmentsById,
   symbolGuidedPortRing,
   symbolUsesInstancePortPolicy,
   translateAttachedStubsByPortDeltas,
@@ -718,11 +721,17 @@ export function deleteBlocks(doc: DiagramDocument, blockIds: string[]): void {
     const remaining = group.blockIds.filter((id) => !drop.has(id))
     return remaining.length > 0 ? [{ ...group, blockIds: remaining }] : []
   })
+  pruneSingletonGroups(doc)
 }
 
 export function groupBlocks(doc: DiagramDocument, blockIds: string[]): string | null {
   const ids = blockIds.filter((id) => doc.blocks.some((block) => block.id === id))
   if (ids.length < 2) return null
+  const chosen = new Set(ids)
+  for (const group of doc.groups) {
+    group.blockIds = group.blockIds.filter((id) => !chosen.has(id))
+  }
+  pruneSingletonGroups(doc)
   const id = createId('grp')
   doc.groups.push({ id, name: `Group ${doc.groups.length + 1}`, blockIds: [...ids] })
   return id
@@ -737,46 +746,15 @@ export function ungroup(doc: DiagramDocument, groupId: string): void {
  * Named stubs join sheet nets by name (D5c.5). External trunks and unrelated same-name stubs stay put.
  */
 export function duplicateBlocks(doc: DiagramDocument, blockIds: string[], dx: number, dy: number): Map<string, string> {
+  const fragment = captureFragment(doc, blockIds)
+  const island = { ...fragment, group: null, groupName: null }
+  const created = pasteFragment(doc, island, dx, dy)
   const blockMap = new Map<string, string>()
-  const portMap = new Map<string, string>()
-  const chosen = new Set(blockIds)
-  const stubs = attachedStubsForBlocks(doc, chosen)
-  for (const id of blockIds) {
-    const block = doc.blocks.find((item) => item.id === id)
-    if (!block) continue
-    const nextId = createId('blk')
-    blockMap.set(id, nextId)
-    doc.blocks.push({ ...block, id: nextId, x: block.x + dx, y: block.y + dy })
-    for (const port of doc.ports.filter((item) => item.blockId === id)) {
-      if (block.componentId && port.symbolPortId && !port.interfacePortId && !portIsWired(doc, port.id)) continue
-      const portId = createId('prt')
-      portMap.set(port.id, portId)
-      doc.ports.push({ ...port, id: portId, blockId: nextId })
-    }
+  for (let index = 0; index < fragment.blocks.length; index += 1) {
+    const source = fragment.blocks[index]!
+    const target = created[index]
+    if (target) blockMap.set(source.id, target)
   }
-  for (const segment of [...doc.segments]) {
-    if (segment.start.kind !== 'port' || segment.end.kind !== 'port') continue
-    const startBlock = blockOfPort(doc, segment.start.portId)
-    const endBlock = blockOfPort(doc, segment.end.portId)
-    if (!startBlock || !endBlock || !chosen.has(startBlock) || !chosen.has(endBlock)) continue
-    const net = doc.nets.find((item) => item.id === segment.netId)
-    const netId = createId('net')
-    const segmentId = createId('seg')
-    doc.nets.push({ id: netId, name: net?.name ?? 'net' })
-    doc.segments.push({
-      id: segmentId,
-      netId,
-      routed: segment.routed,
-      points: segment.points.map((point) => ({ x: point.x + dx, y: point.y + dy })),
-      start: { kind: 'port', portId: portMap.get(segment.start.portId) ?? segment.start.portId },
-      end: { kind: 'port', portId: portMap.get(segment.end.portId) ?? segment.end.portId },
-    })
-    copySegmentLabels(doc, segment.id, segmentId)
-  }
-  for (const segment of stubs) {
-    copyAttachedStub(doc, segment, portMap, dx, dy)
-  }
-  refreshAll(doc)
   return blockMap
 }
 
@@ -794,13 +772,22 @@ export function duplicateGroup(doc: DiagramDocument, groupId: string, dx: number
   return id
 }
 
+export type FragmentGroup = {
+  name: string
+  /** Source block ids at capture time (remapped on paste). */
+  blockIds: string[]
+}
+
 export type Fragment = {
   blocks: Block[]
   ports: Port[]
   nets: Net[]
+  junctions: Junction[]
   segments: Segment[]
   labels: Label[]
+  /** @deprecated Prefer `group`. */
   groupName: string | null
+  group: FragmentGroup | null
 }
 
 /**
@@ -822,8 +809,8 @@ export function captureFragment(doc: DiagramDocument, blockIds: string[]): Fragm
   const stubs = attachedStubsForBlocks(doc, chosen)
   const seen = new Set<string>()
   const segments: Segment[] = []
-  for (const segment of [...internal, ...stubs]) {
-    if (seen.has(segment.id)) continue
+  const pushSegment = (segment: Segment): boolean => {
+    if (seen.has(segment.id)) return false
     seen.add(segment.id)
     segments.push({
       ...segment,
@@ -831,6 +818,38 @@ export function captureFragment(doc: DiagramDocument, blockIds: string[]): Fragm
       start: { ...segment.start },
       end: { ...segment.end },
     })
+    return true
+  }
+  for (const segment of [...internal, ...stubs]) pushSegment(segment)
+  const junctionIds = new Set<string>()
+  const noteJunctions = (segment: Segment): void => {
+    if (segment.start.kind === 'junction') junctionIds.add(segment.start.junctionId)
+    if (segment.end.kind === 'junction') junctionIds.add(segment.end.junctionId)
+  }
+  for (const segment of segments) noteJunctions(segment)
+  let grew = true
+  while (grew) {
+    grew = false
+    for (const segment of doc.segments) {
+      if (seen.has(segment.id)) continue
+      const startPort = segment.start.kind === 'port' && portIds.has(segment.start.portId)
+      const endPort = segment.end.kind === 'port' && portIds.has(segment.end.portId)
+      const startJunction = segment.start.kind === 'junction' && junctionIds.has(segment.start.junctionId)
+      const endJunction = segment.end.kind === 'junction' && junctionIds.has(segment.end.junctionId)
+      const touches =
+        (startPort &&
+          (endPort || endJunction || segment.end.kind === 'free' || segment.end.kind === 'junction')) ||
+        (endPort &&
+          (startPort || startJunction || segment.start.kind === 'free' || segment.start.kind === 'junction')) ||
+        (startJunction && (endPort || endJunction || segment.end.kind === 'free')) ||
+        (endJunction && (startPort || startJunction || segment.start.kind === 'free'))
+      if (!touches) continue
+      if (!pushSegment(segment)) continue
+      const before = junctionIds.size
+      noteJunctions(segment)
+      grew = true
+      if (junctionIds.size > before) grew = true
+    }
   }
   const netIds = new Set(segments.map((segment) => segment.netId))
   const nets = doc.nets.filter((net) => netIds.has(net.id)).map((net) => ({ ...net }))
@@ -839,7 +858,20 @@ export function captureFragment(doc: DiagramDocument, blockIds: string[]): Fragm
     .filter((label) => label.anchor.kind === 'segment' && segmentIds.has(label.anchor.segmentId))
     .map((label) => ({ ...label, anchor: { ...label.anchor } }))
   const group = doc.groups.find((item) => item.blockIds.length === chosen.size && item.blockIds.every((id) => chosen.has(id)))
-  return { blocks, ports, nets, segments, labels, groupName: group?.name ?? null }
+  const junctions = doc.junctions
+    .filter((junction) => junctionIds.has(junction.id))
+    .map((junction) => ({ ...junction }))
+  const fragmentGroup = group ? { name: group.name, blockIds: [...group.blockIds] } : null
+  return {
+    blocks,
+    ports,
+    nets,
+    junctions,
+    segments,
+    labels,
+    groupName: group?.name ?? null,
+    group: fragmentGroup,
+  }
 }
 
 export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: number, dy: number): string[] {
@@ -866,7 +898,21 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
     portMap.set(port.id, id)
     doc.ports.push({ ...port, id, blockId })
   }
+  const junctionMap = new Map<string, string>()
+  for (const junction of fragment.junctions ?? []) {
+    junctionMap.set(junction.id, createId('jnc'))
+  }
+  const netMap = new Map<string, string>()
   const segmentMap = new Map<string, string>()
+  const allocNet = (fragmentNetId: string, name: string): string => {
+    let netId = netMap.get(fragmentNetId)
+    if (!netId) {
+      netId = createId('net')
+      netMap.set(fragmentNetId, netId)
+      doc.nets.push({ id: netId, name })
+    }
+    return netId
+  }
   for (const segment of fragment.segments) {
     const stub = isPortFreeSegment(segment)
     if (stub) {
@@ -886,22 +932,31 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
       })
       continue
     }
-    if (segment.start.kind !== 'port' || segment.end.kind !== 'port') continue
-    const start = portMap.get(segment.start.portId)
-    const end = portMap.get(segment.end.portId)
+    const start = mapFragmentEndpoint(segment.start, portMap, junctionMap, dx, dy)
+    const end = mapFragmentEndpoint(segment.end, portMap, junctionMap, dx, dy)
     if (!start || !end) continue
-    const netId = createId('net')
+    const net = fragment.nets.find((item) => item.id === segment.netId)
+    const netId = allocNet(segment.netId, net?.name ?? 'net')
     const segmentId = createId('seg')
     segmentMap.set(segment.id, segmentId)
-    const net = fragment.nets.find((item) => item.id === segment.netId)
-    doc.nets.push({ id: netId, name: net?.name ?? 'net' })
     doc.segments.push({
       id: segmentId,
       netId,
       routed: segment.routed,
       points: segment.points.map((point) => ({ x: point.x + dx, y: point.y + dy })),
-      start: { kind: 'port', portId: start },
-      end: { kind: 'port', portId: end },
+      start,
+      end,
+    })
+  }
+  for (const junction of fragment.junctions ?? []) {
+    const id = junctionMap.get(junction.id)
+    if (!id) continue
+    const netId = netMap.get(junction.netId) ?? allocNet(junction.netId, 'net')
+    doc.junctions.push({
+      id,
+      netId,
+      x: junction.x + dx,
+      y: junction.y + dy,
     })
   }
   for (const label of fragment.labels) {
@@ -924,11 +979,37 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
       anchor: { ...label.anchor, segmentId },
     })
   }
-  if (fragment.groupName && created.length > 1) {
-    doc.groups.push({ id: createId('grp'), name: fragment.groupName, blockIds: created })
+  const groupMeta = fragment.group ?? (fragment.groupName && created.length > 1 ? { name: fragment.groupName, blockIds: fragment.blocks.map((b) => b.id) } : null)
+  if (groupMeta && created.length >= 2) {
+    const blockIds =
+      groupMeta.blockIds.length === created.length
+        ? groupMeta.blockIds.map((id) => blockMap.get(id)).filter((id): id is string => Boolean(id))
+        : created
+    if (blockIds.length >= 2) {
+      doc.groups.push({ id: createId('grp'), name: groupMeta.name, blockIds })
+    }
   }
-  refreshAll(doc)
+  refreshDocumentSegmentsById(doc, [...segmentMap.values()])
   return created
+}
+
+function mapFragmentEndpoint(
+  end: Endpoint,
+  portMap: Map<string, string>,
+  junctionMap: Map<string, string>,
+  dx: number,
+  dy: number,
+): Endpoint | null {
+  if (end.kind === 'port') {
+    const portId = portMap.get(end.portId)
+    return portId ? { kind: 'port', portId } : null
+  }
+  if (end.kind === 'junction') {
+    const junctionId = junctionMap.get(end.junctionId)
+    return junctionId ? { kind: 'junction', junctionId } : null
+  }
+  if (end.kind === 'free') return { kind: 'free', x: end.x + dx, y: end.y + dy }
+  return null
 }
 
 export function linkPorts(doc: DiagramDocument, startPortId: string, endPortId: string, name: string): string | null {

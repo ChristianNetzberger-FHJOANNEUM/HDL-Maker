@@ -288,3 +288,6 @@ export function sampleProject(): DiagramProject {
 export function h1aAcceptanceProject(): DiagramProject {
   return sampleProject()
 }
+
+export { g1g2AcceptanceProject } from './g1g2Acceptance'
+export { g1g2Fix1BranchedIslandSheet } from './g1g2Fix1Fixture'

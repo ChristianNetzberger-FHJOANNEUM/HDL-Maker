@@ -127,6 +127,10 @@ import {
   saveSymbolToLibrary,
   serializeLibrary,
 } from './library'
+import { g1g2AcceptanceSheet } from './g1g2Acceptance'
+import { FIX1_JNC_FEED, g1g2Fix1BranchedIslandSheet } from './g1g2Fix1Fixture'
+import { moveBlocksGroup } from './geometry'
+import { expandSelectionToCompleteGroups, groupMatchingSelection } from './groups'
 import { exportBlockAsLibrarySymbol, normalizeSymbolBodyRect } from './libraryExport'
 import { librarySymbolEditDraft, pullDraftFromScratch, scratchDocumentForDraft } from './symbolEditDraft'
 import { sameInstanceDefaults } from './symbolInstanceDefaults'
@@ -424,6 +428,161 @@ const fragment = captureFragment(built, [first, second])
 const pasted = pasteFragment(built, fragment, 40, 40)
 check(pasted.length === 2 && pasted.every((id) => id !== first && id !== second), 'paste assigns new block ids')
 check(built.segments.length === 2 && built.segments[0]?.id === segmentId, 'paste copies a connection and keeps the original')
+
+{
+  const sheet = g1g2AcceptanceSheet()
+  check(sheet.groups.length >= 2, 'G2-G0: acceptance sheet has graphical and wired groups')
+  const wired = sheet.groups.find((group) => group.name === 'Wired')
+  check(Boolean(wired && wired.blockIds.length === 2), 'G2-G0b: wired group has two members')
+  if (wired) {
+    const partial = expandSelectionToCompleteGroups(sheet, [wired.blockIds[0]!])
+    check(partial.length === wired.blockIds.length, 'G1-G1: partial selection expands to the full group')
+    check(groupMatchingSelection(sheet, new Set(wired.blockIds))?.id === wired.id, 'G1-G2: exact selection matches the group')
+    const frag = captureFragment(sheet, wired.blockIds)
+    check(frag.junctions.length >= 1 && frag.group?.name === 'Wired', 'G2-G1: fragment captures junctions and group metadata')
+    const junctionsBefore = sheet.junctions.length
+    const groupsBefore = sheet.groups.length
+    pasteFragment(sheet, frag, 220, 0)
+    check(sheet.junctions.length === junctionsBefore + frag.junctions.length, 'G2-G2: paste adds junction instances')
+    const newest = sheet.junctions[sheet.junctions.length - 1]
+    check(
+      Boolean(newest && sheet.segments.some((segment) => segment.netId === newest.netId)),
+      'G2-G3: pasted junction shares net with a segment',
+    )
+    check(sheet.groups.length === groupsBefore + 1, 'G2-G4: paste recreates an independent group')
+  }
+}
+
+{
+  const sheet = g1g2AcceptanceSheet()
+  const wired = sheet.groups.find((group) => group.name === 'Wired')
+  const origStub = sheet.segments.find((segment) => segment.id === 'seg_stub')
+  if (wired && origStub?.end.kind === 'free') {
+    const freeBefore = { x: origStub.end.x, y: origStub.end.y }
+    const extSeg = sheet.segments.find((segment) => segment.id === 'seg_ext')
+    const extPointsBefore = extSeg ? JSON.stringify(extSeg.points) : ''
+    const dx = 220
+    const dy = 40
+    const frag = captureFragment(sheet, wired.blockIds)
+    check(frag.segments.some((segment) => segment.id === 'seg_stub'), 'G1/G2-Fix3-C01: capture closes junction stub')
+    const blockMap = duplicateBlocks(sheet, wired.blockIds, dx, dy)
+    if (extSeg && extPointsBefore) {
+      check(JSON.stringify(extSeg.points) === extPointsBefore, 'G1/G2-Fix3-F3-03: external feed geometry unchanged after duplicate')
+    }
+    const duplicatedStub = sheet.segments.find(
+      (segment) =>
+        segment.id !== 'seg_stub' &&
+        ((segment.start.kind === 'junction' && segment.end.kind === 'free') ||
+          (segment.start.kind === 'free' && segment.end.kind === 'junction')),
+    )
+    const dupFree =
+      duplicatedStub?.end.kind === 'free'
+        ? duplicatedStub.end
+        : duplicatedStub?.start.kind === 'free'
+          ? duplicatedStub.start
+          : null
+    check(
+      Boolean(
+        dupFree &&
+          Math.abs(dupFree.x - (freeBefore.x + dx)) < 0.5 &&
+          Math.abs(dupFree.y - (freeBefore.y + dy)) < 0.5,
+      ),
+      'G1/G2-Fix3-F3-01: duplicated junction stub free end preserves offset',
+    )
+    const moveDx = 16
+    const moveDy = -12
+    const placements = new Map<string, { x: number; y: number }>()
+    for (const newId of blockMap.values()) {
+      const block = sheet.blocks.find((item) => item.id === newId)!
+      placements.set(newId, { x: block.x + moveDx, y: block.y + moveDy })
+    }
+    moveBlocksGroup(sheet, placements)
+    const stubAfterMove = sheet.segments.find((segment) => segment.id === duplicatedStub?.id)
+    const movedFree =
+      stubAfterMove?.end.kind === 'free'
+        ? stubAfterMove.end
+        : stubAfterMove?.start.kind === 'free'
+          ? stubAfterMove.start
+          : null
+    check(
+      Boolean(
+        movedFree &&
+          Math.abs(movedFree.x - (freeBefore.x + dx + moveDx)) < 0.5 &&
+          Math.abs(movedFree.y - (freeBefore.y + dy + moveDy)) < 0.5,
+      ),
+      'G1/G2-Fix3-F3-02: junction stub translates rigidly with duplicated group',
+    )
+    const host = g1g2AcceptanceSheet()
+    const hostWired = host.groups.find((group) => group.name === 'Wired')!
+    const fragOnly = captureFragment(host, hostWired.blockIds)
+    pasteFragment(host, fragOnly, dx, dy)
+    const pasteStub = host.segments.find(
+      (segment) =>
+        segment.id !== 'seg_stub' &&
+        ((segment.start.kind === 'junction' && segment.end.kind === 'free') ||
+          (segment.start.kind === 'free' && segment.end.kind === 'junction')),
+    )
+    const pasteFree = pasteStub?.end.kind === 'free' ? pasteStub.end : pasteStub?.start
+    check(
+      Boolean(
+        pasteFree &&
+          pasteFree.kind === 'free' &&
+          Math.abs(pasteFree.x - (freeBefore.x + dx)) < 0.5 &&
+          Math.abs(pasteFree.y - (freeBefore.y + dy)) < 0.5,
+      ),
+      'G1/G2-Fix3-F3-04: paste matches duplicate stub offset',
+    )
+  }
+}
+
+{
+  const sheet = g1g2Fix1BranchedIslandSheet()
+  const ext = sheet.blocks.find((block) => block.name === 'Ext')!
+  const w1 = sheet.blocks.find((block) => block.name === 'W1')!
+  const w2 = sheet.blocks.find((block) => block.name === 'W2')!
+  const w3 = sheet.blocks.find((block) => block.name === 'W3')!
+  const feed = sheet.junctions.find((junction) => junction.id === FIX1_JNC_FEED)!
+  const feedBefore = { x: feed.x, y: feed.y }
+  const w2Home = { x: w2.x, y: w2.y }
+  const segFeedW1 = sheet.segments.find((segment) => segment.id === 'seg_feed_w1')!
+  const pointsBefore = segFeedW1.points.map((point) => ({ ...point }))
+  const dx = 41
+  const dy = -27
+  moveBlocksGroup(
+    sheet,
+    new Map([
+      [ext.id, { x: ext.x + dx, y: ext.y + dy }],
+      [w1.id, { x: w1.x + dx, y: w1.y + dy }],
+      [w3.id, { x: w3.x + dx, y: w3.y + dy }],
+    ]),
+  )
+  const feedAfter = sheet.junctions.find((junction) => junction.id === FIX1_JNC_FEED)!
+  check(
+    Math.abs(feedAfter.x - feedBefore.x - dx) < 0.5 && Math.abs(feedAfter.y - feedBefore.y - dy) < 0.5,
+    'G1/G2-Fix1-M01: internal feed junction translates with Ext/W1/W3',
+  )
+  check(w2.x === w2Home.x && w2.y === w2Home.y, 'G1/G2-Fix1-M01: W2 stays stationary')
+  const segAfter = sheet.segments.find((segment) => segment.id === 'seg_feed_w1')!
+  let rigidOk = true
+  for (let index = 0; index < pointsBefore.length; index += 1) {
+    const before = pointsBefore[index]!
+    const after = segAfter.points[index]!
+    if (Math.abs(after.x - before.x - dx) > 0.5 || Math.abs(after.y - before.y - dy) > 0.5) {
+      rigidOk = false
+      break
+    }
+  }
+  check(rigidOk, 'G1/G2-Fix1-M01: internal branch segment keeps relative geometry')
+  const island = [ext.id, w1.id, w3.id]
+  const beforeDupJ = sheet.junctions.length
+  duplicateBlocks(sheet, island, 120, 0)
+  check(sheet.junctions.length >= beforeDupJ + 1, 'G1/G2-Fix1-C06: duplicate copies feed junction')
+  const frag = captureFragment(g1g2Fix1BranchedIslandSheet(), island)
+  const pasteHost = g1g2Fix1BranchedIslandSheet()
+  const beforePasteJ = pasteHost.junctions.length
+  pasteFragment(pasteHost, frag, 80, 120)
+  check(pasteHost.junctions.length >= beforePasteJ + frag.junctions.length, 'G1/G2-Fix1-C06: paste copies branched junctions')
+}
 
 const legacy = JSON.parse(serialize(sampleDocument())) as Record<string, unknown>
 delete legacy.junctions

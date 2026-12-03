@@ -1,6 +1,6 @@
 # Diagram Lab — Universal Design Reuse, Macro Library and Component Evolution (UR0)
 
-**Status:** Architecture investigation and planning (**UR0**). **G1/G2** implementation remains the authorized next *code* package; **ML1+** not authorized.  
+**Status:** Architecture investigation and planning (**UR0**). **G1/G2 + Fix1–Fix3 accepted** (local checkpoint) — fragment pipeline ready for **ML1** planning; **ML1** not authorized for implementation.  
 **Baseline:** H1a accepted (`6167c11`); G0 [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md).  
 **Related:** [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md), [diagram-lab-component-variants-architecture.md](diagram-lab-component-variants-architecture.md), [diagram-lab-universal-hierarchy-and-component-transformations.md](diagram-lab-universal-hierarchy-and-component-transformations.md), [diagram-lab-l0-symbol-library-architecture.md](diagram-lab-l0-symbol-library-architecture.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md).
 
@@ -78,9 +78,11 @@ export type Fragment = {
   blocks: Block[]
   ports: Port[]
   nets: Net[]
+  junctions: Junction[]
   segments: Segment[]
   labels: Label[]
-  groupName: string | null
+  groupName: string | null // deprecated
+  group: FragmentGroup | null
 }
 ```
 
@@ -94,20 +96,21 @@ export type Fragment = {
 - **Attached Port↔Free stubs** (`attachedStubsForBlocks`) even if not selected.
 - **Nets** cited by captured segments.
 - **Labels** anchored to captured segments.
-- **`groupName`** if one `BlockGroup` exists whose `blockIds` set **equals** selection (exact match).
+- **Junction-bridged** segments reached from selected ports (G1/G2 closure — port↔junction, junction↔port, stubs).
+- **`group` / `groupName`** if one `BlockGroup` exists whose `blockIds` set **equals** selection (exact match).
 
 **Excluded (verified):**
 
 - `symbols[]`, `assets[]` (definitions not embedded).
-- `strokes`, `junctions`, free-standing labels.
-- `groups[]` record (id membership); paste recreates one group if `groupName` set and `created.length > 1`.
+- `strokes`, free-standing labels.
+- Full `groups[]` record ids; paste recreates one group from `Fragment.group` when `created.length > 1`.
 - External port↔port wires (selfcheck S3 B5).
 - Component **definitions** and implementation **documents** (only instance `componentId` pointer may remain).
 - Insertion origin metadata (paste applies caller-supplied `dx`, `dy` only).
 
 ### 4.3 Paste semantics (`pasteFragment`)
 
-- **New ids** for blocks, ports, segments, nets (internal wires), labels, new group id if group recreated.
+- **New ids** for blocks, ports, junctions, segments, nets (internal wires), labels, new group id if group recreated (G1/G2: junction `netId` aligned via fragment net map on paste).
 - **Stub segments:** `ensureNetByName` — may join **existing sheet nets by name** (D5c.5); **not** suitable for silent macro place without explicit collision policy (Addendum §23).
 - **Unwired component symbol pins:** omitted on paste (same rule as `duplicateBlocks`).
 - **Independent copy:** each paste is a new island of geometry; repeated paste from same clipboard reuses **same source fragment object** in memory with incrementing offset (`DiagramStage` `clipPasteCount`).
@@ -273,7 +276,7 @@ Common infrastructure: **fragment + library + transactions + unified browser**.
 
 **Ordering recommendation:**
 
-1. **G1/G2** (authorized) — complete group UX on existing model.  
+1. **G1/G2** — **complete** (accepted); principles: canonical fragment, source immutability, scoped refresh.  
 2. **H1b** and **ML1** in parallel if staffing allows — ML1 blocked only on portable envelope + library schema, not on greenfield editor.  
 3. **WS2** when tab/context stabilization is needed for heavy cross-sheet authoring.  
 4. **G3** after G2 + UA1 clarity on scalable object kinds.
@@ -311,7 +314,7 @@ Common infrastructure: **fragment + library + transactions + unified browser**.
 
 - Implement **only** G0 follow-up group UX and editing integration per [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md).  
 - **No** G3 transform, **no** ML1 save/place, **no** model refactor for hypothetical ML4.  
-- **No** commit requirement for UR0 docs; **G1/G2 code** awaits manual acceptance before commit (per user gate).
+- **G1/G2 code** accepted — see [diagram-lab-g1-g2-acceptance.md](diagram-lab-g1-g2-acceptance.md). **ML1** remains out of scope until separately authorized.
 
 ---
 

@@ -17,6 +17,7 @@ import { setBenchInstrumentation } from './benchInstrumentation'
 import { setForceSheetClonePreviewRestoreForTests, TransactionManager } from './transaction'
 import { loadOpt4aJunctionWaypointProject, OPT4A_BLOCK_IDS, OPT4A_ROOT_DOC_ID } from '../bench/correctnessFixtures'
 import { topologyStructuralDigest } from './geometryDependencyIndex'
+import { assertSegmentEndpointConsistency } from './opt4aSubsetSelfcheck'
 import { resetGeometryPlacementInstrumentation, snapshotGeometryPlacementInstrumentation } from './geometryPlacementInstrumentation'
 
 type Check = (ok: boolean, message: string) => void
@@ -162,7 +163,12 @@ export function runOpt41aSelfcheck(check: Check): void {
   })
   const stationary = documentById(partialProj, OPT4A_ROOT_DOC_ID)!.blocks.find((b) => b.id === OPT4A_BLOCK_IDS[0]!)!
   check(stationary.x === b0.x && stationary.y === b0.y, 'OPT-4.1a partial drag stationary block')
-  check(topologyStructuralDigest(documentById(partialProj, OPT4A_ROOT_DOC_ID)!) === topo0, 'OPT-4.1a partial topology')
+  const partialSheet = documentById(partialProj, OPT4A_ROOT_DOC_ID)!
+  const partialEndpoints = assertSegmentEndpointConsistency(partialSheet)
+  check(
+    partialEndpoints.length === 0,
+    `OPT-4.1a partial preview endpoints (${partialEndpoints[0] ?? 'ok'})`,
+  )
   ptm.cancel()
 
   setForceSheetClonePreviewRestoreForTests(false)

@@ -23,7 +23,6 @@ import {
 } from './benchInstrumentation'
 import {
   blockPlacementRefreshClosure,
-  placementClosureFullyOnMovedBlocks,
   segmentIdsIncidentOnBlocks,
   type GeometryTopologyIndex,
   type GeometryWorkingLookup,
@@ -628,6 +627,16 @@ function refreshSegmentsById(
   })
 }
 
+/** Refresh only the listed segments (e.g. after paste) so unrelated source geometry is untouched. */
+export function refreshDocumentSegmentsById(
+  doc: DiagramDocument,
+  segmentIds: readonly string[],
+  origins?: Map<string, Point>,
+): void {
+  const { lookup } = workingLookupForDocument(doc)
+  refreshSegmentsById(doc, lookup, segmentIds, origins)
+}
+
 /** Test-only: compare incremental block placement against legacy full refresh. */
 let blockPlacementRefreshMode: 'incremental' | 'full' = 'incremental'
 
@@ -976,10 +985,24 @@ function junctionMovableWithUniformGroup(
   lookup: GeometryWorkingLookup,
   moved: ReadonlySet<string>,
 ): boolean {
-  for (const segId of topology.segmentsByJunctionId.get(junctionId) ?? []) {
-    const segment = lookup.segmentById.get(segId)
-    if (!segment) continue
-    if (segmentHasPortOffMovedBlocks(segment, lookup, moved)) return false
+  const seenJunctions = new Set<string>()
+  const queue = [junctionId]
+  while (queue.length > 0) {
+    const jId = queue.pop()!
+    if (seenJunctions.has(jId)) continue
+    seenJunctions.add(jId)
+    for (const segId of topology.segmentsByJunctionId.get(jId) ?? []) {
+      const segment = lookup.segmentById.get(segId)
+      if (!segment) continue
+      if (segmentHasPortOffMovedBlocks(segment, lookup, moved)) return false
+      const peer =
+        segment.start.kind === 'junction' && segment.start.junctionId !== jId
+          ? segment.start.junctionId
+          : segment.end.kind === 'junction' && segment.end.junctionId !== jId
+            ? segment.end.junctionId
+            : null
+      if (peer && !seenJunctions.has(peer)) queue.push(peer)
+    }
   }
   return true
 }
@@ -1000,10 +1023,12 @@ function translateBranchedWiresForUniformGroup(
   const delta =
     uniformDeltaFromPlacements(blockBefore, placements) ?? uniformPlacementDelta(blockBefore, lookup, moved)
   if (!delta) return new Set()
+  const translatedJunctions = new Set<string>()
   for (const junction of doc.junctions) {
     if (!junctionMovableWithUniformGroup(junction.id, topology, lookup, moved)) continue
     junction.x += delta.dx
     junction.y += delta.dy
+    translatedJunctions.add(junction.id)
   }
   const skipRefresh = new Set<string>()
   const closure = blockPlacementRefreshClosure(topology, lookup, moved)
@@ -1011,6 +1036,8 @@ function translateBranchedWiresForUniformGroup(
     const segment = lookup.segmentById.get(segId)
     if (!segment) continue
     if (segmentHasPortOffMovedBlocks(segment, lookup, moved)) continue
+    if (segment.start.kind === 'junction' && !translatedJunctions.has(segment.start.junctionId)) continue
+    if (segment.end.kind === 'junction' && !translatedJunctions.has(segment.end.junctionId)) continue
     translateSegmentGeometry(segment, delta.dx, delta.dy)
     skipRefresh.add(segId)
   }
@@ -1072,10 +1099,10 @@ export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyM
       : uniformPlacementDelta(blockBefore, lookup, moved)
   let stubSegmentsScanned = 0
   let rigidSegmentsScanned = 0
-  const rigidClosureEligible =
-    groupDelta !== null && moved.size > 1 && placementClosureFullyOnMovedBlocks(topology, lookup, moved)
+  /** Uniform multi-block Δ: rigid-translate internal junction/segment island even when the refresh closure touches stationary blocks (G1/G2-Fix1). */
+  const uniformMultiBlock = groupDelta !== null && moved.size > 1
   let skipPlacementRefresh: ReadonlySet<string>
-  if (rigidClosureEligible) {
+  if (uniformMultiBlock) {
     skipPlacementRefresh = translateBranchedWiresForUniformGroup(doc, topology, lookup, moved, blockBefore, placements)
   } else {
     const deltas = portAnchorDeltas(doc, portBefore)
@@ -1103,7 +1130,6 @@ export function applyBlockPlacements(doc: DiagramDocument, placements: ReadonlyM
     }
     skipPlacementRefresh = new Set()
   }
-  const uniformMultiBlock = rigidClosureEligible
   if (blockPlacementRefreshMode === 'full' && !uniformMultiBlock) {
     placementStatsForApply(moved.size, portsCaptured, portsInspected, stubSegmentsScanned + rigidSegmentsScanned, 1)
     refreshAll(doc)
