@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { closedBodyPaintFromStyle } from '../core/blockStylePaint'
+import { blockTextFormat } from '../core/edit'
+import { renderFormattedText, renderPlainDisplayText } from '../core/formattedTextRender'
+import { renderMath } from '../core/mathRender'
+import { blockDisplayEm, blockDisplayTextAlign } from '../core/textTypography'
+import { palettePreviewFromSymbol } from '../core/symbolInstanceDefaults'
 import { inspectImage } from '../core/assets'
 import type { DiagramDocument, ImageAsset, Point, SymbolDefinition, SymbolShape } from '../core/document'
 import {
@@ -29,6 +35,8 @@ import {
   setSymbolPortDirection,
   setSymbolCategory,
   replaceSymbolShape,
+  resizeBoxShape,
+  boxShapeBounds,
   setSymbolLabelText,
   setSymbolSize,
   translatedShape,
@@ -41,6 +49,7 @@ type Gesture =
   | { kind: 'box'; index: number; x0: number; y0: number; shape: 'rect' | 'ellipse' }
   | { kind: 'line'; index: number; x0: number; y0: number }
   | { kind: 'move-shape'; index: number; origin: SymbolShape; x0: number; y0: number }
+  | { kind: 'resize-shape'; index: number; corner: 'nw' | 'ne' | 'se' | 'sw'; origin: SymbolShape }
   | { kind: 'move-label'; id: string; x: number; y: number; px: number; py: number }
   | { kind: 'move-pin'; id: string }
 
@@ -63,6 +72,8 @@ const emit = defineEmits<{
 const pad = 28
 const tool = ref<Tool>('select')
 const selected = ref<Selection>(null)
+/** Keeps artwork inspector active while typing in property fields (L2a-Fix2). */
+const lastArtworkShapeIndex = ref<number | null>(null)
 const draft = ref<Point[] | null>(null)
 const hint = ref('Select a shape or a pin.')
 const svgEl = ref<SVGSVGElement | null>(null)
@@ -97,11 +108,32 @@ const leads = computed<FaceLead[]>(() =>
     .filter((lead): lead is FaceLead => lead !== null),
 )
 
+watch(
+  selected,
+  (current) => {
+    if (current?.kind !== 'shape') return
+    if (props.symbol.shapes[current.index]?.kind === 'image') lastArtworkShapeIndex.value = current.index
+  },
+  { deep: true },
+)
+
+function artworkShapeIndex(): number | null {
+  if (selected.value?.kind === 'shape') return selected.value.index
+  return lastArtworkShapeIndex.value
+}
+
 const selectedImage = computed(() => {
+  const index = artworkShapeIndex()
+  if (index === null) return null
+  const shape = props.symbol.shapes[index]
+  return shape?.kind === 'image' ? shape : null
+})
+
+const selectedBoxShape = computed(() => {
   const current = selected.value
   if (current?.kind !== 'shape') return null
   const shape = props.symbol.shapes[current.index]
-  return shape?.kind === 'image' ? shape : null
+  return shape && boxShapeBounds(shape) ? shape : null
 })
 
 const selectedPin = computed(() => {
@@ -117,6 +149,47 @@ const selectedLabel = computed(() => {
 })
 
 const viewBox = computed(() => `${-pad} ${-pad} ${props.symbol.width + pad * 2} ${props.symbol.height + pad * 2}`)
+
+const facePreview = computed(() => palettePreviewFromSymbol(props.symbol))
+const bodyPaint = computed(() =>
+  props.symbol.instanceDefaults?.style ? closedBodyPaintFromStyle(props.symbol.instanceDefaults.style) : undefined,
+)
+
+const displayOverlayHtml = ref('')
+watch(
+  () => [props.symbol.instanceDefaults?.displayText, props.symbol.instanceDefaults?.textFormat, props.symbol.instanceDefaults?.showDisplayText],
+  async () => {
+    const defaults = props.symbol.instanceDefaults
+    if (!defaults) {
+      displayOverlayHtml.value = ''
+      return
+    }
+    const text = defaults.displayText?.trim()
+    if (!text || defaults.showDisplayText === false) {
+      displayOverlayHtml.value = ''
+      return
+    }
+    const layout = {
+      em: blockDisplayEm(defaults),
+      align: blockDisplayTextAlign(defaults),
+      idPrefix: `symed_${props.symbol.id}_`,
+    }
+    const format = blockTextFormat(defaults)
+    if (format === 'latex') {
+      const math = await renderMath(text, { em: layout.em, display: false })
+      displayOverlayHtml.value = math.ok ? math.svg : `<span class="symbol-display-fallback">${text}</span>`
+      return
+    }
+    if (format === 'markdown') {
+      const formatted = await renderFormattedText(text, layout)
+      displayOverlayHtml.value = formatted.ok ? formatted.svg : `<span class="symbol-display-fallback">${text}</span>`
+      return
+    }
+    const plain = await renderPlainDisplayText(text, layout)
+    displayOverlayHtml.value = plain.ok ? plain.svg : `<span class="symbol-display-fallback">${text}</span>`
+  },
+  { immediate: true },
+)
 
 function localPoint(event: PointerEvent): Point {
   const svg = svgEl.value
@@ -172,8 +245,39 @@ function pick(point: Point): Selection {
   if (pin) return { kind: 'pin', id: pin.id }
   const label = [...props.symbol.labels].reverse().find((item) => near(point, item, 12))
   if (label) return { kind: 'label', id: label.id }
+  let hitIndex: number | null = null
   for (let index = props.symbol.shapes.length - 1; index >= 0; index -= 1) {
-    if (hitsShape(point, props.symbol.shapes[index])) return { kind: 'shape', index }
+    if (!hitsShape(point, props.symbol.shapes[index])) continue
+    if (hitIndex === null) hitIndex = index
+    if (props.symbol.shapes[index].kind === 'image') {
+      hitIndex = index
+      break
+    }
+  }
+  if (hitIndex !== null) return { kind: 'shape', index: hitIndex }
+  return null
+}
+
+type ResizeCorner = 'nw' | 'ne' | 'se' | 'sw'
+
+function handlePoints(shape: SymbolShape): Array<{ corner: ResizeCorner; x: number; y: number }> {
+  const box = boxShapeBounds(shape)
+  if (!box) return []
+  const { x, y, width, height } = box
+  return [
+    { corner: 'nw', x, y },
+    { corner: 'ne', x: x + width, y },
+    { corner: 'se', x: x + width, y: y + height },
+    { corner: 'sw', x, y: y + height },
+  ]
+}
+
+function hitResizeHandle(point: Point): ResizeCorner | null {
+  if (tool.value !== 'select' || selected.value?.kind !== 'shape') return null
+  const shape = props.symbol.shapes[selected.value.index]
+  if (!shape || !boxShapeBounds(shape)) return null
+  for (const handle of handlePoints(shape)) {
+    if (near(point, handle, 8)) return handle.corner
   }
   return null
 }
@@ -242,6 +346,23 @@ function onDown(event: PointerEvent): void {
     selected.value = { kind: 'shape', index }
     return
   }
+  if (tool.value === 'select') {
+    const corner = hitResizeHandle(point)
+    if (corner && selected.value?.kind === 'shape') {
+      const origin = props.symbol.shapes[selected.value.index]
+      if (origin && boxShapeBounds(origin)) {
+        emit('begin')
+        gesture = {
+          kind: 'resize-shape',
+          index: selected.value.index,
+          corner,
+          origin: JSON.parse(JSON.stringify(origin)) as SymbolShape,
+        }
+        hint.value = 'Drag to resize the artwork.'
+        return
+      }
+    }
+  }
   const hit = pick(point)
   selected.value = hit
   if (!hit) {
@@ -250,7 +371,9 @@ function onDown(event: PointerEvent): void {
   }
   emit('begin')
   if (hit.kind === 'shape') {
-    gesture = { kind: 'move-shape', index: hit.index, origin: JSON.parse(JSON.stringify(props.symbol.shapes[hit.index])) as SymbolShape, x0: point.x, y0: point.y }
+    const shape = props.symbol.shapes[hit.index]
+    gesture = { kind: 'move-shape', index: hit.index, origin: JSON.parse(JSON.stringify(shape)) as SymbolShape, x0: point.x, y0: point.y }
+    hint.value = shape?.kind === 'image' ? 'Drag the artwork. Use corner handles to resize.' : 'Drag to move.'
   } else if (hit.kind === 'label') {
     const label = props.symbol.labels.find((item) => item.id === hit.id)
     if (!label) return
@@ -259,7 +382,7 @@ function onDown(event: PointerEvent): void {
     gesture = { kind: 'move-pin', id: hit.id }
   }
   const dragged = props.symbol.ports.find((pin) => hit.kind === 'pin' && pin.id === hit.id)
-  hint.value = hit.kind === 'pin' ? (dragged && isFreePin(dragged) ? 'Drag the free pin.' : 'Drag the pin. It stays on a side.') : 'Drag to move.'
+  hint.value = hit.kind === 'pin' ? (dragged && isFreePin(dragged) ? 'Drag the free pin.' : 'Drag the pin. It stays on a side.') : ''
 }
 
 function onMove(event: PointerEvent): void {
@@ -288,6 +411,12 @@ function onMove(event: PointerEvent): void {
   if (current.kind === 'move-shape') {
     emit('preview', (doc) => {
       replaceSymbolShape(doc, props.symbol.id, current.index, translatedShape(current.origin, point.x - current.x0, point.y - current.y0))
+    })
+    return
+  }
+  if (current.kind === 'resize-shape') {
+    emit('preview', (doc) => {
+      replaceSymbolShape(doc, props.symbol.id, current.index, resizeBoxShape(current.origin, current.corner, point.x, point.y))
     })
     return
   }
@@ -501,9 +630,10 @@ function onPaste(event: ClipboardEvent): void {
 }
 
 function commitImage(field: 'x' | 'y' | 'width' | 'height', event: Event): void {
-  const current = selected.value
-  const shape = selectedImage.value
-  if (!shape || current?.kind !== 'shape') return
+  const index = artworkShapeIndex()
+  if (index === null) return
+  const shape = props.symbol.shapes[index]
+  if (!shape || shape.kind !== 'image') return
   const value = Number((event.target as HTMLInputElement).value)
   if (!Number.isFinite(value)) return
   const next = { ...shape }
@@ -523,15 +653,16 @@ function commitImage(field: 'x' | 'y' | 'width' | 'height', event: Event): void 
   } else {
     next[field] = value
   }
-  emit('execute', (doc) => replaceSymbolShape(doc, props.symbol.id, current.index, next))
+  emit('execute', (doc) => replaceSymbolShape(doc, props.symbol.id, index, next))
 }
 
 function commitAspect(event: Event): void {
-  const current = selected.value
-  const shape = selectedImage.value
-  if (!shape || current?.kind !== 'shape') return
+  const index = artworkShapeIndex()
+  if (index === null) return
+  const shape = props.symbol.shapes[index]
+  if (!shape || shape.kind !== 'image') return
   const lockAspect = (event.target as HTMLInputElement).checked
-  emit('execute', (doc) => replaceSymbolShape(doc, props.symbol.id, current.index, { ...shape, lockAspect }))
+  emit('execute', (doc) => replaceSymbolShape(doc, props.symbol.id, index, { ...shape, lockAspect }))
 }
 
 function bindPin(): void {
@@ -586,6 +717,14 @@ defineExpose({ removeSelected, finishPolygon, cancelDraft, abandonGesture })
       <button type="button" @click="pickImage('place')">Image</button>
     </div>
     <input ref="imageFile" class="file" type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp,.svg,.png,.jpg,.jpeg,.webp" @change="onImageFile" />
+    <div class="symbol-canvas-stack">
+      <div
+        v-if="displayOverlayHtml"
+        class="symbol-display-overlay"
+        :style="{ left: `${pad}px`, top: `${pad}px`, width: `${symbol.width}px`, height: `${symbol.height}px` }"
+        aria-hidden="true"
+        v-html="displayOverlayHtml"
+      />
     <svg
       ref="svgEl"
       class="symbol-canvas"
@@ -610,12 +749,30 @@ defineExpose({ removeSelected, finishPolygon, cancelDraft, abandonGesture })
         :assets="assets"
         :pins="pins"
         :leads="leads"
+        :interactive-artwork="true"
+        :flush-body="facePreview.flushBody"
+        :body-fill="facePreview.bodyFill"
+        :body-stroke="facePreview.bodyStroke"
+        :body-paint="bodyPaint"
+        :show-port-names="facePreview.showPortNames"
         :selected-shape="selected?.kind === 'shape' ? selected.index : null"
         :selected-pin="selected?.kind === 'pin' ? selected.id : null"
         :selected-label="selected?.kind === 'label' ? selected.id : null"
       />
+      <g v-if="selectedBoxShape" class="artwork-handles">
+        <circle
+          v-for="handle in handlePoints(selectedBoxShape)"
+          :key="handle.corner"
+          class="artwork-handle"
+          :class="`corner-${handle.corner}`"
+          :cx="handle.x"
+          :cy="handle.y"
+          r="5"
+        />
+      </g>
       <polyline v-if="draft" class="sym-draft" :points="draft.map((point) => `${point.x},${point.y}`).join(' ')" />
     </svg>
+    </div>
     <p class="hint">{{ hint }}</p>
     <p class="hint">{{ instances }} instances on the sheet. t runs along the side.</p>
     <template v-if="selectedPin">
@@ -647,11 +804,12 @@ defineExpose({ removeSelected, finishPolygon, cancelDraft, abandonGesture })
       <button v-else type="button" @click="releasePin">Free position</button>
     </template>
     <template v-else-if="selectedImage">
-      <label>X <input :value="selectedImage.x" type="number" @change="commitImage('x', $event)" /></label>
-      <label>Y <input :value="selectedImage.y" type="number" @change="commitImage('y', $event)" /></label>
-      <label>Image width <input :value="selectedImage.width" type="number" min="8" @change="commitImage('width', $event)" /></label>
-      <label>Image height <input :value="selectedImage.height" type="number" min="8" @change="commitImage('height', $event)" /></label>
-      <label><input type="checkbox" :checked="selectedImage.lockAspect !== false" @change="commitAspect" /> Keep aspect</label>
+      <p class="hint">Artwork properties</p>
+      <label>X <input :value="Math.round(selectedImage.x)" type="number" step="1" @change="commitImage('x', $event)" /></label>
+      <label>Y <input :value="Math.round(selectedImage.y)" type="number" step="1" @change="commitImage('y', $event)" /></label>
+      <label>Width <input :value="Math.round(selectedImage.width)" type="number" min="8" step="1" @change="commitImage('width', $event)" /></label>
+      <label>Height <input :value="Math.round(selectedImage.height)" type="number" min="8" step="1" @change="commitImage('height', $event)" /></label>
+      <label><input type="checkbox" :checked="selectedImage.lockAspect !== false" @change="commitAspect" /> Preserve aspect ratio</label>
       <button type="button" @click="pickImage('replace')">Replace image</button>
     </template>
     <label v-else-if="selectedLabel">Text <input :value="selectedLabel.text" @change="commitLabel" /></label>

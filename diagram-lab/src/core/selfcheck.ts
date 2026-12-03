@@ -107,10 +107,12 @@ import {
   removeSymbolPort,
   setComponent,
   setSymbolPortDirection,
+  replaceSymbolShape,
+  resizeBoxShape,
   setSymbolSize,
   symbolDiagnostics,
 } from './symbols'
-import { auditAssets, base64ToBytes, inspectImage, sha256, sha256Sync } from './assets'
+import { auditAssets, base64ToBytes, inspectImage, inspectImageBytes, sha256, sha256Sync } from './assets'
 import { PICTURE_SOURCES, pictureAssets } from './pictures'
 import { builtinLibraries } from './catalog'
 import {
@@ -125,7 +127,8 @@ import {
   saveSymbolToLibrary,
   serializeLibrary,
 } from './library'
-import { exportBlockAsLibrarySymbol } from './libraryExport'
+import { exportBlockAsLibrarySymbol, normalizeSymbolBodyRect } from './libraryExport'
+import { librarySymbolEditDraft, pullDraftFromScratch, scratchDocumentForDraft } from './symbolEditDraft'
 import { sameInstanceDefaults } from './symbolInstanceDefaults'
 import {
   attachedStubsForBlocks,
@@ -815,6 +818,196 @@ if (genericBlock) {
       check(chrome.categories.find((item) => item.id === catSources)?.name === 'Signal Sources', 'L1a-C4: import upgrades placeholder category labels')
       check(chrome.categories.find((item) => item.id === catDsp)?.name === 'Signal Processing', 'L1a-C5: second category name preserved')
       check(chrome.symbols.length === catLib.symbols.length, 'L1a-C6: import kept symbol count')
+    }
+  }
+}
+
+{
+  const mplBytes = new TextEncoder().encode(
+    '<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg" width="216" height="108" viewBox="0 0 216 108"><defs><clipPath id="p1"><rect width="216" height="108"/></clipPath></defs><g clip-path="url(#p1)"><path d="M10 54 C60 10, 150 90, 200 54" fill="none" stroke="#000" stroke-width="2"/></g></svg>',
+  )
+  const mpl = inspectImageBytes(mplBytes, 'waveform.svg')
+  check(mpl.ok && mpl.draft.mime === 'image/svg+xml', 'L2a-01: matplotlib-like SVG accepted')
+  const entity = inspectImageBytes(
+    new TextEncoder().encode('<!DOCTYPE x [<!ENTITY e "1">]><svg xmlns="http://www.w3.org/2000/svg"></svg>'),
+    'bad.svg',
+  )
+  check(!entity.ok, 'L2a-S2: ENTITY declaration refused')
+  if (mpl.ok) {
+    const lib = emptyUserLibrary()
+    const l2Doc = emptyDocument()
+    const symId = defineSymbol(l2Doc, {
+      name: 'Oscillator Waveform',
+      width: 160,
+      height: 100,
+      ports: [{ name: 'out', side: 'right', t: 0.5 }],
+    })
+    const stored = addImageAsset(l2Doc, mpl.draft)
+    check(stored.ok, 'L2a-02: SVG asset stored on symbol edit path')
+    if (stored.ok) {
+      addSymbolShape(l2Doc, symId, {
+        kind: 'image',
+        assetId: stored.id,
+        x: 16,
+        y: 18,
+        width: 128,
+        height: 64,
+        lockAspect: true,
+      })
+      const symbol = l2Doc.symbols.find((item) => item.id === symId)
+      check(Boolean(symbol && saveSymbolToLibrary(lib, symbol!, l2Doc.assets).ok), 'L2a-03: library stores SVG symbol')
+      const fileRound = parseLibrary(serializeLibrary(lib))
+      check(
+        fileRound.assets.length === 1 && fileRound.symbols[0]?.shapes.some((shape) => shape.kind === 'image'),
+        'L2a-04: library JSON round-trip keeps artwork',
+      )
+      const placed = emptyDocument()
+      if (fileRound.symbols[0]) {
+        placeLibrarySymbol(placed, fileRound.symbols[0], { x: 80, y: 80 }, undefined, fileRound.assets)
+      }
+      check(placed.assets.length === 1 && placed.blocks.length === 1, 'L2a-05: place copies embedded SVG asset')
+      const embedded = parseDocument(serialize(placed))
+      check(embedded.assets[0]?.mime === 'image/svg+xml', 'L2a-06: diagram save keeps SVG without external file')
+    }
+  }
+  const normDoc = emptyDocument()
+  const normId = defineSymbol(normDoc, {
+    name: 'Block',
+    width: 160,
+    height: 80,
+    ports: [{ name: 'out', side: 'right', t: 0.5 }],
+    shapes: [{ kind: 'rect', x: 10, y: 10, width: 140, height: 60 }],
+  })
+  const normSym = normDoc.symbols.find((item) => item.id === normId)!
+  normalizeSymbolBodyRect(normSym)
+  const body = normSym.shapes[0]
+  check(
+    body?.kind === 'rect' && body.x === 0 && body.y === 0 && body.width === 160 && body.height === 80,
+    'L2a-A1: export normalizes inset generic-block rect to symbol bounds',
+  )
+  const resized = resizeBoxShape(
+    { kind: 'image', assetId: 'ast_x', x: 20, y: 20, width: 80, height: 40, lockAspect: true },
+    'se',
+    120,
+    80,
+  )
+  check(resized.kind === 'image' && resized.width >= 8 && resized.height >= 8, 'L2a-A2: corner resize keeps artwork dimensions')
+  const doctypeBytes = new TextEncoder().encode(
+    '<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>',
+  )
+  const stored = inspectImageBytes(doctypeBytes, 't.svg')
+  check(stored.ok && !atob(stored.draft.data).includes('<!DOCTYPE'), 'L2a-A3: stored SVG omits DOCTYPE while remaining valid')
+  const live = emptyDocument()
+  const generic = catalogs.find((library) => library.id === 'lib_general')?.symbols.find((item) => item.id === 'sym_block')
+  if (generic) {
+    placeLibrarySymbol(live, generic, { x: 0, y: 0 })
+    const before = serialize(live)
+    const editDraft = librarySymbolEditDraft({ ...generic, revision: 1 }, [])
+    editDraft.symbol.shapes.push({
+      kind: 'image',
+      assetId: 'ast_probe',
+      x: 20,
+      y: 20,
+      width: 40,
+      height: 20,
+      lockAspect: true,
+    })
+    check(serialize(live) === before, 'L2a-F4: library draft edits do not mutate embedded sheet symbols')
+    const scratchDraft = librarySymbolEditDraft({ ...generic, revision: 1 }, [])
+    const scratchDoc = scratchDocumentForDraft(scratchDraft)
+    replaceSymbolShape(scratchDoc, scratchDraft.symbol.id, 0, {
+      kind: 'rect',
+      x: 12,
+      y: 12,
+      width: 100,
+      height: 50,
+    })
+    pullDraftFromScratch(scratchDraft, scratchDoc)
+    const moved = scratchDraft.symbol.shapes[0]
+    check(moved?.kind === 'rect' && moved.x === 12, 'L2a-F7: scratch symbol edits sync into library draft')
+  }
+  const insetCustom = emptyDocument()
+  const insetId = defineSymbol(insetCustom, {
+    name: 'Custom inset',
+    width: 160,
+    height: 80,
+    ports: [{ name: 'out', side: 'right', t: 0.5 }],
+    shapes: [
+      { kind: 'rect', x: 10, y: 10, width: 140, height: 60 },
+      { kind: 'image', assetId: 'ast_probe', x: 20, y: 20, width: 40, height: 20, lockAspect: true },
+    ],
+  })
+  const insetSym = insetCustom.symbols.find((item) => item.id === insetId)!
+  const insetRect = insetSym.shapes[0]
+  const insetBefore = insetRect?.kind === 'rect' ? { ...insetRect } : null
+  normalizeSymbolBodyRect(insetSym)
+  const insetAfter = insetSym.shapes[0]
+  check(
+    Boolean(
+      insetBefore &&
+        insetAfter?.kind === 'rect' &&
+        insetAfter.x === insetBefore.x &&
+        insetAfter.y === insetBefore.y &&
+        insetAfter.width === insetBefore.width &&
+        insetAfter.height === insetBefore.height,
+    ),
+    'L2a-A4: normalize skips custom body when artwork is present',
+  )
+  if (mpl.ok) {
+    const lifeLib = emptyUserLibrary()
+    const lifeDoc = emptyDocument()
+    const lifeId = defineSymbol(lifeDoc, {
+      name: 'Oscillator lifecycle',
+      width: 160,
+      height: 80,
+      ports: [{ name: 'out', side: 'right', t: 0.5 }],
+    })
+    const lifeSym = lifeDoc.symbols.find((item) => item.id === lifeId)!
+    lifeSym.shapes.push({ kind: 'rect', x: 0, y: 0, width: 160, height: 80 })
+    lifeSym.instanceDefaults = { displayText: '**OSC**', textFormat: 'markdown', showDisplayText: true }
+    const lifeStored = addImageAsset(lifeDoc, mpl.draft)
+    if (lifeStored.ok) {
+      addSymbolShape(lifeDoc, lifeId, {
+        kind: 'image',
+        assetId: lifeStored.id,
+        x: 16,
+        y: 18,
+        width: 96,
+        height: 48,
+        lockAspect: true,
+      })
+      saveSymbolToLibrary(lifeLib, lifeSym, lifeDoc.assets)
+      const fileLib = parseLibrary(serializeLibrary(lifeLib))
+      const libSym = fileLib.symbols[0]
+      if (libSym) {
+        const sheet = emptyDocument()
+        placeLibrarySymbol(sheet, libSym, { x: 40, y: 40 }, undefined, fileLib.assets)
+        const embedded = sheet.symbols.find((item) => item.id === libSym.id)
+        const imageBefore = embedded?.shapes.find((shape) => shape.kind === 'image')
+        const pinBefore = embedded?.ports[0]
+        const draft = librarySymbolEditDraft(libSym, fileLib.assets)
+        const draftImage = draft.symbol.shapes.find((shape) => shape.kind === 'image')
+        if (draftImage?.kind === 'image') draftImage.x = 44
+        const published = publishSymbolRevision(lifeLib, draft.symbol, draft.assets)
+        check(published.ok && published.revision >= 2, 'L2a-F5: library publish bumps revision after artwork edit')
+        const embeddedAfter = sheet.symbols.find((item) => item.id === libSym.id)
+        const imageAfter = embeddedAfter?.shapes.find((shape) => shape.kind === 'image')
+        check(imageAfter?.kind === 'image' && imageBefore?.kind === 'image' && imageAfter.x === imageBefore.x, 'L2a-F5: embedded instance keeps artwork after publish')
+        check(
+          embeddedAfter?.ports[0]?.side === pinBefore?.side && embeddedAfter?.ports[0]?.t === pinBefore?.t,
+          'L2a-F5: embedded instance keeps port geometry after publish',
+        )
+        const updatedLib = parseLibrary(serializeLibrary(lifeLib)).symbols[0]
+        const libraryImage = updatedLib?.shapes.find((shape) => shape.kind === 'image')
+        check(libraryImage?.kind === 'image' && libraryImage.x === 44, 'L2a-F5: library stores edited artwork coordinates')
+        const fresh = emptyDocument()
+        const roundLib = parseLibrary(serializeLibrary(lifeLib))
+        if (updatedLib) placeLibrarySymbol(fresh, updatedLib, { x: 0, y: 0 }, undefined, roundLib.assets)
+        const freshImage = fresh.symbols[0]?.shapes.find((shape) => shape.kind === 'image')
+        check(freshImage?.kind === 'image' && freshImage.x === 44, 'L2a-F6: new diagram placement copies latest library artwork')
+        const blocked = placeLibrarySymbol(sheet, updatedLib!, { x: 200, y: 0 }, undefined, fileLib.assets)
+        check(!blocked.ok, 'L2a-F6: same document blocks silent overwrite when library revision differs')
+      }
     }
   }
 }

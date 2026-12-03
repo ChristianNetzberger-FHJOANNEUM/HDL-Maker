@@ -417,6 +417,7 @@ export function publishSymbolRevision(
   existing.ports = copy.ports
   existing.shapes = copy.shapes
   existing.labels = copy.labels
+  if (copy.instanceDefaults) existing.instanceDefaults = JSON.parse(JSON.stringify(copy.instanceDefaults))
   existing.revision = copy.revision
   existing.bodyChecksum = copy.bodyChecksum
   existing.libraryVersion = copy.libraryVersion

@@ -81,15 +81,23 @@ export function inspectImageBytes(bytes: Uint8Array, filename: string, claimedTy
   if (detected.width !== null && detected.height !== null && (detected.width > ASSET_MAX_EDGE || detected.height > ASSET_MAX_EDGE || detected.width < 1 || detected.height < 1)) {
     return { ok: false, message: `The image must be between 1 and ${ASSET_MAX_EDGE} pixels on each side.` }
   }
+  let storedBytes = bytes
+  if (detected.mime === 'image/svg+xml') {
+    const stripped = new TextDecoder('utf-8', { fatal: false })
+      .decode(bytes)
+      .replace(/^\uFEFF/, '')
+      .replace(/<!DOCTYPE[^>]*>\s*/i, '')
+    storedBytes = new TextEncoder().encode(stripped)
+  }
   return {
     ok: true,
     draft: {
       name: bareName(filename),
       mime: detected.mime,
-      data: bytesToBase64(bytes),
+      data: bytesToBase64(storedBytes),
       width: detected.width,
       height: detected.height,
-      checksum: sha256Sync(bytes),
+      checksum: sha256Sync(storedBytes),
     },
   }
 }
@@ -291,7 +299,7 @@ function webpSize(bytes: Uint8Array): { width: number; height: number } | null {
 function svgSize(bytes: Uint8Array): { mime: ImageMime; width: number | null; height: number | null } | { reject: string } | null {
   const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes).replace(/^\uFEFF/, '').trim()
   if (!/^<\?xml[\s>]|^<!DOCTYPE[\s>]|^<svg[\s>]/i.test(text) || !/<svg[\s>]/i.test(text)) return null
-  if (/<!DOCTYPE|<!ENTITY/i.test(text)) return { reject: 'The SVG contains a document type and was not imported.' }
+  if (/<!ENTITY/i.test(text)) return { reject: 'The SVG contains an entity declaration and was not imported.' }
   if (/<script[\s>]|<\/script>/i.test(text)) return { reject: 'The SVG contains a script and was not imported.' }
   if (/<foreignObject[\s>]|<iframe[\s>]|<embed[\s>]|<object[\s>]/i.test(text)) return { reject: 'The SVG contains an embedded document and was not imported.' }
   if (/\son[a-z]+\s*=/i.test(text)) return { reject: 'The SVG contains an event handler and was not imported.' }

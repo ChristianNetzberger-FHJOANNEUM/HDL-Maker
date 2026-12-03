@@ -238,10 +238,17 @@ import {
   saveSymbolToLibrary,
   serializeLibrary,
   sameSymbolBody,
+  cloneSymbol,
   type LibraryDiagnostic,
   type SymbolLibrary,
 } from '../core/library'
 import { exportBlockAsLibrarySymbol } from '../core/libraryExport'
+import {
+  librarySymbolEditDraft,
+  pullDraftFromScratch,
+  scratchDocumentForDraft,
+  type LibrarySymbolEditDraft,
+} from '../core/symbolEditDraft'
 import { defaultSymbolNameFromBlock, palettePreviewFromSymbol } from '../core/symbolInstanceDefaults'
 import { createBrowserLibraryStorage } from '../core/indexedDbLibraryStorage'
 import { EditSession } from '../core/session'
@@ -421,6 +428,9 @@ const selectedSegment = ref<string | null>(null)
 const selectedEdge = ref(0)
 const mergeFrom = ref<string | null>(null)
 const editingSymbol = ref<string | null>(null)
+const librarySymbolDraft = ref<LibrarySymbolEditDraft | null>(null)
+let librarySymbolDraftSession: EditSession | null = null
+let librarySymbolScratch: DiagramDocument | null = null
 const symbolEditor = ref<{
   removeSelected: () => boolean
   finishPolygon: () => boolean
@@ -787,9 +797,21 @@ const navPast: HierarchyLocation[] = []
 const navFuture: HierarchyLocation[] = []
 const rebindChoice = ref<Record<string, string>>({})
 
-const activeSymbol = computed(() => doc.value.symbols.find((symbol) => symbol.id === editingSymbol.value) ?? null)
+const activeSymbol = computed(() => {
+  if (librarySymbolDraft.value) return librarySymbolDraft.value.symbol
+  if (!editingSymbol.value) return null
+  return doc.value.symbols.find((symbol) => symbol.id === editingSymbol.value) ?? null
+})
 
-const symbolInstances = computed(() => doc.value.blocks.filter((block) => block.symbolId && block.symbolId === editingSymbol.value).length)
+const symbolEditorAssets = computed(() =>
+  librarySymbolDraft.value ? librarySymbolDraft.value.assets : doc.value.assets,
+)
+
+const symbolInstances = computed(() => {
+  const id = librarySymbolDraft.value?.symbol.id ?? editingSymbol.value
+  if (!id) return 0
+  return doc.value.blocks.filter((block) => block.symbolId && block.symbolId === id).length
+})
 
 const paletteLibraries = computed(() => [...builtins, userLibrary.value])
 
@@ -1851,26 +1873,91 @@ function createSymbol(): void {
   status.value = 'Symbol created. Draw it here, then place an instance on the sheet.'
 }
 
+function ensureLibrarySymbolDraftSession(): EditSession | null {
+  const draft = librarySymbolDraft.value
+  if (!draft) return null
+  librarySymbolScratch = scratchDocumentForDraft(draft)
+  librarySymbolDraftSession = new EditSession(
+    () => librarySymbolScratch!,
+    (next) => {
+      librarySymbolScratch = next
+      pullDraftFromScratch(draft, next)
+    },
+  )
+  return librarySymbolDraftSession
+}
+
+function syncLibrarySymbolDraftFromScratch(): void {
+  const draft = librarySymbolDraft.value
+  const scratch = librarySymbolScratch
+  if (!draft || !scratch) return
+  pullDraftFromScratch(draft, scratch)
+}
+
 function runSymbol(apply: (draft: DiagramDocument) => void): void {
+  if (librarySymbolDraft.value) {
+    const session = librarySymbolDraftSession ?? ensureLibrarySymbolDraftSession()
+    session?.execute(apply)
+    syncLibrarySymbolDraftFromScratch()
+    return
+  }
   edits().execute(apply)
   refreshHistory()
 }
 
 function previewSymbol(apply: (draft: DiagramDocument) => void): void {
+  if (librarySymbolDraft.value) {
+    const session = librarySymbolDraftSession ?? ensureLibrarySymbolDraftSession()
+    session?.preview(apply)
+    syncLibrarySymbolDraftFromScratch()
+    return
+  }
   edits().preview(apply)
 }
 
 function commitSymbol(): void {
+  if (librarySymbolDraft.value) {
+    const session = librarySymbolDraftSession ?? ensureLibrarySymbolDraftSession()
+    session?.commit()
+    syncLibrarySymbolDraftFromScratch()
+    return
+  }
   edits().commit()
   refreshHistory()
 }
 
 function cancelSymbol(): void {
+  if (librarySymbolDraft.value) {
+    librarySymbolDraftSession?.cancel()
+    return
+  }
   edits().cancel()
   refreshHistory()
 }
 
+function symbolEditBegin(): void {
+  if (librarySymbolDraft.value) {
+    const session = librarySymbolDraftSession ?? ensureLibrarySymbolDraftSession()
+    session?.begin()
+    return
+  }
+  edits().begin()
+}
+
+function closeSymbolEditor(): void {
+  librarySymbolDraftSession?.cancel()
+  librarySymbolDraftSession = null
+  librarySymbolScratch = null
+  librarySymbolDraft.value = null
+  editingSymbol.value = null
+  status.value = 'Symbol editor closed.'
+}
+
 function placeSymbolInstance(): void {
+  if (librarySymbolDraft.value) {
+    status.value = 'Save to library first, then place the symbol from the palette.'
+    return
+  }
   const symbolId = editingSymbol.value
   if (!symbolId) return
   const count = doc.value.blocks.filter((block) => block.symbolId === symbolId).length
@@ -1924,9 +2011,17 @@ function placeFromPalette(
   }
   const library = libraryFor(symbol)
   const existing = doc.value.symbols.find((item) => item.id === symbol.id)
-  if (existing && !sameSymbolBody(existing, symbol, doc.value.assets, library?.assets ?? [])) {
-    status.value = `${symbol.name} is already in this document with different contents. The document was not changed.`
-    return
+  if (existing) {
+    const sameBody = sameSymbolBody(existing, symbol, doc.value.assets, library?.assets ?? [])
+    const newerLibraryRevision = (symbol.revision ?? 1) > (existing.revision ?? 1)
+    if (!sameBody) {
+      status.value = `${symbol.name} is already in this document with different contents. The document was not changed.`
+      return
+    }
+    if (newerLibraryRevision) {
+      status.value = `${symbol.name} is already embedded at revision ${existing.revision ?? 1}. Revision ${symbol.revision ?? 1} was not placed automatically — update instances explicitly or place on a fresh sheet.`
+      return
+    }
   }
   const at = client ? clientToWorldPoint(client) : nextSymbolSlot()
   let id = ''
@@ -2012,19 +2107,16 @@ function commitBlockLocked(event: Event): void {
 
 function editFromPalette(symbol: SymbolDefinition): void {
   const library = libraryFor(symbol)
-  const existing = doc.value.symbols.find((item) => item.id === symbol.id)
-  if (existing && !sameSymbolBody(existing, symbol, doc.value.assets, library?.assets ?? [])) {
-    status.value = `${symbol.name} is already in this document with different contents. The document was not changed.`
+  if (library?.builtin) {
+    status.value = 'Built-in symbols cannot be edited in My Library.'
     return
   }
-  if (!existing) {
-    edits().execute((draft) => {
-      adoptLibrarySymbol(draft, symbol, library?.assets ?? [])
-    })
-    refreshHistory()
-  }
-  editingSymbol.value = symbol.id
-  status.value = 'Editing the copy stored in this document. The library itself is unchanged.'
+  librarySymbolDraft.value = librarySymbolEditDraft(symbol, library?.assets ?? [])
+  librarySymbolDraftSession = null
+  librarySymbolScratch = null
+  editingSymbol.value = librarySymbolDraft.value.symbol.id
+  status.value =
+    'Editing a library draft. Changes apply only after Save to library. Instances on the sheet stay on their embedded revision.'
 }
 
 async function persistUserLibrary(): Promise<void> {
@@ -2171,16 +2263,24 @@ function removeFromUserLibrary(symbolId: string): void {
 }
 
 function saveOpenSymbol(): void {
-  const symbol = activeSymbol.value
+  const draft = librarySymbolDraft.value
+  const symbol = draft?.symbol ?? activeSymbol.value
   if (!symbol) return
-  const result = saveSymbolToLibrary(userLibrary.value, symbol, doc.value.assets)
+  const sourceAssets = draft?.assets ?? doc.value.assets
+  const inUserLibrary = userLibrary.value.symbols.some((item) => item.id === symbol.id)
+  const result = inUserLibrary
+    ? publishSymbolRevision(userLibrary.value, symbol, sourceAssets)
+    : saveSymbolToLibrary(userLibrary.value, symbol, sourceAssets)
   libraryDiagnostics.value = result.ok ? [] : result.diagnostics
   if (!result.ok) {
     status.value = result.diagnostics[0]?.message ?? 'The symbol was not saved.'
     return
   }
   void persistUserLibrary()
-  status.value = 'Saved in the user library. Diagrams that already copied it are not changed.'
+  if (draft) draft.dirty = false
+  status.value = inUserLibrary
+    ? `Published revision ${'revision' in result ? result.revision : 1}. Diagrams that already copied it are not changed.`
+    : 'Saved in the user library. Diagrams that already copied it are not changed.'
 }
 
 function duplicateOpenSymbol(): void {
@@ -2325,9 +2425,10 @@ function confirmUpdate(): void {
 }
 
 function publishOpenSymbol(): void {
-  const symbol = doc.value.symbols.find((item) => item.id === editingSymbol.value)
+  const draft = librarySymbolDraft.value
+  const symbol = draft?.symbol ?? doc.value.symbols.find((item) => item.id === editingSymbol.value)
   if (!symbol) return
-  const result = publishSymbolRevision(userLibrary.value, symbol, doc.value.assets)
+  const result = publishSymbolRevision(userLibrary.value, symbol, draft?.assets ?? doc.value.assets)
   libraryDiagnostics.value = result.ok ? [] : result.diagnostics
   if (!result.ok) {
     status.value = result.diagnostics[0]?.message ?? 'The revision was not published.'
@@ -6080,9 +6181,9 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         :symbol="activeSymbol"
         :instances="symbolInstances"
         :categories="symbolCategories"
-        :assets="doc.assets"
+        :assets="symbolEditorAssets"
         @execute="runSymbol"
-        @begin="edits().begin()"
+        @begin="symbolEditBegin"
         @preview="previewSymbol"
         @commit="commitSymbol"
         @cancel="cancelSymbol"
@@ -6092,7 +6193,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         @duplicate="duplicateOpenSymbol"
         @export-library="exportUserLibrary"
         @import-library="requestLibraryImport"
-        @close="editingSymbol = null"
+        @close="closeSymbolEditor"
       />
       <template v-else>
         <SymbolPalette

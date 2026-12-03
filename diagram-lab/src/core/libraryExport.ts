@@ -8,6 +8,55 @@ export type ExportBlockAsLibrarySymbolOptions = {
   categoryId?: string
 }
 
+/**
+ * Map symbols whose lone background rect is inset (e.g. generic block 10,10,140,60) to full symbol bounds.
+ * Side-aligned ports stay on the outer box; artwork and labels keep relative placement inside the body.
+ */
+export function normalizeSymbolBodyRect(symbol: SymbolDefinition): void {
+  if (symbol.width <= 0 || symbol.height <= 0) return
+  if (symbol.shapes.some((shape) => shape.kind === 'image')) return
+  const rects = symbol.shapes.filter((shape) => shape.kind === 'rect')
+  if (rects.length !== 1) return
+  const body = rects[0]
+  const fullBleed =
+    body.x <= 1 && body.y <= 1 && body.width >= symbol.width - 2 && body.height >= symbol.height - 2
+  if (fullBleed) return
+  const ox = body.x
+  const oy = body.y
+  const sw = body.width
+  const sh = body.height
+  if (sw <= 0 || sh <= 0) return
+  const mapX = (x: number) => ((x - ox) / sw) * symbol.width
+  const mapY = (y: number) => ((y - oy) / sh) * symbol.height
+  const mapSizeX = (value: number) => (value / sw) * symbol.width
+  const mapSizeY = (value: number) => (value / sh) * symbol.height
+  for (const shape of symbol.shapes) {
+    if (shape.kind === 'rect' || shape.kind === 'ellipse' || shape.kind === 'image') {
+      shape.x = mapX(shape.x)
+      shape.y = mapY(shape.y)
+      shape.width = mapSizeX(shape.width)
+      shape.height = mapSizeY(shape.height)
+      if (shape.kind === 'rect' && typeof shape.rx === 'number') {
+        shape.rx = mapSizeX(shape.rx)
+      }
+    } else if (shape.kind === 'line') {
+      shape.x1 = mapX(shape.x1)
+      shape.y1 = mapY(shape.y1)
+      shape.x2 = mapX(shape.x2)
+      shape.y2 = mapY(shape.y2)
+    } else if (shape.kind === 'polygon') {
+      shape.points = shape.points.map((point) => ({ x: mapX(point.x), y: mapY(point.y) }))
+    } else if (shape.kind === 'text') {
+      shape.x = mapX(shape.x)
+      shape.y = mapY(shape.y)
+    }
+  }
+  for (const label of symbol.labels) {
+    label.x = mapX(label.x)
+    label.y = mapY(label.y)
+  }
+}
+
 /** Scale symbol-local geometry when block size differs from the embedded definition. */
 export function scaleSymbolGeometry(symbol: SymbolDefinition, sx: number, sy: number): void {
   if (!(sx > 0 && sy > 0) || (Math.abs(sx - 1) < 1e-6 && Math.abs(sy - 1) < 1e-6)) return
@@ -101,6 +150,7 @@ export function exportBlockAsLibrarySymbol(
   scaleSymbolGeometry(copy, sx, sy)
   copy.width = block.width
   copy.height = block.height
+  normalizeSymbolBodyRect(copy)
   copy.instanceDefaults = captureSymbolInstanceDefaults(block)
 
   const suppressed = new Set(block.suppressedPins ?? [])

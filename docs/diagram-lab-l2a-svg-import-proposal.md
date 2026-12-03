@@ -1,6 +1,6 @@
 # Diagram Lab — L2a Static SVG Artwork (Implementation Proposal)
 
-**Status:** Proposal only — **no implementation** until user review / freigabe.  
+**Status:** **Implemented** (2026-12-02) — manual acceptance per [diagram-lab-l2a-acceptance.md](diagram-lab-l2a-acceptance.md).  
 **Prerequisite:** L1a accepted (persistent user library, portable JSON).  
 **Related:** [adr-universal-symbol-artwork-and-asset-architecture.md](adr-universal-symbol-artwork-and-asset-architecture.md), [diagram-lab-l0-symbol-library-architecture.md](diagram-lab-l0-symbol-library-architecture.md), D3d (embedded assets).
 

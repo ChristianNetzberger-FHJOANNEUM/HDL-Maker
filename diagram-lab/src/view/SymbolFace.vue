@@ -61,6 +61,8 @@ const props = defineProps<{
   bodyPaint?: ClosedBodyPaint
   /** A2-P7a — pin ids whose filled marker circles should paint; omitted = all. */
   visiblePinMarks?: string[]
+  /** Symbol editor: allow selecting and dragging embedded images. */
+  interactiveArtwork?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -197,6 +199,7 @@ function nameAt(pin: FacePin): { x: number; y: number; anchor: 'start' | 'middle
         <image
           v-if="hrefFor(shape.assetId)"
           class="sym-image"
+          :class="{ interactive: interactiveArtwork }"
           :href="hrefFor(shape.assetId) ?? undefined"
           :x="shape.x"
           :y="shape.y"

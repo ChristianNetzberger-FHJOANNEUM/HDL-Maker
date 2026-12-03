@@ -273,6 +273,59 @@ export function setSymbolPortDirection(
   return applySymbolPortDirection(doc, symbolId, symbolPortId, direction)
 }
 
+export function boxShapeBounds(shape: SymbolShape): { x: number; y: number; width: number; height: number } | null {
+  if (shape.kind === 'rect' || shape.kind === 'ellipse' || shape.kind === 'image') {
+    return { x: shape.x, y: shape.y, width: shape.width, height: shape.height }
+  }
+  return null
+}
+
+/** Resize a rect / ellipse / image slot from a dragged corner; opposite corner stays fixed. */
+export function resizeBoxShape(shape: SymbolShape, corner: 'nw' | 'ne' | 'se' | 'sw', x: number, y: number): SymbolShape {
+  const box = boxShapeBounds(shape)
+  if (!box) return shape
+  let left = box.x
+  let top = box.y
+  let right = box.x + box.width
+  let bottom = box.y + box.height
+  if (corner === 'nw') {
+    left = x
+    top = y
+  } else if (corner === 'ne') {
+    right = x
+    top = y
+  } else if (corner === 'se') {
+    right = x
+    bottom = y
+  } else {
+    left = x
+    bottom = y
+  }
+  const width = Math.max(8, Math.abs(right - left))
+  const height = Math.max(8, Math.abs(bottom - top))
+  const nextX = Math.min(left, right)
+  const nextY = Math.min(top, bottom)
+  let nextWidth = width
+  let nextHeight = height
+  if (shape.kind === 'image' && shape.lockAspect !== false && box.height > 0) {
+    const ratio = box.width / box.height
+    if (ratio > 0) {
+      if (nextWidth / nextHeight > ratio) nextWidth = nextHeight * ratio
+      else nextHeight = nextWidth / ratio
+    }
+  }
+  if (shape.kind === 'rect') {
+    return { ...shape, x: nextX, y: nextY, width: nextWidth, height: nextHeight }
+  }
+  if (shape.kind === 'ellipse') {
+    return { ...shape, x: nextX, y: nextY, width: nextWidth, height: nextHeight }
+  }
+  if (shape.kind === 'image') {
+    return { ...shape, x: nextX, y: nextY, width: nextWidth, height: nextHeight }
+  }
+  return shape
+}
+
 export function translatedShape(origin: SymbolShape, dx: number, dy: number): SymbolShape {
   if (origin.kind === 'line') {
     return { ...origin, x1: origin.x1 + dx, y1: origin.y1 + dy, x2: origin.x2 + dx, y2: origin.y2 + dy }
