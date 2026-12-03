@@ -554,6 +554,69 @@ button:disabled {
   background: #f0f4f8;
 }
 
+.sheet-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: stretch;
+  padding: 4px 8px 0;
+  overflow-x: auto;
+  border-bottom: 1px solid #d5dbe3;
+  background: #e8eef4;
+}
+
+.sheet-tab {
+  display: flex;
+  align-items: stretch;
+  max-width: 220px;
+  border: 1px solid #c5ced8;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: #f8fafc;
+}
+
+.sheet-tab.active {
+  background: #fff;
+  border-color: #9aa8b8;
+  margin-bottom: -1px;
+  padding-bottom: 1px;
+}
+
+.sheet-tab-main {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 10px;
+  overflow: hidden;
+  font-size: 12px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.sheet-tab-close {
+  padding: 0 8px;
+  font-size: 16px;
+  line-height: 1;
+  color: #5a6570;
+  background: transparent;
+  border: none;
+  border-left: 1px solid #d5dbe3;
+  cursor: pointer;
+}
+
+.sheet-tab-close:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.sheet-tab-close:not(:disabled):hover {
+  color: #1a2230;
+  background: #e2e8f0;
+}
+
 .crumbs-sep {
   min-height: 18px;
 }

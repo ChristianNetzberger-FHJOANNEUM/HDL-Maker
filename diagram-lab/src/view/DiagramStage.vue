@@ -271,6 +271,16 @@ import {
   sharedDefinitionLabel,
   type HierarchyLocation,
 } from '../core/navigate'
+import {
+  closeSheetTab as closeSheetTabModel,
+  ensureOpenSheetTab,
+  initialSheetTabs,
+  locationForSheetTab,
+  pickTabAfterClose,
+  sheetTabKeyFromLocation,
+  viewMemoryKeyForLocation,
+  type SheetTabState,
+} from '../core/sheetTabs'
 import { GestureCloseLatch, actionForRedoWhileGesturing } from './gestureGuard'
 import {
   allowMarquee,
@@ -755,6 +765,10 @@ const navigation = ref<HierarchyLocation | null>(null)
 const canNavBack = ref(false)
 const canNavForward = ref(false)
 const crumbs = computed(() => (project.value && navigation.value ? breadcrumbs(project.value, navigation.value) : []))
+const sheetTabs = ref<SheetTabState[]>([])
+const activeSheetTabKey = computed(() =>
+  project.value && navigation.value ? sheetTabKeyFromLocation(navigation.value) : null,
+)
 const sharedLabel = computed(() => (project.value && navigation.value ? sharedDefinitionLabel(project.value, navigation.value) : null))
 const pathKey = computed(() => navigation.value?.steps.map((step) => step.blockId).join('/') ?? '')
 const focusedComponent = computed(() => project.value?.components.find((item) => item.id === interfaceFocus.value) ?? null)
@@ -1821,6 +1835,7 @@ function openDocument(next: DiagramDocument, message: string): void {
   navPast.length = 0
   navFuture.length = 0
   viewMemory.clear()
+  sheetTabs.value = []
   expanded.value = []
   sheetSession.load(next)
   selected.value = new Set()
@@ -2663,14 +2678,10 @@ function commitDocumentGesture(finalize?: (draft: DiagramDocument) => void): boo
   return typeof out === 'boolean' ? out : true
 }
 
-function viewKey(location: HierarchyLocation): string {
-  return `${location.projectId}:${location.steps.map((step) => step.blockId).join('/')}`
-}
-
 function rememberView(): void {
   const location = navigation.value
   if (!project.value || !location) return
-  viewMemory.set(viewKey(location), {
+  viewMemory.set(viewMemoryKeyForLocation(location), {
     viewport: { x: viewport.value.x, y: viewport.value.y, zoom: viewport.value.zoom },
     selection: [...selected.value],
   })
@@ -2684,10 +2695,54 @@ function reveal(location: HierarchyLocation): void {
   expanded.value = [...keys]
 }
 
+function resetSheetTabsForLocation(location: HierarchyLocation): void {
+  const current = project.value
+  if (!current) {
+    sheetTabs.value = []
+    return
+  }
+  sheetTabs.value = initialSheetTabs(current, location)
+}
+
+function syncSheetTabFromLocation(location: HierarchyLocation): void {
+  const current = project.value
+  if (!current) {
+    sheetTabs.value = []
+    return
+  }
+  sheetTabs.value = ensureOpenSheetTab(sheetTabs.value, current, location)
+}
+
+function activateSheetTab(key: string): void {
+  const current = project.value
+  if (!current || key === activeSheetTabKey.value) return
+  const tab = sheetTabs.value.find((item) => item.key === key)
+  if (!tab) return
+  showLocation(locationForSheetTab(current, tab), false)
+}
+
+function closeSheetTab(key: string, event?: MouseEvent): void {
+  event?.stopPropagation()
+  const closedIndex = sheetTabs.value.findIndex((tab) => tab.key === key)
+  const outcome = closeSheetTabModel(sheetTabs.value, key)
+  if (!outcome.closed) {
+    if (outcome.reason === 'last-tab') status.value = 'Keep at least one sheet tab open.'
+    return
+  }
+  viewMemory.delete(key)
+  sheetTabs.value = outcome.tabs
+  if (activeSheetTabKey.value === key) {
+    const next = pickTabAfterClose(outcome.tabs, closedIndex)
+    activateSheetTab(next.key)
+  }
+}
+
 function showLocation(next: HierarchyLocation, record: boolean, remember = true): void {
   const current = project.value
   if (!current) return
-  releaseGesture()
+  const prior = navigation.value
+  const priorDocumentId = prior?.documentId ?? null
+  cancelActiveDocumentGesture()
   if (remember) rememberView()
   const resolved = resolveLocation(current, next.steps)
   const location = resolved.location
@@ -2704,9 +2759,14 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
   reveal(location)
   clearScopedDiagramPresentation()
   doc.value = sheet
-  const memory = viewMemory.get(viewKey(location))
-  const kept = (memory?.selection ?? []).filter((id) => sheet.blocks.some((block) => block.id === id))
-  selected.value = new Set(kept)
+  const sameDocument = priorDocumentId === location.documentId
+  const memory = viewMemory.get(viewMemoryKeyForLocation(location))
+  if (sameDocument && memory) {
+    const kept = memory.selection.filter((id) => sheet.blocks.some((block) => block.id === id))
+    selected.value = new Set(kept)
+  } else {
+    selected.value = new Set()
+  }
   selectedPort.value = null
   portPreview.value = null
   selectedStroke.value = null
@@ -2719,6 +2779,7 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
     ? { mode: 'set', x: memory.viewport.x, y: memory.viewport.y, width: bounds.width, height: bounds.height, zoom: memory.viewport.zoom, token: (frame.value?.token ?? 0) + 1 }
     : { mode: 'fit', x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, zoom: 1, token: (frame.value?.token ?? 0) + 1 }
   syncNav()
+  syncSheetTabFromLocation(location)
   if (resolved.message) status.value = resolved.message
 }
 
@@ -2822,6 +2883,7 @@ function openInstalled(created: DiagramProject, message: string): void {
   const bounds = contentBounds(doc.value)
   frame.value = { mode: 'fit', x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, zoom: 1, token: (frame.value?.token ?? 0) + 1 }
   syncNav()
+  resetSheetTabsForLocation(rootLocation(created))
   status.value = message
 }
 
@@ -3061,6 +3123,7 @@ function loadProject(): void {
   const bounds = contentBounds(doc.value)
   frame.value = { mode: 'fit', x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height, zoom: 1, token: (frame.value?.token ?? 0) + 1 }
   syncNav()
+  resetSheetTabsForLocation(rootLocation(sample))
   const notes = validateProject(sample)
   status.value = notes.length === 0 ? `Project ${sample.name}. U1 and U2 share one counter diagram.` : notes[0]?.message ?? 'Project loaded.'
 }
@@ -5890,6 +5953,16 @@ function benchContext() {
     setViewport: (v: { x: number; y: number; zoom: number }) => {
       recordStageViewportSet()
       viewport.value = v
+      const bounds = contentBounds(doc.value)
+      frame.value = {
+        mode: 'set',
+        x: v.x,
+        y: v.y,
+        width: bounds.width,
+        height: bounds.height,
+        zoom: v.zoom,
+        token: (frame.value?.token ?? 0) + 1,
+      }
       flowBridge.value?.setViewport(v)
     },
     getCanvasSize: () => {
@@ -6235,6 +6308,43 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3l5 5-5 5V9.5H3v-3h4V3z" fill="currentColor"/></svg>
         </button>
         <span v-if="sharedLabel" class="hint">{{ sharedLabel }}</span>
+      </div>
+      <div
+        v-if="project && sheetTabs.length > 0"
+        class="sheet-tabs"
+        data-chrome="sheet-tabs"
+        role="tablist"
+        aria-label="Open sheets"
+      >
+        <div
+          v-for="tab in sheetTabs"
+          :key="tab.key"
+          class="sheet-tab"
+          :class="{ active: tab.key === activeSheetTabKey }"
+          :data-sheet-tab-key="tab.key"
+          :data-sheet-tab-doc="tab.documentId"
+          role="presentation"
+        >
+          <button
+            type="button"
+            class="sheet-tab-main"
+            role="tab"
+            :aria-selected="tab.key === activeSheetTabKey"
+            :title="tab.label"
+            @click="activateSheetTab(tab.key)"
+          >
+            {{ tab.label }}
+          </button>
+          <button
+            type="button"
+            class="sheet-tab-close"
+            :aria-label="`Close ${tab.label} tab`"
+            :disabled="sheetTabs.length <= 1"
+            @click="closeSheetTab(tab.key, $event)"
+          >
+            ×
+          </button>
+        </div>
       </div>
     <div
       ref="stageEl"

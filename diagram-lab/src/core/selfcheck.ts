@@ -211,6 +211,15 @@ import { addComponent, componentById, createProject, documentById, findCycles, h
 import { duplicateComponent, expandComponent, extractComponent, makeUnique, previewExpand, previewExtract, renameComponent } from './hierarchy'
 import { addBoundPin, addInterfacePort, bindInterfacePort, classifyPortDelete, createImplementation, interfaceDiagnostics, logicalPortName, openAsDiagram, removeInterfacePort, renameInterfacePort } from './interface'
 import { breadcrumbs, contentBounds, descend, DocumentSessions, parentLocation, resolveLocation, rootLocation, sharedDefinitionLabel, treeNodes } from './navigate'
+import {
+  closeSheetTab,
+  ensureOpenSheetTab,
+  initialSheetTabs,
+  locationForSheetTab,
+  sheetTabKeyForDocument,
+  sheetTabKeyFromLocation,
+  sheetTabLabelForDocument,
+} from './sheetTabs'
 import { JsonProjectStorage, parseProject, ProjectSession, sampleProject, serializeProject } from './project'
 import { TransactionManager } from './transaction'
 import { runGestureBaselineSelfcheck } from './gestureBaselineSelfcheck'
@@ -1446,6 +1455,35 @@ const d4bBufMove = descend(d4b, d4bRoot, d4bBuf.id)
 check(d4bBufMove.kind === 'stay' && d4bBufMove.location.documentId === d4b.rootDocumentId && d4bBufMove.message.includes('no implementation'), 'a component without a diagram stays on the current sheet')
 const d4bBroken = resolveLocation(d4b, [{ documentId: d4b.rootDocumentId, blockId: 'blk_missing', componentId: 'cmp_missing' }])
 check(Boolean(d4bBroken.message) && d4bBroken.location.steps.length === 0 && d4bBroken.location.documentId === d4b.rootDocumentId, 'a broken path stops at the root')
+{
+  let ws1Tabs = initialSheetTabs(d4b, d4bRoot)
+  check(ws1Tabs.length === 1 && ws1Tabs[0]?.key === sheetTabKeyFromLocation(d4bRoot), 'WS1-F1: root tab key is document-based')
+  const ws1U1 = d4bOpenU1.kind === 'ok' ? d4bOpenU1.location : d4bRoot
+  ws1Tabs = ensureOpenSheetTab(ws1Tabs, d4b, ws1U1)
+  check(ws1Tabs.length === 2, 'WS1-F2: child document opens a second tab')
+  ws1Tabs = ensureOpenSheetTab(ws1Tabs, d4b, ws1U1)
+  check(ws1Tabs.length === 2, 'WS1-F3: duplicate tab prevented for same document path revisit')
+  const ws1U2 = d4bOpenU2.kind === 'ok' ? d4bOpenU2.location : ws1U1
+  ws1Tabs = ensureOpenSheetTab(ws1Tabs, d4b, ws1U2)
+  check(sheetTabKeyFromLocation(ws1U1) === sheetTabKeyFromLocation(ws1U2), 'WS1-F4: U1 and U2 share one Counter tab key')
+  check(ws1Tabs.length === 2, 'WS1-F5: U2 activates existing definition tab without duplicating')
+  check(sheetTabLabelForDocument(d4b, ws1U1) === 'Counter', 'WS1-F6: tab label uses component definition name')
+  check(
+    ws1Tabs.find((tab) => tab.key === sheetTabKeyFromLocation(ws1U2))?.steps[0]?.blockId === d4bU2.id,
+    'WS1-F7: tab keeps latest hierarchy path for U2',
+  )
+  const ws1CounterKey = sheetTabKeyFromLocation(ws1U1)
+  const ws1Closed = closeSheetTab(ws1Tabs, ws1CounterKey)
+  check(ws1Closed.closed && ws1Closed.tabs.length === 1, 'WS1-F8: close tab removes chrome only')
+  const ws1Last = closeSheetTab(ws1Closed.tabs, ws1Closed.tabs[0]!.key)
+  check(!ws1Last.closed && ws1Last.reason === 'last-tab', 'WS1-F9: last tab cannot close')
+  const ws1Tab = ws1Closed.tabs[0]!
+  check(locationForSheetTab(d4b, ws1Tab).documentId === d4b.rootDocumentId, 'WS1-F10: tab steps resolve to document')
+  check(
+    sheetTabKeyForDocument(d4b.id, ws1U1.documentId) !== sheetTabKeyForDocument(d4b.id, d4b.rootDocumentId),
+    'WS1-F11: distinct documents produce distinct tab keys',
+  )
+}
 const d4bBox = { project: d4b }
 const d4bSessions = new DocumentSessions(
   (id) => documentById(d4bBox.project, id),

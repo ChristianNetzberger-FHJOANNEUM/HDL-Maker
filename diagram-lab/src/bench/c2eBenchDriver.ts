@@ -27,7 +27,8 @@ import { snapshotRenderPipelineInstrumentation, resetRenderPipelineInstrumentati
 import { resetNetArrowAnalysisInstrumentation, snapshotNetArrowAnalysisInstrumentation } from '../core/wireArrowheads'
 import type { BenchmarkRecipe } from './definitions'
 import { analyzeBlockEditTarget } from './editingTarget'
-import type { BenchmarkStageContext } from './browserAdapter'
+import type { BenchmarkStageContext, ViewportTransform } from './browserAdapter'
+import type { DiagramDocument } from '../core/document'
 import { emptyDocument } from '../core/edit'
 import { endpointPoint, portAnchor } from '../core/geometry'
 import { parseProject, serializeProject } from '../core/project'
@@ -115,6 +116,13 @@ export type C2eDriver = {
   undo: () => void
   getBlockPosition: (blockIndex: number) => { x: number; y: number } | null
   openProjectJson: (json: string) => Promise<void>
+  getDoc: () => DiagramDocument
+  getViewport: () => ViewportTransform
+  setViewport: (v: ViewportTransform) => void
+  sheetTabKeys: () => string[]
+  activeSheetTabKey: () => string | null
+  pathIds: () => string
+  wireDraftActive: () => boolean
   worldToClient: (worldX: number, worldY: number) => C2eDriverPoint | null
   diagramExtent: () => { x1: number; y1: number; x2: number; y2: number }
   captureGeometryBaseline: () => Opt4aGeometryBaseline
@@ -409,6 +417,10 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
       ctx.edits().undo()
     },
 
+    getDoc() {
+      return ctx.getDoc()
+    },
+
     async openProjectJson(json: string) {
       const project = parseProject(json)
       ctx.openInstalled(project, 'OPT-4.0-A1 fixture loaded.')
@@ -421,6 +433,33 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
       }
       const block0 = ctx.getDoc().blocks[0]
       homeBlock0 = block0 ? { x: block0.x, y: block0.y } : null
+    },
+
+    getViewport() {
+      return ctx.getViewport()
+    },
+
+    setViewport(v) {
+      ctx.setViewport(v)
+    },
+
+    sheetTabKeys() {
+      return [...document.querySelectorAll<HTMLElement>('[data-sheet-tab-key]')].map(
+        (el) => el.dataset.sheetTabKey ?? '',
+      ).filter(Boolean)
+    },
+
+    activeSheetTabKey() {
+      const active = document.querySelector<HTMLElement>('.sheet-tab.active[data-sheet-tab-key]')
+      return active?.dataset.sheetTabKey ?? null
+    },
+
+    pathIds() {
+      return document.querySelector('.stage')?.getAttribute('data-path-ids') ?? ''
+    },
+
+    wireDraftActive() {
+      return Boolean(document.querySelector('svg.world polyline.preview'))
     },
 
     worldToClient(worldX: number, worldY: number) {

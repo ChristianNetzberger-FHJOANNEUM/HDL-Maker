@@ -11,6 +11,8 @@
 
 Avoid parallel arrow/label renderers per host.
 
+Future **hierarchical presentation mode** (overview + content viewport, no duplicate slide deck) — [diagram-lab-hierarchical-content-and-presentation-vision.md](diagram-lab-hierarchical-content-and-presentation-vision.md).
+
 ---
 
 ## 2. Viewer capabilities (incremental)
@@ -54,6 +56,8 @@ Avoid parallel arrow/label renderers per host.
 ## 5. Ginko integration
 
 **Repository status:** **No Ginko source or directive specification present** in HDL-Maker workspace. References in [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) are conceptual only.
+
+**Course libraries (planning):** Static `SymbolLibrary` JSON co-published with the scriptum (same origin) is documented in [diagram-lab-library-publication-education.md](diagram-lab-library-publication-education.md). Illustrative `::hdl-editor` directives are **not** validated against any Ginko parser in this repo.
 
 **Before implementation:**
 
