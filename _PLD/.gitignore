@@ -1,0 +1,24 @@
+# Quarto project artifacts
+.quarto/
+*_files/
+_freeze/
+**/_freeze/
+
+# Published output (regenerate with render.ps1)
+dist/
+widget-build/node_modules/
+RTC-Pilot/assets/scientific-widgets.js
+RTC-Pilot/assets/scientific-widgets.css
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~

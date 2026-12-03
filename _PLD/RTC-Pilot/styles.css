@@ -1,0 +1,222 @@
+/* PLD0 — Real-Time Computing laboratory document (RTC-Pilot) */
+
+:root {
+  --pld-body: #1f2933;
+  --pld-muted: #52606d;
+  --pld-accent: #1d4e89;
+  --pld-border: #d9e2ec;
+  --pld-code-bg: #f0f4f8;
+  --pld-callout-note: #e8f2fc;
+  --pld-callout-important: #fff4e6;
+}
+
+body {
+  color: var(--pld-body);
+  line-height: 1.65;
+  font-size: 1.05rem;
+  max-width: 52rem;
+}
+
+main.content {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+}
+
+#title-block-header .title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #102a43;
+}
+
+#title-block-header .subtitle {
+  color: var(--pld-muted);
+  font-size: 1.15rem;
+  margin-top: 0.35rem;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: #102a43;
+  font-weight: 650;
+  margin-top: 1.75em;
+  margin-bottom: 0.6em;
+}
+
+h2 {
+  border-bottom: 1px solid var(--pld-border);
+  padding-bottom: 0.25rem;
+}
+
+p {
+  margin-bottom: 1em;
+}
+
+a {
+  color: var(--pld-accent);
+}
+
+#TOC {
+  border: 1px solid var(--pld-border);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  background: #f7fafc;
+  margin-bottom: 2rem;
+}
+
+#TOC ul {
+  margin-bottom: 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25em 0;
+  font-size: 0.95rem;
+}
+
+th,
+td {
+  border: 1px solid var(--pld-border);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+th {
+  background: #f0f4f8;
+  font-weight: 600;
+}
+
+caption,
+.table-caption {
+  caption-side: top;
+  font-size: 0.92rem;
+  color: var(--pld-muted);
+  margin-bottom: 0.5rem;
+}
+
+figure {
+  margin: 1.75em 0;
+}
+
+figure img,
+figure svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+figcaption,
+.figure-caption {
+  font-size: 0.92rem;
+  color: var(--pld-muted);
+  margin-top: 0.5rem;
+  text-align: center;
+}
+
+div.sourceCode,
+pre {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  border-radius: 6px;
+  border: 1px solid var(--pld-border);
+}
+
+pre code {
+  background: transparent;
+}
+
+code {
+  color: #9b2226;
+  background: var(--pld-code-bg);
+  padding: 0.12em 0.32em;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
+.callout {
+  border-radius: 6px;
+  margin: 1.25em 0;
+}
+
+.callout-note {
+  background-color: var(--pld-callout-note);
+  border-left-color: var(--pld-accent);
+}
+
+.callout-important {
+  background-color: var(--pld-callout-important);
+  border-left-color: #d97706;
+}
+
+.provisional {
+  border: 1px dashed #d97706;
+  padding: 0.75rem 1rem;
+  border-radius: 6px;
+  background: #fffbeb;
+  margin: 1.5em 0;
+}
+
+.pld-widget-host {
+  margin: 1.5rem 0;
+  border: 1px solid var(--pld-border);
+  border-radius: 8px;
+  overflow: visible;
+  box-sizing: border-box;
+}
+
+.pld-widget-host--plot {
+  background: transparent;
+  padding: 0;
+  overflow: visible;
+}
+
+.pld-widget-host--banner {
+  min-height: 200px;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.pld-widget-host--banner-codetree {
+  overflow-x: auto;
+  background: #001a1a;
+}
+
+.pld-widget-host--morse {
+  background: #f7fafc;
+  overflow: visible;
+}
+
+.pld-widget-host pld-plot-v-of-b,
+.pld-widget-host pld-banner-matrix,
+.pld-widget-host pld-banner-codetree,
+.pld-widget-host pld-morse-generator {
+  display: block;
+  width: 100%;
+}
+
+@media print {
+  body {
+    font-size: 11pt;
+    line-height: 1.5;
+    max-width: none;
+  }
+
+  #TOC {
+    page-break-after: always;
+  }
+
+  h2,
+  h3 {
+    page-break-after: avoid;
+  }
+
+  figure,
+  table,
+  pre {
+    page-break-inside: avoid;
+  }
+}

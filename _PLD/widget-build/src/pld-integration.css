@@ -1,0 +1,36 @@
+/* PLD integration — light DOM custom elements (does not modify original .vue sources). */
+
+pld-plot-v-of-b,
+pld-banner-matrix,
+pld-banner-codetree,
+pld-morse-generator {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+pld-plot-v-of-b .plot-container {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+pld-plot-v-of-b canvas.plot-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+pld-banner-codetree .banner {
+  min-width: 560px;
+}
+
+pld-morse-generator {
+  padding: 0.5rem 0.75rem;
+  background: #f7fafc;
+  border-radius: 6px;
+  color: #1f2933;
+}
+
+pld-morse-generator label {
+  color: #1f2933;
+}

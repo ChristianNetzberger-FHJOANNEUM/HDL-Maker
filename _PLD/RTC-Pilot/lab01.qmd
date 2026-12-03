@@ -1,0 +1,145 @@
+---
+title: "Real-Time Computing"
+subtitle: "Laboratory Exercise 1 — Timing Analysis"
+author: "Embedded Systems Laboratory (pilot draft)"
+date: today
+date-format: "MMMM D, YYYY"
+---
+
+::: {.callout-note}
+## About this document
+
+This **PLD0.1** file is an **authoring and publishing demonstrator** for portable HTML laboratory material. Task wording and submission rules below are **provisional** until the course run is finalized.
+:::
+
+## Introduction
+
+**Real-time computing** addresses systems whose correctness depends not only on logical results but also on the **time** at which results are produced. Examples include motor control, communication stacks, and sample-and-actuate loops on platforms such as the **Zybo** board used in later labs.
+
+In this pilot exercise we introduce basic **timing vocabulary** and a minimal **measurement procedure** in Python. The focus is on what we can and cannot infer from simple wall-clock measurements.
+
+## Learning objectives
+
+After working through this document you should be able to:
+
+1. Define period, jitter, and deadline in a periodic task model.
+2. Distinguish **requested sleep time**, **measured sleep duration**, and **end-to-end periodic execution**.
+3. Compute mean period, deviation from nominal period, sample standard deviation, and maximum observed deviation from a small dataset.
+4. Interpret timing results without over-claiming schedulability or real-time guarantees.
+
+## Theoretical background
+
+Consider a sequence of task **releases** at instants $t_0, t_1, \ldots, t_n$. The **period** between consecutive releases is
+
+$$
+T_i = t_i - t_{i-1}.
+$$
+
+For a nominal period $T_{\mathrm{nom}}$, the **deviation from nominal period** for sample $i$ is
+
+$$
+\delta_i = T_i - T_{\mathrm{nom}}.
+$$
+
+Given $N$ consecutive periods, the **mean period** is $\bar{T} = \frac{1}{N}\sum_{i=1}^{N} T_i$, and the **sample standard deviation** is
+
+$$
+s = \sqrt{\frac{1}{N-1}\sum_{i=1}^{N}(T_i - \bar{T})^2}.
+$$
+
+The **maximum observed timing deviation** (magnitude of period error) is
+
+$$
+\delta_{\max} = \max_i |\delta_i|.
+$$
+
+::: {.callout-important}
+## Concepts you must not confuse
+
+| Quantity | Meaning |
+| --- | --- |
+| Requested sleep duration | Argument to `time.sleep()` |
+| Measured sleep duration | Wall-clock time around the sleep call (what our script reports) |
+| Periodic task execution | Job work plus RTOS scheduling effects between releases |
+| Release jitter | Variability in **release** instants relative to an ideal clock |
+| Deadline violation | Completion after the deadline, not merely “sleep took longer” |
+
+Measuring how long `time.sleep()` blocks is a **sleep-duration study**. It is **not** a complete real-time scheduling experiment on its own.
+:::
+
+@fig-timing-system shows an illustrative periodic model. @fig-deviation-plot shows **synthetic** deviation bars for layout testing only.
+
+![Illustrative timeline: releases, execution, deadlines, and release jitter (synthetic fixture; not a Diagram Lab export).](diagrams/timing_system.svg){#fig-timing-system width=90%}
+
+![Synthetic deviation from nominal period per job index (illustrative data, not Zybo measurements).](plots/timing_deviation_synthetic.png){#fig-deviation-plot width=80%}
+
+## Timing measurement using Python
+
+Wall-clock timing for laboratory scripts should use `time.perf_counter()` or `time.perf_counter_ns()`. These counters are monotonic and suited to **interval** measurement on a general-purpose OS (where absolute “RTOS time” is unavailable without platform support).
+
+The listing below is included from the project source file `examples/timing_measurement.py` so the published code stays identical to the runnable example:
+
+```{.python}
+{{< include examples/timing_measurement.py >}}
+```
+
+Run locally (optional, not executed during Quarto render):
+
+```bash
+python examples/timing_measurement.py --sleep 0.01 --samples 50
+```
+
+::: {.callout-note}
+The script deliberately avoids printing inside the measurement loop to reduce **observer overhead** on the timed intervals.
+:::
+
+## Laboratory tasks
+
+Complete the following when your instructor confirms hardware and submission details.
+
+1. Run the measurement script with at least three different `--sleep` values (e.g. 1 ms, 10 ms, 50 ms) and `samples ≥ 100`.
+2. Record minimum, maximum, mean, and standard deviation for each setting in the table in @tbl-results.
+3. For one configuration, estimate $\delta_{\max}$ relative to the **requested** sleep, not relative to an ideal task period.
+4. Write two sentences explaining why these measurements **do not** quantify release jitter on a periodic RTOS task.
+
+## Results table
+
+Record your numbers below (placeholder row shows expected units).
+
+: Measured sleep duration statistics (replace with your data). {#tbl-results}
+
+| Requested sleep (ms) | Samples | Mean (ms) | Stdev (ms) | Min (ms) | Max (ms) | $\delta_{\max}$ (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10.0 | 100 | — | — | — | — | — |
+| — | — | — | — | — | — | — |
+
+## Discussion questions
+
+1. Why might the mean measured sleep duration differ from the requested value on a desktop OS versus on bare metal?
+2. How would you design an experiment that separates **release jitter** from **execution time variability**?
+3. If $\delta_{\max}$ is small for `time.sleep()` but the control loop misses deadlines, what conclusion is still valid?
+
+## Technical demonstration (PLD0.3 — not part of the graded lab)
+
+::: {.callout-important}
+The widget below exercises **portable Vue reuse** in Quarto HTML. It is unrelated to RTC timing grades. See `widget-demo.qmd` for the full component matrix.
+:::
+
+```{=html}
+<div class="pld-widget-host pld-widget-host--banner">
+<pld-banner-matrix></pld-banner-matrix>
+</div>
+```
+
+## Submission requirements {#sec-submission}
+
+::: {.provisional}
+**Provisional — confirm with your instructor before submission.**
+
+- One-page summary answering the discussion questions.
+- Completed @tbl-results with raw command lines noted in a footnote.
+- Optional: plot your own deviations (not required for PLD0.1).
+- Submit as directed on the course LMS (PDF or HTML printout); file naming: `RTC-Lab01-<your-id>`.
+:::
+
+See @sec-submission when checklist items are finalized.

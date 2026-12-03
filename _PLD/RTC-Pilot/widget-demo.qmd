@@ -1,0 +1,101 @@
+---
+title: "PLD Scientific Widget Demonstration"
+subtitle: "Reuse of existing Vue components in portable Quarto HTML"
+author: "PLD0.3 pilot"
+date: today
+date-format: "MMMM D, YYYY"
+---
+
+::: {.callout-note}
+## Pilot scope
+
+This document validates **technical reuse** of existing lecture Vue components from `_PLD/components`. Content is **not** part of the RTC laboratory syllabus. Widgets load from a **single offline IIFE bundle** (`assets/scientific-widgets.js`).
+:::
+
+## Authoring syntax
+
+Register once in `_quarto.yml` via `include-in-header: widget-include.html`, then place custom elements in raw HTML blocks:
+
+```markdown
+```{=html}
+<pld-plot-v-of-b></pld-plot-v-of-b>
+```
+```
+
+Rebuild widgets only when `.vue` sources change: `..\\widget-build\\build-widgets.ps1`
+
+## Plot V(B) — interactive canvas
+
+**Source:** `components/plot-v-of-b.vue` — canvas plot \(V = B^{R/B}\), slider for \(R\), log-scale toggle.
+
+```{=html}
+<div class="pld-widget-host pld-widget-host--plot">
+<pld-plot-v-of-b></pld-plot-v-of-b>
+</div>
+```
+
+Second independent instance (separate Vue custom element = separate state):
+
+```{=html}
+<div class="pld-widget-host pld-widget-host--plot">
+<pld-plot-v-of-b></pld-plot-v-of-b>
+</div>
+```
+
+## Matrix banner — decorative canvas animation
+
+**Source:** `components/banner-matrix.vue`
+
+```{=html}
+<div class="pld-widget-host pld-widget-host--banner">
+<pld-banner-matrix></pld-banner-matrix>
+</div>
+```
+
+## Code tree banner — CSS / DOM animation
+
+**Source:** `components/banner-codetree.vue`
+
+```{=html}
+<div class="pld-widget-host pld-widget-host--banner pld-widget-host--banner-codetree">
+<pld-banner-codetree></pld-banner-codetree>
+</div>
+```
+
+## Morse + noise generator — Web Audio API
+
+**Source:** `components/morse-generator.vue` (Nuxt auto-imports replaced at **build time** by `unplugin-auto-import`, not by editing the `.vue` file).
+
+User gesture may be required before audio starts (browser policy).
+
+```{=html}
+<div class="pld-widget-host pld-widget-host--morse">
+<pld-morse-generator></pld-morse-generator>
+</div>
+```
+
+## Ginko quiz — investigation only
+
+**Source:** `components/ginko-quiz.vue` — **not mounted** in this pilot.
+
+| Dependency | Status |
+| --- | --- |
+| `Quiz` SFC (Nuxt) | **Missing** from `_PLD/components` |
+| `~/types/quiz` | **Missing** |
+| `computed` | Nuxt auto-import (build would need full quiz tree) |
+| Basin submission | Not investigated against production endpoints |
+
+Example question JSON shape expected by the wrapper (local preview only; **no submission**):
+
+```json
+[
+  {
+    "id": "demo-1",
+    "prompt": "What does the period $T_i$ measure in a release sequence?",
+    "choices": ["CPU cycles", "Time between consecutive releases", "Sleep duration"],
+    "answer": 1
+  }
+]
+```
+
+**Classification:** **D** for standalone offline HTML until `Quiz` and types are vendored or stubbed in `_PLD` without modifying `ginko-quiz.vue`.

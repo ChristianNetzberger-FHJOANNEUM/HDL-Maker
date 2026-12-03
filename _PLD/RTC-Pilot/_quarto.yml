@@ -1,0 +1,25 @@
+project:
+  type: default
+  output-dir: dist
+  render:
+    - lab01.qmd
+    - widget-demo.qmd
+
+lang: en
+
+format:
+  html:
+    include-in-header: widget-include.html
+    embed-resources: true
+    toc: true
+    toc-title: "Contents"
+    number-sections: true
+    theme: cosmo
+    css: styles.css
+    code-copy: true
+    fig-cap-location: bottom
+    # self-contained-math targets MathJax bundles; MathML avoids extra math JS for offline file:// use.
+    html-math-method: mathml
+
+execute:
+  enabled: false
