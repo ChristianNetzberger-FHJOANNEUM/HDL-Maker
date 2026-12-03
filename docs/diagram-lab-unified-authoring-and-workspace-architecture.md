@@ -94,7 +94,8 @@ After user confirms **technical** L2a-Fix2 behavior (isolation, save, gates) —
 | `Net`, `Segment`, `Junction` | Wires | Yes |
 | `Label` | Wire/name/note text (plain/markdown/latex) | Annotation on nets |
 | `Stroke` | Freehand ink (`points`, pressure) | **No** — graphical only |
-| `BlockGroup` | Named selection of blocks | Organizational — inventory [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md) (G0) |
+| `BlockGroup` | Named selection of blocks | Organizational — [G0](diagram-lab-group-ungroup-architecture.md) |
+| `Fragment` (transient) | Clipboard subset of blocks/wires | Copy reuse — basis for **macro** [UR0](diagram-lab-universal-design-reuse-and-macro-library-architecture.md) |
 | `SymbolDefinition[]` | Embedded library copies | Definition only |
 | `ImageAsset[]` | Embedded binaries | Referenced by symbol shapes |
 
@@ -524,11 +525,21 @@ Full acceptance doc: [diagram-lab-ws1-sheet-tabs-acceptance.md](diagram-lab-ws1-
 
 ### Roadmap priority (post-WS1 acceptance)
 
-1. **WS1** — done (checkpointed).  
-2. **WS2** — [diagram-lab-ws2-editing-context-architecture.md](diagram-lab-ws2-editing-context-architecture.md) (WS2a→b→c).  
-3. **H1a** — hierarchy UX **accepted** — [diagram-lab-h1a-hierarchy-operations-acceptance.md](diagram-lab-h1a-hierarchy-operations-acceptance.md); **G0** groups — [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md); **H1b** catalog next.  
-4. Make Hierarchy / Flatten UX (reuse `extract`/`expand`).  
-5. UA1 → UA2–UA5 → portable publish → viewer/presentation.
+| Milestone | Focus | Status |
+| --- | --- | --- |
+| WS1 | Definition tabs | Accepted `4c30b97` |
+| H1a | Hierarchy / Make Unique / identity | Accepted `6167c11` |
+| G0 | Group investigation | Done |
+| **G1/G2** | Group UX, copy, duplicate | **Next code package** (authorized) |
+| H1b | Project components in browser | Planned |
+| WS2 | Editing contexts | Spec only |
+| UA1 | Artwork / text objects | Planned |
+| G3 | Group resize / transforms | After G2 + UA1 clarity |
+| ML1 | Portable macros | After G2; see [diagram-lab-universal-design-reuse-and-macro-library-architecture.md](diagram-lab-universal-design-reuse-and-macro-library-architecture.md) |
+| UA2–UA5 | Unified symbol authoring | Planned |
+| ML2–ML4 | Portable components, patterns, inline | Vision |
+
+One editor, one model: reuse ladder in UR0 doc above; **no** parallel macro or group editor.
 
 **Clarification:** Project sheet tabs share one `TransactionManager`; independent projects and symbol drafts need WS2 context registry.
 

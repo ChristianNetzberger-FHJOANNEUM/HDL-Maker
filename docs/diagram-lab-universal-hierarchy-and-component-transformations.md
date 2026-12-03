@@ -118,14 +118,22 @@ User-preferred early hierarchy (items 3–4) is **consistent with codebase reuse
 
 ## 8. Unresolved model questions
 
-1. Graphics-only hierarchy without boundary block — allow empty interface component?
+1. ~~Graphics-only hierarchy without boundary block~~ — **Resolved (H1a-Fix1):** portless impl omits Boundary; legacy empty boundaries hidden in presentation.
 2. Recursive flatten — single transaction or stepped?
-3. Publication of nested component trees — depth limits / cycle packaging.
+3. Publication of nested component trees — depth limits / cycle packaging (ML2).
 4. Interface rename propagation to open instances (today: explicit bindings).
 
 ---
 
-## 9. WS1-Fix1 implementation note (verified)
+## 9. Design reuse ladder (UR0)
+
+Make Hierarchy / Flatten / Make Unique sit on the **reference** side of reuse; groups and macros on the **copy** side. Full taxonomy, fragment analysis, and ML1–ML4 roadmap: [diagram-lab-universal-design-reuse-and-macro-library-architecture.md](diagram-lab-universal-design-reuse-and-macro-library-architecture.md).
+
+**Verified:** `captureFragment` / `pasteFragment` are **not** hierarchy operations — suitable macro foundation, not a substitute for `extractComponent`.
+
+---
+
+## 10. WS1-Fix1 implementation note (verified)
 
 Editor tabs keyed by `projectId:doc:documentId`; `viewMemory` uses the same key (per-definition viewport). Hierarchy path remains in `navigation.steps` and breadcrumbs.
 

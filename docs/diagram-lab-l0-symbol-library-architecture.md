@@ -164,3 +164,13 @@ One canonical model (`SymbolDefinition`, `SymbolLibrary`, `LibraryStorage`). Add
 Strategic vision docs remain source for multimedia/Obsidian.  
 [diagram-lab-l1a-acceptance.md](diagram-lab-l1a-acceptance.md) consolidates L1-01…L1-07 with L1a-01…L1a-17.  
 Course scriptum and static library publication: [diagram-lab-library-publication-education.md](diagram-lab-library-publication-education.md).
+
+---
+
+## 11. UR0 — macros in the same catalog infrastructure
+
+**Investigation (not L1 scope):** Extend `LibraryStorage` / browser UI to list **macros** (`PortableFragment`) alongside symbols — schema v2 or typed sections in one `SymbolLibrary` JSON. Reuse categories, search, export/import, IndexedDB adapter.
+
+`Fragment` today lacks embedded symbols/assets — ML1 must close that gap before course-scale macro libraries. Details: [diagram-lab-universal-design-reuse-and-macro-library-architecture.md](diagram-lab-universal-design-reuse-and-macro-library-architecture.md) §4–§7.
+
+**Do not** replace L1a symbol acceptance paths when adding macros.

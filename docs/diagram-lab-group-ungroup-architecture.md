@@ -278,3 +278,15 @@ Do not introduce a parallel “symbol group” model.
 - Hierarchy ops: [diagram-lab-universal-hierarchy-and-component-transformations.md](diagram-lab-universal-hierarchy-and-component-transformations.md)  
 - Workspace / unified editor direction: [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md)  
 - H1a acceptance (separate concern): [diagram-lab-h1a-hierarchy-operations-acceptance.md](diagram-lab-h1a-hierarchy-operations-acceptance.md)
+
+---
+
+## 15. UR0 extension — groups in the reuse ladder
+
+Groups are the **lowest** persistent reuse tier: sheet-local membership without a library entry. **G2** must ensure `duplicateGroup`, `pasteFragment` (when `groupName` set), and `duplicateSelection` create **new** `grp` and `blk` ids so copies do not alias.
+
+**Macro (ML1)** should persist a `PortableFragment` that includes a full `BlockGroup` record (not only `groupName` string). Placement = copy semantics + optional regroup.
+
+**G3** (resize/rotate) is explicitly **out of G1/G2** — see [diagram-lab-universal-design-reuse-and-macro-library-architecture.md](diagram-lab-universal-design-reuse-and-macro-library-architecture.md) §10.
+
+**Do not** implement ML1 or G3 in the G1/G2 code package.

@@ -72,7 +72,20 @@ Renaming a component (`renameComponent` in `hierarchy.ts`) changes display strin
 
 ---
 
-## 6. Open decisions requiring user approval
+## 6. Design reuse tiers (UR0)
+
+| Tier | Mechanism | Sharing |
+| --- | --- | --- |
+| Group | `BlockGroup` | Sheet-local |
+| Macro | `PortableFragment` in library (ML1) | Copy on place |
+| Symbol | `SymbolDefinition` | Definition + instances |
+| Component | `ComponentDefinition` + impl | Reference; Make Unique for variant |
+
+Progressive evolution (Group → Macro → Symbol → Hierarchy → Publish): [diagram-lab-universal-design-reuse-and-macro-library-architecture.md](diagram-lab-universal-design-reuse-and-macro-library-architecture.md) §9.
+
+---
+
+## 7. Open decisions requiring user approval
 
 1. Default tab label for nested sheets: component name vs instance path (WS1-Fix1: **component name**).
 2. Whether project-local catalog shows `implementation.kind !== 'diagram'` components.
