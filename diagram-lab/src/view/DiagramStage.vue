@@ -52,6 +52,14 @@ import {
   resizeBox,
   resizeBoxUniform,
   symbolResizePreservesAspect,
+  blockUniformResizeEligible,
+  selectionUniformGroupResizeAnchor,
+  applyUniformGroupResize,
+  applyFreeGroupResize,
+  groupResizeMode,
+  resizeHandleCenter,
+  GROUP_UNIFORM_RESIZE_HANDLES,
+  RESIZE_HANDLES,
   setBlockFields,
   setBlockTypography,
   resetBlockTypography,
@@ -104,6 +112,19 @@ import {
 } from '../core/geometry'
 import { netFixture } from '../core/fixture'
 import { exportSheetSvg } from '../export/sheetSvgExport'
+import {
+  clipboardClaimsFragment,
+  fragmentsStructurallyEqual,
+  parseFragmentFromClipboardText,
+  readFragmentFromDataTransfer,
+  writeFragmentToDataTransfer,
+} from '../core/clipboardFragment'
+import {
+  clipboardHasImage,
+  importArtworkToSheet,
+  importPlainTextToSheet,
+  readClipboardImageBytes,
+} from '../core/importArtwork'
 import {
   addNameLabel,
   commitWire,
@@ -325,7 +346,7 @@ import {
   type PressStamp,
 } from './interactionPolicy'
 import HierarchyTree from './HierarchyTree.vue'
-import { JsonRecordStorage, jsonFileName } from '../core/storage'
+import { JsonRecordStorage, diagramName, jsonFileName } from '../core/storage'
 import BlockNode from './BlockNode.vue'
 import FlowBridge from './FlowBridge.vue'
 import {
@@ -367,10 +388,14 @@ type Drag = {
   lastDx: number
   lastDy: number
 }
+type ResizeDragKind = 'block' | 'group-uniform' | 'group-free' | 'multi-uniform'
+
 type ResizeDrag = {
+  kind: ResizeDragKind
   blockId: string
   handle: ResizeHandle
   origin: { x: number; y: number; width: number; height: number }
+  members: Array<{ id: string; origin: { x: number; y: number; width: number; height: number } }>
   cancelled: boolean
 }
 type Marquee = { x: number; y: number; width: number; height: number; shift: boolean }
@@ -442,6 +467,7 @@ function commitPrefsFlag(field: 'gridVisible' | 'snapEnabled', event: Event): vo
 }
 const stageEl = ref<HTMLElement | null>(null)
 const fileEl = ref<HTMLInputElement | null>(null)
+const artworkFileEl = ref<HTMLInputElement | null>(null)
 const canUndo = ref(false)
 const canRedo = ref(false)
 const interfaceFocus = ref<string | null>(null)
@@ -501,6 +527,8 @@ const benchGenEstimate = computed(() =>
   }),
 )
 let clip: Fragment | null = null
+/** Set when Ctrl+C copies blocks; consumed by the `copy` event to publish the OS clipboard. */
+let stageCopyPublish = false
 /** Increments on each paste so copies do not stack on the same point (D5c.3). */
 let clipPasteCount = 0
 let drag: Drag | null = null
@@ -722,6 +750,12 @@ function edits(): EditSession {
 }
 
 /** Sheet edit with an explicit project transaction label (Group, Ungroup, Paste, …). */
+function transactBlockAppearance(label: string, apply: (draft: DiagramDocument) => void, message: string): void {
+  executeSheetTransaction(label, apply)
+  refreshHistory()
+  status.value = message
+}
+
 function executeSheetTransaction(label: string, apply: (draft: DiagramDocument) => void): boolean {
   const manager = ensureProjectTransactions()
   const sheetId = activeSheetId()
@@ -756,6 +790,8 @@ function presentationContext(): DiagramPresentationContext {
     selected: selected.value,
     tool: tool.value,
     resizing: resizing.value,
+    uniformAspectResizeAnchorId: memberUniformResizeAnchorId.value,
+    formalGroupSelectionId: activeGroup.value?.id ?? null,
     portDragActive: portDrag !== null,
     mathByBlock,
     formattedByBlock,
@@ -929,13 +965,15 @@ const formattedByLabel = reactive(new Map<string, FormattedTextResult>())
 const formattedByBlock = reactive(new Map<string, FormattedTextResult>())
 const plainByLabel = reactive(new Map<string, FormattedTextResult>())
 const plainByBlock = reactive(new Map<string, FormattedTextResult>())
+const plainCaptionColorByBlock = reactive(new Map<string, string>())
 
 function blockCaptionPayload(block: DiagramDocument['blocks'][number]): string {
   const text = typeof block.displayText === 'string' ? block.displayText : ''
   if (!text.trim() || block.showDisplayText === false) return ''
   const em = blockDisplayEm(block)
   const align = blockDisplayTextAlign(block)
-  return `${block.id}\n${em}\n${align}\n${text}`
+  const textColor = typeof block.style?.text === 'string' ? block.style.text : ''
+  return `${block.id}\n${em}\n${align}\n${textColor}\n${text}`
 }
 
 function labelCaptionPayload(label: DiagramDocument['labels'][number]): string {
@@ -947,13 +985,14 @@ function labelCaptionPayload(label: DiagramDocument['labels'][number]): string {
   return `${label.id}\n${em}\n${align}\n${text}`
 }
 
-function parseCaptionEntry(entry: string): { id: string; em: number; align: TextAlign; text: string } {
+function parseCaptionEntry(entry: string): { id: string; em: number; align: TextAlign; color: string; text: string } {
   const parts = entry.split('\n')
   const id = parts[0]!
   const em = Number(parts[1])
   const align = (parts[2] as TextAlign) ?? 'left'
-  const text = parts.slice(3).join('\n')
-  return { id, em, align, text }
+  const color = parts[3] ?? ''
+  const text = parts.slice(4).join('\n')
+  return { id, em, align, color, text }
 }
 const mathPreview = ref<MathRenderResult | null>(null)
 const blockMathPreview = ref<MathRenderResult | null>(null)
@@ -1206,10 +1245,18 @@ watch(
     for (const item of items) {
       live.add(item.id)
       const existing = plainByBlock.get(item.id)
-      if (existing?.ok && existing.source === item.text && existing.em === item.em && existing.align === item.align)
+      const color = item.color.length > 0 ? item.color : undefined
+      if (
+        existing?.ok &&
+        existing.source === item.text &&
+        existing.em === item.em &&
+        existing.align === item.align &&
+        plainCaptionColorByBlock.get(item.id) === item.color
+      )
         continue
+      plainCaptionColorByBlock.set(item.id, item.color)
       const token = beginMathRequest(`pl:block:${item.id}`)
-      void renderPlainDisplayText(item.text, { em: item.em, align: item.align, idPrefix: `bpl${item.id}_` })
+      void renderPlainDisplayText(item.text, { em: item.em, align: item.align, color, idPrefix: `bpl${item.id}_` })
         .then((result) => {
           if (!isMathRequestCurrent(`pl:block:${item.id}`, token)) return
           plainByBlock.set(item.id, result)
@@ -1228,6 +1275,7 @@ watch(
     for (const id of [...plainByBlock.keys()]) {
       if (live.has(id)) continue
       plainByBlock.delete(id)
+      plainCaptionColorByBlock.delete(id)
       endMathConsumer(`pl:block:${id}`)
     }
   },
@@ -1554,6 +1602,42 @@ const canUngroupSelection = computed(
 
 /** Shared eligibility for Duplicate (toolbar, keyboard, context menu). */
 const canDuplicateSelection = computed(() => selected.value.size > 0)
+
+/** UA1a-Fix2-Fix1 — multi-select uniform anchor only when selection is not a formal group. */
+const memberUniformResizeAnchorId = computed(() => {
+  if (activeGroup.value) return null
+  return selectionUniformGroupResizeAnchor(doc.value, [...selected.value])
+})
+
+const groupResizeUi = computed(() => {
+  const group = activeGroup.value
+  if (!group || tool.value !== 'select' || portDrag !== null) return null
+  const mode = groupResizeMode(doc.value, group.blockIds)
+  if (mode === 'disabled') return null
+  const bounds = boundsOfBlocks(doc.value, group.blockIds)
+  if (!bounds) return null
+  const handleList = mode === 'uniform' ? GROUP_UNIFORM_RESIZE_HANDLES : RESIZE_HANDLES
+  const size = chromeWorld(6)
+  const hitR = chromeWorld(8)
+  return {
+    mode,
+    bounds,
+    size,
+    hitR,
+    handles: handleList.map((handle) => ({
+      handle,
+      ...resizeHandleCenter(bounds, handle),
+    })),
+  }
+})
+
+const blockContextOpenLabel = computed(() => {
+  const menu = contextMenu.value
+  if (!menu || menu.kind !== 'block') return null
+  const kind = blockOpenKind(menu.blockId)
+  if (kind === 'boundary' || kind === 'missing' || kind === 'none') return null
+  return kind === 'diagram' ? 'Open implementation' : 'Open as…'
+})
 
 function applyBlockContextSelection(blockId: string, event: MouseEvent): void {
   if (event.altKey) {
@@ -2229,7 +2313,8 @@ function commitBlockLocked(event: Event): void {
   if (!block) return
   const locked = (event.target as HTMLInputElement).checked
   if (Boolean(block.locked) === locked) return
-  edits().execute((draft) => {
+  const label = locked ? 'Lock block' : 'Unlock block'
+  executeSheetTransaction(label, (draft) => {
     setBlockLocked(draft, block.id, locked)
   })
   refreshHistory()
@@ -2919,15 +3004,15 @@ function ensureScopedPresentationCaptured(): void {
 }
 
 function publishBlockPlacementPresentationPreview(moved: ReadonlySet<string>): void {
-  ensureScopedPresentationCaptured()
-  publishScopedBlockPlacementPreview(scopedPresentationBuckets, presentationContext(), moved)
-  recordSkippedFullRebindOnPreview()
   const live = project.value
   const sheetId = activeSheetId()
   if (live && sheetId) {
     const sheet = documentById(live, sheetId)
-    if (sheet && doc.value !== sheet) doc.value = sheet
+    if (sheet) doc.value = sheet
   }
+  ensureScopedPresentationCaptured()
+  publishScopedBlockPlacementPreview(scopedPresentationBuckets, presentationContext(), moved)
+  recordSkippedFullRebindOnPreview()
   refreshHistory()
 }
 
@@ -3405,11 +3490,11 @@ function dismissOpenAs(): void {
   status.value = 'Open as cancelled.'
 }
 
-function blockOpenKind(blockId: string): 'diagram' | 'choose' | 'other' | 'boundary' | 'missing' {
+function blockOpenKind(blockId: string): 'diagram' | 'choose' | 'other' | 'boundary' | 'missing' | 'none' {
   const block = doc.value.blocks.find((item) => item.id === blockId)
   if (!block) return 'missing'
   if (!block.componentId && block.name === 'Boundary') return 'boundary'
-  if (!project.value) return 'missing'
+  if (!project.value) return 'none'
   if (!block.componentId) return 'choose'
   const component = project.value.components.find((item) => item.id === block.componentId)
   if (!component || component.implementation.kind === 'none') return 'choose'
@@ -3437,12 +3522,9 @@ function showOpenAs(blockId: string): void {
 function onBlockContext(blockId: string, event: MouseEvent): void {
   event.preventDefault()
   event.stopPropagation()
-  if (!project.value) {
-    status.value = 'Open as needs a project. Use New project.'
-    return
-  }
-  const kind = blockOpenKind(blockId)
-  if (kind === 'boundary' || kind === 'missing') return
+  const block = doc.value.blocks.find((item) => item.id === blockId)
+  if (!block) return
+  if (!block.componentId && block.name === 'Boundary') return
   applyBlockContextSelection(blockId, event)
   contextMenu.value = { kind: 'block', blockId, x: event.clientX, y: event.clientY }
 }
@@ -3474,7 +3556,11 @@ function runContextAction(): void {
 
 function runStageContextPaste(): void {
   contextMenu.value = null
-  paste()
+  if (clip && clip.blocks.length > 0) {
+    paste()
+    return
+  }
+  status.value = 'No in-memory copy. Use Ctrl+V for the system clipboard, or copy blocks first.'
 }
 
 function confirmOpenAs(): void {
@@ -3633,23 +3719,74 @@ function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchE
   else selected.value = new Set([id])
 }
 
-function onResizeStart(blockId: string, handle: ResizeHandle, event: PointerEvent): void {
-  if (tool.value !== 'select' || event.button !== 0 || selected.value.size !== 1) return
-  if (edits().isGesturing) cancelActiveDocumentGesture()
-  const block = doc.value.blocks.find((item) => item.id === blockId)
-  if (!block || block.locked) return
-  selected.value = new Set([blockId])
-  resizeDrag = {
-    blockId,
-    handle,
-    origin: { x: block.x, y: block.y, width: block.width, height: block.height },
-    cancelled: false,
-  }
+function beginResizeGesture(drag: ResizeDrag): void {
+  resizeDrag = drag
   resizing.value = true
   beginSheetLocalDocumentGesture()
   window.addEventListener('pointermove', onResizeMove)
   window.addEventListener('pointerup', onResizeEnd)
   window.addEventListener('pointercancel', onResizeCancel)
+}
+
+function onGroupResizeStart(handle: ResizeHandle, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0) return
+  const group = activeGroup.value
+  if (!group) return
+  const mode = groupResizeMode(doc.value, group.blockIds)
+  if (mode === 'disabled') return
+  const bounds = boundsOfBlocks(doc.value, group.blockIds)
+  if (!bounds) return
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  event.stopPropagation()
+  event.preventDefault()
+  const members = group.blockIds.map((id) => {
+    const member = doc.value.blocks.find((item) => item.id === id)!
+    return { id, origin: { x: member.x, y: member.y, width: member.width, height: member.height } }
+  })
+  beginResizeGesture({
+    kind: mode === 'uniform' ? 'group-uniform' : 'group-free',
+    blockId: group.blockIds[0]!,
+    handle,
+    origin: { ...bounds },
+    members,
+    cancelled: false,
+  })
+}
+
+function onResizeStart(blockId: string, handle: ResizeHandle, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0) return
+  if (activeGroup.value) return
+  const uniformAnchor = memberUniformResizeAnchorId.value
+  const single = selected.value.size === 1 && selected.value.has(blockId)
+  const multi = uniformAnchor === blockId
+  if (!single && !multi) return
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  const block = doc.value.blocks.find((item) => item.id === blockId)
+  if (!block || block.locked) return
+  if (single) selected.value = new Set([blockId])
+  const members = multi
+    ? [...selected.value].map((id) => {
+        const member = doc.value.blocks.find((item) => item.id === id)!
+        return { id, origin: { x: member.x, y: member.y, width: member.width, height: member.height } }
+      })
+    : [
+        {
+          id: blockId,
+          origin: { x: block.x, y: block.y, width: block.width, height: block.height },
+        },
+      ]
+  const origin =
+    multi && members[0]
+      ? members[0].origin
+      : { x: block.x, y: block.y, width: block.width, height: block.height }
+  beginResizeGesture({
+    kind: multi ? 'multi-uniform' : 'block',
+    blockId,
+    handle,
+    origin,
+    members,
+    cancelled: false,
+  })
 }
 
 function stopResizeListeners(): void {
@@ -3663,12 +3800,29 @@ function onResizeMove(event: PointerEvent): void {
   if (!current || current.cancelled || gestureLatch.isClosing) return
   const world = clientToWorld(event)
   edits().preview((draft) => {
+    const snap = activeSnapEnabled()
+    const spacing = activeSnapSpacing()
+  if (current.kind === 'group-uniform') {
+      const box = resizeBoxUniform(current.origin, current.handle, world, snap, spacing)
+      applyUniformGroupResize(draft, current.origin, box, current.members)
+      return
+    }
+    if (current.kind === 'group-free') {
+      const box = resizeBox(current.origin, current.handle, world, snap, spacing)
+      applyFreeGroupResize(draft, current.origin, box, current.members)
+      return
+    }
+    if (current.kind === 'multi-uniform') {
+      const box = resizeBoxUniform(current.origin, current.handle, world, snap, spacing)
+      applyUniformGroupResize(draft, current.origin, box, current.members)
+      return
+    }
     const block = draft.blocks.find((item) => item.id === current.blockId)
     const symbol = block?.symbolId ? draft.symbols.find((item) => item.id === block.symbolId) : undefined
     const uniform = symbolResizePreservesAspect(symbol)
     const box = uniform
-      ? resizeBoxUniform(current.origin, current.handle, world, activeSnapEnabled(), activeSnapSpacing())
-      : resizeBox(current.origin, current.handle, world, activeSnapEnabled(), activeSnapSpacing())
+      ? resizeBoxUniform(current.origin, current.handle, world, snap, spacing)
+      : resizeBox(current.origin, current.handle, world, snap, spacing)
     setBlockFields(draft, current.blockId, box)
   })
 }
@@ -3697,13 +3851,20 @@ function onResizeEnd(): void {
       return
     }
     if (!edits().isGesturing) return
-    const block = doc.value.blocks.find((item) => item.id === blockId)
-    const changed = Boolean(
-      block &&
-        (block.x !== origin.x || block.y !== origin.y || block.width !== origin.width || block.height !== origin.height),
-    )
+    const members = current.members
+    const changed = members.some((member) => {
+      const block = doc.value.blocks.find((item) => item.id === member.id)
+      const o = member.origin
+      return Boolean(
+        block &&
+          (block.x !== o.x || block.y !== o.y || block.width !== o.width || block.height !== o.height),
+      )
+    })
     commitDocumentGesture()
-    if (changed) status.value = 'Block resized.'
+    if (changed) {
+      status.value =
+        current.kind === 'block' ? 'Block resized.' : members.length > 1 ? 'Selection resized.' : 'Block resized.'
+    }
   })
 }
 
@@ -3713,6 +3874,10 @@ function onResizeCancel(): void {
   // mid-gesture cancel still has resizeDrag set (pointercancel / unexpected capture loss).
   if (!resizeDrag || gestureLatch.isClosing) return
   cancelActiveDocumentGesture('Resize cancelled.')
+}
+
+function isBlockDragInitEvent(ev: Event): ev is MouseEvent | PointerEvent {
+  return ev instanceof MouseEvent || ev instanceof PointerEvent
 }
 
 function onDragStart(event: NodeDragEvent): void {
@@ -3725,7 +3890,7 @@ function onDragStart(event: NodeDragEvent): void {
   const dragged = doc.value.blocks.find((item) => item.id === id)
   if (dragged?.locked) return
   const ev = event.event
-  if (!(ev instanceof MouseEvent)) return
+  if (!isBlockDragInitEvent(ev)) return
   const shift = ev.shiftKey
   const mode = blockDragMode(shift)
   // Shift+drag on a block duplicates; do not treat as marquee (marquee starts on empty canvas).
@@ -3774,7 +3939,7 @@ function applyGroupBlockDragPreview(dx: number, dy: number): void {
 function onDrag(event: NodeDragEvent): void {
   if (!drag || drag.cancelled || gestureLatch.isClosing) return
   const ev = event.event
-  if (!(ev instanceof MouseEvent)) return
+  if (!isBlockDragInitEvent(ev)) return
   // Ignore Vue Flow drag events caused by programmatic node position rebinding during preview.
   const c2eBench = typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready'
   if (!ev.isTrusted && !c2eBench) return
@@ -3944,6 +4109,13 @@ function copySelection(): void {
   status.value = `Copied ${clip.blocks.length} block${clip.blocks.length === 1 ? '' : 's'}.`
 }
 
+function adoptClipboardFragment(fragment: Fragment): void {
+  if (!fragmentsStructurallyEqual(clip, fragment)) {
+    clip = fragment
+    clipPasteCount = 0
+  }
+}
+
 function paste(): void {
   if (!clip || clip.blocks.length === 0) {
     status.value = 'Clipboard is empty. Copy a block first.'
@@ -3963,6 +4135,167 @@ function paste(): void {
   selectedSegment.value = null
   refreshHistory()
   status.value = created.length > 0 ? `Pasted ${created.length} block${created.length === 1 ? '' : 's'}.` : 'Paste failed.'
+}
+
+function isNativeClipboardTarget(target: EventTarget | null): boolean {
+  const nativeField = (node: EventTarget | null): boolean => {
+    if (!(node instanceof HTMLElement)) return false
+    if (node.isContentEditable) return true
+    const tag = node.tagName
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
+    return Boolean(
+      node.closest(
+        'input, textarea, select, [contenteditable="true"], [data-block-display-text], [data-block-name]',
+      ),
+    )
+  }
+  return nativeField(target) || nativeField(document.activeElement)
+}
+
+function viewportCenterWorld(): Point {
+  const rect = stageEl.value?.getBoundingClientRect()
+  if (!rect) return { x: 240, y: 200 }
+  return clientPointToWorld(rect.left + rect.width / 2, rect.top + rect.height / 2)
+}
+
+function focusImportedBlock(blockId: string): void {
+  selected.value = new Set([blockId])
+  selectedPort.value = null
+  selectedSegment.value = null
+  refreshHistory()
+}
+
+function importArtworkAt(bytes: Uint8Array, filename: string, claimedType: string, at: Point): void {
+  let blockId = ''
+  let reusedAsset = false
+  let failure = ''
+  const ok = executeSheetTransaction('Import artwork', (draft) => {
+    const result = importArtworkToSheet(draft, bytes, filename, claimedType, at)
+    if (!result.ok) {
+      failure = result.message
+      return
+    }
+    blockId = result.blockId
+    reusedAsset = result.reusedAsset
+  })
+  if (!ok) return
+  if (failure) {
+    status.value = failure
+    return
+  }
+  if (!blockId) return
+  focusImportedBlock(blockId)
+  status.value = reusedAsset ? 'Artwork inserted (existing asset reused).' : 'Artwork inserted.'
+}
+
+function importPlainTextAt(text: string, at: Point): void {
+  let blockId = ''
+  let failure = ''
+  const ok = executeSheetTransaction('Paste text', (draft) => {
+    const result = importPlainTextToSheet(draft, text, at)
+    if (!result.ok) {
+      failure = result.message
+      return
+    }
+    blockId = result.blockId
+  })
+  if (!ok) return
+  if (failure) {
+    status.value = failure
+    return
+  }
+  if (!blockId) return
+  focusImportedBlock(blockId)
+  status.value = 'Text box inserted from clipboard.'
+}
+
+function onWindowCopy(event: ClipboardEvent): void {
+  if (activeSymbol.value) return
+  if (isNativeClipboardTarget(event.target)) return
+  if (!stageCopyPublish && selected.value.size === 0) return
+  if (selected.value.size > 0 && (!clip || clip.blocks.length === 0)) copySelection()
+  if (!clip || clip.blocks.length === 0) return
+  const board = event.clipboardData
+  if (!board) return
+  event.preventDefault()
+  writeFragmentToDataTransfer(board, clip)
+  stageCopyPublish = false
+}
+
+async function onWindowPaste(event: ClipboardEvent): Promise<void> {
+  if (activeSymbol.value) return
+  if (isNativeClipboardTarget(event.target)) return
+  const data = event.clipboardData
+  if (!data) return
+  const sheetToken = activeSheetId()
+
+  const fragment = readFragmentFromDataTransfer(data)
+  if (fragment) {
+    event.preventDefault()
+    adoptClipboardFragment(fragment)
+    paste()
+    return
+  }
+
+  if (clipboardHasImage(data)) {
+    event.preventDefault()
+    const payload = await readClipboardImageBytes(data)
+    if (activeSheetId() !== sheetToken) {
+      status.value = 'Paste cancelled — the active sheet changed.'
+      return
+    }
+    if (!payload) {
+      status.value = 'The clipboard image could not be read.'
+      return
+    }
+    importArtworkAt(payload.bytes, payload.name, payload.type, viewportCenterWorld())
+    return
+  }
+
+  const plain = data.getData('text/plain')
+  if (plain.trim().length > 0 && !parseFragmentFromClipboardText(plain)) {
+    event.preventDefault()
+    importPlainTextAt(plain, viewportCenterWorld())
+    return
+  }
+
+  if (clipboardClaimsFragment(data)) {
+    status.value = 'The Diagram Lab clipboard fragment could not be read.'
+    return
+  }
+  event.preventDefault()
+  status.value = 'Nothing to paste from the clipboard.'
+}
+
+function requestArtworkImport(): void {
+  artworkFileEl.value?.click()
+}
+
+async function onArtworkFile(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  importArtworkAt(bytes, file.name, file.type, viewportCenterWorld())
+}
+
+function onStageDragOver(event: DragEvent): void {
+  if (activeSymbol.value) return
+  const types = [...(event.dataTransfer?.types ?? [])]
+  if (types.includes('Files')) {
+    event.preventDefault()
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
+  }
+}
+
+async function onStageDrop(event: DragEvent): Promise<void> {
+  if (activeSymbol.value) return
+  const file = [...(event.dataTransfer?.files ?? [])].find((item) => item.type.startsWith('image/') || /\.(png|jpe?g|svg|webp)$/i.test(item.name))
+  if (!file) return
+  event.preventDefault()
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  importArtworkAt(bytes, file.name, file.type, clientPointToWorld(event.clientX, event.clientY))
 }
 
 function focusPortSelection(portId: string): void {
@@ -4772,10 +5105,8 @@ function commitBlockFill(event: Event): void {
   const colour = input.value
   const current = block.style?.fillTransparent ? '' : (block.style?.fill ?? '')
   if (colour.toLowerCase() === current.toLowerCase() && !block.style?.fillTransparent) return
-  edits().execute((draft) => setBlockStyle(draft, block.id, { fill: colour, fillTransparent: false }))
-  refreshHistory()
+  transactBlockAppearance('Block fill', (draft) => setBlockStyle(draft, block.id, { fill: colour, fillTransparent: false }), 'Fill colour updated.')
   input.blur()
-  status.value = 'Fill colour updated.'
 }
 
 function commitBlockFillTransparent(event: Event): void {
@@ -4785,19 +5116,19 @@ function commitBlockFillTransparent(event: Event): void {
   const transparent = input.checked
   const currently = block.style?.fillTransparent === true
   if (currently === transparent) return
-  edits().execute((draft) => setBlockStyle(draft, block.id, { fillTransparent: transparent }))
-  refreshHistory()
+  transactBlockAppearance(
+    'Block fill',
+    (draft) => setBlockStyle(draft, block.id, { fillTransparent: transparent }),
+    transparent ? 'Fill set to transparent.' : 'Transparent fill cleared.',
+  )
   input.blur()
-  status.value = transparent ? 'Fill set to transparent.' : 'Transparent fill cleared.'
 }
 
 function applyFillPreset(colour: string): void {
   const block = oneBlock.value
   if (!block) return
   if (block.style?.fill?.toLowerCase() === colour.toLowerCase() && !block.style.fillTransparent) return
-  edits().execute((draft) => setBlockStyle(draft, block.id, { fill: colour, fillTransparent: false }))
-  refreshHistory()
-  status.value = 'Fill colour updated.'
+  transactBlockAppearance('Block fill', (draft) => setBlockStyle(draft, block.id, { fill: colour, fillTransparent: false }), 'Fill colour updated.')
 }
 
 function commitBlockStroke(event: Event): void {
@@ -4806,10 +5137,8 @@ function commitBlockStroke(event: Event): void {
   const input = event.target as HTMLInputElement
   const colour = input.value
   if ((block.style?.stroke ?? '#243140').toLowerCase() === colour.toLowerCase()) return
-  edits().execute((draft) => setBlockStyle(draft, block.id, { stroke: colour }))
-  refreshHistory()
+  transactBlockAppearance('Block border', (draft) => setBlockStyle(draft, block.id, { stroke: colour }), 'Border colour updated.')
   input.blur()
-  status.value = 'Border colour updated.'
 }
 
 function commitBlockTextColour(event: Event): void {
@@ -4818,18 +5147,14 @@ function commitBlockTextColour(event: Event): void {
   const input = event.target as HTMLInputElement
   const colour = input.value
   if ((block.style?.text ?? '#1c2430').toLowerCase() === colour.toLowerCase()) return
-  edits().execute((draft) => setBlockStyle(draft, block.id, { text: colour }))
-  refreshHistory()
+  transactBlockAppearance('Block text colour', (draft) => setBlockStyle(draft, block.id, { text: colour }), 'Text colour updated.')
   input.blur()
-  status.value = 'Text colour updated.'
 }
 
 function resetBlockAppearance(): void {
   const block = oneBlock.value
   if (!block || !block.style) return
-  edits().execute((draft) => resetBlockStyle(draft, block.id))
-  refreshHistory()
-  status.value = 'Appearance reset.'
+  transactBlockAppearance('Reset block appearance', (draft) => resetBlockStyle(draft, block.id), 'Appearance reset.')
 }
 
 function blockFillOpacityPercent(block: { style?: { fillOpacity?: number } }): number {
@@ -4857,9 +5182,7 @@ function commitBlockFillOpacity(event: Event): void {
   const opacity = Math.min(1, Math.max(0, raw / 100))
   const current = block.style?.fillOpacity ?? 1
   if (Math.abs(current - opacity) < 0.005) return
-  edits().execute((draft) => setBlockStyle(draft, block.id, { fillOpacity: opacity }))
-  refreshHistory()
-  status.value = 'Fill opacity updated.'
+  transactBlockAppearance('Block fill', (draft) => setBlockStyle(draft, block.id, { fillOpacity: opacity }), 'Fill opacity updated.')
 }
 
 function commitBlockStrokeOpacity(event: Event): void {
@@ -4869,9 +5192,7 @@ function commitBlockStrokeOpacity(event: Event): void {
   const opacity = Math.min(1, Math.max(0, raw / 100))
   const current = block.style?.strokeOpacity ?? 1
   if (Math.abs(current - opacity) < 0.005) return
-  edits().execute((draft) => setBlockStyle(draft, block.id, { strokeOpacity: opacity }))
-  refreshHistory()
-  status.value = 'Border opacity updated.'
+  transactBlockAppearance('Block border', (draft) => setBlockStyle(draft, block.id, { strokeOpacity: opacity }), 'Border opacity updated.')
 }
 
 function commitBlockStrokeWidth(event: Event): void {
@@ -4881,9 +5202,7 @@ function commitBlockStrokeWidth(event: Event): void {
   if (!Number.isFinite(width) || width <= 0) return
   const current = blockStrokeWidthValue(block)
   if (Math.abs(current - width) < 0.01) return
-  edits().execute((draft) => setBlockStyle(draft, block.id, { strokeWidth: width }))
-  refreshHistory()
-  status.value = 'Border width updated.'
+  transactBlockAppearance('Block border', (draft) => setBlockStyle(draft, block.id, { strokeWidth: width }), 'Border width updated.')
 }
 
 function commitBlockStrokePattern(event: Event): void {
@@ -4893,11 +5212,11 @@ function commitBlockStrokePattern(event: Event): void {
   const pattern = value === 'dashed' || value === 'dotted' || value === 'none' ? value : 'solid'
   const current = blockStrokePatternValue(block)
   if (current === pattern) return
-  edits().execute((draft) =>
-    setBlockStyle(draft, block.id, { strokePattern: pattern as 'solid' | 'dashed' | 'dotted' | 'none' }),
+  transactBlockAppearance(
+    'Block border',
+    (draft) => setBlockStyle(draft, block.id, { strokePattern: pattern as 'solid' | 'dashed' | 'dotted' | 'none' }),
+    'Border pattern updated.',
   )
-  refreshHistory()
-  status.value = 'Border pattern updated.'
 }
 
 function commitSegmentLabelsVisible(event: Event): void {
@@ -5920,7 +6239,9 @@ async function onFile(event: Event): Promise<void> {
       status.value = audited.message
       return
     }
-    openDocument(next, `Loaded ${next.id}.`)
+    const baseName = file.name.replace(/\.[^.]+$/i, '').trim() || diagramName(next) || 'Imported diagram'
+    const wrapped = createProject(baseName, next)
+    openInstalled(wrapped, `Loaded ${baseName}.`)
   } catch (error) {
     status.value = error instanceof Error ? error.message : 'Could not load the file.'
   }
@@ -6137,13 +6458,19 @@ function onKey(event: KeyboardEvent): void {
     return
   }
   if (command && key === 'c') {
+    if (activeSymbol.value || isNativeClipboardTarget(event.target)) return
+    if (selected.value.size === 0) {
+      status.value = 'Select a block to copy.'
+      return
+    }
     event.preventDefault()
     copySelection()
-    return
-  }
-  if (command && key === 'v') {
-    event.preventDefault()
-    paste()
+    stageCopyPublish = true
+    try {
+      document.execCommand('copy')
+    } catch {
+      /* `copy` event handler publishes the fragment when the browser fires it. */
+    }
     return
   }
   if (command && key === 'd') {
@@ -6247,6 +6574,8 @@ onMounted(() => {
   window.addEventListener('keydown', onKeySelectAllCapture, { capture: true })
   window.addEventListener('keydown', onKey)
   window.addEventListener('keyup', onKeyUp)
+  window.addEventListener('copy', onWindowCopy)
+  window.addEventListener('paste', onWindowPaste)
   window.addEventListener('blur', onWindowBlur)
   window.addEventListener('pagehide', onPageHide)
   document.addEventListener('visibilitychange', onVisibilityChange)
@@ -6298,6 +6627,8 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onKeySelectAllCapture, { capture: true })
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('keyup', onKeyUp)
+  window.removeEventListener('copy', onWindowCopy)
+  window.removeEventListener('paste', onWindowPaste)
   window.removeEventListener('blur', onWindowBlur)
   window.removeEventListener('pagehide', onPageHide)
   document.removeEventListener('visibilitychange', onVisibilityChange)
@@ -6608,6 +6939,16 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3V2zm1 1v8h8V3H4zm1.5 9h5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M6 6.5h4M6 8.5h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
         </button>
+        <button
+          type="button"
+          class="tool-btn"
+          data-action="import-artwork"
+          title="Import image (PNG, JPEG, SVG)"
+          aria-label="Import image"
+          @click="requestArtworkImport"
+        >
+          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3" width="11" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="6" cy="7" r="1.4" fill="currentColor"/><path d="M3.5 11.5 7 8l2 2 3-3.5 2.5 5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+        </button>
       </div>
       <span class="toolbar-sep" aria-hidden="true" />
       <div class="toolbar-group" data-group="view" role="group" aria-label="View">
@@ -6636,6 +6977,13 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <span class="zoom" title="Sheet status">{{ doc.blocks.length }} · {{ viewport.zoom.toFixed(2) }}×</span>
       </div>
       <input ref="fileEl" class="file" type="file" accept="application/json,.json" @change="onFile" />
+      <input
+        ref="artworkFileEl"
+        class="file"
+        type="file"
+        accept="image/png,image/jpeg,image/svg+xml,image/webp,.png,.jpg,.jpeg,.svg,.webp"
+        @change="onArtworkFile"
+      />
       <input ref="libraryFile" class="file" data-library-import type="file" accept="application/json,.json" @change="onLibraryFile" />
     </header>
     <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="palette" tabindex="-1" @pointerdown="onEditorChromePointerDown">
@@ -6776,6 +7124,8 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       @mousedown="onStageAuxMouseDown"
       @contextmenu="onStageContextMenu"
       @wheel.capture="onStageWheel"
+      @dragover="onStageDragOver"
+      @drop="onStageDrop"
     >
       <!-- P0b/P4: grid under Vue Flow; visibility independent of snapOn -->
       <svg class="world-grid" aria-hidden="true" :style="worldStyle">
@@ -7006,6 +7356,35 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           :width="groupSelectionOutline.width"
           :height="groupSelectionOutline.height"
         />
+        <g v-if="groupResizeUi" class="group-resize" data-group-resize>
+          <rect
+            class="group-resize-frame"
+            :x="groupResizeUi.bounds.x"
+            :y="groupResizeUi.bounds.y"
+            :width="groupResizeUi.bounds.width"
+            :height="groupResizeUi.bounds.height"
+            pointer-events="none"
+          />
+          <g v-for="item in groupResizeUi.handles" :key="item.handle" class="group-resize-handle-group">
+            <circle
+              class="group-resize-hit"
+              data-group-resize-handle
+              :data-resize="item.handle"
+              :cx="item.x"
+              :cy="item.y"
+              :r="groupResizeUi.hitR"
+              @pointerdown="onGroupResizeStart(item.handle, $event)"
+            />
+            <rect
+              class="group-resize-handle"
+              :x="item.x - groupResizeUi.size / 2"
+              :y="item.y - groupResizeUi.size / 2"
+              :width="groupResizeUi.size"
+              :height="groupResizeUi.size"
+              pointer-events="none"
+            />
+          </g>
+        </g>
         <g
           v-for="label in labels"
           :key="label.id"
@@ -7734,7 +8113,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
     <div v-if="contextMenu" class="menu-back" @pointerdown="contextMenu = null">
       <div class="context-menu" data-context-menu :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }" @pointerdown.stop>
         <template v-if="contextMenu.kind === 'block'">
-          <button type="button" data-context-action @click="runContextAction">{{ blockOpenKind(contextMenu.blockId) === 'diagram' ? 'Open implementation' : 'Open as…' }}</button>
+          <button v-if="blockContextOpenLabel" type="button" data-context-action @click="runContextAction">{{ blockContextOpenLabel }}</button>
           <button
             v-if="selected.size >= 2"
             type="button"
@@ -7791,7 +8170,9 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <button type="button" data-stack-back @click="selected = new Set([contextMenu.blockId]); runStackOrder('back'); contextMenu = null">Send to back</button>
         </template>
         <template v-else>
-          <button type="button" data-context-action="paste" @click="runStageContextPaste">Paste</button>
+          <button type="button" data-context-action="paste-copy-again" title="Repeats the last Diagram Lab copy with stacking offset (not the OS clipboard)" @click="runStageContextPaste">
+            Paste copy again
+          </button>
           <button type="button" data-context-action="select" @click="chooseEditorTool('select'); contextMenu = null">Select tool</button>
         </template>
       </div>

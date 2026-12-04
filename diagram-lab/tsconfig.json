@@ -13,5 +13,11 @@
     "types": ["vite/client"]
   },
   "include": ["src"],
-  "exclude": ["src/export/d5eSelfcheck.ts", "src/core/selfcheck.ts"]
+  "exclude": [
+    "src/export/d5eSelfcheck.ts",
+    "src/export/ua1aSelfcheck.ts",
+    "src/export/ua1aFix1Selfcheck.ts",
+    "src/export/ua1aFix2Selfcheck.ts",
+    "src/core/selfcheck.ts"
+  ]
 }

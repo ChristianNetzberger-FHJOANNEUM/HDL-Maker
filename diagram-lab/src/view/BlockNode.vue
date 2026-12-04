@@ -3,6 +3,7 @@ import { computed, onUpdated } from 'vue'
 import { recordBlockNodeUpdateForBlock } from '../core/blockNodeAttribution'
 import { recordBlockNodeUpdate } from '../core/renderPipelineInstrumentation'
 import { closedBodyPaintFromStyle, cssColorWithAlpha } from '../core/blockStylePaint'
+import { symbolInstanceFlushBody } from '../core/symbolInstanceDefaults'
 import type { BlockStyle, ImageAsset, Port, SymbolLabel, SymbolShape } from '../core/document'
 import type { FormattedTextResult } from '../core/formattedTextRender'
 import type { MathRenderResult } from '../core/mathRender'
@@ -131,6 +132,9 @@ const bodyFill = computed((): string | null | undefined => {
 })
 
 const bodyStroke = computed(() => {
+  if (bodyPaint.value.hideStroke) return undefined
+  const painted = bodyPaint.value.stroke
+  if (typeof painted === 'string' && painted.length > 0) return painted
   const stroke = appearance.value?.stroke
   return typeof stroke === 'string' && stroke.length > 0 ? stroke : undefined
 })
@@ -200,8 +204,10 @@ const plainBoxStyle = computed(() => {
   if (p.hideStroke) css.border = 'none'
   else {
     const borderColour = p.stroke ?? (typeof style?.stroke === 'string' ? style.stroke : undefined)
-    if (typeof borderColour === 'string') css.borderColor = borderColour
-    else if (p.strokeOpacity !== undefined) css.borderColor = cssColorWithAlpha('#243140', p.strokeOpacity)
+    if (typeof borderColour === 'string') {
+      css.borderColor =
+        p.strokeOpacity !== undefined && p.strokeOpacity < 1 ? cssColorWithAlpha(borderColour, p.strokeOpacity) : borderColour
+    } else if (p.strokeOpacity !== undefined) css.borderColor = cssColorWithAlpha('#243140', p.strokeOpacity)
     if (p.strokeWidth !== undefined) css.borderWidth = `${p.strokeWidth}px`
     if (p.borderStyle) css.borderStyle = p.borderStyle
   }
@@ -213,7 +219,14 @@ const plainBoxStyle = computed(() => {
  * rect body to the instance box when ports exist. Artwork extent should live in the symbol definition
  * (canonical policy — see docs/diagram-lab-canonical-architecture-policy.md). Not port-dependent long term.
  */
-const flushBody = computed(() => drawnShapes.value?.length === 1 && drawnShapes.value[0].kind === 'rect' && props.ports.length > 0)
+const flushBody = computed(() =>
+  symbolInstanceFlushBody(
+    drawnShapes.value,
+    props.ports.length,
+    props.symbolWidth ?? props.width,
+    props.symbolHeight ?? props.height,
+  ),
+)
 
 const symbolPins = computed<FacePin[]>(() =>
   props.ports.map((port) => ({

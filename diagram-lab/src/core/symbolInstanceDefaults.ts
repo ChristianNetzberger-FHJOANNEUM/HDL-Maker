@@ -72,6 +72,19 @@ export function defaultSymbolNameFromBlock(block: Block): string {
   return 'Symbol'
 }
 
+/** Instance outline paint for port-less full-box rects (text box, decorative frames). */
+export function symbolInstanceFlushBody(
+  shapes: SymbolDefinition['shapes'] | null | undefined,
+  portCount: number,
+  symbolWidth: number,
+  symbolHeight: number,
+): boolean {
+  if (!shapes || shapes.length !== 1 || shapes[0].kind !== 'rect') return false
+  if (portCount > 0) return true
+  const body = shapes[0]
+  return body.x === 0 && body.y === 0 && body.width === symbolWidth && body.height === symbolHeight
+}
+
 export function palettePreviewFromSymbol(symbol: SymbolDefinition): {
   bodyFill: string | null | undefined
   bodyStroke: string | undefined

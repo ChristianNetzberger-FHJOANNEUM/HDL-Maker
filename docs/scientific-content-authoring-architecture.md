@@ -23,6 +23,8 @@ PLD0.4b delivered portable HTML + quiz + layout controls (**verified**). The **n
 | [diagram-lab-scientific-content-authoring-vision.md](diagram-lab-scientific-content-authoring-vision.md) | Diagram Lab peer pillar |
 | [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) | HDL + roadmap context |
 | [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md) | Workspace / host adapters |
+| [diagram-lab-graphic-transform-and-effects-vision.md](diagram-lab-graphic-transform-and-effects-vision.md) | Transforms, masks, effects (vision only) |
+| [diagram-lab-path-and-animation-vision.md](diagram-lab-path-and-animation-vision.md) | Paths, motion, keyframes (vision only) |
 | [_PLD/docs/pld-document-layout.md](../_PLD/docs/pld-document-layout.md) | Portable HTML layout (verified) |
 | [_PLD/docs/pld-powerpoint-content-migration-architecture.md](../_PLD/docs/pld-powerpoint-content-migration-architecture.md) | PPTX migration (proposed) |
 | [_PLD/docs/pld0-acceptance.md](../_PLD/docs/pld0-acceptance.md) | Verified PLD milestones |
@@ -160,8 +162,10 @@ Aligns with project themes: experimental documentation, guided engineering desig
 | PLD0.4b-Fix6 | Not accepted | Typography (superseded by Fix6a) |
 | PLD0.4b-Fix6a | **Accepted** (user font control + regression; partial manual waive) | Typography cascade + quiz readability |
 | PLD0.4b-Closeout | **Complete** (local commit, no push) | PLD baseline checkpoint |
-| **DLP1** | **Next (after closeout)** | Diagram Lab → PLD static SVG pilot ([spec](diagram-lab-pld-publishing-pilot-1.md)) |
-| **DLP2** | Investigation / proposed | Interactive Diagram Lab viewer in PLD (doc-only in DLP1) |
+| **DLP1** | **Not accepted** | Quarto path OK; export failed — [report](../_PLD/docs/dlp1-diagram-publishing-pilot.md) |
+| **D5e.0** | **Current** | Native SVG export architecture — [spec](diagram-lab-d5e-native-svg-export-architecture.md) |
+| **D5e.1–D5e.3** | Proposed | Native export → editor action → DLP1 re-open |
+| **DLP2** | After D5e + DLP1 | Interactive viewer — [proposal](diagram-lab-dlp2-viewer-proposal.md) |
 | Diagram Lab core | **Primary** | Editor, hierarchy, export — drives ecosystem needs |
 | PLD0.4c+ | Backlog | Match/blank quiz; KaTeX subset |
 | PLD0.5a/b/c | Deferred | Obsidian/Ginko quiz syntax |

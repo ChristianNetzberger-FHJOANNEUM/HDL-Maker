@@ -149,7 +149,7 @@ function generalLibrary(): SymbolLibrary {
       2,
     ),
     // P6c-Fix2: caption via instance displayText only — no embedded symbol label artwork.
-    symbol(id, 1, category, 'sym_textbox', 'Text box', [rectFull()], [], [], W, H, 3),
+    { ...symbol(id, 1, category, 'sym_textbox', 'Text box', [rectFull()], [], [], W, H, 3) },
     genericCircleSymbol(id, category),
   ])
 }

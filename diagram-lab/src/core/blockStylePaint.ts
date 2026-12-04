@@ -64,18 +64,19 @@ export function closedBodyPaintFromStyle(style: BlockStyle | null | undefined): 
   }
 
   const pattern = style.strokePattern
-  if (pattern === 'none') {
+  const strokeAlpha =
+    typeof style.strokeOpacity === 'number' ? clampOpacity(style.strokeOpacity) : 1
+  if (pattern === 'none' || strokeAlpha <= 0) {
     out.hideStroke = true
   } else {
     if (pattern === 'dashed') out.borderStyle = 'dashed'
     else if (pattern === 'dotted') out.borderStyle = 'dotted'
     const strokeColour = typeof style.stroke === 'string' && style.stroke.length > 0 ? style.stroke : undefined
     if (strokeColour) {
-      const strokeAlpha = typeof style.strokeOpacity === 'number' ? clampOpacity(style.strokeOpacity) : 1
-      if (strokeAlpha < 1) out.stroke = cssColorWithAlpha(strokeColour, strokeAlpha)
-      else out.stroke = strokeColour
-    } else if (typeof style.strokeOpacity === 'number' && style.strokeOpacity < 1) {
-      out.strokeOpacity = clampOpacity(style.strokeOpacity)
+      out.stroke = strokeColour
+      if (strokeAlpha < 1) out.strokeOpacity = strokeAlpha
+    } else if (strokeAlpha < 1) {
+      out.strokeOpacity = strokeAlpha
     }
   }
 

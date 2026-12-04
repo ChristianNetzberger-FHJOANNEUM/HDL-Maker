@@ -2,8 +2,9 @@
 
 **Date:** 30 Nov 2026  
 **Prior commits:** OPT-2.1 `f04f325`, G3 `9898054`  
+**This wave:** OPT-2.2 **`9bc94d1`**, M8 **`4073bfb`** (local; no push).  
 **Manual:** OPT-2.2 **8/8**, M8 **5/5** (user).  
-**Status:** Regression **PASS**. **No git commits / push** yet.
+**Status:** Regression **PASS**.
 
 ---
 
@@ -127,11 +128,10 @@ This closeout report + arch doc updates: either Commit A docs only, or untracked
 
 ## 8. Git status
 
-Working tree: OPT-2.2 + M8 + spot tooling + docs (uncommitted).  
-Branch **ahead 11** (`f04f325`, `9898054`).
+Branch **ahead 13** through `4073bfb`. Performance regression tracked in [`d5d0-opt3-incremental-geometry-architecture.md`](d5d0-opt3-incremental-geometry-architecture.md) §2.
 
 ---
 
 ## 9. Authorization
 
-Pending user approval for **two local commits** (§7). No push.
+OPT-2.2 + M8 commits **created** (§7). OPT-3.0 architecture doc delivered. No push.

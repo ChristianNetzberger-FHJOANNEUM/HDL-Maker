@@ -122,8 +122,8 @@ const closedPaintStyle = computed(() => {
   if (p?.fillOpacity !== undefined && style.fill !== 'none') style['fill-opacity'] = String(p.fillOpacity)
 
   if (p?.hideStroke) style.stroke = 'none'
-  else if (typeof props.bodyStroke === 'string') style.stroke = props.bodyStroke
   else if (typeof p?.stroke === 'string') style.stroke = p.stroke
+  else if (typeof props.bodyStroke === 'string') style.stroke = props.bodyStroke
 
   if (p?.strokeOpacity !== undefined && style.stroke !== 'none') style['stroke-opacity'] = String(p.strokeOpacity)
   if (p?.strokeWidth !== undefined) {

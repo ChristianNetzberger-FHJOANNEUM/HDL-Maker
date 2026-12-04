@@ -1,13 +1,13 @@
 # Diagram-Lab — Strategic Vision and Future Specialisation Roadmap
 
 **Status:** Vision / architectural orientation (26 Nov 2026; **§3.7 / Python Studio addendum accepted 27 Nov 2026**; **§7.1 AI-Resilient Engineering Education accepted 30 Nov 2026**; **ecosystem priority 4 Dec 2026**). **Not** an implementation specification. **Not** an extension of the approved D-series or HDL-Maker Studio roadmaps.  
-**Related:** [adr-diagram-geometry-routing-style.md](adr-diagram-geometry-routing-style.md), [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md), [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md), [adr-symbol-geometry-and-port-guides.md](adr-symbol-geometry-and-port-guides.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [diagram-lab-application-pilots.md](diagram-lab-application-pilots.md), [diagram-lab-pilot-a2-findings.md](diagram-lab-pilot-a2-findings.md), [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md), [diagram-lab-pld-publishing-pilot-1.md](diagram-lab-pld-publishing-pilot-1.md).
+**Related:** [adr-diagram-geometry-routing-style.md](adr-diagram-geometry-routing-style.md), [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md), [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md), [adr-symbol-geometry-and-port-guides.md](adr-symbol-geometry-and-port-guides.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [diagram-lab-application-pilots.md](diagram-lab-application-pilots.md), [diagram-lab-pilot-a2-findings.md](diagram-lab-pilot-a2-findings.md), [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md), [diagram-lab-pld-publishing-pilot-1.md](diagram-lab-pld-publishing-pilot-1.md), [diagram-lab-graphic-transform-and-effects-vision.md](diagram-lab-graphic-transform-and-effects-vision.md) (affine/projective transforms, masks, effects — vision only), [diagram-lab-path-and-animation-vision.md](diagram-lab-path-and-animation-vision.md) (graphic paths, motion paths, keyframes — vision only).
 
 ### Ecosystem priority (Dec 2026)
 
 **Diagram Lab remains the primary development project.** PLD, Quarto, Obsidian, Ginko, and PowerPoint migration are **supporting** capabilities that grow **incrementally** with concrete Diagram Lab needs (publication, education, reuse).
 
-Immediate publishing path after PLD baseline closeout: **static SVG from Diagram Lab into standalone PLD HTML** (DLP1), then investigation of a **read-only hierarchical viewer** (DLP2). Not in parallel: monolithic Markdown editor, PowerPoint importer, or full Ginko transform.
+PLD baseline closeout (`eb2695b`): Quarto embed + layout **verified**. DLP1 export **not accepted** — blocker is **native D5e SVG** ([architecture](diagram-lab-d5e-native-svg-export-architecture.md)). Then DLP1 republication, then **DLP2** viewer. Not in parallel: monolithic Markdown editor, PowerPoint importer, or full Ginko transform.
 
 ---
 

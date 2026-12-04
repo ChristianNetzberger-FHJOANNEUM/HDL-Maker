@@ -4,7 +4,7 @@
 **Status:** Planning deliverable. **No** implementation, **no** Git commit/push.  
 **Preserves:** BPSK references, D5e.1 export foundation, PLD checkpoint `eb2695b`, accepted editor workflows (copy/paste fragments, wires, hierarchy).
 
-**Related:** [diagram-lab-d5e-native-svg-export-architecture.md](diagram-lab-d5e-native-svg-export-architecture.md), [diagram-lab-d5e-fix3-acceptance.md](diagram-lab-d5e-fix3-acceptance.md), [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md), [adr-diagram-geometry-routing-style.md](adr-diagram-geometry-routing-style.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md).
+**Related:** [diagram-lab-d5e-native-svg-export-architecture.md](diagram-lab-d5e-native-svg-export-architecture.md), [diagram-lab-d5e-fix3-acceptance.md](diagram-lab-d5e-fix3-acceptance.md), [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md), [adr-diagram-geometry-routing-style.md](adr-diagram-geometry-routing-style.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [diagram-lab-graphic-transform-and-effects-vision.md](diagram-lab-graphic-transform-and-effects-vision.md), [diagram-lab-path-and-animation-vision.md](diagram-lab-path-and-animation-vision.md).
 
 ---
 
@@ -33,10 +33,12 @@ Legend: **Y** = present and used in product path; **P** = partial / workaround; 
 | **Block display text** (plain/md/latex) | Y | Y (HTML overlay) | Properties panel | Y | Y (MathJax/formatted hosts) |
 | **Wire/net labels** | Y | Y | Label gestures | Y | Y |
 | **Image asset** (`ImageAsset` base64) | Y | Y (`<image>` in symbol) | **P** — symbol editor + library pictures only | Y | Y (`data:` href) |
-| **PNG/JPEG/WebP/SVG import** | Y (`inspectImageBytes`) | Y once asset exists | **P** — `SymbolEditor` file/paste/drop; **not** main sheet | Y | Y |
-| **Sheet clipboard (fragments)** | Y (`Fragment`) | — | Ctrl+C/V in-memory | — | N/A |
-| **OS clipboard (bitmap/SVG/text)** | N | — | **N** on main stage | — | — |
-| **Independent textbox** | P | P | `sym_textbox` + `displayText`; not free-floating label | Y | Y as block caption |
+| **PNG/JPEG/WebP/SVG import** | Y (`inspectImageBytes`) | Y once asset exists | **Y** — UA1a main sheet paste/drop/file (`importArtworkToSheet`) | Y | Y |
+| **Sheet clipboard (fragments)** | Y (`Fragment`) | — | Ctrl+C/V + OS MIME (UA1a-Fix1) | — | N/A |
+| **OS clipboard (bitmap/SVG/text)** | Y on main stage | — | **Y** — UA1a / Fix1 precedence | — | — |
+| **Independent textbox** | Y | Y | `sym_textbox` + `displayText`; `BlockStyle` (UA1a-Fix2) | Y | Y as block caption + styles |
+| **Document JSON without project envelope** | Y | Y | Load wraps `createProject` (UA1a-Fix2 F2-06) | Y | Y |
+| **Freehand ink edit (select/transform)** | Y (`Stroke`) | Y create only | **N** — UA1b–c roadmap | Y | Y export only today |
 | **Graphical line/poly (non-net)** | N | N | — | — | N |
 | **Rectangle / ellipse / roundrect** | Y (library symbols) | Y | Palette (`lib_general`) | Y | Y |
 | **Open polyline (decorative)** | N | N | — | — | N |

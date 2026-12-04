@@ -2,7 +2,8 @@
 
 **Date:** 30 Nov 2026  
 **Base commit:** `2f0ded9` (Resize-Dedup accepted)  
-**Status:** Manual acceptance **complete**. Automated gates **PASS**. **No git commits** yet (awaiting authorization).
+**Commits:** OPT-2.1 **`f04f325`**, G3 **`9898054`** (local, no push).  
+**Status:** Manual acceptance **complete**. Automated gates **PASS**.
 
 ---
 

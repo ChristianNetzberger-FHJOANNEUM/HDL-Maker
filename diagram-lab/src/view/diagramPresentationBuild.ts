@@ -62,6 +62,10 @@ export type DiagramPresentationContext = {
   selected: ReadonlySet<string>
   tool: EditorTool
   resizing: boolean
+  /** When set, this block shows resize handles for a uniform multi-select resize (non-formal groups only). */
+  uniformAspectResizeAnchorId: string | null
+  /** When set, member resize handles are suppressed (formal group selection). */
+  formalGroupSelectionId: string | null
   portDragActive: boolean
   mathByBlock: ReadonlyMap<string, MathRenderResult>
   formattedByBlock: ReadonlyMap<string, FormattedTextResult>
@@ -74,7 +78,8 @@ export type DiagramPresentationContext = {
 }
 
 export function buildFlowNodeForBlock(ctx: DiagramPresentationContext, blockId: string): FlowNodeDescriptor | null {
-  const { doc, project, selected, tool, resizing, portDragActive, selectedPort } = ctx
+  const { doc, project, selected, tool, resizing, uniformAspectResizeAnchorId, formalGroupSelectionId, portDragActive, selectedPort } =
+    ctx
   const block = doc.blocks.find((item) => item.id === blockId)
   if (!block) return null
   if (!block.componentId && block.name === 'Boundary' && !doc.ports.some((port) => port.blockId === block.id)) {
@@ -154,12 +159,13 @@ export function buildFlowNodeForBlock(ctx: DiagramPresentationContext, blockId: 
       assets: doc.assets,
       selected: selected.has(block.id),
       handles:
-        selected.size === 1 &&
-        selected.has(block.id) &&
         tool === 'select' &&
         !resizing &&
         !portDragActive &&
-        block.locked !== true,
+        block.locked !== true &&
+        !formalGroupSelectionId &&
+        ((selected.size === 1 && selected.has(block.id)) ||
+          uniformAspectResizeAnchorId === block.id),
       locked: block.locked === true,
       portsLive: tool === 'select',
       selectedPort,

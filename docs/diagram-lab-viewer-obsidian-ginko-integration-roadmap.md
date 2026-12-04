@@ -3,6 +3,8 @@
 **Status:** Planning (2026-12-02). **No implementation.**  
 **Preserves:** Existing **D5e** (export) and **D5f** (Vue library / viewer) milestones in [diagram-editor-roadmap.md](diagram-editor-roadmap.md).
 
+**Related (vision only, no implementation):** [diagram-lab-path-and-animation-vision.md](diagram-lab-path-and-animation-vision.md), [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md).
+
 ---
 
 ## 1. Principle

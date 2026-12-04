@@ -54,8 +54,9 @@ export async function buildExportPresentationCaches(doc: DiagramDocument): Promi
         }),
       )
     } else {
+      const color = typeof block.style?.text === 'string' && block.style.text.length > 0 ? block.style.text : undefined
       tasks.push(
-        renderPlainDisplayText(text, { em, align, idPrefix: `bpl${block.id}_` }).then((result) => {
+        renderPlainDisplayText(text, { em, align, color, idPrefix: `bpl${block.id}_` }).then((result) => {
           plainByBlock.set(block.id, result)
         }),
       )

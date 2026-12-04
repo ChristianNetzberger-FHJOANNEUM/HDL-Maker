@@ -36,6 +36,8 @@ export type FormattedTextLayoutConfig = {
   idPrefix?: string
   /** Line alignment inside the text group (A2-P5a). Default left. */
   align?: TextAlign
+  /** CSS colour for plain-text SVG (block display text). */
+  color?: string
 }
 
 const LAYOUT_CACHE_LIMIT = 32
@@ -45,8 +47,8 @@ type LayoutCacheEntry = FormattedTextResult
 
 const layoutCache = new Map<string, LayoutCacheEntry>()
 
-function layoutCacheKey(source: string, em: number, align: TextAlign): string {
-  return `${em}|${align}|${source}`
+function layoutCacheKey(source: string, em: number, align: TextAlign, color?: string): string {
+  return `${em}|${align}|${color ?? ''}|${source}`
 }
 
 function touchLayoutCache(key: string, value: LayoutCacheEntry): void {
@@ -96,12 +98,14 @@ function proseSvg(
   bold: boolean,
   italic: boolean,
   code: boolean,
+  colour?: string,
 ): string {
   const weight = bold ? 'font-weight:700' : ''
   const style = italic ? 'font-style:italic' : ''
   const family = code ? "font-family:ui-monospace,Consolas,monospace" : ''
   const inner = escapeXml(text)
-  return `<text x="${x.toFixed(3)}" y="${y.toFixed(3)}" font-size="${em}" dominant-baseline="alphabetic" style="color:currentColor;${weight};${style};${family}">${inner}</text>`
+  const paint = colour && colour.length > 0 ? colour : 'currentColor'
+  return `<text x="${x.toFixed(3)}" y="${y.toFixed(3)}" font-size="${em}" dominant-baseline="alphabetic" fill="${paint}" style="color:${paint};${weight};${style};${family}">${inner}</text>`
 }
 
 /**
@@ -133,6 +137,7 @@ function layoutLine(
   math: Map<string, MathRenderResult>,
   prefix: string,
   xShift = 0,
+  colour?: string,
 ): { placed: PlacedRun[]; width: number; ascent: number; descent: number } {
   const placed: PlacedRun[] = []
   let x = 0
@@ -150,7 +155,7 @@ function layoutLine(
         width: w,
         ascent: m.ascent,
         descent: m.descent,
-        html: proseSvg(run.text, x + xShift, yBaseline, em, run.bold, run.italic, false),
+        html: proseSvg(run.text, x + xShift, yBaseline, em, run.bold, run.italic, false, colour),
       })
       x += w
     } else if (run.kind === 'code') {
@@ -163,7 +168,7 @@ function layoutLine(
         width: w,
         ascent: m.ascent,
         descent: m.descent,
-        html: proseSvg(run.text, x + xShift, yBaseline, em, false, false, true),
+        html: proseSvg(run.text, x + xShift, yBaseline, em, false, false, true, colour),
       })
       x += w
     } else if (run.kind === 'math') {
@@ -183,7 +188,7 @@ function layoutLine(
           width: w,
           ascent: m.ascent,
           descent: m.descent,
-          html: proseSvg(err, x + xShift, yBaseline, em, false, true, false),
+          html: proseSvg(err, x + xShift, yBaseline, em, false, true, false, colour),
         })
         x += w
       }
@@ -203,10 +208,11 @@ function fmt(n: number): string {
 }
 
 /** Self-contained <svg> for HTML hosts and nested wire labels (same contract as mathRender). */
-function wrapFormattedSvg(inner: string, width: number, height: number, ascent: number): string {
+function wrapFormattedSvg(inner: string, width: number, height: number, ascent: number, colour?: string): string {
   const w = Math.max(width, 1)
   const h = Math.max(height, 1)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(w)}" height="${fmt(h)}" viewBox="0 0 ${fmt(w)} ${fmt(h)}" overflow="visible" y="${fmt(-ascent)}" style="color:currentColor">${inner}</svg>`
+  const paint = colour && colour.length > 0 ? colour : 'currentColor'
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(w)}" height="${fmt(h)}" viewBox="0 0 ${fmt(w)} ${fmt(h)}" overflow="visible" y="${fmt(-ascent)}" style="color:${paint}">${inner}</svg>`
 }
 
 function buildLayout(
@@ -215,6 +221,7 @@ function buildLayout(
   math: Map<string, MathRenderResult>,
   prefix: string,
   align: TextAlign,
+  colour?: string,
 ): { parts: string[]; width: number; height: number; ascent: number } {
   const PARA_GAP = em * 0.45
   const LINE_GAP = em * 0.12
@@ -237,7 +244,7 @@ function buildLayout(
       continue
     }
     for (const line of block.lines) {
-      const probe = layoutLine(line, 0, em, math, prefix)
+      const probe = layoutLine(line, 0, em, math, prefix, 0, colour)
       const baseline = yTop + probe.ascent
       maxW = Math.max(maxW, probe.width)
       yTop = baseline + probe.descent + LINE_GAP
@@ -269,17 +276,17 @@ function buildLayout(
         const w = measureProse(err, em, false, false, true)
         const dx = lineAlignOffset(maxW, w, align)
         if (parts.length === 0) firstAscent = m.ascent
-        parts.push(proseSvg(err, dx, baseline, em, false, true, false))
+        parts.push(proseSvg(err, dx, baseline, em, false, true, false, colour))
         yTop = baseline + m.descent
       }
       yTop += em * 0.15
       continue
     }
     for (const line of block.lines) {
-      const probe = layoutLine(line, 0, em, math, prefix)
+      const probe = layoutLine(line, 0, em, math, prefix, 0, colour)
       const baseline = yTop + probe.ascent
       const dx = lineAlignOffset(maxW, probe.width, align)
-      const laid = layoutLine(line, baseline, em, math, prefix, dx)
+      const laid = layoutLine(line, baseline, em, math, prefix, dx, colour)
       if (parts.length === 0) firstAscent = laid.ascent
       for (const p of laid.placed) parts.push(p.html)
       yTop = baseline + laid.descent + LINE_GAP
@@ -329,7 +336,8 @@ async function renderLayoutTree(
 ): Promise<FormattedTextResult> {
   const em = config.em > 0 ? config.em : 13
   const align: TextAlign = config.align ?? 'left'
-  const key = layoutCacheKey(source, em, align)
+  const colour = config.color && config.color.length > 0 ? config.color : undefined
+  const key = layoutCacheKey(source, em, align, colour)
   const hit = layoutCache.get(key)
   if (hit) {
     touchLayoutCache(key, hit)
@@ -342,9 +350,9 @@ async function renderLayoutTree(
   try {
     const math = await typesetMath(blocks, em)
     const prefix = config.idPrefix ?? `fmt${hash(source)}_`
-    const layout = buildLayout(blocks, em, math, prefix, align)
+    const layout = buildLayout(blocks, em, math, prefix, align, colour)
     const inner = `<g class="formatted-text" pointer-events="none">${layout.parts.join('')}</g>`
-    const svg = wrapFormattedSvg(inner, layout.width, layout.height, layout.ascent)
+    const svg = wrapFormattedSvg(inner, layout.width, layout.height, layout.ascent, colour)
     const result: FormattedTextResult = {
       ok: true,
       svg,

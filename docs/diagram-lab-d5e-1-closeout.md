@@ -29,6 +29,16 @@ Record results in the closeout git commit message or CI log at checkpoint time.
 
 ## Git checkpoint
 
-Authorized: **one local commit** on Diagram Lab D5e.1 scope only. **No push.**
+**Commit:** `454d854` — `feat(diagram-lab): D5e.1 native SVG export foundation and regression harness`  
+**Parent:** `eb2695b` (PLD baseline unchanged on that revision). **No push.**
 
-Excluded from checkpoint: `_PLD` DLP1 pilot files, benchmark result churn, `.worktrees/`, unrelated doc edits outside D5e/UA planning.
+Excluded from checkpoint: `_PLD` DLP1 pilot files, benchmark result churn, `.worktrees/`, unrelated doc edits, **D5e.2 editor UI** (remains in working tree).
+
+## Regression at closeout (2025-12-04)
+
+| Gate | Result |
+| --- | --- |
+| `npm run selfcheck` | PASS |
+| `npm run verify:d5e` | PASS (structural incl. Fix3 SVG) |
+| `npm run verify:d5e-visual` | PASS (`acceptance.passed: true`, negative tests OK) |
+| `npm run check` | PASS (after D5e.2 edits in working tree; not in `454d854`) |

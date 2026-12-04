@@ -1,6 +1,6 @@
 # UA1a — Artwork persistence and editing architecture (investigation)
 
-**Status:** Investigation only (Dec 2025). **No** UA1a implementation authorized by this document.  
+**Status:** **Option C implemented (UA1a, Dec 2025)** — see `docs/diagram-lab-ua1a-acceptance.md`. User acceptance pending.  
 **User direction:** Three object categories (functional block, decorative block, artwork); shared editing UX without forcing one internal representation for all artwork types.
 
 ## 1. Options compared

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "doc_ua1af2_context_only",
+  "blocks": [
+    {
+      "id": "blk_ua1af2_note",
+      "name": "Note",
+      "x": 120,
+      "y": 100,
+      "width": 156,
+      "height": 64,
+      "symbolId": "sym_textbox_emb",
+      "diagramRole": "decorative",
+      "displayText": "Context menu probe",
+      "textFormat": "plain"
+    }
+  ],
+  "symbols": [
+    {
+      "id": "sym_textbox_emb",
+      "name": "Text box",
+      "width": 88,
+      "height": 64,
+      "shapes": [{ "kind": "rect", "x": 0, "y": 0, "width": 88, "height": 64 }],
+      "ports": [],
+      "labels": [],
+      "resizeAspect": "preserve",
+      "libraryId": "lib_general",
+      "libraryVersion": 1,
+      "categoryId": "cat_general",
+      "revision": 1
+    }
+  ],
+  "ports": [],
+  "labels": [],
+  "nets": [],
+  "segments": [],
+  "groups": [],
+  "strokes": [],
+  "assets": []
+}

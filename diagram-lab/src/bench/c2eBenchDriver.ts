@@ -74,6 +74,8 @@ export type C2eDriver = {
   resetWorkspace: () => void
   blockId: (index: number) => string
   nodeCenter: (blockIndex: number) => C2eDriverPoint | null
+  /** Client point on the block body that Vue Flow may drag (avoids selected-only `.nodrag` name/label chrome). */
+  nodeDragCenter: (blockIndex: number) => C2eDriverPoint | null
   resizeHandleCenter: (blockIndex: number, handle?: string) => C2eDriverPoint | null
   portCenter: (portId: string) => C2eDriverPoint | null
   firstPortId: () => string | null
@@ -165,6 +167,24 @@ function centerOf(el: Element | null): C2eDriverPoint | null {
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
 }
 
+function dragPointOnNode(root: Element): C2eDriverPoint | null {
+  const block = root.querySelector('.block')
+  const box = (block ?? root).getBoundingClientRect()
+  const candidates: C2eDriverPoint[] = [
+    { x: box.left + box.width * 0.5, y: box.top + box.height * 0.78 },
+    { x: box.left + box.width * 0.72, y: box.top + box.height * 0.72 },
+    { x: box.left + box.width * 0.5, y: box.top + box.height * 0.58 },
+    { x: box.left + box.width * 0.28, y: box.top + box.height * 0.72 },
+  ]
+  for (const pt of candidates) {
+    const hit = document.elementFromPoint(pt.x, pt.y)
+    if (!hit || !root.contains(hit)) continue
+    if (hit.closest('.nodrag, .nopan')) continue
+    return pt
+  }
+  return { x: box.left + box.width / 2, y: box.bottom - Math.max(6, box.height * 0.08) }
+}
+
 function stageRect(): DOMRect | null {
   return document.querySelector('.stage')?.getBoundingClientRect() ?? null
 }
@@ -210,6 +230,13 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
     nodeCenter(blockIndex: number) {
       const id = driver.blockId(blockIndex)
       return centerOf(nodeElement(id))
+    },
+
+    nodeDragCenter(blockIndex: number) {
+      const id = driver.blockId(blockIndex)
+      const root = nodeElement(id)
+      if (!root) return null
+      return dragPointOnNode(root)
     },
 
     resizeHandleCenter(blockIndex: number, handle = 'se') {

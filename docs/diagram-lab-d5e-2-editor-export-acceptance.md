@@ -1,7 +1,7 @@
 # D5e.2 — Editor SVG export acceptance
 
 **Status:** **User acceptance complete** (Dec 2025). Automated closeout **E2-09** and **E2-12** passed in Cursor verification.  
-**Git:** Local checkpoint `feat(diagram-lab): expose native SVG sheet export in the editor` is **pending** (shares `DiagramStage.vue` with unaccepted UA1a — see UA1a completion report).
+**Git:** Local checkpoint **`d34c390`** — `feat(diagram-lab): expose native SVG sheet export in the editor` (D5e.2 scope only; UA1a changes remain uncommitted).
 
 **Distinction:** D5e.1 limited closeout (`454d854`) · D5e.2 editor export · Fix3 artwork completeness (full **manual** visual acceptance still pending).
 

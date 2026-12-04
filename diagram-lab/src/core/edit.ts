@@ -289,6 +289,38 @@ export const RESIZE_HANDLES = ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se'] as co
 
 export type ResizeHandle = (typeof RESIZE_HANDLES)[number]
 
+/** Corner handles for uniform (aspect-preserving) group resize. */
+export const GROUP_UNIFORM_RESIZE_HANDLES = ['nw', 'ne', 'sw', 'se'] as const satisfies readonly ResizeHandle[]
+
+export function resizeHandleCenter(
+  bounds: { x: number; y: number; width: number; height: number },
+  handle: ResizeHandle,
+): Point {
+  const { x, y, width, height } = bounds
+  const right = x + width
+  const bottom = y + height
+  const cx = x + width / 2
+  const cy = y + height / 2
+  switch (handle) {
+    case 'nw':
+      return { x, y }
+    case 'n':
+      return { x: cx, y }
+    case 'ne':
+      return { x: right, y }
+    case 'w':
+      return { x, y: cy }
+    case 'e':
+      return { x: right, y: cy }
+    case 'sw':
+      return { x, y: bottom }
+    case 's':
+      return { x: cx, y: bottom }
+    case 'se':
+      return { x: right, y: bottom }
+  }
+}
+
 /**
  * New box for one handle drag. The opposite side or corner stays fixed.
  * The moving edge snaps. The stored size cannot fall below one grid step.
@@ -327,8 +359,99 @@ export function resizeBox(
 }
 
 /** P5d — symbol hook for uniform block resize (future general policy may extend this). */
-export function symbolResizePreservesAspect(symbol: { resizeAspect?: 'preserve' } | undefined): boolean {
-  return symbol?.resizeAspect === 'preserve'
+export function symbolResizePreservesAspect(symbol: { id?: string; resizeAspect?: 'preserve' } | undefined): boolean {
+  if (!symbol) return false
+  if (symbol.id === 'sym_textbox') return false
+  return symbol.resizeAspect === 'preserve'
+}
+
+/** UA1a-Fix2 — artwork, text box, and other preserve-aspect instances (incl. multi-select). */
+export function blockUniformResizeEligible(
+  doc: DiagramDocument,
+  blockId: string,
+): boolean {
+  const block = doc.blocks.find((item) => item.id === blockId)
+  if (!block || block.locked) return false
+  const symbol = block.symbolId ? doc.symbols.find((item) => item.id === block.symbolId) : undefined
+  if (symbolResizePreservesAspect(symbol)) return true
+  return Boolean(
+    symbol?.shapes?.length === 1 && symbol.shapes[0]?.kind === 'image' && symbol.shapes[0].lockAspect !== false,
+  )
+}
+
+/**
+ * UA1a-Fix2 — multi-block proportional resize.
+ * Uniform when every member is aspect-constrained, or when the selection is mixed but includes artwork
+ * (scales ordinary blocks with the same factor). Returns null for all-unconstrained groups (free per-block resize).
+ */
+/** Non-group multi-select proportional resize anchor (legacy); not used for formal groups. */
+export function selectionUniformGroupResizeAnchor(
+  doc: DiagramDocument,
+  selectedIds: readonly string[],
+): string | null {
+  if (selectedIds.length < 2) return null
+  const ids = [...selectedIds].sort()
+  for (const id of ids) {
+    const block = doc.blocks.find((item) => item.id === id)
+    if (!block || block.locked) return null
+  }
+  const flags = ids.map((id) => blockUniformResizeEligible(doc, id))
+  if (flags.every((item) => !item)) return null
+  return ids[0] ?? null
+}
+
+export type GroupResizeMode = 'disabled' | 'uniform' | 'free'
+
+/** Derive group resize from all members (UA1a-Fix2-Fix1). */
+export function groupResizeMode(doc: DiagramDocument, blockIds: readonly string[]): GroupResizeMode {
+  if (blockIds.length < 2) return 'disabled'
+  for (const id of blockIds) {
+    const block = doc.blocks.find((item) => item.id === id)
+    if (!block || block.locked) return 'disabled'
+  }
+  const flags = blockIds.map((id) => blockUniformResizeEligible(doc, id))
+  if (flags.some(Boolean)) return 'uniform'
+  return 'free'
+}
+
+/** Free XY group resize: scale position and size from group bounds. */
+export function applyFreeGroupResize(
+  draft: DiagramDocument,
+  originBounds: { x: number; y: number; width: number; height: number },
+  box: { x: number; y: number; width: number; height: number },
+  members: Array<{ id: string; origin: { x: number; y: number; width: number; height: number } }>,
+): void {
+  const sx = originBounds.width > 0 ? box.width / originBounds.width : 1
+  const sy = originBounds.height > 0 ? box.height / originBounds.height : 1
+  for (const member of members) {
+    const o = member.origin
+    setBlockFields(draft, member.id, {
+      x: box.x + (o.x - originBounds.x) * sx,
+      y: box.y + (o.y - originBounds.y) * sy,
+      width: o.width * sx,
+      height: o.height * sy,
+    })
+  }
+}
+
+/** Scale every member from a uniform anchor resize (same scale on position and size). */
+export function applyUniformGroupResize(
+  draft: DiagramDocument,
+  anchorOrigin: { x: number; y: number; width: number; height: number },
+  anchorBox: { x: number; y: number; width: number; height: number },
+  members: Array<{ id: string; origin: { x: number; y: number; width: number; height: number } }>,
+): void {
+  const scale = anchorOrigin.width > 0 ? anchorBox.width / anchorOrigin.width : 1
+  for (const member of members) {
+    const relX = member.origin.x - anchorOrigin.x
+    const relY = member.origin.y - anchorOrigin.y
+    setBlockFields(draft, member.id, {
+      x: anchorBox.x + relX * scale,
+      y: anchorBox.y + relY * scale,
+      width: member.origin.width * scale,
+      height: member.origin.height * scale,
+    })
+  }
 }
 
 /**

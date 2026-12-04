@@ -39,6 +39,8 @@ function minimalPresentationContext(doc: import('./document').DiagramDocument): 
     selected: new Set<string>(),
     tool: 'select' as EditorTool,
     resizing: false,
+    uniformAspectResizeAnchorId: null,
+    formalGroupSelectionId: null,
     portDragActive: false,
     mathByBlock: emptyMap,
     formattedByBlock: emptyMap,

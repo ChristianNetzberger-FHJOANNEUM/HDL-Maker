@@ -4,6 +4,7 @@
 import type { DiagramProject } from '../core/component'
 import type { DiagramDocument, ImageAsset, SymbolShape } from '../core/document'
 import { blockTextFormat } from '../core/edit'
+import { symbolInstanceFlushBody } from '../core/symbolInstanceDefaults'
 import { diagramPortMarkerVisibility } from '../core/portMarkerVisibility'
 import {
   buildAllFlowNodes,
@@ -78,6 +79,8 @@ function buildExportContext(
     selected: new Set(),
     tool: 'select',
     resizing: false,
+    uniformAspectResizeAnchorId: null,
+    formalGroupSelectionId: null,
     portDragActive: false,
     mathByBlock: caches.mathByBlock,
     formattedByBlock: caches.formattedByBlock,
@@ -241,7 +244,9 @@ export async function exportSheetSvg(
     >
     const leads = (d.leads ?? []) as SymbolFaceLead[]
     const assets = (d.assets ?? doc.assets) as ImageAsset[]
-    const flushBody = shapes?.length === 1 && shapes[0].kind === 'rect' && ports.length > 0
+    const symW = (d.symbolWidth as number | undefined) ?? width
+    const symH = (d.symbolHeight as number | undefined) ?? height
+    const flushBody = symbolInstanceFlushBody(shapes, ports.length, symW, symH)
     if (shapes) {
       parts.push(
         emitSymbolFaceSvg({

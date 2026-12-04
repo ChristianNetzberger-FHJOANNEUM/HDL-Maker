@@ -1,6 +1,6 @@
 # Diagram Lab — PLD Publishing Pilot 1 (DLP1)
 
-**Status:** Specified — **not authorized for implementation** until **PLD0.4b-Fix6a** is accepted and **PLD0.4b-Closeout** checkpoint is complete.  
+**Status:** **Not accepted** (2026-12-04) — pilot Playwright/`foreignObject` export failed visually; Quarto embed OK. Report: [`_PLD/docs/dlp1-diagram-publishing-pilot.md`](../_PLD/docs/dlp1-diagram-publishing-pilot.md). **No commit.** Next: **D5e.0** [architecture](diagram-lab-d5e-native-svg-export-architecture.md); republication after **D5e.3**.  
 **Priority:** Supports **primary** Diagram Lab; does not expand unrelated PLD scope.  
 **Parent:** [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md)
 

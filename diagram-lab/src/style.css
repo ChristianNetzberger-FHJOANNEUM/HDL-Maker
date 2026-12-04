@@ -363,6 +363,60 @@ button:disabled {
   vector-effect: non-scaling-stroke;
 }
 
+.group-resize-frame {
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+.group-resize-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: auto;
+  cursor: inherit;
+}
+
+.group-resize-handle {
+  fill: #fff;
+  stroke: #1d6fd6;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.group-resize-handle-group:has([data-resize='nw']) .group-resize-hit,
+.group-resize-handle-group:has([data-resize='nw']) {
+  cursor: nwse-resize;
+}
+.group-resize-handle-group:has([data-resize='ne']) .group-resize-hit,
+.group-resize-handle-group:has([data-resize='ne']) {
+  cursor: nesw-resize;
+}
+.group-resize-handle-group:has([data-resize='sw']) .group-resize-hit,
+.group-resize-handle-group:has([data-resize='sw']) {
+  cursor: nesw-resize;
+}
+.group-resize-handle-group:has([data-resize='se']) .group-resize-hit,
+.group-resize-handle-group:has([data-resize='se']) {
+  cursor: nwse-resize;
+}
+.group-resize-handle-group:has([data-resize='n']) .group-resize-hit,
+.group-resize-handle-group:has([data-resize='n']) {
+  cursor: ns-resize;
+}
+.group-resize-handle-group:has([data-resize='s']) .group-resize-hit,
+.group-resize-handle-group:has([data-resize='s']) {
+  cursor: ns-resize;
+}
+.group-resize-handle-group:has([data-resize='w']) .group-resize-hit,
+.group-resize-handle-group:has([data-resize='w']) {
+  cursor: ew-resize;
+}
+.group-resize-handle-group:has([data-resize='e']) .group-resize-hit,
+.group-resize-handle-group:has([data-resize='e']) {
+  cursor: ew-resize;
+}
+
 /* P0: bend chrome only when selected; geometry size is screen-constant via JS. */
 .bend-hit {
   fill: transparent;

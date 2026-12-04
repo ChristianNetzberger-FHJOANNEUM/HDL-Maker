@@ -53,12 +53,78 @@ async function main(): Promise<void> {
     })
     await page.evaluate(() => window.__C2E_DRIVER__!.setSelectTool())
     const w1 = page.locator('.vue-flow__node').filter({ hasText: 'W1' }).first()
+    const gfxA = page.locator('.vue-flow__node').filter({ hasText: 'GfxA' }).first()
+    // Formal group: node click expands to full group (same as manual R01); marquee + driver-only select skips Vue Flow drag start.
+    await gfxA.click()
+    await page.evaluate(async () => {
+      await window.__C2E_DRIVER__!.settle(2)
+    })
+    const gfxSelected = await page.evaluate(() => window.__C2E_DRIVER__!.selectedBlockCount())
+    if (gfxSelected !== 2) issues.push(`Fix2F2: GfxA click should select graphical group (2), got ${gfxSelected}`)
+    const dragCenter = await page.evaluate(() => window.__C2E_DRIVER__!.nodeDragCenter(0))
+    if (!dragCenter) {
+      issues.push('Fix2F2: GfxA drag center missing for group preview test')
+    } else if (gfxSelected >= 2) {
+      const homeA = await page.evaluate(() => window.__C2E_DRIVER__!.getBlockPosition(0))
+      const homeB = await page.evaluate(() => window.__C2E_DRIVER__!.getBlockPosition(1))
+      await page.mouse.move(dragCenter.x, dragCenter.y)
+      await page.mouse.down()
+      await page.mouse.move(dragCenter.x + 2, dragCenter.y + 1, { steps: 2 })
+      await page.waitForFunction(() => Number(document.body.dataset.groupDragOrigin ?? '0') >= 2, undefined, {
+        timeout: 15_000,
+      })
+      for (let step = 1; step <= 10; step += 1) {
+        await page.mouse.move(dragCenter.x + step * 4, dragCenter.y + step * 3, { steps: 1 })
+        await page.evaluate(async () => {
+          await window.__C2E_DRIVER__!.settle(1)
+        })
+      }
+      const midDrag = await page.evaluate(
+        ([ha, hb]) => {
+          const d = window.__C2E_DRIVER__!
+          const pa = d.getBlockPosition(0)
+          const pb = d.getBlockPosition(1)
+          if (!pa || !pb || !ha || !hb) return { ok: false, reason: 'missing block positions' }
+          const dax = pa.x - ha.x
+          const day = pa.y - ha.y
+          const dbx = pb.x - hb.x
+          const dby = pb.y - hb.y
+          if (Math.abs(dax) < 8 || Math.abs(dax - dbx) > 2 || Math.abs(day - dby) > 2) {
+            return { ok: false, reason: `GfxA Δ(${dax},${day}) GfxB Δ(${dbx},${dby})` }
+          }
+          const ta = d.vueFlowNodeTransform(0)
+          const tb = d.vueFlowNodeTransform(1)
+          if (!ta || !tb) return { ok: false, reason: 'missing vue flow transforms' }
+          if (Math.abs(ta.modelX - pa.x) > 1 || Math.abs(tb.modelX - pb.x) > 1) {
+            return { ok: false, reason: 'model/transform mismatch during preview' }
+          }
+          return { ok: true, reason: '' }
+        },
+        [homeA, homeB],
+      )
+      await page.mouse.up()
+      await page.evaluate(async () => {
+        await window.__C2E_DRIVER__!.settle(2)
+        await window.__C2E_DRIVER__!.waitGestureIdle(4000)
+      })
+      if (!midDrag.ok) issues.push(`Fix2F2: graphical group mid-drag preview — ${midDrag.reason}`)
+    }
+
+    await page.evaluate((j) => window.__C2E_DRIVER__!.openProjectJson(j), json)
+    await page.evaluate(async () => {
+      await window.__C2E_DRIVER__!.settle(4)
+    })
     await w1.click()
     await page.evaluate(async () => {
       await window.__C2E_DRIVER__!.settle(1)
     })
+
     const outlineVisible = await page.locator('[data-group-outline]').isVisible()
     if (!outlineVisible) issues.push('group selection outline not visible after clicking W1')
+    const functionalGroupHandles = await page.locator('[data-group-resize-handle]').count()
+    if (functionalGroupHandles < 8) {
+      issues.push(`Fix2F1: functional group expected 8 resize handles, got ${functionalGroupHandles}`)
+    }
     const inspector = await page.locator('[data-group-inspector]').isVisible()
     if (!inspector) issues.push('group inspector not visible for wired group')
     const memberHint = await page.locator('[data-group-member-count]').isVisible()
@@ -103,6 +169,15 @@ async function main(): Promise<void> {
     })
     const groupBtnDisabled = await page.locator('[data-group-action="group"]').isDisabled()
     if (groupBtnDisabled) issues.push('group button disabled after creating a new group from mixed selection')
+    const mixedGroupHandles = await page.locator('[data-group-resize-handle]').count()
+  // W1 (Cell) + GfxB (plain rect): all members free-XY → eight handles.
+    if (mixedGroupHandles !== 8) {
+      issues.push(`Fix2F1: W1+GfxB group expected 8 free-XY resize handles, got ${mixedGroupHandles}`)
+    }
+    const memberBlockHandles = await page.locator('.vue-flow__node .resize-handle').count()
+    if (memberBlockHandles > 0) {
+      issues.push(`Fix2F1: member block resize handles visible during full group selection (${memberBlockHandles})`)
+    }
 
     if (issues.length > 0) {
       console.error('G1/G2 group workflow: FAIL')
