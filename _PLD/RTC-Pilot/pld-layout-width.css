@@ -1,0 +1,42 @@
+/**
+ * PLD runtime body-width override (PLD0.4b-Fix5).
+ * Quarto bakes calc(Npx - 3rem) at render time; we override the body-content track via --pld-body-width-px.
+ */
+:root {
+  --pld-body-width-px: 1000;
+  --pld-body-content-max: calc(var(--pld-body-width-px) * 1px - var(--pld-grid-body-padding-px, 48) * 1px);
+}
+
+@media (min-width: 992px) {
+  body.quarto-light:not(.floating):not(.docked) #quarto-content.page-columns.page-layout-article,
+  body.quarto-light:not(.floating):not(.docked) .page-columns.toc-left .page-columns {
+    grid-template-columns:
+      [screen-start] 1.5rem
+      [screen-start-inset] 5fr
+      [page-start] 30.8px
+      [page-start-inset] minmax(0px, 154px)
+      [body-start-outset] 30.8px
+      [body-start] 1.5rem
+      [body-content-start] minmax(450px, var(--pld-body-content-max))
+      [body-content-end] 1.5rem
+      [body-end] 36px
+      [body-end-outset] minmax(0px, 144px)
+      [page-end-inset] 36px
+      [page-end] 5fr
+      [screen-end-inset] 1.5rem
+      [screen-end] !important;
+  }
+}
+
+@media (max-width: 991.98px) {
+  body.quarto-light .page-columns {
+    grid-template-columns:
+      [screen-start] 1.5rem
+      [screen-start-inset page-start page-start-inset body-start-outset body-start] 1rem
+      [body-content-start] minmax(0px, min(var(--pld-body-content-max), calc(100vw - 2.5rem)))
+      [body-content-end] 1.5rem
+      [body-end body-end-outset page-end-inset page-end] 4fr
+      [screen-end-inset] 1.5rem
+      [screen-end] !important;
+  }
+}

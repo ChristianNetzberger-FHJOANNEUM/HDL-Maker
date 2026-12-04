@@ -1,0 +1,69 @@
+/**
+ * Scoped Tailwind v4 build for Ginko quiz (PLD0.4b-Fix3).
+ * Utilities apply only under #pld-quiz-root / .pld-quiz-root — no global preflight on Quarto/Bootstrap.
+ */
+@import "tailwindcss";
+@config "../pld-quiz.tailwind.ts";
+@plugin "@tailwindcss/typography";
+
+@source "../../components/quiz/**/*.vue";
+@source "../../components/ginko-quiz.vue";
+@source "../../vendor/fh_neu/app/components/mdc/**/*.vue";
+@source "./shims/pld-button.vue";
+@source "./pld/**/*.vue";
+
+@custom-variant dark (&:is(.pld-quiz-root.dark *, .pld-quiz-root .dark *));
+
+/* Ginko shadcn tokens (from fh_neu app/assets/css/tailwind.css :root, scoped) */
+.pld-quiz-root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.3211 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.3211 0 0);
+  --primary: oklch(0.6231 0.188 259.8145);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.967 0.0029 264.5419);
+  --secondary-foreground: oklch(0.4461 0.0263 256.8018);
+  --muted: oklch(0.9846 0.0017 247.8389);
+  --muted-foreground: oklch(0.551 0.0234 264.3637);
+  --accent: oklch(0.9514 0.025 236.8242);
+  --accent-foreground: oklch(0.3791 0.1378 265.5222);
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.9276 0.0058 264.5313);
+  --input: oklch(0.9276 0.0058 264.5313);
+  --ring: oklch(0.6231 0.188 259.8145);
+  --radius: 0.5rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--foreground);
+  line-height: 1.5;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Offline policy: hide Basin submission block on results screen */
+.pld-quiz-root[data-pld-quiz-offline='true'] .px-8.pb-8 {
+  display: none !important;
+}

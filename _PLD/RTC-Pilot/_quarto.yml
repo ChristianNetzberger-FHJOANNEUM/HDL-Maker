@@ -4,12 +4,15 @@ project:
   render:
     - lab01.qmd
     - widget-demo.qmd
+    - quiz-demo.qmd
 
 lang: en
 
 format:
   html:
-    include-in-header: widget-include.html
+    include-in-header:
+      - widget-include.html
+      - pld-layout-include.html
     embed-resources: true
     toc: true
     toc-title: "Contents"
@@ -18,6 +21,12 @@ format:
     css: styles.css
     code-copy: true
     fig-cap-location: bottom
+    # PLD default content column. Override per QMD: format.html.grid.body-width; reader can adjust at runtime.
+    grid:
+      body-width: 1000px
+      sidebar-width: 220px
+      margin-width: 180px
+      gutter-width: 1.5rem
     # self-contained-math targets MathJax bundles; MathML avoids extra math JS for offline file:// use.
     html-math-method: mathml
 

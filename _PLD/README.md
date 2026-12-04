@@ -86,7 +86,7 @@ Authoring:
 
 Custom elements: `pld-plot-v-of-b`, `pld-banner-matrix`, `pld-banner-codetree`, `pld-morse-generator`.
 
-Details: [docs/pld0.3-vue-widgets-pilot.md](docs/pld0.3-vue-widgets-pilot.md). Quiz investigation: [docs/pld0.4a-quiz-architecture-investigation.md](docs/pld0.4a-quiz-architecture-investigation.md).
+Details: [docs/pld0.3-vue-widgets-pilot.md](docs/pld0.3-vue-widgets-pilot.md). Quiz pilot: [docs/pld0.4b-offline-quiz-pilot.md](docs/pld0.4b-offline-quiz-pilot.md). Strategic authoring: [../docs/scientific-content-authoring-architecture.md](../docs/scientific-content-authoring-architecture.md).
 
 ## Live preview while editing
 

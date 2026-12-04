@@ -1,0 +1,93 @@
+/**
+ * Math + icon fixes scoped to quiz host (Complements Tailwind build).
+ */
+/* KaTeX layout rules only — fonts limited to pilot subset (offline, smaller than full katex.min.css) */
+@import "./pld-katex-minimal.css";
+
+.pld-quiz-root .pld-mdc-html {
+  overflow-wrap: anywhere;
+}
+
+/* Single visible math: KaTeX HTML (not MathML) */
+.pld-quiz-root .pld-mdc-html .katex {
+  font-size: 1.05em;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.pld-quiz-root .pld-mdc-html .katex-display {
+  margin: 0.35em 0;
+}
+
+.pld-quiz-root .pld-mdc-html math,
+.pld-quiz-root .pld-mdc-html annotation,
+.pld-quiz-root .pld-mdc-html semantics {
+  display: none !important;
+}
+
+.pld-quiz-root .pld-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  max-width: 1.5rem;
+  max-height: 1.5rem;
+}
+
+.pld-quiz-root svg.pld-icon {
+  overflow: visible;
+}
+
+.pld-quiz-root .pld-quiz-load-error {
+  color: var(--destructive);
+  padding: 1rem;
+}
+
+/* PLD0.4b-Fix4 — spacing at ~700px Ginko layout (PLD integration only; Vue SFCs unchanged). */
+.pld-quiz-root .p-6 {
+  padding: 1.25rem;
+}
+
+.pld-quiz-root .mb-6 {
+  margin-bottom: 1.25rem;
+}
+
+.pld-quiz-root .space-y-3 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.5rem;
+}
+
+.pld-quiz-root button.w-full.text-left.px-6 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+/* Fix6a — question stem vs heading (scoped; Vue unchanged) */
+.pld-quiz-root {
+  --pld-quiz-question-scale: 1.2;
+  --pld-quiz-answer-scale: 1.02;
+}
+
+.pld-quiz-root .space-y-3 > .mb-4 .prose,
+.pld-quiz-root .space-y-3 > .mb-4 .pld-mdc-html,
+.pld-quiz-root .mb-6 > .prose,
+.pld-quiz-root .max-w-none > .pld-mdc-html {
+  font-size: calc(var(--pld-font-size-px, 16) * var(--pld-quiz-question-scale) * 1px) !important;
+  line-height: 1.55;
+}
+
+.pld-quiz-root button.w-full .pld-mdc-html,
+.pld-quiz-root button.w-full .prose,
+.pld-quiz-root button.w-full span .pld-mdc-html {
+  font-size: calc(var(--pld-font-size-px, 16) * var(--pld-quiz-answer-scale) * 1px);
+  line-height: 1.45;
+}
+
+.pld-quiz-root .prose :where(p):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  margin-top: 0.35em;
+  margin-bottom: 0.35em;
+}
+
+.pld-quiz-root .text-2xl {
+  font-size: calc(var(--pld-font-size-px, 16) * 1.35 * 1px) !important;
+}

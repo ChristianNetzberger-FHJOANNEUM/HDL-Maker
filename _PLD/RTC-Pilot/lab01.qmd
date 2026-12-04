@@ -4,6 +4,14 @@ subtitle: "Laboratory Exercise 1 — Timing Analysis"
 author: "Embedded Systems Laboratory (pilot draft)"
 date: today
 date-format: "MMMM D, YYYY"
+# Wider lab column for diagrams, code, and widgets (PLD document override).
+format:
+  html:
+    grid:
+      body-width: 1000px
+      sidebar-width: 220px
+      margin-width: 180px
+      gutter-width: 1.5rem
 ---
 
 ::: {.callout-note}

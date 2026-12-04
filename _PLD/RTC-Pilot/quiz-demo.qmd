@@ -1,0 +1,141 @@
+---
+title: "PLD Ginko Quiz Pilot (Offline)"
+subtitle: "Reused quiz engine in a portable Quarto HTML document"
+author: "PLD0.4b"
+date: today
+date-format: "MMMM D, YYYY"
+format:
+  html:
+    include-in-header:
+      - widget-include.html
+      - quiz-include.html
+      - pld-layout-include.html
+    embed-resources: true
+    toc: true
+    css:
+      - styles.css
+    grid:
+      body-width: 1000px
+      sidebar-width: 220px
+      margin-width: 180px
+      gutter-width: 1.5rem
+    html-math-method: mathml
+execute:
+  enabled: false
+---
+
+::: {.callout-important}
+## Offline pilot
+
+This document loads the **optional** `quiz-widgets.js` bundle in addition to scientific widgets.
+Quiz scoring runs **locally**. **Basin / online submission is disabled** (UI hidden; `fetch` to Basin blocked).
+Synthetic identity: **PLD OfflinePilot** (for testing only).
+:::
+
+## Supported in this pilot
+
+| Capability | Status |
+| --- | --- |
+| Select (with Markdown + inline LaTeX) | Pilot |
+| Choose (`++gap++` + `:quiz-input-choose`) | Pilot |
+| Sort (`vue-draggable-plus`) | Pilot |
+| Match / Blank | Not verified in this package |
+| Basin submission | Disabled |
+
+Question data: [`../fixtures/quiz/pilot-three-types.json`](../fixtures/quiz/pilot-three-types.json) (embedded below).
+
+## Authoring example
+
+Document syntax (four-backtick fence so inner ` ```{=html}` is not parsed as live Quarto):
+
+````markdown
+```{=html}
+<script type="application/json" id="my-quiz-data">[...]</script>
+<pld-ginko-quiz quiz-id="pilot-a" questions-ref="my-quiz-data"></pld-ginko-quiz>
+```
+````
+
+## Pilot quiz A
+
+```{=html}
+<script type="application/json" id="pld-pilot-quiz-a">
+[
+  {
+    "type": "select",
+    "difficulty": "easy",
+    "question": "Für $G=\\operatorname{ld}(V)$: Welche Einheit entspricht einer *Ja-Nein*-Entscheidung?",
+    "options": [
+      { "text": "bit", "correct": true },
+      { "text": "Byte", "correct": false }
+    ],
+    "feedback": {
+      "correct": "Richtig!",
+      "hint": "Binäre Entscheidung."
+    }
+  },
+  {
+    "type": "choose",
+    "difficulty": "medium",
+    "question": "Shannon gilt als Begründer der ++Informationstheorie++ (1948).",
+    "chooseOptions": "Informationstheorie | Thermodynamik | Algebra",
+    "feedback": {
+      "correct": "Korrekt!",
+      "hint": "Mathematische Theorie der Kommunikation."
+    }
+  },
+  {
+    "type": "sort",
+    "difficulty": "medium",
+    "question": "Ordne diese Meilensteine chronologisch:",
+    "items": [
+      "Optische Telegrafie",
+      "Elektrische Telegrafie",
+      "Telefon"
+    ],
+    "answers": [
+      { "text": "Optische Telegrafie", "position": 1 },
+      { "text": "Elektrische Telegrafie", "position": 2 },
+      { "text": "Telefon", "position": 3 }
+    ],
+    "feedback": {
+      "correct": "Perfekt!",
+      "hint": "Älteste zuerst."
+    }
+  }
+]
+</script>
+<div class="pld-quiz-host">
+  <pld-ginko-quiz quiz-id="pld-pilot-a" questions-ref="pld-pilot-quiz-a"></pld-ginko-quiz>
+</div>
+```
+
+## Pilot quiz B (second instance — state isolation)
+
+Same questions, separate `quiz-id` and separate JSON script id:
+
+```{=html}
+<script type="application/json" id="pld-pilot-quiz-b">
+[
+  {
+    "type": "select",
+    "difficulty": "easy",
+    "question": "Für $G=\\operatorname{ld}(V)$: Welche Einheit entspricht einer *Ja-Nein*-Entscheidung?",
+    "options": [
+      { "text": "bit", "correct": true },
+      { "text": "Byte", "correct": false }
+    ],
+    "feedback": {
+      "correct": "Richtig!",
+      "hint": "Binäre Entscheidung."
+    }
+  }
+]
+</script>
+<div class="pld-quiz-host">
+  <pld-ginko-quiz quiz-id="pld-pilot-b" questions-ref="pld-pilot-quiz-b"></pld-ginko-quiz>
+</div>
+```
+
+::: {.callout-note}
+`lab01.qmd` is unchanged and does **not** load the quiz bundle.
+:::

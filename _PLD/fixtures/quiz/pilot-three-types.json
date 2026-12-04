@@ -1,0 +1,44 @@
+[
+  {
+    "type": "select",
+    "difficulty": "easy",
+    "question": "Für $G=\\operatorname{ld}(V)$: Welche Einheit entspricht einer *Ja-Nein*-Entscheidung?",
+    "options": [
+      { "text": "bit", "correct": true },
+      { "text": "Byte", "correct": false }
+    ],
+    "feedback": {
+      "correct": "Richtig!",
+      "hint": "Binäre Entscheidung."
+    }
+  },
+  {
+    "type": "choose",
+    "difficulty": "medium",
+    "question": "Shannon gilt als Begründer der ++Informationstheorie++ (1948).",
+    "chooseOptions": "Informationstheorie | Thermodynamik | Algebra",
+    "feedback": {
+      "correct": "Korrekt!",
+      "hint": "Mathematische Theorie der Kommunikation."
+    }
+  },
+  {
+    "type": "sort",
+    "difficulty": "medium",
+    "question": "Ordne diese Meilensteine chronologisch:",
+    "items": [
+      "Optische Telegrafie",
+      "Elektrische Telegrafie",
+      "Telefon"
+    ],
+    "answers": [
+      { "text": "Optische Telegrafie", "position": 1 },
+      { "text": "Elektrische Telegrafie", "position": 2 },
+      { "text": "Telefon", "position": 3 }
+    ],
+    "feedback": {
+      "correct": "Perfekt!",
+      "hint": "Älteste zuerst."
+    }
+  }
+]

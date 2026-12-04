@@ -1,0 +1,346 @@
+{
+    "sourceRepository":  "C:\\_Git\\fh_neu",
+    "sourceRemote":  "https://github.com/lupinum-dev/fh_neu",
+    "sourceRevision":  "032abe0007fee7f1acb45b7d4615896707dd0215",
+    "sourceRevisionDate":  "2026-05-07 17:40:49 +0200",
+    "sourceWorkingTreeDirty":  true,
+    "sourceWorkingTreeNote":  "Uncommitted paths in fh_neu at vendoring time; byte hashes reflect HEAD tree for copied files.",
+    "vendoredAt":  "2026-12-03T22:54:35+01:00",
+    "package":  "PLD0.4a.1",
+    "fileCount":  37,
+    "files":  [
+                  {
+                      "sourceRelativePath":  "app/types/quiz.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/types/quiz.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "0bc0460c9ab560d29375d549b81e909f890705e04f0e83ba07d355b002bc4aee",
+                      "destinationSha256":  "0bc0460c9ab560d29375d549b81e909f890705e04f0e83ba07d355b002bc4aee",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/utils/stripMarkdownForTracking.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/utils/stripMarkdownForTracking.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "461ba0bda3f6d2e8485741f99867616f79ab55fbbfb0b3e522b6252d5d3cdc12",
+                      "destinationSha256":  "461ba0bda3f6d2e8485741f99867616f79ab55fbbfb0b3e522b6252d5d3cdc12",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/useQuiz.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/useQuiz.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "3d524e6bab7adeb25ee1baaf5f091ca976c6f705b64c63b8560168234ab818bb",
+                      "destinationSha256":  "3d524e6bab7adeb25ee1baaf5f091ca976c6f705b64c63b8560168234ab818bb",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/useQuizChoose.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/useQuizChoose.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "8e5060de793674503d22a59983bed794c2ad97318f4f94592b3915cec5dc201e",
+                      "destinationSha256":  "8e5060de793674503d22a59983bed794c2ad97318f4f94592b3915cec5dc201e",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/useQuizFill.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/useQuizFill.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "1811a746735a4a53f2b6e4cd0cc4a1b547d001adb7bde1d31f2042ce90f93098",
+                      "destinationSha256":  "1811a746735a4a53f2b6e4cd0cc4a1b547d001adb7bde1d31f2042ce90f93098",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/useQuizMatch.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/useQuizMatch.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "bac3c04b95169a7e9678380d1a2be118a54c2a63d72afe58af06b05f5d188c2d",
+                      "destinationSha256":  "bac3c04b95169a7e9678380d1a2be118a54c2a63d72afe58af06b05f5d188c2d",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/useQuizSort.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/useQuizSort.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "95739ec8c39cc8c2352f287d472c2cf9d2868d5511ad1e388b2a79557c506c87",
+                      "destinationSha256":  "95739ec8c39cc8c2352f287d472c2cf9d2868d5511ad1e388b2a79557c506c87",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/useShowCorrect.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/useShowCorrect.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "6ea14450b72e24d14bf832a7ecebc0528eda30e2431dc478d46ee6f02e36912d",
+                      "destinationSha256":  "6ea14450b72e24d14bf832a7ecebc0528eda30e2431dc478d46ee6f02e36912d",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/quiz/handlers.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/quiz/handlers.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "b69c0c8261e812eaa7518cec99882329b6fd774c8dd10d97f8326377f0343b4d",
+                      "destinationSha256":  "b69c0c8261e812eaa7518cec99882329b6fd774c8dd10d97f8326377f0343b4d",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/quiz/useQuizIdentity.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/quiz/useQuizIdentity.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "04f305de020f0f4f9148327662a9733fd6d121788128f6c5dab403bf45863636",
+                      "destinationSha256":  "04f305de020f0f4f9148327662a9733fd6d121788128f6c5dab403bf45863636",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/composables/quiz/useQuizStorage.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/composables/quiz/useQuizStorage.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "ad92baf8d9e5f21d60489f3c0922de9f5efe507c2230526f4f9ca88d800d89d3",
+                      "destinationSha256":  "ad92baf8d9e5f21d60489f3c0922de9f5efe507c2230526f4f9ca88d800d89d3",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/mdc/QuizInput.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/mdc/QuizInput.vue",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "51b967e8b9d5baf568fd869f598ae5b3c53470faa62c3827918f8b117e320d98",
+                      "destinationSha256":  "51b967e8b9d5baf568fd869f598ae5b3c53470faa62c3827918f8b117e320d98",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/mdc/QuizInputChoose.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/mdc/QuizInputChoose.vue",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "309ce203055f176eaf9050d70dcb16c0f540097d063a052bcc732a9cca127f29",
+                      "destinationSha256":  "309ce203055f176eaf9050d70dcb16c0f540097d063a052bcc732a9cca127f29",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/content/ginko/ginko-quiz.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/content/ginko/ginko-quiz.vue",
+                      "pldExistingMirror":  "_PLD/components/ginko-quiz.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "1aaaeb94a39f8193c0411dd2a914b41a29e93a89bcd0cee950905d09cae6476f",
+                      "destinationSha256":  "1aaaeb94a39f8193c0411dd2a914b41a29e93a89bcd0cee950905d09cae6476f",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/lib/utils.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/lib/utils.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "3c91d48fa51cf7610a7248c07b9af36bebbb61da1a8c39de31147c1c005cc07b",
+                      "destinationSha256":  "3c91d48fa51cf7610a7248c07b9af36bebbb61da1a8c39de31147c1c005cc07b",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/plugins/mathjax-components.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/plugins/mathjax-components.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "8da51739b95edf7def3f2ea2c1301858103357679b8a5a69d96338a96fa8c9f9",
+                      "destinationSha256":  "8da51739b95edf7def3f2ea2c1301858103357679b8a5a69d96338a96fa8c9f9",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/assets/css/tailwind.css",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/assets/css/tailwind.css",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "018d5e1c4fa8afc2d8585a19473bb057c43632ba98421d3c7193ebe6c0a67db3",
+                      "destinationSha256":  "018d5e1c4fa8afc2d8585a19473bb057c43632ba98421d3c7193ebe6c0a67db3",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/ui/button/Button.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/ui/button/Button.vue",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "de881b179ceb508d003558d60647632f8d329b3f24c032cf706b32a2182bb11f",
+                      "destinationSha256":  "de881b179ceb508d003558d60647632f8d329b3f24c032cf706b32a2182bb11f",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/ui/button/ButtonCta.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/ui/button/ButtonCta.vue",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "97ac492f43615ff006a0dd595539fe84ca0d689c49aa13e038f13c54f3a3c284",
+                      "destinationSha256":  "97ac492f43615ff006a0dd595539fe84ca0d689c49aa13e038f13c54f3a3c284",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/ui/button/ButtonCtaStandard.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/ui/button/ButtonCtaStandard.vue",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "976a483737188c8dd931cc85f07de9d2831927d8e43780c2c5c9ddf6220355b7",
+                      "destinationSha256":  "976a483737188c8dd931cc85f07de9d2831927d8e43780c2c5c9ddf6220355b7",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/ui/button/ButtonStandard.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/ui/button/ButtonStandard.vue",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "c150734725a2c656ef94ceed44c0a42673222ffd12305bc378479d8e6a1291e4",
+                      "destinationSha256":  "c150734725a2c656ef94ceed44c0a42673222ffd12305bc378479d8e6a1291e4",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/ui/button/index.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/ui/button/index.ts",
+                      "pldExistingMirror":  null,
+                      "pldMirrorMatchesSource":  null,
+                      "sourceSha256":  "4718b927ced0fe836379b26419a9778f9189cc66b03de61cc907c501f3fc626c",
+                      "destinationSha256":  "4718b927ced0fe836379b26419a9778f9189cc66b03de61cc907c501f3fc626c",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/questionRegistry.ts",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/questionRegistry.ts",
+                      "pldExistingMirror":  "_PLD/components/quiz/questionRegistry.ts",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "a4d07cbb8788dbb70e9b9a085ed0f759d7dec01948d328f3d98575157186d440",
+                      "destinationSha256":  "a4d07cbb8788dbb70e9b9a085ed0f759d7dec01948d328f3d98575157186d440",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/Quiz.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/Quiz.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/Quiz.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "0090374f9fc8ad5bf08dd073989886665b7ac79a1da628d15ccad95637e6e145",
+                      "destinationSha256":  "0090374f9fc8ad5bf08dd073989886665b7ac79a1da628d15ccad95637e6e145",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizBlank.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizBlank.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizBlank.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "bdb8d33f1bd09f6ca8caa1cd8159ec977f11c205154c17682af5b4ac2a2aa4a7",
+                      "destinationSha256":  "bdb8d33f1bd09f6ca8caa1cd8159ec977f11c205154c17682af5b4ac2a2aa4a7",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizChoose.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizChoose.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizChoose.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "dd42419a0926edae4063a12d1ce5ab0926a7acd359cf01a11544cc150b32da5c",
+                      "destinationSha256":  "dd42419a0926edae4063a12d1ce5ab0926a7acd359cf01a11544cc150b32da5c",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizCorrectButton.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizCorrectButton.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizCorrectButton.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "360dde34dcff0f63ac77a0b83ca99490dcbcc89acdbbb14ee6e143adacae98a1",
+                      "destinationSha256":  "360dde34dcff0f63ac77a0b83ca99490dcbcc89acdbbb14ee6e143adacae98a1",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizFeedback.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizFeedback.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizFeedback.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "2c614e93e7f154c0b4bc9ac52683238a48bcd71fda912ff318190cf66d0e7429",
+                      "destinationSha256":  "2c614e93e7f154c0b4bc9ac52683238a48bcd71fda912ff318190cf66d0e7429",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizHotspot.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizHotspot.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizHotspot.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "df09ab9cb2736088f150abe3cc4223a068d4d3c27e0b5dbb33e27926d307717b",
+                      "destinationSha256":  "df09ab9cb2736088f150abe3cc4223a068d4d3c27e0b5dbb33e27926d307717b",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizMatch.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizMatch.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizMatch.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "69a3801a45f2a0dd6cc91642f7a914033418924419d2ada39166782a92c6731a",
+                      "destinationSha256":  "69a3801a45f2a0dd6cc91642f7a914033418924419d2ada39166782a92c6731a",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizNavigation.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizNavigation.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizNavigation.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "8c56fb200bb9cbfc3c8fa2795f5317fab60020bf9bb8758cef3118f5dcc63a7e",
+                      "destinationSha256":  "8c56fb200bb9cbfc3c8fa2795f5317fab60020bf9bb8758cef3118f5dcc63a7e",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizProgress.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizProgress.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizProgress.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "5a647ef48c2777a73ed1c0748f2ed005af1890bd4373dd87154a7d02fd384350",
+                      "destinationSha256":  "5a647ef48c2777a73ed1c0748f2ed005af1890bd4373dd87154a7d02fd384350",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizQuestionRenderer.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizQuestionRenderer.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizQuestionRenderer.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "a72417e4f6d89eecca1a2cbc39be5643f1ee84c3adb5a6022b202528f1ad21c4",
+                      "destinationSha256":  "a72417e4f6d89eecca1a2cbc39be5643f1ee84c3adb5a6022b202528f1ad21c4",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizResults.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizResults.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizResults.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "3e208ad1864fe644a267bbe39b3f4fbd3f108e0ffd09ff241dd808fea0e20bfd",
+                      "destinationSha256":  "3e208ad1864fe644a267bbe39b3f4fbd3f108e0ffd09ff241dd808fea0e20bfd",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizSelect.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizSelect.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizSelect.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "768ea2dbdea5471f3e344fad66e4501b7794fd81a6bbecdd961e161f44c2dd7a",
+                      "destinationSha256":  "768ea2dbdea5471f3e344fad66e4501b7794fd81a6bbecdd961e161f44c2dd7a",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizSort.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizSort.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizSort.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "a9ffddd487a50021c0f20555debbec46a852ef838ae9e8d5ee5e2e7e6eea4116",
+                      "destinationSha256":  "a9ffddd487a50021c0f20555debbec46a852ef838ae9e8d5ee5e2e7e6eea4116",
+                      "identicalToSource":  true
+                  },
+                  {
+                      "sourceRelativePath":  "app/components/quiz/QuizUserFeedback.vue",
+                      "destinationRelativePath":  "_PLD/vendor/fh_neu/app/components/quiz/QuizUserFeedback.vue",
+                      "pldExistingMirror":  "_PLD/components/quiz/QuizUserFeedback.vue",
+                      "pldMirrorMatchesSource":  true,
+                      "sourceSha256":  "9f45dca38fc7375d9f6229f2c36ea3e299ba7d4c7d77a049226febda4c15c08d",
+                      "destinationSha256":  "9f45dca38fc7375d9f6229f2c36ea3e299ba7d4c7d77a049226febda4c15c08d",
+                      "identicalToSource":  true
+                  }
+              ]
+}

@@ -1,0 +1,9 @@
+import MarkdownIt from 'markdown-it'
+import markdownItKatex from 'markdown-it-katex'
+
+const md = new MarkdownIt({ html: false, breaks: true })
+md.use(markdownItKatex, { throwOnError: false, output: 'html', delimiters: 'dollars' })
+
+const src = 'Für $G=\\operatorname{ld}(V)$: test'
+const tokens = md.parseInline(src, {})
+console.log(JSON.stringify(tokens, null, 2))

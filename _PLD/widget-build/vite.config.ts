@@ -22,7 +22,7 @@ export default defineConfig({
   },
   build: {
     outDir: fileURLToPath(new URL('../RTC-Pilot/assets', import.meta.url)),
-    emptyOutDir: true,
+    emptyOutDir: false,
     lib: {
       entry: fileURLToPath(new URL('./src/main.ts', import.meta.url)),
       name: 'PldScientificWidgets',

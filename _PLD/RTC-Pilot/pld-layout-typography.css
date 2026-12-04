@@ -1,0 +1,50 @@
+/**
+ * PLD interactive typography (Fix6a).
+ * Root cause (Fix6): Quarto/Bootstrap load after include-in-header and set :root font-size via
+ * --bs-root-font-size, overriding html { font-size: var(--pld-font-size-px) } without !important.
+ */
+:root {
+  --pld-font-size-px: 16;
+  --pld-grid-body-padding-px: 48;
+  --pld-body-text-scale: 1.05;
+  --pld-toc-text-scale: 0.92;
+  --pld-code-text-scale: 0.88;
+}
+
+html.pld-layout-typography-on {
+  font-size: calc(var(--pld-font-size-px) * 1px) !important;
+  --bs-root-font-size: calc(var(--pld-font-size-px) * 1px);
+  --bs-body-font-size: calc(var(--pld-font-size-px) * var(--pld-body-text-scale) * 1px);
+}
+
+html.pld-layout-typography-on body.quarto-light {
+  font-size: calc(var(--pld-font-size-px) * var(--pld-body-text-scale) * 1px) !important;
+}
+
+html.pld-layout-typography-on #quarto-document-content {
+  font-size: calc(var(--pld-font-size-px) * var(--pld-body-text-scale) * 1px);
+}
+
+html.pld-layout-typography-on #TOC,
+html.pld-layout-typography-on .sidebar.margin-sidebar {
+  font-size: calc(var(--pld-font-size-px) * var(--pld-toc-text-scale) * 1px);
+}
+
+html.pld-layout-typography-on div.sourceCode,
+html.pld-layout-typography-on pre,
+html.pld-layout-typography-on pre code {
+  font-size: calc(var(--pld-font-size-px) * var(--pld-code-text-scale) * 1px);
+}
+
+html.pld-layout-typography-on table {
+  font-size: calc(var(--pld-font-size-px) * 0.95 * 1px);
+}
+
+/* Bootstrap headings use rem — inherit scaled root */
+html.pld-layout-typography-on .quarto-title-block .title {
+  font-size: calc(var(--pld-font-size-px) * 2 * 1px);
+}
+
+html.pld-layout-typography-on .quarto-title-block .subtitle {
+  font-size: calc(var(--pld-font-size-px) * 1.15 * 1px);
+}

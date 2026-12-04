@@ -1,7 +1,9 @@
 # Scientific Content Authoring & Universal Multimedia — Product Vision
 
 **Status:** Strategic planning (2026-12-02). **Not** an implementation authorisation. **Does not** modify INT-1 acceptance or production code.  
-**Parity with:** Engineering/HDL focus remains primary until stabilization gates pass.  
+**Authoritative cross-layer architecture:** [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md) (PLD + Diagram Lab + migration — **Diagram Lab primary**, ecosystem incremental, 2026-12-04).  
+**Next publication pilot (after PLD Fix6a closeout):** [diagram-lab-pld-publishing-pilot-1.md](diagram-lab-pld-publishing-pilot-1.md).  
+**Parity with:** Diagram Lab is the **primary** development project; authoring/migration tracks follow concrete Diagram Lab needs.  
 **Related:** [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md), [component-library-system-architecture.md](component-library-system-architecture.md), [adr-universal-symbol-artwork-and-asset-architecture.md](adr-universal-symbol-artwork-and-asset-architecture.md).
 
 Legend: **Verified** = code or accepted milestone; **Strategic** = user direction; **Proposed** = planning; **Deferred** = explicit non-goal for now.

@@ -1,11 +1,15 @@
 # PLD0.4a — Existing Ginko Quiz Architecture (investigation only)
 
-**Status:** Investigation complete — **no quiz implementation** in this package.  
-**Primary source:** `_PLD/components/quiz/` (15 files) + `_PLD/components/ginko-quiz.vue` (thin wrapper).
+**Status:** Superseded for dependency inventory by **[PLD0.4a.1 closure doc](./pld0.4a1-quiz-dependency-closure.md)** (2025-12-03). This file remains as the initial sketch.  
+**Primary source:** `_PLD/components/quiz/` (15 files) + `_PLD/components/ginko-quiz.vue` (thin wrapper). Full vendored closure: `_PLD/vendor/fh_neu/` + [`source-provenance-manifest.json`](../vendor/fh_neu/source-provenance-manifest.json).
 
 ## 1. Ginko Markdown data (user-supplied `05.quiz.md`)
 
-The repository **does not currently contain** `05.quiz.md`. The user parsed it locally:
+**Update (PLD0.4a.1):** Canonical catalog is in read-only `fh_neu` at  
+`content/de/lectures/KT2025/01.Informationstheorie und Codierung/05.quiz.md`  
+(five `:ginko-quiz` blocks, 133 questions). HDL-Maker still does not embed that file.
+
+Earlier note (pre–fh_neu path): the user had parsed locally:
 
 | Quiz ID | Topic (reported) | Questions |
 | --- | --- | --- |

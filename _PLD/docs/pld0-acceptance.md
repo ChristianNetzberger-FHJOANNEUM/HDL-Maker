@@ -1,7 +1,7 @@
 # PLD0 — Acceptance record
 
 **Diagram Lab baseline (frozen for PLD work):** `6e04a88`  
-**PLD packages:** uncommitted until PLD0.3 closeout checkpoint.
+**PLD0.4b closeout checkpoint:** see § PLD0.4b below (after Fix6a).
 
 ---
 
@@ -41,6 +41,40 @@ Technical detail: [pld0.3-vue-widgets-pilot.md](pld0.3-vue-widgets-pilot.md).
 
 **Investigation only** — not accepted for implementation.  
 See [pld0.4a-quiz-architecture-investigation.md](pld0.4a-quiz-architecture-investigation.md).
+
+---
+
+## PLD0.4b — Offline Ginko quiz pilot
+
+**User acceptance (manual):** 2026-12-04 — **24 / 24 PASS**, **0 failures**, **0 open**.
+
+| Area | Result |
+| --- | --- |
+| Layout and presentation | 6 / 6 PASS |
+| Quiz functionality | 10 / 10 PASS |
+| Portability | 4 / 4 PASS (incl. **C02** isolated offline HTML) |
+| Regression and authoring | 4 / 4 PASS |
+
+**Fix5 (manual):** F5-01…F5-10 **10 / 10 PASS** — width control, quiz state, widgets, offline.
+
+Technical detail: [pld0.4b-offline-quiz-pilot.md](pld0.4b-offline-quiz-pilot.md), [pld-document-layout.md](pld-document-layout.md).
+
+**Fix6:** not accepted — slider did not change visible typography (superseded by Fix6a).
+
+### PLD0.4b-Fix6a — typography cascade + quiz readability
+
+**User confirmation (2026-12-04):** interactive font-size control works; prior Fix6 defect resolved. User defers further typography polish to real teaching-material needs. Current PLD is sufficient for the Diagram Lab publishing pilot.
+
+| Evidence | Result |
+| --- | --- |
+| User — font slider visible effect | **Confirmed** |
+| Agent — prior root-cause analysis + cascade fix | **Verified** (Bootstrap `:root` override) |
+| `render.ps1` (Quarto, layout, quiz structure, self-contained) | **PASS** |
+| F6a fine-grained manual matrix (F6a-01…12) | **Not re-run** — user waived full manual series; residual items listed in [pld0.4b-offline-quiz-pilot.md](pld0.4b-offline-quiz-pilot.md) |
+
+**Fix6a accepted for closeout** on user confirmation + regression PASS (not a literal 12/12 manual sign-off).
+
+**Next:** [Diagram Lab PLD Publishing Pilot 1](../../docs/diagram-lab-pld-publishing-pilot-1.md) after PLD0.4b Git checkpoint.
 
 ---
 

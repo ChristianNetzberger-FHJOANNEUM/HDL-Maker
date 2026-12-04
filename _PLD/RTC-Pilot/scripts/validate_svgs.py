@@ -10,17 +10,17 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DIAGRAMS = PROJECT_ROOT / "diagrams"
-QMD = PROJECT_ROOT / "lab01.qmd"
 SVG_SUFFIX = ".svg"
 
 
 def referenced_svgs_from_qmd() -> set[Path]:
-    text = QMD.read_text(encoding="utf-8") if QMD.is_file() else ""
     found: set[Path] = set()
-    for match in re.finditer(r"\]\(([^)\s]+\.svg)", text):
-        candidate = (PROJECT_ROOT / match.group(1)).resolve()
-        if candidate.is_file():
-            found.add(candidate)
+    for qmd in sorted(PROJECT_ROOT.glob("*.qmd")):
+        text = qmd.read_text(encoding="utf-8")
+        for match in re.finditer(r"\]\(([^)\s]+\.svg)", text):
+            candidate = (PROJECT_ROOT / match.group(1)).resolve()
+            if candidate.is_file():
+                found.add(candidate)
     return found
 
 
