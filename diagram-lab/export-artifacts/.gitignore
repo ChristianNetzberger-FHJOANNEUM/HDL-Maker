@@ -1,0 +1,4 @@
+# Regenerate with npm run verify:d5e / verify:d5e-visual
+*.png
+d5e-visual-report.json
+*.svg

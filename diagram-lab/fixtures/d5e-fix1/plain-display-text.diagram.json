@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "prj_d5e_plain",
+  "name": "D5e plain text",
+  "rootDocumentId": "doc_plain",
+  "documents": [
+    {
+      "schemaVersion": 1,
+      "id": "doc_plain",
+      "blocks": [
+        {
+          "id": "blk_plain",
+          "name": "U1",
+          "x": 40,
+          "y": 40,
+          "width": 120,
+          "height": 60,
+          "symbolId": "sym_block",
+          "showName": false,
+          "displayText": "Hello Block",
+          "style": { "fill": "#cfe8ff" }
+        }
+      ],
+      "ports": [
+        { "id": "pin_l", "blockId": "blk_plain", "name": "in", "side": "left", "placed": true, "x": 0, "y": 30, "symbolPortId": "pin_block_in" },
+        { "id": "pin_r", "blockId": "blk_plain", "name": "out", "side": "right", "placed": true, "x": 120, "y": 30, "symbolPortId": "pin_block_out" }
+      ],
+      "nets": [],
+      "segments": [],
+      "labels": [],
+      "junctions": [],
+      "strokes": [],
+      "symbols": [
+        {
+          "id": "sym_block",
+          "name": "Block",
+          "width": 80,
+          "height": 40,
+          "ports": [
+            { "id": "pin_block_in", "name": "in", "side": "left", "x": 0, "y": 20 },
+            { "id": "pin_block_out", "name": "out", "side": "right", "x": 80, "y": 20 }
+          ],
+          "shapes": [{ "kind": "rect", "x": 0, "y": 0, "width": 80, "height": 40 }]
+        }
+      ],
+      "assets": []
+    }
+  ],
+  "components": []
+}

@@ -26,7 +26,7 @@ The rule for the whole program: the library is a diagram editor first. HDL is an
 | D5b | One chronological undo history | Through **D5b.5** accepted (incl. 5a/5b). **D5b.6** locked. [d5b5-toolbar-icons-groups.md](d5b5-toolbar-icons-groups.md). |
 | D5c | Drawing tools and interaction | Through **D5c.6** accepted; **D5c.7** wire-copy **spec only** (deferred). Rest specified. [d5c7-wire-copy-spec.md](d5c7-wire-copy-spec.md). |
 | D5d | Large diagrams | Specified. Not started. |
-| D5e | Export and documentation | Specified. Not started. |
+| D5e | Export and documentation | **D5e.1** native sheet SVG + Fix2 accepted; Fix3 artwork regression (user visual pending). **D5e.2** editor export planned. Co-develop export with **UA1** artwork authoring — [diagram-lab-ua0-essential-static-artwork-and-clipboard-strategy.md](diagram-lab-ua0-essential-static-artwork-and-clipboard-strategy.md). Architecture: [diagram-lab-d5e-native-svg-export-architecture.md](diagram-lab-d5e-native-svg-export-architecture.md). |
 | D5f | A Vue 3 component library | Specified. Not started. |
 | CL0–CL7 | Component Library System | Strategic extension **accepted**. Phases planned; **not** released for implementation. [component-library-system-architecture.md](component-library-system-architecture.md). |
 | EDU0–EDU6 | Educational Web Applications | Strategic extension **accepted**. Phases planned; **not** released for implementation. [educational-web-editor-architecture.md](educational-web-editor-architecture.md). |
@@ -170,7 +170,7 @@ D5 makes the lab a base that HDL-Maker and the Nuxt script can share. It does no
 | D5b | One chronological transaction history for sheet edits and project commands | Through D5b.5b accepted. Full D5b.5 / D5b.6 locked. [d5b5b-wire-draft-pan.md](d5b5b-wire-draft-pan.md). |
 | D5c | Drawing tools and interaction, including routes that stay readable, fit, and the rest of the backlog | Specified. Not started. [diagram-editor-usability-backlog.md](diagram-editor-usability-backlog.md). |
 | D5d | Performance on a large sheet, including continuous mouse movement | Specified. Not started. |
-| D5e | Export of a whole diagram, and documentation for a reader outside the lab | Specified. Not started. |
+| D5e | Export of a whole diagram, and documentation for a reader outside the lab | **D5e.0** accepted; **D5e.1** headless `exportSheetSvg` + regression harness ([architecture doc](diagram-lab-d5e-native-svg-export-architecture.md) §11). D5e.2 UI / D5e.3 PLD not started. |
 | D5f | The lab surface as a Vue 3 component library | Specified. Not started. Prefer APIs that can host dynamic libraries (CL2) without a second editor. |
 | CL / EDU | Component libraries and educational web apps | Strategic docs accepted; implementation locked. [component-library-system-architecture.md](component-library-system-architecture.md), [educational-web-editor-architecture.md](educational-web-editor-architecture.md). |
 

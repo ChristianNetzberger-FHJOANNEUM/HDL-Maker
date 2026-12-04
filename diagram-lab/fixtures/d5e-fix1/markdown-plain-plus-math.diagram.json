@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "prj_d5e_md_math",
+  "name": "D5e md+math",
+  "rootDocumentId": "doc_md",
+  "documents": [
+    {
+      "schemaVersion": 1,
+      "id": "doc_md",
+      "blocks": [
+        {
+          "id": "blk_md",
+          "name": "U1",
+          "x": 30,
+          "y": 30,
+          "width": 160,
+          "height": 80,
+          "symbolId": "sym_block",
+          "showName": false,
+          "displayText": "Mapper\n$a[k]=1-2b[k]$",
+          "textFormat": "markdown",
+          "style": { "fill": "#d8f0d8" }
+        },
+        {
+          "id": "blk_frac",
+          "name": "U2",
+          "x": 220,
+          "y": 30,
+          "width": 140,
+          "height": 70,
+          "symbolId": "sym_block",
+          "showName": false,
+          "displayText": "$\\frac{a}{b}$",
+          "textFormat": "latex",
+          "fontSize": 20,
+          "style": { "fill": "#cfe8ff" }
+        }
+      ],
+      "ports": [
+        { "id": "pin_l", "blockId": "blk_md", "name": "in", "side": "left", "placed": true, "x": 0, "y": 40, "symbolPortId": "pin_block_in" },
+        { "id": "pin_r", "blockId": "blk_md", "name": "out", "side": "right", "placed": true, "x": 160, "y": 40, "symbolPortId": "pin_block_out" }
+      ],
+      "nets": [],
+      "segments": [],
+      "labels": [],
+      "junctions": [],
+      "strokes": [],
+      "symbols": [
+        {
+          "id": "sym_block",
+          "name": "Block",
+          "width": 80,
+          "height": 40,
+          "ports": [
+            { "id": "pin_block_in", "name": "in", "side": "left", "x": 0, "y": 20 },
+            { "id": "pin_block_out", "name": "out", "side": "right", "x": 80, "y": 20 }
+          ],
+          "shapes": [{ "kind": "rect", "x": 0, "y": 0, "width": 80, "height": 40 }]
+        }
+      ],
+      "assets": []
+    }
+  ],
+  "components": []
+}

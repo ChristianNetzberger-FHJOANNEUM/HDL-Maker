@@ -8599,6 +8599,8 @@ runOpt41aSelfcheck(check)
 runOpt41bSelfcheck(check)
 runOpt41c3aSelfcheck(check)
 
+await import('../export/d5eSelfcheck.js').then((m) => m.runD5eSelfcheck(check))
+
 if (failures.length) {
   throw new Error(failures.join('\n'))
 }

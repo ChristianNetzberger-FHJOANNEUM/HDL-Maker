@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "prj_d5e_mixer",
+  "name": "D5e mixer",
+  "rootDocumentId": "doc_mixer",
+  "documents": [
+    {
+      "schemaVersion": 1,
+      "id": "doc_mixer",
+      "blocks": [
+        {
+          "id": "blk_mixer",
+          "name": "Mixer",
+          "x": 50,
+          "y": 50,
+          "width": 100,
+          "height": 100,
+          "symbolId": "sym_circle",
+          "showName": false,
+          "displayText": "\\times",
+          "fontSize": 28,
+          "textFormat": "latex",
+          "style": { "fill": "#fff4cc" }
+        }
+      ],
+      "ports": [],
+      "nets": [],
+      "segments": [],
+      "labels": [],
+      "junctions": [],
+      "strokes": [],
+      "symbols": [
+        {
+          "id": "sym_circle",
+          "name": "Circle",
+          "width": 80,
+          "height": 80,
+          "ports": [],
+          "shapes": [{ "kind": "ellipse", "x": 10, "y": 10, "width": 80, "height": 80 }]
+        }
+      ],
+      "assets": []
+    }
+  ],
+  "components": []
+}
