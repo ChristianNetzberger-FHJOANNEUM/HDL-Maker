@@ -16,7 +16,7 @@ export function netFixture(): DiagramDocument {
     ['blk_j', 'J', 1000, 220],
   ] as const
   const doc: DiagramDocument = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: 'doc_nets',
     blocks: blocks.map(([id, name, x, y]) => ({ id, name, x, y, width: 120, height: 80 })),
     symbols: [],
@@ -40,6 +40,7 @@ export function netFixture(): DiagramDocument {
     segments: [],
     labels: [],
     strokes: [],
+    graphicPaths: [],
     groups: [],
     extensions: {},
     extra: {},

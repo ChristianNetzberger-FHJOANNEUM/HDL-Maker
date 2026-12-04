@@ -7,6 +7,7 @@ import {
   type InstanceStep,
 } from './component'
 import type { DiagramDocument } from './document'
+import { paintBounds as graphicPathPaintBounds } from './graphicPathGeometry'
 import { EditSession } from './session'
 
 /** Where the editor is. Steps are block ids. The open document is derived from them. */
@@ -227,6 +228,11 @@ export function contentBounds(doc: DiagramDocument): { x: number; y: number; wid
   }
   for (const segment of doc.segments) {
     for (const point of segment.points) include(point.x, point.y)
+  }
+  for (const path of doc.graphicPaths ?? []) {
+    const box = graphicPathPaintBounds(path)
+    include(box.x, box.y)
+    include(box.x + box.width, box.y + box.height)
   }
   if (!Number.isFinite(minX)) return { x: 0, y: 0, width: 200, height: 120 }
   return { x: minX, y: minY, width: Math.max(40, maxX - minX), height: Math.max(40, maxY - minY) }

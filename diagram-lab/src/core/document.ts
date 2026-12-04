@@ -1,6 +1,9 @@
 /** Generic diagram document. No HDL, no Vue, no DOM. */
 
-export const SCHEMA_VERSION = 1 as const
+/** Current on-disk schema. Parsed v1 documents are upgraded in memory and serialize as v2. */
+export const SCHEMA_VERSION = 2 as const
+
+export const SUPPORTED_DIAGRAM_SCHEMA_VERSIONS = [1, 2] as const
 
 export type Point = { x: number; y: number }
 
@@ -381,6 +384,28 @@ export type Stroke = {
   size: number
 }
 
+/** UA1b — decorative sheet path (no electrical semantics). */
+export type GraphicPathStyle = {
+  stroke?: string
+  strokeWidth?: number
+  strokeOpacity?: number
+  fill?: string
+  fillOpacity?: number
+}
+
+export type GraphicPath = {
+  id: string
+  /** World placement origin; local vertices are relative to this point. */
+  x: number
+  y: number
+  points: Point[]
+  closed: boolean
+  locked?: boolean
+  renderLayer?: RenderLayer
+  stackOrder?: number
+  style?: GraphicPathStyle
+}
+
 /** Per-document presentation (A2-P5c). Not editor preferences. */
 export type DiagramPresentation = {
   /** Default wire arrowhead mode. Omitted ≡ none (legacy appearance). */
@@ -408,6 +433,7 @@ export type DiagramDocument = {
   segments: Segment[]
   labels: Label[]
   strokes: Stroke[]
+  graphicPaths: GraphicPath[]
   groups: BlockGroup[]
   /** Sheet-level presentation (A2-P5c arrowhead default, etc.). */
   presentation?: DiagramPresentation
@@ -428,6 +454,7 @@ const KNOWN_KEYS = new Set([
   'segments',
   'labels',
   'strokes',
+  'graphicPaths',
   'groups',
   'presentation',
   'extensions',
@@ -451,6 +478,7 @@ export function serialize(doc: DiagramDocument): string {
     segments: doc.segments,
     labels: doc.labels,
     strokes: doc.strokes,
+    graphicPaths: doc.graphicPaths,
     groups: doc.groups,
     ...(doc.presentation && Object.keys(doc.presentation).length > 0 ? { presentation: doc.presentation } : {}),
     extensions: doc.extensions,
@@ -461,7 +489,8 @@ export function serialize(doc: DiagramDocument): string {
 
 export function parseDocument(text: string): DiagramDocument {
   const raw = JSON.parse(text) as Record<string, unknown>
-  if (raw.schemaVersion !== SCHEMA_VERSION) {
+  const rawVersion = raw.schemaVersion
+  if (rawVersion !== 1 && rawVersion !== 2) {
     throw new Error('Unsupported diagram schema.')
   }
   if (typeof raw.id !== 'string') throw new Error('Diagram id is missing.')
@@ -472,7 +501,7 @@ export function parseDocument(text: string): DiagramDocument {
   }
   return {
     schemaVersion: SCHEMA_VERSION,
-    id: raw.id,
+    id: raw.id as string,
     blocks: asArray<Block>(raw.blocks),
     symbols: asArray<SymbolDefinition>(raw.symbols),
     assets: asArray<ImageAsset>(raw.assets),
@@ -482,6 +511,7 @@ export function parseDocument(text: string): DiagramDocument {
     segments: asArray<Segment>(raw.segments).map(normalizeSegment),
     labels: asArray<Label>(raw.labels),
     strokes: asArray<Stroke>(raw.strokes),
+    graphicPaths: asArray<GraphicPath>(raw.graphicPaths),
     groups: asArray<BlockGroup>(raw.groups),
     presentation: isRecord(raw.presentation) ? (raw.presentation as DiagramPresentation) : undefined,
     extensions,

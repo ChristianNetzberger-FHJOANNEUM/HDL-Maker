@@ -5,6 +5,7 @@ import { setBlockDiagramRole } from '../core/arrangement'
 import { base64ToBytes } from '../core/assets'
 import { createProject, documentById, type DiagramProject } from '../core/component'
 import type { DiagramDocument } from '../core/document'
+import { addGraphicPath, addStroke } from '../core/commands'
 import { emptyDocument, linkPorts, setBlockStyle } from '../core/edit'
 import { importArtworkToSheet, importPlainTextToSheet } from '../core/importArtwork'
 import { defineSymbol, instantiateSymbol } from '../core/symbols'
@@ -91,6 +92,105 @@ export function buildUa1aArtworkReferenceProject(): DiagramProject {
   const inPort = doc.ports.find((p) => p.blockId === sink && p.name === 'in')
   if (!outPort || !inPort) throw new Error('ports')
   linkPorts(doc, outPort.id, inPort.id, 'link')
+
+  const pngBlock = doc.blocks.find((b) => b.id === png1.blockId)
+
+  addGraphicPath(doc, {
+    mode: 'line',
+    closed: false,
+    placement: { x: 80, y: 200 },
+    localPoints: [
+      { x: 0, y: 0 },
+      { x: 160, y: 0 },
+    ],
+  })
+  addGraphicPath(doc, {
+    mode: 'line',
+    closed: false,
+    placement: { x: 80, y: 240 },
+    localPoints: [
+      { x: 0, y: 0 },
+      { x: 0, y: 100 },
+    ],
+  })
+  addGraphicPath(doc, {
+    mode: 'line',
+    closed: false,
+    placement: { x: 700, y: 420 },
+    localPoints: [
+      { x: 0, y: 0 },
+      { x: 120, y: -40 },
+    ],
+  })
+  addGraphicPath(doc, {
+    mode: 'polyline',
+    closed: false,
+    placement: { x: 40, y: 520 },
+    localPoints: [
+      { x: 0, y: 0 },
+      { x: 80, y: 0 },
+      { x: 80, y: 60 },
+      { x: 140, y: 60 },
+    ],
+  })
+  addGraphicPath(doc, {
+    mode: 'polygon',
+    closed: true,
+    placement: { x: 620, y: 80 },
+    localPoints: [
+      { x: 0, y: 0 },
+      { x: 90, y: 0 },
+      { x: 45, y: 70 },
+    ],
+  })
+  addGraphicPath(doc, {
+    mode: 'polygon',
+    closed: true,
+    placement: { x: 480, y: 48 },
+    localPoints: [
+      { x: 0, y: 30 },
+      { x: 70, y: 0 },
+      { x: 140, y: 30 },
+      { x: 110, y: 90 },
+      { x: 30, y: 90 },
+    ],
+  })
+  addGraphicPath(doc, {
+    mode: 'line',
+    closed: false,
+    placement: { x: -120, y: 380 },
+    localPoints: [
+      { x: 0, y: 0 },
+      { x: 200, y: 40 },
+    ],
+  })
+  if (pngBlock) {
+    addGraphicPath(doc, {
+      mode: 'line',
+      closed: false,
+      placement: { x: pngBlock.x, y: pngBlock.y },
+      localPoints: [
+        { x: -pngBlock.width * 0.35, y: 0 },
+        { x: pngBlock.width * 0.35, y: 0 },
+      ],
+    })
+  }
+  addGraphicPath(doc, {
+    mode: 'line',
+    closed: false,
+    placement: { x: frame.x, y: frame.y },
+    localPoints: [
+      { x: -frame.width * 0.3, y: -frame.height * 0.2 },
+      { x: frame.width * 0.3, y: frame.height * 0.2 },
+    ],
+  })
+
+  addStroke(doc, [
+    { x: 100, y: 30, pressure: 0.4 },
+    { x: 140, y: 50, pressure: 0.55 },
+    { x: 200, y: 35, pressure: 0.45 },
+    { x: 260, y: 55, pressure: 0.35 },
+  ])
 
   return project
 }

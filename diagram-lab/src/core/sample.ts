@@ -3,7 +3,7 @@ import type { DiagramDocument } from './document'
 /** Two blocks, one orthogonal wire, one label anchored on the vertical segment. */
 export function sampleDocument(): DiagramDocument {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: 'doc_demo',
     blocks: [
       { id: 'blk_a', name: 'Block A', x: 80, y: 120, width: 160, height: 120 },
@@ -40,6 +40,7 @@ export function sampleDocument(): DiagramDocument {
       },
     ],
     strokes: [],
+    graphicPaths: [],
     groups: [],
     extensions: {},
     extra: {},

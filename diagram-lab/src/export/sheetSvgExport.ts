@@ -14,6 +14,8 @@ import {
 } from '../view/diagramPresentationBuild'
 import { buildExportPresentationCaches, type ExportPresentationCaches } from './exportPresentationCache'
 import { collectSheetExportDiagnostics, type ExportDiagnostic } from './exportDiagnostics'
+import { normalizeGraphicPathStyle } from '../core/graphicPathDefaults'
+import { worldVertices } from '../core/graphicPathGeometry'
 import { computeSheetExportBounds, pointsAttr } from './exportBounds'
 import { inkStrokePath } from './inkOutline'
 import { blockHostCenterTranslateY, embedAnchoredHostFragment, embedCenteredHostFragment } from './embedHostSvg'
@@ -45,6 +47,30 @@ function escapeText(text: string): string {
 
 function escapeAttr(text: string): string {
   return escapeText(text).replace(/"/g, '&quot;')
+}
+
+function emitGraphicPaths(doc: DiagramDocument): string {
+  const paths = doc.graphicPaths ?? []
+  if (paths.length === 0) return ''
+  const parts: string[] = []
+  for (const path of paths) {
+    const verts = worldVertices(path)
+  const style = normalizeGraphicPathStyle(path.style)
+    const opacity = style.strokeOpacity < 1 ? ` stroke-opacity="${style.strokeOpacity}"` : ''
+    const pts = pointsAttr(verts)
+    const stroke = escapeAttr(style.stroke)
+    const sw = style.strokeWidth
+    if (path.closed) {
+      parts.push(
+        `<polygon class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}"${opacity}/>`,
+      )
+    } else {
+      parts.push(
+        `<polyline class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}"${opacity}/>`,
+      )
+    }
+  }
+  return `<g data-layer="graphic">${parts.join('')}</g>`
 }
 
 function emitInkStrokes(doc: DiagramDocument): string {
@@ -329,6 +355,7 @@ export async function exportSheetSvg(
     const body = emitLabelContent(label, caches)
     if (body) parts.push(body)
   }
+  parts.push(emitGraphicPaths(doc))
   parts.push(emitInkStrokes(doc))
   parts.push('</g>')
   parts.push('</svg>')

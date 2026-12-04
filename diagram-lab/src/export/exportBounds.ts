@@ -2,6 +2,7 @@
  * D5e — export viewBox from visual content (diagram coordinates, editor-independent).
  */
 import type { DiagramDocument, Point } from '../core/document'
+import { paintBounds as graphicPathPaintBounds } from '../core/graphicPathGeometry'
 import { contentBounds } from '../core/navigate'
 import type { LabelPresentation } from '../view/diagramPresentationBuild'
 import type { WirePresentation } from '../view/diagramPresentationBuild'
@@ -84,6 +85,11 @@ export function computeSheetExportBounds(
   for (const stroke of doc.strokes) {
     const inkPad = pad + Math.max(2, stroke.size * 0.6)
     for (const p of stroke.points) includePoint(box, p.x, p.y, inkPad)
+  }
+
+  for (const path of doc.graphicPaths ?? []) {
+    const pb = graphicPathPaintBounds(path)
+    includeRect(box, pb.x, pb.y, pb.width, pb.height, pad)
   }
 
   if (box.width <= 0 || box.height <= 0) return { x: 0, y: 0, width: 200, height: 120 }

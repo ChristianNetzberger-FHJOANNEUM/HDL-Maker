@@ -3,7 +3,7 @@
  * Pure helpers — no DOM — so selfcheck can lock Select/toggle/pan/marquee policy.
  */
 
-export type EditorTool = 'select' | 'pan' | 'freehand' | 'wire' | 'port'
+export type EditorTool = 'select' | 'pan' | 'freehand' | 'wire' | 'port' | 'graphic'
 
 /** Sticky toolbar: re-clicking the active non-select tool returns to select. */
 export function chooseTool(current: EditorTool, next: EditorTool): EditorTool {

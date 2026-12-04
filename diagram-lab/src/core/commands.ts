@@ -1,4 +1,6 @@
-import { createId, type DiagramDocument, type Point, type Stroke } from './document'
+import { createId, type DiagramDocument, type GraphicPath, type Point, type Stroke } from './document'
+import { DEFAULT_GRAPHIC_PATH_STYLE } from './graphicPathDefaults'
+import type { GraphicPathCommit } from './graphicPathTool'
 import { nearestPort, refreshAll, setTrunkX } from './geometry'
 
 export function addPort(doc: DiagramDocument, blockId: string): void {
@@ -56,4 +58,21 @@ export function adoptWire(doc: DiagramDocument, points: Point[], strokeId: strin
 
 export function removeStroke(doc: DiagramDocument, strokeId: string): void {
   doc.strokes = doc.strokes.filter((item) => item.id !== strokeId)
+}
+
+export function addGraphicPath(doc: DiagramDocument, commit: GraphicPathCommit): GraphicPath {
+  const path: GraphicPath = {
+    id: createId('gph'),
+    x: commit.placement.x,
+    y: commit.placement.y,
+    points: commit.localPoints.map((p) => ({ ...p })),
+    closed: commit.closed,
+    style: { ...DEFAULT_GRAPHIC_PATH_STYLE },
+  }
+  doc.graphicPaths.push(path)
+  return path
+}
+
+export function removeGraphicPath(doc: DiagramDocument, pathId: string): void {
+  doc.graphicPaths = doc.graphicPaths.filter((item) => item.id !== pathId)
 }

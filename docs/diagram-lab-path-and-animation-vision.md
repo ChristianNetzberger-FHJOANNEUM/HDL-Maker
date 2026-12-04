@@ -139,6 +139,8 @@ Two complementary modes, **one** presentation interface — **no** separate rend
 
 ### B. Data-driven (simulation / measurement)
 
+**Documentation only (UA1b.1):** future **external parameter binding** (simulation samples, lab data, Python/JS drivers) would feed the same transient presentation channels — visibility, opacity, scalar properties, path position \(u(t)\) — without mutating canonical geometry. No binding fields, runtime hosts, or subscription infrastructure in UA1b.
+
 - Python or JavaScript computation results.
 - HDL simulation samples.
 - Laboratory measurements, external events.

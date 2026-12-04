@@ -314,6 +314,43 @@ button:disabled {
   cursor: pointer;
 }
 
+.graphic-path-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.graphic-path {
+  fill: none;
+  pointer-events: none;
+  stroke: #243140;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.graphic-path.selected {
+  stroke: #1d6fd6;
+  stroke-width: 2.2;
+}
+
+.graphic-path-live {
+  stroke: #243140;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.tool-mode-row {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+}
+
+.tool-mode-row .tool-btn.on {
+  box-shadow: inset 0 0 0 2px #1d6fd6;
+}
+
 .wire {
   fill: none;
   stroke: #243140;

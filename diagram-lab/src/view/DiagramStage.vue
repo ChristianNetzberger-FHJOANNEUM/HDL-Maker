@@ -6,7 +6,18 @@ const props = withDefaults(
 import { VueFlow, type NodeDragEvent, type ViewportTransform } from '@vue-flow/core'
 import { getStroke } from 'perfect-freehand'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
-import { adoptWire, addStroke, removeStroke } from '../core/commands'
+import { addGraphicPath, adoptWire, addStroke, removeGraphicPath, removeStroke } from '../core/commands'
+import { GRAPHIC_PATH_HIT_SCREEN_PX, hitToleranceWorld, worldVertices } from '../core/graphicPathGeometry'
+import type { GraphicPathMode } from '../core/graphicPathValidation'
+import {
+  appendGraphicPathVertex,
+  GRAPHIC_PATH_DRAW_HINT,
+  shouldClosePolygon,
+  startGraphicPathDraft,
+  tryCommitGraphicPathDraft,
+  undoGraphicPathStep,
+  type GraphicPathDraft,
+} from '../core/graphicPathTool'
 import {
   blockIdAtPoint,
   paintZIndex,
@@ -414,6 +425,12 @@ const portPreview = ref<{ x: number; y: number; side: PortSide; t: number } | nu
 /** S5b.2: port snap target while dragging a free wire end. */
 const freeEndSnapPort = ref<{ portId: string; x: number; y: number; allow: boolean } | null>(null)
 const selectedStroke = ref<string | null>(null)
+const selectedGraphicPathId = ref<string | null>(null)
+const graphicPathMode = ref<GraphicPathMode>('polyline')
+const graphicPathDraft = ref<GraphicPathDraft | null>(null)
+const graphicPathDraftDocumentId = ref<string | null>(null)
+const graphicPathCursor = ref<Point | null>(null)
+let graphicFreePress: PressStamp | null = null
 const preview = ref<Point[] | null>(null)
 const drawing = ref<Array<Point & { pressure: number }> | null>(null)
 const marquee = ref<Marquee | null>(null)
@@ -1894,6 +1911,7 @@ function chooseEditorTool(next: Tool): void {
   if (chosen !== 'port') portPreview.value = null
   if (chosen !== 'wire') clearWireDraft()
   if (chosen !== 'freehand') drawing.value = null
+  if (chosen !== 'graphic') clearGraphicPathDraft()
   if (chosen !== 'select') marquee.value = null
   tool.value = chosen
   if (chosen === 'select') status.value = 'Select.'
@@ -1901,7 +1919,144 @@ function chooseEditorTool(next: Tool): void {
   else if (chosen === 'wire')
     status.value = 'LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel'
   else if (chosen === 'freehand') status.value = 'Freehand.'
+  else if (chosen === 'graphic') status.value = `${GRAPHIC_PATH_DRAW_HINT} Mode: ${graphicPathMode.value}.`
   else if (chosen === 'port') status.value = 'Click a block edge to add a port.'
+}
+
+function clearGraphicPathDraft(): void {
+  graphicPathDraft.value = null
+  graphicPathDraftDocumentId.value = null
+  graphicPathCursor.value = null
+  graphicFreePress = null
+}
+
+function graphicPathSnapWorld(event: PointerEvent): Point {
+  return gridSnapPoint(clientToWorld(event))
+}
+
+const graphicHitStrokeWorld = computed(() => {
+  const zoom = viewport.value.zoom > 0 ? viewport.value.zoom : 1
+  return GRAPHIC_PATH_HIT_SCREEN_PX / zoom
+})
+
+const graphicPathPreviewPoints = computed((): Point[] | null => {
+  const draft = graphicPathDraft.value
+  if (!draft) return null
+  const pts = [...draft.worldPoints]
+  const cursor = graphicPathCursor.value
+  if (cursor) pts.push(cursor)
+  return pts
+})
+
+function commitGraphicPathFromDraft(forceClose = false): void {
+  const draft = graphicPathDraft.value
+  if (!draft) return
+  const ownerId = graphicPathDraftDocumentId.value
+  if (ownerId && ownerId !== doc.value.id) {
+    clearGraphicPathDraft()
+    status.value = 'Graphic path cancelled (sheet changed).'
+    return
+  }
+  const built = tryCommitGraphicPathDraft(draft, forceClose)
+  if (!built.commit) {
+    status.value = built.reason || 'Invalid path.'
+    return
+  }
+  let createdId: string | null = null
+  const ok = executeSheetTransaction('Draw graphic path', (sheet) => {
+    createdId = addGraphicPath(sheet, built.commit!).id
+  })
+  clearGraphicPathDraft()
+  if (!ok || !createdId) return
+  selected.value = new Set()
+  selectedPort.value = null
+  selectedSegment.value = null
+  selectedStroke.value = null
+  selectedGraphicPathId.value = createdId
+  refreshHistory()
+  status.value = 'Graphic path added.'
+}
+
+function cancelGraphicPathDraftEntirely(): void {
+  clearGraphicPathDraft()
+  status.value = 'Graphic path cancelled.'
+}
+
+function applyGraphicPathStepUndo(): void {
+  const draft = graphicPathDraft.value
+  if (!draft) return
+  const step = undoGraphicPathStep(draft)
+  if (step.cancelled) {
+    clearGraphicPathDraft()
+    status.value = 'Graphic path cancelled.'
+    return
+  }
+  graphicPathDraft.value = step.draft
+  status.value = GRAPHIC_PATH_DRAW_HINT
+}
+
+function applyGraphicPathPointerHit(event: PointerEvent): void {
+  const world = graphicPathSnapWorld(event)
+  const mode = graphicPathMode.value
+  const zoom = viewport.value.zoom > 0 ? viewport.value.zoom : 1
+  const closeTol = hitToleranceWorld(zoom)
+  let draft = graphicPathDraft.value
+
+  if (draft && shouldClosePolygon(draft, world, closeTol)) {
+    commitGraphicPathFromDraft(true)
+    return
+  }
+
+  if (mode === 'line' && draft && draft.worldPoints.length === 1) {
+    draft = appendGraphicPathVertex(draft, world)
+    graphicPathDraft.value = draft
+    commitGraphicPathFromDraft()
+    return
+  }
+
+  if (draft && (mode === 'polyline' || mode === 'polygon')) {
+    const stamp = { t: performance.now(), x: event.clientX, y: event.clientY }
+    const doubled = isDoublePress(graphicFreePress, stamp) || event.detail >= 2
+    graphicFreePress = stamp
+    if (doubled) {
+      commitGraphicPathFromDraft(mode === 'polygon')
+      return
+    }
+  } else {
+    graphicFreePress = null
+  }
+
+  if (!draft) {
+    graphicPathDraft.value = startGraphicPathDraft(mode, world)
+    graphicPathDraftDocumentId.value = doc.value.id
+    graphicPathCursor.value = world
+    if (mode === 'line') status.value = 'Line: choose second point.'
+    else status.value = GRAPHIC_PATH_DRAW_HINT
+    return
+  }
+
+  graphicPathDraft.value = appendGraphicPathVertex(draft, world)
+  graphicPathCursor.value = world
+  status.value = GRAPHIC_PATH_DRAW_HINT
+}
+
+function selectGraphicPath(pathId: string, event: PointerEvent): void {
+  if (tool.value !== 'select') return
+  event.stopPropagation()
+  selected.value = new Set()
+  selectedPort.value = null
+  selectedSegment.value = null
+  selectedStroke.value = null
+  selectedGraphicPathId.value = pathId
+  preview.value = null
+}
+
+function setGraphicPathMode(mode: GraphicPathMode): void {
+  graphicPathMode.value = mode
+  if (tool.value === 'graphic') {
+    clearGraphicPathDraft()
+    status.value = `${GRAPHIC_PATH_DRAW_HINT} Mode: ${mode}.`
+  }
 }
 
 function refreshHistory(): void {
@@ -2773,6 +2928,7 @@ function clearUiGestureState(): void {
   symbolEditor.value?.cancelDraft()
   symbolEditor.value?.abandonGesture()
   if (wireDraft.value) clearWireDraft()
+  if (graphicPathDraft.value) clearGraphicPathDraft()
   mergeFrom.value = null
   preview.value = null
   drawing.value = null
@@ -2823,6 +2979,7 @@ function cancelActiveDocumentGesture(message?: string): boolean {
       displayTextDrag ||
       nameDrag ||
       wireDraft.value ||
+      graphicPathDraft.value ||
       drawing.value,
   )
   if (!wasGesturing && !hadUi && !gestureLatch.isClosing) {
@@ -2886,6 +3043,20 @@ function rememberView(): void {
     viewport: { x: viewport.value.x, y: viewport.value.y, zoom: viewport.value.zoom },
     selection: [...selected.value],
   })
+}
+
+/** Frame the viewport to diagram content (blocks, wires, artwork, graphic paths, ink). */
+function fitContentViewport(): void {
+  const bounds = contentBounds(doc.value)
+  frame.value = {
+    mode: 'fit',
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.width,
+    height: bounds.height,
+    zoom: 1,
+    token: (frame.value?.token ?? 0) + 1,
+  }
 }
 
 function reveal(location: HierarchyLocation): void {
@@ -4315,11 +4486,21 @@ function focusSegmentSelection(segmentId: string): void {
 function removeSelection(): void {
   const ids = [...selected.value]
   const strokeId = selectedStroke.value
-  const segmentId = ids.length === 0 ? selectedSegment.value : null
-  const portOnly = ids.length === 0 && !strokeId && !segmentId && selectedPort.value
-  if (ids.length === 0 && !strokeId && !segmentId && !portOnly) return
+  const graphicPathId = selectedGraphicPathId.value
+  const segmentId = ids.length === 0 && !graphicPathId ? selectedSegment.value : null
+  const portOnly = ids.length === 0 && !strokeId && !segmentId && !graphicPathId && selectedPort.value
+  if (ids.length === 0 && !strokeId && !segmentId && !graphicPathId && !portOnly) return
   if (portOnly) {
     deleteActivePort()
+    return
+  }
+  if (graphicPathId) {
+    executeSheetTransaction('Delete graphic path', (draft) => {
+      removeGraphicPath(draft, graphicPathId)
+    })
+    selectedGraphicPathId.value = null
+    refreshHistory()
+    status.value = 'Graphic path deleted.'
     return
   }
   let created: string[] = []
@@ -5270,12 +5451,12 @@ function portNearWorld(point: Point, reach = 14): { blockId: string; portId: str
 }
 
 function isCanvasDrawingTool(current: EditorTool): boolean {
-  return current === 'wire' || current === 'port' || current === 'freehand'
+  return current === 'wire' || current === 'port' || current === 'freehand' || current === 'graphic'
 }
 
 /** World-SVG children that own their own pointer handlers — stage must not steal these. */
 const WORLD_OWNED_INTERACTIVE =
-  'svg.world .bend, svg.world .bend-hit, svg.world .free-end, svg.world .free-end-hit, svg.world .ink, svg.world .hit, svg.world .junction, svg.world .label-group, svg.world .label-hit'
+  'svg.world .bend, svg.world .bend-hit, svg.world .free-end, svg.world .free-end-hit, svg.world .ink, svg.world .graphic-path-hit, svg.world .hit, svg.world .junction, svg.world .label-group, svg.world .label-hit'
 
 function isVueFlowEmptyCanvasTarget(target: Element): boolean {
   if (target.closest(`.vue-flow__node, .props, .palette, button, input, select, textarea, ${WORLD_OWNED_INTERACTIVE}`)) return false
@@ -5287,6 +5468,8 @@ function shouldRouteStageCanvasPointer(event: PointerEvent): boolean {
   if (!isCanvasDrawingTool(tool.value)) return false
   const target = event.target
   if (!(target instanceof Element)) return false
+  if (target.closest(WORLD_OWNED_INTERACTIVE)) return false
+  if (target.closest('svg.world')) return true
   return isVueFlowEmptyCanvasTarget(target)
 }
 
@@ -5294,7 +5477,8 @@ function shouldRouteStageCanvasPointerMove(event: PointerEvent): boolean {
   if (!isCanvasDrawingTool(tool.value) || marquee.value || viewPan) return false
   const target = event.target
   if (!(target instanceof Element)) return false
-  if (target.closest('svg.world')) return false
+  if (target.closest(WORLD_OWNED_INTERACTIVE)) return false
+  if (target.closest('svg.world')) return true
   return isVueFlowEmptyCanvasTarget(target)
 }
 
@@ -5357,6 +5541,11 @@ function handleCanvasPointerDown(event: PointerEvent, captureTarget: Element | n
     applyWirePointerHit(event, resolved)
     return
   }
+  if (tool.value === 'graphic') {
+    applyGraphicPathPointerHit(event)
+    captureTarget?.setPointerCapture?.(event.pointerId)
+    return
+  }
   if (tool.value !== 'freehand') return
   status.value = 'Drawing.'
   const point = clientToWorld(event)
@@ -5383,12 +5572,13 @@ function onStagePointerDown(event: PointerEvent): void {
       selectedPort.value = null
       selectedSegment.value = null
       selectedStroke.value = null
+      selectedGraphicPathId.value = null
       return
     }
   }
   const target = event.target
   if (!(target instanceof Element)) return
-  if (target.closest('.vue-flow__node, .bend, .bend-hit, .free-end, .free-end-hit, .ink, .hit, .junction, .label-group, .label-hit, .props, button, input')) return
+  if (target.closest('.vue-flow__node, .bend, .bend-hit, .free-end, .free-end-hit, .ink, .graphic-path-hit, .hit, .junction, .label-group, .label-hit, .props, button, input')) return
   marquee.value = { x: start.x, y: start.y, width: 0, height: 0, shift: event.shiftKey }
 }
 
@@ -5417,6 +5607,7 @@ function onStagePointerUp(): void {
       selectedPort.value = null
       selectedSegment.value = null
       selectedStroke.value = null
+      selectedGraphicPathId.value = null
     }
     return
   }
@@ -5440,6 +5631,7 @@ function onStagePointerUp(): void {
     selectedPort.value = null
     selectedSegment.value = null
     selectedStroke.value = null
+    selectedGraphicPathId.value = null
   }
 }
 
@@ -5527,6 +5719,7 @@ function onPointerMove(event: PointerEvent): void {
     return
   }
   if (tool.value === 'wire') wireHover.value = wireHoverFromWorld(point)
+  if (graphicPathDraft.value) graphicPathCursor.value = gridSnapPoint(point)
   if (drawing.value) {
     drawing.value = [...drawing.value, { ...point, pressure: event.pressure || 0.5 }]
     return
@@ -6339,6 +6532,10 @@ function onKey(event: KeyboardEvent): void {
       status.value = 'Polygon cancelled.'
       return
     }
+    if (graphicPathDraft.value) {
+      cancelGraphicPathDraftEntirely()
+      return
+    }
     // S5a.1: wire draft owns Esc / Shift+Esc before the general cancel stack.
     const wireEsc = wireDrawingShortcut('Escape', Boolean(wireDraft.value), { shift: event.shiftKey })
     if (wireEsc === 'cancel-all') {
@@ -6367,7 +6564,8 @@ function onKey(event: KeyboardEvent): void {
       selected.value.size > 0 ||
       Boolean(selectedPort.value) ||
       Boolean(selectedSegment.value) ||
-      Boolean(selectedStroke.value)
+      Boolean(selectedStroke.value) ||
+      Boolean(selectedGraphicPathId.value)
     const escape = nextEscapeAction(tool.value, hasTransient, hasSelection)
     if (escape === 'cancel') {
       if (mergeFrom.value) {
@@ -6405,9 +6603,15 @@ function onKey(event: KeyboardEvent): void {
       selectedPort.value = null
       selectedSegment.value = null
       selectedStroke.value = null
+      selectedGraphicPathId.value = null
       clearIncidentalNativeTextSelection()
       return
     }
+    return
+  }
+  if (event.key === 'Enter' && graphicPathDraft.value) {
+    event.preventDefault()
+    commitGraphicPathFromDraft(graphicPathMode.value === 'polygon')
     return
   }
   if (event.key === 'Enter' && symbolEditor.value?.finishPolygon()) {
@@ -6481,6 +6685,11 @@ function onKey(event: KeyboardEvent): void {
   if (event.key === 'Delete' || event.key === 'Backspace') {
     if (symbolEditor.value?.removeSelected()) {
       event.preventDefault()
+      return
+    }
+    if (event.key === 'Backspace' && graphicPathDraft.value) {
+      event.preventDefault()
+      applyGraphicPathStepUndo()
       return
     }
     if (event.key === 'Backspace' && wireDrawingShortcut('Backspace', Boolean(wireDraft.value)) === 'undo-step') {
@@ -6669,6 +6878,9 @@ function benchContext() {
     fitViewport: () => {
       fitToken.value += 1
     },
+    fitContentViewport: () => {
+      fitContentViewport()
+    },
     getSelectedBlockIds: () => [...selected.value],
     setSelectedBlockIds: (ids: readonly string[]) => {
       selected.value = new Set(ids)
@@ -6775,6 +6987,19 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 10 4H9v3h3V6l2.5 2L12 10.5V9H9v3h1l-2 2.5L6 12h1V9H4v1.5L1.5 8 4 6v1h3V4H6z" fill="currentColor"/></svg>
         </button>
+        <button
+          type="button"
+          class="tool-btn"
+          data-fit-content-view
+          title="Fit view — show all diagram content"
+          aria-label="Fit view"
+          @click="fitContentViewport"
+        >
+          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2.5 5.5V3.5h2M11.5 3.5h2v2M13.5 11.5v2h-2M4.5 13.5h-2v-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" />
+            <path d="M5.5 5.5h5v5h-5z" fill="none" stroke="currentColor" stroke-width="1.2" />
+          </svg>
+        </button>
       </div>
       <span class="toolbar-sep" aria-hidden="true" />
       <div class="toolbar-group" data-group="draw" role="toolbar" aria-label="Draw">
@@ -6802,6 +7027,23 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12c2-3 3-5 5-5s2 3 4 3 3-2 3-2l1 1s-1 3-4 3-3-3-5-3-2 2-3 3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         </button>
+        <button
+          type="button"
+          class="tool-btn"
+          data-tool-id="graphic"
+          :class="{ on: tool === 'graphic' }"
+          title="Graphic path — line / polyline / polygon"
+          aria-label="Graphic path"
+          :aria-pressed="tool === 'graphic'"
+          @click="chooseEditorTool('graphic')"
+        >
+          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12 6 4l3 3 5-7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div v-if="tool === 'graphic'" class="tool-mode-row" role="group" aria-label="Graphic path mode">
+          <button type="button" class="tool-btn" :class="{ on: graphicPathMode === 'line' }" @click="setGraphicPathMode('line')">Line</button>
+          <button type="button" class="tool-btn" :class="{ on: graphicPathMode === 'polyline' }" @click="setGraphicPathMode('polyline')">Poly</button>
+          <button type="button" class="tool-btn" :class="{ on: graphicPathMode === 'polygon' }" @click="setGraphicPathMode('polygon')">Polyg</button>
+        </div>
         <button
           type="button"
           class="tool-btn"
@@ -6850,7 +7092,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 10V3.5A1.5 1.5 0 0 1 4.5 2H11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
         </button>
-        <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !selectedStroke && !selectedSegment" title="Delete — Del" aria-label="Delete" @click="removeSelection">
+        <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !selectedStroke && !selectedSegment && !selectedGraphicPathId" title="Delete — Del" aria-label="Delete" @click="removeSelection">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6 5V3.5h4V5m-.5 0v8h-5V5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
         </button>
         <button
@@ -7206,7 +7448,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
       </VueFlow>
       <svg
         class="world"
-        :class="{ drawing: tool === 'freehand' || tool === 'wire' || tool === 'port' }"
+        :class="{ drawing: tool === 'freehand' || tool === 'wire' || tool === 'port' || tool === 'graphic' }"
         :style="worldStyle"
         @pointerdown="onPointerDown"
         @pointermove="onPointerMove"
@@ -7337,6 +7579,41 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             />
           </g>
         </template>
+        <template v-for="gpath in doc.graphicPaths" :key="`${gpath.id}-gfx`">
+          <polyline
+            v-if="!gpath.closed"
+            :points="pointsAttr(worldVertices(gpath))"
+            class="graphic-path-hit"
+            :stroke-width="graphicHitStrokeWorld"
+            @pointerdown="selectGraphicPath(gpath.id, $event)"
+          />
+          <polygon
+            v-else
+            :points="pointsAttr(worldVertices(gpath))"
+            class="graphic-path-hit"
+            :stroke-width="graphicHitStrokeWorld"
+            @pointerdown="selectGraphicPath(gpath.id, $event)"
+          />
+          <polyline
+            v-if="!gpath.closed"
+            :points="pointsAttr(worldVertices(gpath))"
+            class="graphic-path"
+            :class="{ selected: gpath.id === selectedGraphicPathId }"
+            pointer-events="none"
+          />
+          <polygon
+            v-else
+            :points="pointsAttr(worldVertices(gpath))"
+            class="graphic-path"
+            :class="{ selected: gpath.id === selectedGraphicPathId }"
+            pointer-events="none"
+          />
+        </template>
+        <polyline
+          v-if="graphicPathPreviewPoints && graphicPathPreviewPoints.length >= 1"
+          :points="pointsAttr(graphicPathPreviewPoints)"
+          class="preview graphic-path-live"
+        />
         <path
           v-for="stroke in doc.strokes"
           :key="stroke.id"

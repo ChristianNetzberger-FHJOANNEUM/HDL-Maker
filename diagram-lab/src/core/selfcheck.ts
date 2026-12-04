@@ -8605,6 +8605,7 @@ await import('../export/ua1aFix1Selfcheck.js').then((m) => m.runUa1aFix1Selfchec
 await import('../export/ua1aFix2Selfcheck.js').then((m) => m.runUa1aFix2Selfcheck(check))
 await import('../export/ua1aFix2Fix1Selfcheck.js').then((m) => m.runUa1aFix2Fix1Selfcheck(check))
 await import('../export/ua1aFix2Fix2Selfcheck.js').then((m) => m.runUa1aFix2Fix2Selfcheck(check))
+await import('../export/ua1bGraphicPathSelfcheck.js').then((m) => m.runUa1bGraphicPathSelfcheck(check))
 
 if (failures.length) {
   throw new Error(failures.join('\n'))

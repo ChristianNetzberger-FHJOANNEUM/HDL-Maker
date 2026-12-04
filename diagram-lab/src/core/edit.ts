@@ -63,7 +63,7 @@ export const BLOCK_TEMPLATES: BlockTemplate[] = [
 
 export function emptyDocument(): DiagramDocument {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: createId('doc'),
     blocks: [],
     symbols: [],
@@ -74,6 +74,7 @@ export function emptyDocument(): DiagramDocument {
     segments: [],
     labels: [],
     strokes: [],
+    graphicPaths: [],
     groups: [],
     extensions: {},
     extra: {},

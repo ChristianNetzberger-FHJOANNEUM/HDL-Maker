@@ -6,7 +6,7 @@ Regenerate from code:
 
 ```bash
 cd diagram-lab
-npx tsx scripts/ua1a-materialize-reference-project.ts
+npm run materialize:ua1a-reference
 ```
 
 Headless SVG check:
