@@ -103,6 +103,7 @@ import {
   scaleEllipseGuide,
 } from '../core/geometry'
 import { netFixture } from '../core/fixture'
+import { exportSheetSvg } from '../export/sheetSvgExport'
 import {
   addNameLabel,
   commitWire,
@@ -5758,13 +5759,74 @@ function redo(): void {
   status.value = 'Redone.'
 }
 
-function download(filename: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+function download(filename: string, text: string, mime = 'application/json'): void {
+  const url = URL.createObjectURL(new Blob([text], { type: mime }))
   const link = document.createElement('a')
   link.href = url
   link.download = filename
   link.click()
   URL.revokeObjectURL(url)
+}
+
+const exportSvgBusy = ref(false)
+
+function sanitizeExportFilename(name: string): string {
+  const cleaned = name
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return (cleaned.length > 0 ? cleaned : 'diagram').slice(0, 96)
+}
+
+function activeSheetExportBasename(): string {
+  const current = project.value
+  if (current && navigation.value) {
+    const label = sheetTabLabelForDocument(current, navigation.value)
+    return sanitizeExportFilename(`${current.name} ${label}`)
+  }
+  return sanitizeExportFilename(doc.value.id)
+}
+
+async function exportActiveSheetSvg(background: 'white' | 'transparent'): Promise<void> {
+  if (exportSvgBusy.value) return
+  exportSvgBusy.value = true
+  try {
+    const sheet = doc.value
+    const current = project.value
+    const beforeProject = current ? serializeProject(current) : null
+    const beforeDoc = serialize(sheet)
+    const result = await exportSheetSvg(sheet, current, {
+      padding: 20,
+      background,
+      idPrefix: `dlEx${createId('ex')}`,
+    })
+    const afterDoc = serialize(sheet)
+    if (afterDoc !== beforeDoc) {
+      status.value = 'Export aborted — the document changed during export.'
+      return
+    }
+    if (current && beforeProject && serializeProject(current) !== beforeProject) {
+      status.value = 'Export aborted — the project changed during export.'
+      return
+    }
+    const warnings = result.diagnostics.filter((item) => item.severity === 'warning')
+    const filename = `${activeSheetExportBasename()}${background === 'transparent' ? ' (transparent)' : ''}.svg`
+    download(filename, result.svg, 'image/svg+xml;charset=utf-8')
+    if (warnings.length > 0) {
+      status.value = `SVG exported with ${warnings.length} warning(s): ${warnings.map((item) => item.message).join(' · ')}`
+    } else {
+      status.value = `Exported ${filename}.`
+    }
+  } catch (error) {
+    status.value = error instanceof Error ? error.message : 'SVG export failed.'
+  } finally {
+    exportSvgBusy.value = false
+  }
+}
+
+function exportActiveSheetSvgWhite(event: MouseEvent): void {
+  const background = event.shiftKey ? 'transparent' : 'white'
+  void exportActiveSheetSvg(background)
 }
 
 async function save(): Promise<void> {
@@ -6534,6 +6596,17 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         </button>
         <button type="button" class="tool-btn" title="Check round-trip" aria-label="Check round-trip" @click="checkRoundTrip">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h7l2 2v6H3V5zm7 0v2h2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 9.5 7 11l3-3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button
+          type="button"
+          class="tool-btn"
+          data-action="export-svg"
+          :disabled="exportSvgBusy"
+          title="Export sheet as SVG (white). Shift+click: transparent background."
+          aria-label="Export sheet as SVG"
+          @click="exportActiveSheetSvgWhite"
+        >
+          <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h10v12H3V2zm1 1v8h8V3H4zm1.5 9h5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M6 6.5h4M6 8.5h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
         </button>
       </div>
       <span class="toolbar-sep" aria-hidden="true" />

@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { documentById } from '../core/component'
 import { emptyDocument } from '../core/edit'
+import { parseDocument, serialize } from '../core/document'
 import { diagramPortMarkerVisibility } from '../core/portMarkerVisibility'
 import { parseProject, serializeProject } from '../core/project'
 import { blockHostCenterTranslateY } from './embedHostSvg'
@@ -113,6 +114,25 @@ export async function runD5eSelfcheck(check: Check): Promise<void> {
       const issues = [...validateExportSvgSemantics(fd, fout.svg), ...validateFix3ArtworkExport(fout.svg)]
       check(issues.length === 0, 'D5e-F3: on-disk fixture export')
     }
+  }
+
+  const e2MissingPath = join(repo, 'diagram-lab/fixtures/d5e-e2/missing-artwork-asset.diagram.json')
+  if (existsSync(e2MissingPath)) {
+    const missingDoc = parseDocument(readFileSync(e2MissingPath, 'utf8'))
+    const beforeMissing = serialize(missingDoc)
+    const missingOut = await exportSheetSvg(missingDoc, null, { idPrefix: 'd5eE2Missing' })
+    check(serialize(missingDoc) === beforeMissing, 'D5e-E2-09: missing-asset export does not mutate document')
+    const missDiag = missingOut.diagnostics.filter((item) => item.code === 'missing-image-asset')
+    check(missDiag.length === 1, 'D5e-E2-09: missing-image-asset diagnostic')
+    check(
+      missDiag[0]?.message.includes('ast_does_not_exist'),
+      'D5e-E2-09: diagnostic names missing asset id',
+    )
+    const editorStyleWarnings = missingOut.diagnostics.filter((item) => item.severity === 'warning')
+    check(
+      editorStyleWarnings.length === missDiag.length,
+      'D5e-E2-09: editor status uses export warning diagnostics',
+    )
   }
 
   for (const [label, factory] of [
