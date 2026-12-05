@@ -11,9 +11,11 @@ import {
   adoptWire,
   addStroke,
   applyGraphicPathSnapshot,
+  applyStrokeSnapshot,
   removeGraphicPath,
   removeGraphicPaths,
   removeStroke,
+  removeStrokes,
 } from '../core/commands'
 import {
   deleteVertexAt,
@@ -35,6 +37,24 @@ import {
   collectiveTranslateSnapshots,
   resizeHandlesCenters,
 } from '../core/graphicPathCollectiveEdit'
+import {
+  collectiveMembersFromStrokes,
+  collectiveResizeHandlesForStrokes,
+  collectiveResizeStrokesFromPointer,
+  collectiveStrokeInteractionBounds,
+  collectiveTranslateStrokeSnapshots,
+  resizeHandlesCentersForStrokes,
+} from '../core/strokeCollectiveEdit'
+import {
+  resizeHandlesForStroke,
+  resizeStrokeFromPointer,
+  snapshotStroke,
+  strokeDragOrigins,
+  strokeGeometryBounds,
+  strokeInteractionBounds,
+  nudgeStrokeSnapshotsWithObjectSnap,
+  type StrokeSnapshot,
+} from '../core/strokeObjectEdit'
 import {
   geometryBounds,
   graphicPathAtPoint,
@@ -59,6 +79,7 @@ import {
   setBlockDiagramRole,
   setBlockLocked,
   setGraphicPathsLocked,
+  setStrokesLocked,
   setBlockRenderLayer,
   sortedBlockIdsForPaint,
   type StackOp,
@@ -81,9 +102,11 @@ import {
   blockTextFormat,
   captureFragment,
   captureGraphicPathFragment,
+  captureStrokeFragment,
   deleteBlocks,
   duplicateBlocks,
   duplicateGraphicPaths,
+  duplicateStrokes,
   duplicateGroup,
   fragmentHasPasteableContent,
   emptyDocument,
@@ -464,13 +487,76 @@ const selectedPort = ref<string | null>(null)
 const portPreview = ref<{ x: number; y: number; side: PortSide; t: number } | null>(null)
 /** S5b.2: port snap target while dragging a free wire end. */
 const freeEndSnapPort = ref<{ portId: string; x: number; y: number; allow: boolean } | null>(null)
-const selectedStroke = ref<string | null>(null)
+const selectedStrokeIds = ref<Set<string>>(new Set())
 const selectedGraphicPathIds = ref<Set<string>>(new Set())
-/** Marquee / Select All target when paths were last selected. */
-const selectionDomain = ref<'blocks' | 'graphicPaths'>('blocks')
+/** Marquee / Select All target when paths or strokes were last selected. */
+const selectionDomain = ref<'blocks' | 'graphicPaths' | 'strokes'>('blocks')
 const selectedGraphicVertexIndex = ref<number | null>(null)
 type GraphicPathEditMode = 'object' | 'vertex'
 const graphicPathEditMode = ref<GraphicPathEditMode>('object')
+
+function clearStrokeSelection(resetDomain = false): void {
+  selectedStrokeIds.value = new Set()
+  if (resetDomain && selectionDomain.value === 'strokes') selectionDomain.value = 'blocks'
+}
+
+function normalizeStrokeSelection(sheet: DiagramDocument): void {
+  const kept = [...selectedStrokeIds.value].filter((id) => sheet.strokes.some((stroke) => stroke.id === id))
+  selectedStrokeIds.value = new Set(kept)
+  if (kept.length === 0 && selectionDomain.value === 'strokes') selectionDomain.value = 'blocks'
+}
+
+function unlockedStrokeIds(ids: Iterable<string>): string[] {
+  const out: string[] = []
+  for (const id of ids) {
+    const stroke = doc.value.strokes.find((item) => item.id === id)
+    if (stroke && !stroke.locked) out.push(id)
+  }
+  return out
+}
+
+function strokeIdsForDuplicate(ids: Iterable<string>): string[] {
+  return [...ids].filter((id) => doc.value.strokes.some((stroke) => stroke.id === id))
+}
+
+function focusStrokeSelection(ids: string[], replace = true): void {
+  if (ids.length === 0) {
+    clearStrokeSelection()
+    return
+  }
+  selectionDomain.value = 'strokes'
+  selected.value = new Set()
+  selectedPort.value = null
+  selectedSegment.value = null
+  clearGraphicPathSelection()
+  if (replace) selectedStrokeIds.value = new Set(ids)
+  else {
+    const next = new Set(selectedStrokeIds.value)
+    for (const id of ids) next.add(id)
+    selectedStrokeIds.value = next
+  }
+}
+
+function toggleStrokeInSelection(strokeId: string): void {
+  const next = new Set(selectedStrokeIds.value)
+  if (next.has(strokeId)) next.delete(strokeId)
+  else next.add(strokeId)
+  selectionDomain.value = 'strokes'
+  selected.value = new Set()
+  selectedPort.value = null
+  selectedSegment.value = null
+  clearGraphicPathSelection()
+  selectedStrokeIds.value = next
+  if (next.size === 0) selectionDomain.value = 'blocks'
+}
+
+function strokeIsSelected(strokeId: string): boolean {
+  return selectedStrokeIds.value.has(strokeId)
+}
+
+function selectAllUnlockedStrokeIds(): void {
+  focusStrokeSelection(doc.value.strokes.filter((stroke) => stroke.locked !== true).map((stroke) => stroke.id))
+}
 
 function clearGraphicPathSelection(resetDomain = false): void {
   selectedGraphicPathIds.value = new Set()
@@ -504,7 +590,7 @@ function focusGraphicPathSelection(ids: string[], replace = true, preserveEditMo
   selected.value = new Set()
   selectedPort.value = null
   selectedSegment.value = null
-  selectedStroke.value = null
+  clearStrokeSelection()
   if (replace) {
     selectedGraphicPathIds.value = new Set(ids)
     if (!preserveEditMode) setGraphicPathObjectEdit()
@@ -524,7 +610,7 @@ function toggleGraphicPathInSelection(pathId: string): void {
   selected.value = new Set()
   selectedPort.value = null
   selectedSegment.value = null
-  selectedStroke.value = null
+  clearStrokeSelection()
   selectedGraphicPathIds.value = next
   setGraphicPathObjectEdit()
   if (next.size === 0) selectionDomain.value = 'blocks'
@@ -732,6 +818,28 @@ let graphicPathVertexDrag: {
 let graphicPathResizeDrag: {
   pathIds: string[]
   members: ReturnType<typeof collectiveMembersFromPaths>
+  handle: ResizeHandle
+  originInteraction: { x: number; y: number; width: number; height: number }
+  documentId: string
+  cancelled: boolean
+} | null = null
+let strokeBodyDrag: {
+  anchorStrokeId: string
+  strokeIds: string[]
+  origins: Map<string, StrokeSnapshot>
+  startWorld: Point
+  documentId: string
+  cancelled: boolean
+  mode: 'move' | 'duplicate'
+  lastDx: number
+  lastDy: number
+  createdIds: string[]
+  pointerId: number
+  captureEl: Element | null
+} | null = null
+let strokeResizeDrag: {
+  strokeIds: string[]
+  members: ReturnType<typeof collectiveMembersFromStrokes>
   handle: ResizeHandle
   originInteraction: { x: number; y: number; width: number; height: number }
   documentId: string
@@ -1790,10 +1898,14 @@ const canUngroupSelection = computed(
 
 /** Shared eligibility for Duplicate (toolbar, keyboard, context menu). */
 const canDuplicateSelection = computed(
-  () => selected.value.size > 0 || graphicPathIdsForDuplicate(selectedGraphicPathIds.value).length > 0,
+  () =>
+    selected.value.size > 0 ||
+    graphicPathIdsForDuplicate(selectedGraphicPathIds.value).length > 0 ||
+    strokeIdsForDuplicate(selectedStrokeIds.value).length > 0,
 )
 
 const hasGraphicPathSelection = computed(() => selectedGraphicPathIds.value.size > 0)
+const hasStrokeSelection = computed(() => selectedStrokeIds.value.size > 0)
 
 const graphicPathInspector = computed(() => {
   if (selected.value.size > 0 || selectedGraphicPathIds.value.size === 0) return null
@@ -1825,6 +1937,34 @@ const graphicPathLockMixed = computed(() => {
     checked: lockedCount === paths.length,
     indeterminate: lockedCount > 0 && lockedCount < paths.length,
     disabled: false,
+  }
+})
+
+const strokeLockMixed = computed(() => {
+  const strokes = [...selectedStrokeIds.value]
+    .map((id) => doc.value.strokes.find((item) => item.id === id))
+    .filter((stroke): stroke is NonNullable<typeof stroke> => Boolean(stroke))
+  if (strokes.length === 0) return { checked: false, indeterminate: false, disabled: true }
+  const lockedCount = strokes.filter((stroke) => stroke.locked === true).length
+  return {
+    checked: lockedCount === strokes.length,
+    indeterminate: lockedCount > 0 && lockedCount < strokes.length,
+    disabled: false,
+  }
+})
+
+const strokeInspector = computed(() => {
+  if (selected.value.size > 0 || hasGraphicPathSelection.value) return null
+  if (selectedStrokeIds.value.size === 0) return null
+  const strokes = [...selectedStrokeIds.value]
+    .map((id) => doc.value.strokes.find((item) => item.id === id))
+    .filter((stroke): stroke is NonNullable<typeof stroke> => Boolean(stroke))
+  if (strokes.length === 0) return null
+  const first = strokes[0]!
+  return {
+    count: strokes.length,
+    sampleCount: strokes.length === 1 ? first.points.length : null as number | null,
+    brushSize: strokes.length === 1 ? first.size : null as number | null,
   }
 })
 
@@ -2201,6 +2341,37 @@ const graphicPathEditUi = computed(() => {
   }
 })
 
+const strokeEditUi = computed(() => {
+  const ids = [...selectedStrokeIds.value]
+  if (ids.length === 0 || tool.value !== 'select' || selected.value.size > 0 || hasGraphicPathSelection.value) return null
+  const strokes = ids
+    .map((id) => doc.value.strokes.find((item) => item.id === id))
+    .filter((stroke): stroke is NonNullable<typeof stroke> => Boolean(stroke))
+  if (strokes.length === 0) return null
+  const { min, hitR, handleSize } = graphicPathHandleWorld.value
+  const unlocked = strokes.filter((stroke) => stroke.locked !== true)
+  if (unlocked.length === 0) return null
+  const ibox =
+    unlocked.length === 1
+      ? strokeInteractionBounds(unlocked[0]!, min)
+      : collectiveStrokeInteractionBounds(unlocked, min)
+  const handles =
+    unlocked.length === 1
+      ? resizeHandlesForStroke(unlocked[0]!).map((handle) => {
+          const c = resizeHandleCenter(ibox, handle)
+          return { handle, x: c.x, y: c.y }
+        })
+      : resizeHandlesCentersForStrokes(ibox, collectiveResizeHandlesForStrokes(unlocked))
+  return {
+    multi: unlocked.length > 1,
+    strokeIds: unlocked.map((stroke) => stroke.id),
+    bounds: ibox,
+    handles,
+    hitR,
+    handleSize,
+  }
+})
+
 const graphicPathPreviewPoints = computed((): Point[] | null => {
   const draft = graphicPathDraft.value
   if (!draft) return null
@@ -2233,7 +2404,7 @@ function commitGraphicPathFromDraft(forceClose = false): void {
   selected.value = new Set()
   selectedPort.value = null
   selectedSegment.value = null
-  selectedStroke.value = null
+  clearStrokeSelection()
   focusGraphicPathSelection([createdId])
   refreshHistory()
   status.value = 'Graphic path added.'
@@ -2304,6 +2475,8 @@ function applyGraphicPathPointerHit(event: PointerEvent): void {
 
 const graphicPathWindowCapture = { capture: true } as const
 
+const strokeWindowCapture = { capture: true } as const
+
 function clearGraphicPathEditListeners(): void {
   window.removeEventListener('pointermove', onGraphicPathBodyMove, graphicPathWindowCapture)
   window.removeEventListener('pointerup', onGraphicPathBodyEnd, graphicPathWindowCapture)
@@ -2316,9 +2489,24 @@ function clearGraphicPathEditListeners(): void {
   window.removeEventListener('pointercancel', onGraphicPathResizeCancel, graphicPathWindowCapture)
 }
 
+function clearStrokeEditListeners(): void {
+  window.removeEventListener('pointermove', onStrokeBodyMove, strokeWindowCapture)
+  window.removeEventListener('pointerup', onStrokeBodyEnd, strokeWindowCapture)
+  window.removeEventListener('pointercancel', onStrokeBodyCancel, strokeWindowCapture)
+  window.removeEventListener('pointermove', onStrokeResizeMove, strokeWindowCapture)
+  window.removeEventListener('pointerup', onStrokeResizeEnd, strokeWindowCapture)
+  window.removeEventListener('pointercancel', onStrokeResizeCancel, strokeWindowCapture)
+}
+
 /** Unsnapped world point for drag thresholds and duplicate offsets (matches block drag). */
 function graphicPathPointerWorld(event: PointerEvent): Point {
   return clientToWorld(event)
+}
+
+function stopStrokeGestures(): void {
+  strokeBodyDrag = null
+  strokeResizeDrag = null
+  clearStrokeEditListeners()
 }
 
 function stopGraphicPathGestures(): void {
@@ -2326,6 +2514,7 @@ function stopGraphicPathGestures(): void {
   graphicPathVertexDrag = null
   graphicPathResizeDrag = null
   clearGraphicPathEditListeners()
+  stopStrokeGestures()
 }
 
 function graphicPathMinWorld(): number {
@@ -2716,6 +2905,303 @@ function onGraphicPathResizeCancel(): void {
   cancelActiveDocumentGesture('Resize cancelled.')
 }
 
+function strokePointerWorld(event: PointerEvent): Point {
+  return clientToWorld(event)
+}
+
+function strokeDragOriginsFromIds(ids: string[]): Map<string, StrokeSnapshot> {
+  const strokes = ids
+    .map((id) => doc.value.strokes.find((item) => item.id === id))
+    .filter((stroke): stroke is NonNullable<typeof stroke> => Boolean(stroke))
+  return strokeDragOrigins(strokes)
+}
+
+function onStrokePointerDown(strokeId: string, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0) return
+  event.stopPropagation()
+  const stroke = doc.value.strokes.find((item) => item.id === strokeId)
+  if (!stroke) return
+  const alt = event.altKey
+  const shift = event.shiftKey || event.getModifierState('Shift')
+  if (stroke.locked && !alt) {
+    if (!shift || !selectedStrokeIds.value.has(strokeId)) return
+  }
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  preview.value = null
+  if (blockDragMode(shift) === 'duplicate') {
+    beginStrokeBodyDrag(strokeId, event, 'duplicate')
+    return
+  }
+  if (!selectedStrokeIds.value.has(strokeId)) {
+    focusStrokeSelection([strokeId])
+  }
+  if (stroke.locked) {
+    if (alt) focusStrokeSelection([strokeId])
+    return
+  }
+  const activeIds = unlockedStrokeIds(
+    selectedStrokeIds.value.has(strokeId) ? selectedStrokeIds.value : [strokeId],
+  )
+  if (activeIds.length === 0) return
+  beginStrokeBodyDrag(strokeId, event, 'move')
+}
+
+function beginStrokeBodyDrag(
+  anchorStrokeId: string,
+  event: PointerEvent,
+  mode: 'move' | 'duplicate',
+  captureEl: Element | null = event.currentTarget instanceof Element ? event.currentTarget : null,
+  startWorldOverride?: Point,
+): void {
+  const selection = selectedStrokeIds.value.has(anchorStrokeId)
+    ? selectedStrokeIds.value
+    : new Set([anchorStrokeId, ...selectedStrokeIds.value])
+  const strokeIds =
+    mode === 'duplicate' ? strokeIdsForDuplicate(selection) : unlockedStrokeIds(selection)
+  if (strokeIds.length === 0) return
+  const origins = strokeDragOriginsFromIds(mode === 'duplicate' ? strokeIds : strokeIds)
+  if (mode === 'move' && origins.size === 0) return
+  strokeBodyDrag = {
+    anchorStrokeId,
+    strokeIds: mode === 'duplicate' ? strokeIds : [...origins.keys()],
+    origins,
+    startWorld: startWorldOverride ?? strokePointerWorld(event),
+    documentId: doc.value.id,
+    cancelled: false,
+    mode,
+    lastDx: 0,
+    lastDy: 0,
+    createdIds: [],
+    pointerId: event.pointerId,
+    captureEl,
+  }
+  beginDocumentGesture()
+  clearStrokeEditListeners()
+  window.addEventListener('pointermove', onStrokeBodyMove, strokeWindowCapture)
+  window.addEventListener('pointerup', onStrokeBodyEnd, strokeWindowCapture)
+  window.addEventListener('pointercancel', onStrokeBodyCancel, strokeWindowCapture)
+  if (mode === 'duplicate') {
+    status.value = 'Duplicating… release to place, Esc to cancel.'
+  }
+  try {
+    ;(captureEl ?? document.body).setPointerCapture(event.pointerId)
+  } catch {
+    /* ignore */
+  }
+}
+
+function onStrokeBodyMove(event: PointerEvent): void {
+  const dragState = strokeBodyDrag
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing || dragState.documentId !== doc.value.id) return
+  const world = strokePointerWorld(event)
+  const dx = world.x - dragState.startWorld.x
+  const dy = world.y - dragState.startWorld.y
+  dragState.lastDx = dx
+  dragState.lastDy = dy
+  edits().preview((draft) => {
+    if (dragState.mode === 'duplicate') {
+      dragState.createdIds = duplicateStrokes(draft, dragState.strokeIds, dx, dy)
+      return
+    }
+    const moved = collectiveTranslateStrokeSnapshots(dragState.origins, dx, dy)
+    for (const [id, snap] of moved) applyStrokeSnapshot(draft, id, snap)
+  })
+}
+
+function finishStrokeBodyGesture(commit: boolean): void {
+  const dragState = strokeBodyDrag
+  clearStrokeEditListeners()
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing) {
+    strokeBodyDrag = null
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    return
+  }
+  const mode = dragState.mode
+  const anchorStrokeId = dragState.anchorStrokeId
+  const moved = duplicateDragMoved(dragState.lastDx, dragState.lastDy)
+  const strokeIds = dragState.strokeIds
+  strokeBodyDrag = null
+  if (!commit) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  if (mode === 'duplicate' && !moved) {
+    cancelActiveDocumentGesture()
+    toggleStrokeInSelection(anchorStrokeId)
+    return
+  }
+  if (mode === 'move' && !moved) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  if (mode === 'duplicate') {
+    const created = [...dragState.createdIds]
+    commitDocumentGesture()
+    if (created.length > 0) focusStrokeSelection(created)
+    status.value = `Duplicated ${created.length} freehand stroke${created.length === 1 ? '' : 's'}.`
+    return
+  }
+  let changed = false
+  for (const [id, origin] of dragState.origins) {
+    const strokeNow = doc.value.strokes.find((s) => s.id === id)
+    if (!strokeNow) continue
+    if (JSON.stringify(strokeNow.points) !== JSON.stringify(origin.points)) changed = true
+  }
+  if (!changed) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  commitDocumentGesture()
+  status.value =
+    strokeIds.length > 1 ? `Moved ${strokeIds.length} freehand strokes.` : 'Freehand stroke moved.'
+}
+
+function onStrokeBodyEnd(): void {
+  finishStrokeBodyGesture(true)
+}
+
+function onStrokeBodyCancel(): void {
+  if (!strokeBodyDrag || gestureLatch.isClosing) return
+  strokeBodyDrag.cancelled = true
+  cancelActiveDocumentGesture('Stroke move cancelled.')
+}
+
+function onStrokeResizeStart(handle: ResizeHandle, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0) return
+  const ui = strokeEditUi.value
+  if (!ui) return
+  event.stopPropagation()
+  event.preventDefault()
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  const strokeIds = ui.strokeIds
+  const strokes = strokeIds
+    .map((id) => doc.value.strokes.find((item) => item.id === id))
+    .filter((stroke): stroke is NonNullable<typeof stroke> => Boolean(stroke))
+  if (strokes.length === 0) return
+  const min = graphicPathMinWorld()
+  strokeResizeDrag = {
+    strokeIds: strokes.map((stroke) => stroke.id),
+    members: collectiveMembersFromStrokes(strokes),
+    handle,
+    originInteraction: ui.multi ? collectiveStrokeInteractionBounds(strokes, min) : strokeInteractionBounds(strokes[0]!, min),
+    documentId: doc.value.id,
+    cancelled: false,
+  }
+  beginDocumentGesture()
+  clearStrokeEditListeners()
+  window.addEventListener('pointermove', onStrokeResizeMove, strokeWindowCapture)
+  window.addEventListener('pointerup', onStrokeResizeEnd, strokeWindowCapture)
+  window.addEventListener('pointercancel', onStrokeResizeCancel, strokeWindowCapture)
+  ;(event.currentTarget as Element)?.setPointerCapture?.(event.pointerId)
+}
+
+function onStrokeResizeMove(event: PointerEvent): void {
+  const dragState = strokeResizeDrag
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing || dragState.documentId !== doc.value.id) return
+  const uniform = event.shiftKey
+  const pointer = gridSnapPoint(clientToWorld(event))
+  edits().preview((draft) => {
+    if (dragState.members.length === 1) {
+      const member = dragState.members[0]!
+      const scaled = resizeStrokeFromPointer(
+        member.snap,
+        member.baselineWorld,
+        dragState.originInteraction,
+        dragState.handle,
+        pointer,
+        activeSnapEnabled(),
+        activeSnapSpacing(),
+        uniform,
+        graphicPathMinWorld(),
+      )
+      if ('reason' in scaled) return
+      applyStrokeSnapshot(draft, member.strokeId, scaled)
+      return
+    }
+    const scaled = collectiveResizeStrokesFromPointer(
+      dragState.members,
+      dragState.originInteraction,
+      dragState.handle,
+      pointer,
+      activeSnapEnabled(),
+      activeSnapSpacing(),
+      uniform,
+      graphicPathMinWorld(),
+    )
+    if ('reason' in scaled) return
+    for (const [id, snap] of scaled) applyStrokeSnapshot(draft, id, snap)
+  })
+}
+
+function onStrokeResizeEnd(): void {
+  const dragState = strokeResizeDrag
+  clearStrokeEditListeners()
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing) {
+    strokeResizeDrag = null
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    return
+  }
+  strokeResizeDrag = null
+  let unchanged = true
+  for (const member of dragState.members) {
+    const stroke = doc.value.strokes.find((s) => s.id === member.strokeId)
+    if (!stroke || JSON.stringify(stroke.points) !== JSON.stringify(member.snap.points)) {
+      unchanged = false
+      break
+    }
+  }
+  if (unchanged) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  commitDocumentGesture()
+  status.value =
+    dragState.members.length > 1
+      ? `Resized ${dragState.members.length} freehand strokes.`
+      : 'Freehand stroke resized.'
+}
+
+function onStrokeResizeCancel(): void {
+  if (!strokeResizeDrag || gestureLatch.isClosing) return
+  strokeResizeDrag.cancelled = true
+  cancelActiveDocumentGesture('Resize cancelled.')
+}
+
+function commitStrokesLocked(event: Event): void {
+  const ids = [...selectedStrokeIds.value]
+  if (ids.length === 0) return
+  const locked = (event.target as HTMLInputElement).checked
+  const label = locked ? 'Lock strokes' : 'Unlock strokes'
+  executeSheetTransaction(label, (draft) => {
+    setStrokesLocked(draft, ids, locked)
+  })
+  refreshHistory()
+  status.value = locked ? 'Freehand stroke(s) locked.' : 'Freehand stroke(s) unlocked.'
+}
+
+function nudgeStrokes(dx: number, dy: number): void {
+  const ids = unlockedStrokeIds(selectedStrokeIds.value)
+  if (ids.length === 0) return
+  edits().execute((draft) => {
+    const origins = new Map<string, StrokeSnapshot>()
+    for (const id of ids) {
+      const stroke = draft.strokes.find((item) => item.id === id)
+      if (!stroke || stroke.locked) continue
+      origins.set(id, snapshotStroke(stroke))
+    }
+    const moved = nudgeStrokeSnapshotsWithObjectSnap(
+      origins,
+      dx,
+      dy,
+      activeSnapEnabled(),
+      activeSnapSpacing(),
+    )
+    for (const [id, snap] of moved) applyStrokeSnapshot(draft, id, snap)
+  })
+  refreshHistory()
+  status.value = ids.length > 1 ? `Nudged ${ids.length} freehand strokes.` : 'Freehand stroke nudged.'
+}
+
 function onGraphicPathDblClick(pathId: string, event: MouseEvent): void {
   if (tool.value !== 'select' || event.button !== 0) return
   if (!graphicPathIsSelected(pathId) || selectedGraphicPathIds.value.size !== 1) return
@@ -2886,7 +3372,7 @@ function openDocument(next: DiagramDocument, message: string): void {
   expanded.value = []
   sheetSession.load(next)
   selected.value = new Set()
-  selectedStroke.value = null
+  clearStrokeSelection()
   selectedSegment.value = null
   mergeFrom.value = null
   preview.value = null
@@ -3688,6 +4174,8 @@ function cancelActiveDocumentGesture(message?: string): boolean {
       graphicPathBodyDrag ||
       graphicPathVertexDrag ||
       graphicPathResizeDrag ||
+      strokeBodyDrag ||
+      strokeResizeDrag ||
       drawing.value,
   )
   if (!wasGesturing && !hadUi && !gestureLatch.isClosing) {
@@ -3849,10 +4337,11 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
   }
   selectedPort.value = null
   portPreview.value = null
-  selectedStroke.value = null
+  clearStrokeSelection()
   selectedSegment.value = null
   clearGraphicPathSelection()
   normalizeGraphicPathSelection(sheet)
+  normalizeStrokeSelection(sheet)
   editingSymbol.value = null
   updatePreview.value = null
   refreshHistory()
@@ -3919,6 +4408,7 @@ function rebindAfterProject(): void {
   selectedPort.value = selectedPort.value && sheet?.ports.some((port) => port.id === selectedPort.value) ? selectedPort.value : null
   selectedSegment.value = selectedSegment.value && sheet?.segments.some((segment) => segment.id === selectedSegment.value) ? selectedSegment.value : null
   normalizeGraphicPathSelection(sheet ?? doc.value)
+  normalizeStrokeSelection(sheet ?? doc.value)
   refreshHistory()
   syncNav()
   if (resolved.message) status.value = resolved.message
@@ -4620,7 +5110,7 @@ function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchE
   focusDiagramSurface()
   selectedPort.value = null
   selectedSegment.value = null
-  selectedStroke.value = null
+  clearStrokeSelection()
   clearGraphicPathSelection()
   selectionDomain.value = 'blocks'
   const id = payload.node.id
@@ -5020,6 +5510,18 @@ function commitActiveGroupName(event: Event): void {
 }
 
 function duplicateSelection(): void {
+  const strokeIds = strokeIdsForDuplicate(selectedStrokeIds.value)
+  if (strokeIds.length > 0 && selected.value.size === 0 && !hasGraphicPathSelection.value) {
+    let created: string[] = []
+    const ok = executeSheetTransaction('Duplicate strokes', (draft) => {
+      created = duplicateStrokes(draft, strokeIds, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
+    })
+    if (!ok) return
+    focusStrokeSelection(created)
+    refreshHistory()
+    status.value = `Duplicated ${created.length} freehand stroke${created.length === 1 ? '' : 's'}.`
+    return
+  }
   const pathIds = graphicPathIdsForDuplicate(selectedGraphicPathIds.value)
   if (pathIds.length > 0 && selected.value.size === 0) {
     let created: string[] = []
@@ -5057,6 +5559,13 @@ function duplicateSelection(): void {
 }
 
 function copySelection(): void {
+  const strokeIds = [...selectedStrokeIds.value]
+  if (strokeIds.length > 0 && selected.value.size === 0 && !hasGraphicPathSelection.value) {
+    clip = captureStrokeFragment(doc.value, strokeIds)
+    clipPasteCount = 0
+    status.value = `Copied ${strokeIds.length} freehand stroke${strokeIds.length === 1 ? '' : 's'}.`
+    return
+  }
   const pathIds = [...selectedGraphicPathIds.value]
   if (pathIds.length > 0 && selected.value.size === 0) {
     clip = captureGraphicPathFragment(doc.value, pathIds)
@@ -5065,7 +5574,7 @@ function copySelection(): void {
     return
   }
   if (selected.value.size === 0) {
-    status.value = 'Select a block or graphic path to copy.'
+    status.value = 'Select a block, graphic path, or freehand stroke to copy.'
     return
   }
   clip = captureFragment(doc.value, [...selected.value])
@@ -5094,23 +5603,34 @@ function paste(): void {
     created = pasteFragment(draft, fragment, dx, dy)
   })
   if (!ok) return
+  const strokeIds = created.filter((id) => doc.value.strokes.some((stroke) => stroke.id === id))
   const pathIds = created.filter((id) => doc.value.graphicPaths.some((path) => path.id === id))
   const blockIds = created.filter((id) => doc.value.blocks.some((block) => block.id === id))
-  if (pathIds.length > 0 && blockIds.length === 0) {
+  if (strokeIds.length > 0 && blockIds.length === 0 && pathIds.length === 0) {
+    focusStrokeSelection(strokeIds)
+  } else if (pathIds.length > 0 && blockIds.length === 0) {
     focusGraphicPathSelection(pathIds)
   } else {
     selected.value = new Set(blockIds)
     clearGraphicPathSelection()
+    clearStrokeSelection()
     selectionDomain.value = 'blocks'
   }
   selectedPort.value = null
   selectedSegment.value = null
   refreshHistory()
   const noun =
-    pathIds.length > 0 && blockIds.length === 0
-      ? `graphic path${pathIds.length === 1 ? '' : 's'}`
-      : `block${blockIds.length === 1 ? '' : 's'}`
-  const count = pathIds.length > 0 && blockIds.length === 0 ? pathIds.length : blockIds.length
+    strokeIds.length > 0 && blockIds.length === 0 && pathIds.length === 0
+      ? `freehand stroke${strokeIds.length === 1 ? '' : 's'}`
+      : pathIds.length > 0 && blockIds.length === 0
+        ? `graphic path${pathIds.length === 1 ? '' : 's'}`
+        : `block${blockIds.length === 1 ? '' : 's'}`
+  const count =
+    strokeIds.length > 0 && blockIds.length === 0 && pathIds.length === 0
+      ? strokeIds.length
+      : pathIds.length > 0 && blockIds.length === 0
+        ? pathIds.length
+        : blockIds.length
   status.value = count > 0 ? `Pasted ${count} ${noun}.` : 'Paste failed.'
 }
 
@@ -5189,9 +5709,12 @@ function importPlainTextAt(text: string, at: Point): void {
 function onWindowCopy(event: ClipboardEvent): void {
   if (activeSymbol.value) return
   if (isNativeClipboardTarget(event.target)) return
-  if (!stageCopyPublish && selected.value.size === 0) return
-  if ((selected.value.size > 0 || selectedGraphicPathIds.value.size > 0) && (!clip || !fragmentHasPasteableContent(clip)))
-    copySelection()
+  const hasCopyableSelection =
+    selected.value.size > 0 ||
+    selectedGraphicPathIds.value.size > 0 ||
+    selectedStrokeIds.value.size > 0
+  if (!stageCopyPublish && !hasCopyableSelection) return
+  if (hasCopyableSelection && (!clip || !fragmentHasPasteableContent(clip))) copySelection()
   if (!clip || !fragmentHasPasteableContent(clip)) return
   const board = event.clipboardData
   if (!board) return
@@ -5278,25 +5801,26 @@ async function onStageDrop(event: DragEvent): Promise<void> {
 
 function focusPortSelection(portId: string): void {
   selected.value = new Set()
-  selectedStroke.value = null
+  clearStrokeSelection()
   selectedSegment.value = null
   selectedPort.value = portId
 }
 
 function focusSegmentSelection(segmentId: string): void {
   selected.value = new Set()
-  selectedStroke.value = null
+  clearStrokeSelection()
   selectedPort.value = null
   selectedSegment.value = segmentId
 }
 
 function removeSelection(): void {
   const ids = [...selected.value]
-  const strokeId = selectedStroke.value
+  const strokeIds = [...selectedStrokeIds.value]
   const pathIds = [...selectedGraphicPathIds.value]
-  const segmentId = ids.length === 0 && pathIds.length === 0 ? selectedSegment.value : null
-  const portOnly = ids.length === 0 && !strokeId && !segmentId && pathIds.length === 0 && selectedPort.value
-  if (ids.length === 0 && !strokeId && !segmentId && pathIds.length === 0 && !portOnly) return
+  const segmentId = ids.length === 0 && pathIds.length === 0 && strokeIds.length === 0 ? selectedSegment.value : null
+  const portOnly =
+    ids.length === 0 && strokeIds.length === 0 && !segmentId && pathIds.length === 0 && selectedPort.value
+  if (ids.length === 0 && strokeIds.length === 0 && !segmentId && pathIds.length === 0 && !portOnly) return
   if (portOnly) {
     deleteActivePort()
     return
@@ -5338,14 +5862,31 @@ function removeSelection(): void {
         : 'Graphic path deleted.'
     return
   }
+  if (strokeIds.length > 0) {
+    const deletable = unlockedStrokeIds(strokeIds)
+    if (deletable.length === 0) {
+      status.value = 'Locked freehand strokes cannot be deleted.'
+      return
+    }
+    executeSheetTransaction('Delete strokes', (draft) => {
+      removeStrokes(draft, deletable)
+    })
+    clearStrokeSelection(true)
+    preview.value = null
+    refreshHistory()
+    status.value =
+      deletable.length > 1
+        ? `Deleted ${deletable.length} freehand strokes.`
+        : 'Freehand stroke deleted.'
+    return
+  }
   let created: string[] = []
   edits().execute((draft) => {
     if (ids.length > 0) deleteBlocks(draft, ids)
-    else if (strokeId) removeStroke(draft, strokeId)
     else if (segmentId) created = deleteSegment(draft, segmentId)
   })
   selected.value = new Set()
-  selectedStroke.value = null
+  clearStrokeSelection()
   selectedSegment.value = null
   selectedPort.value = null
   preview.value = null
@@ -6291,7 +6832,7 @@ function isCanvasDrawingTool(current: EditorTool): boolean {
 
 /** World-SVG children that own their own pointer handlers — stage must not steal these. */
 const WORLD_OWNED_INTERACTIVE =
-  'svg.world .bend, svg.world .bend-hit, svg.world .free-end, svg.world .free-end-hit, svg.world .ink, svg.world .graphic-path-hit, svg.world .graphic-vertex-hit, svg.world .graphic-path-resize-hit, svg.world .hit, svg.world .junction, svg.world .label-group, svg.world .label-hit'
+  'svg.world .bend, svg.world .bend-hit, svg.world .free-end, svg.world .free-end-hit, svg.world .ink, svg.world .graphic-path-hit, svg.world .graphic-vertex-hit, svg.world .graphic-path-resize-hit, svg.world .stroke-resize-hit, svg.world .hit, svg.world .junction, svg.world .label-group, svg.world .label-hit'
 
 function isVueFlowEmptyCanvasTarget(target: Element): boolean {
   if (target.closest(`.vue-flow__node, .props, .palette, button, input, select, textarea, ${WORLD_OWNED_INTERACTIVE}`)) return false
@@ -6406,7 +6947,7 @@ function onStagePointerDown(event: PointerEvent): void {
       selected.value = new Set([lockedId])
       selectedPort.value = null
       selectedSegment.value = null
-      selectedStroke.value = null
+      clearStrokeSelection()
       clearGraphicPathSelection()
       return
     }
@@ -6415,7 +6956,7 @@ function onStagePointerDown(event: PointerEvent): void {
   if (!(target instanceof Element)) return
   if (
     target.closest(
-      '.vue-flow__node, .bend, .bend-hit, .free-end, .free-end-hit, .ink, .graphic-path-hit, .graphic-vertex-hit, .graphic-path-resize-hit, .hit, .junction, .label-group, .label-hit, .props, button, input',
+      '.vue-flow__node, .bend, .bend-hit, .free-end, .free-end-hit, .ink, .graphic-path-hit, .graphic-vertex-hit, .graphic-path-resize-hit, .stroke-resize-hit, .hit, .junction, .label-group, .label-hit, .props, button, input',
     )
   )
     return
@@ -6454,7 +6995,7 @@ function onStagePointerUp(event: PointerEvent): void {
       selected.value = new Set()
       selectedPort.value = null
       selectedSegment.value = null
-      selectedStroke.value = null
+      clearStrokeSelection()
       clearGraphicPathSelection()
     }
     return
@@ -6463,6 +7004,23 @@ function onStagePointerUp(event: PointerEvent): void {
   const y1 = Math.min(box.y, box.y + box.height)
   const x2 = Math.max(box.x, box.x + box.width)
   const y2 = Math.max(box.y, box.y + box.height)
+  if (selectionDomain.value === 'strokes') {
+    const strokeHits = doc.value.strokes
+      .filter((stroke) => {
+        if (stroke.locked === true) return false
+        const g = strokeGeometryBounds(stroke)
+        return g.x < x2 && g.x + g.width > x1 && g.y < y2 && g.y + g.height > y1
+      })
+      .map((stroke) => stroke.id)
+    const baseStrokes = box.shift ? new Set([...selectedStrokeIds.value, ...strokeHits]) : new Set(strokeHits)
+    focusStrokeSelection([...baseStrokes])
+    if (strokeHits.length > 0 || !box.shift) {
+      selectedPort.value = null
+      selectedSegment.value = null
+      clearGraphicPathSelection()
+    }
+    return
+  }
   if (selectionDomain.value === 'graphicPaths') {
     const pathHits = doc.value.graphicPaths
       .filter((path) => {
@@ -6478,7 +7036,7 @@ function onStagePointerUp(event: PointerEvent): void {
     if (pathHits.length > 0 || !box.shift) {
       selectedPort.value = null
       selectedSegment.value = null
-      selectedStroke.value = null
+      clearStrokeSelection()
     }
     return
   }
@@ -6497,7 +7055,7 @@ function onStagePointerUp(event: PointerEvent): void {
   if (hits.length > 0 || !box.shift) {
     selectedPort.value = null
     selectedSegment.value = null
-    selectedStroke.value = null
+    clearStrokeSelection()
     clearGraphicPathSelection()
   }
 }
@@ -6645,7 +7203,8 @@ function onPointerUp(event: PointerEvent): void {
     selected.value = new Set()
     selectedPort.value = null
     selectedSegment.value = null
-    selectedStroke.value = strokeId
+    if (strokeId) focusStrokeSelection([strokeId])
+    else clearStrokeSelection()
     preview.value = null
     refreshHistory()
     status.value = strokeId ? 'Stroke stored. Convert does not create a net until you confirm.' : 'Stroke ignored.'
@@ -7063,20 +7622,19 @@ function routeSelected(routed: 'manual' | 'auto'): void {
   status.value = routed === 'auto' ? 'This segment may be routed automatically.' : 'This segment stays manual.'
 }
 
-function selectStroke(strokeId: string, event: PointerEvent): void {
-  if (tool.value !== 'select') return
-  event.stopPropagation()
-  selected.value = new Set()
-  selectedPort.value = null
-  selectedSegment.value = null
-  selectedStroke.value = strokeId
-  preview.value = null
-}
-
 function convertSelected(): void {
-  const stroke = doc.value.strokes.find((item) => item.id === selectedStroke.value)
+  if (selectedStrokeIds.value.size !== 1) {
+    status.value = 'Select exactly one freehand stroke to convert.'
+    return
+  }
+  const strokeId = [...selectedStrokeIds.value][0]!
+  const stroke = doc.value.strokes.find((item) => item.id === strokeId)
   if (!stroke) {
     status.value = 'Select a freehand stroke first.'
+    return
+  }
+  if (stroke.locked) {
+    status.value = 'Locked freehand strokes cannot be converted.'
     return
   }
   const result = orthogonalize(stroke.points)
@@ -7091,18 +7649,44 @@ function convertSelected(): void {
 
 function confirmPreview(): void {
   if (!preview.value) return
+  if (selectedStrokeIds.value.size !== 1) {
+    status.value = 'Select exactly one freehand stroke to convert.'
+    return
+  }
+  const strokeId = [...selectedStrokeIds.value][0]!
+  const stroke = doc.value.strokes.find((item) => item.id === strokeId)
+  if (stroke?.locked) {
+    status.value = 'Locked freehand strokes cannot be converted.'
+    return
+  }
   const points = preview.value
-  const strokeId = selectedStroke.value
   edits().execute((draft) => adoptWire(draft, points, strokeId))
   preview.value = null
-  selectedStroke.value = null
+  clearStrokeSelection()
   refreshHistory()
   status.value = 'Wire created from the sketch. The original stroke was kept until this confirmation.'
 }
 
 function undo(): void {
   symbolEditor.value?.abandonGesture()
-  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag || nameDrag) {
+  if (
+    edits().isGesturing ||
+    resizeDrag ||
+    portDrag ||
+    drag ||
+    bendDrag ||
+    spanDrag ||
+    freeEndDrag ||
+    junctionDrag ||
+    labelDrag ||
+    displayTextDrag ||
+    nameDrag ||
+    graphicPathBodyDrag ||
+    graphicPathVertexDrag ||
+    graphicPathResizeDrag ||
+    strokeBodyDrag ||
+    strokeResizeDrag
+  ) {
     // First Undo during a gesture only cancels — no history step.
     cancelActiveDocumentGesture('Gesture cancelled.')
     preview.value = null
@@ -7346,7 +7930,7 @@ function applySelectAllBlocks(): void {
   selected.value = new Set(selectAllUnlockedBlockIds(doc.value.blocks))
   selectedPort.value = null
   selectedSegment.value = null
-  selectedStroke.value = null
+  clearStrokeSelection()
 }
 
 function clearIncidentalNativeTextSelection(): void {
@@ -7363,6 +7947,31 @@ function onKeySelectAllCapture(event: KeyboardEvent): void {
   event.preventDefault()
   event.stopPropagation()
   if (action !== 'diagram-blocks') return
+  if (selectionDomain.value === 'strokes') {
+    if (
+      blockSelectAllBlockedByGesture(
+        edits().isGesturing,
+        Boolean(
+          resizeDrag ||
+            portDrag ||
+            drag ||
+            bendDrag ||
+            spanDrag ||
+            freeEndDrag ||
+            junctionDrag ||
+            labelDrag ||
+            displayTextDrag ||
+            nameDrag ||
+            strokeBodyDrag ||
+            strokeResizeDrag,
+        ),
+      )
+    ) {
+      return
+    }
+    selectAllUnlockedStrokeIds()
+    return
+  }
   if (selectionDomain.value === 'graphicPaths') {
     if (
       blockSelectAllBlockedByGesture(
@@ -7457,13 +8066,15 @@ function onKey(event: KeyboardEvent): void {
         graphicPathBodyDrag ||
         graphicPathVertexDrag ||
         graphicPathResizeDrag ||
+        strokeBodyDrag ||
+        strokeResizeDrag ||
         drawing.value,
     )
     const hasSelection =
       selected.value.size > 0 ||
       Boolean(selectedPort.value) ||
       Boolean(selectedSegment.value) ||
-      Boolean(selectedStroke.value) ||
+      hasStrokeSelection.value ||
       hasGraphicPathSelection.value
     if (
       !hasTransient &&
@@ -7511,7 +8122,7 @@ function onKey(event: KeyboardEvent): void {
       selected.value = new Set()
       selectedPort.value = null
       selectedSegment.value = null
-      selectedStroke.value = null
+      clearStrokeSelection()
       clearGraphicPathSelection(true)
       clearIncidentalNativeTextSelection()
       return
@@ -7542,8 +8153,30 @@ function onKey(event: KeyboardEvent): void {
     }
   }
   if (typingTarget(event.target)) return
+  const step = 20
+  if (selectedStrokeIds.value.size > 0 && selected.value.size === 0 && !hasGraphicPathSelection.value) {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      nudgeStrokes(step, 0)
+      return
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      nudgeStrokes(-step, 0)
+      return
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      nudgeStrokes(0, step)
+      return
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      nudgeStrokes(0, -step)
+      return
+    }
+  }
   if (selectedGraphicPathIds.value.size > 0 && selected.value.size === 0) {
-    const step = 20
     if (event.key === 'ArrowRight') {
       event.preventDefault()
       nudgeGraphicPaths(step, 0)
@@ -7602,8 +8235,12 @@ function onKey(event: KeyboardEvent): void {
   }
   if (command && key === 'c') {
     if (activeSymbol.value || isNativeClipboardTarget(event.target)) return
-    if (selected.value.size === 0 && selectedGraphicPathIds.value.size === 0) {
-      status.value = 'Select a block or graphic path to copy.'
+    if (
+      selected.value.size === 0 &&
+      selectedGraphicPathIds.value.size === 0 &&
+      selectedStrokeIds.value.size === 0
+    ) {
+      status.value = 'Select a block, graphic path, or freehand stroke to copy.'
       return
     }
     event.preventDefault()
@@ -7764,7 +8401,7 @@ onMounted(() => {
         selected.value = new Set(ids)
         selectedPort.value = null
         selectedSegment.value = null
-        selectedStroke.value = null
+        clearStrokeSelection()
       },
     })
   }
@@ -7825,7 +8462,7 @@ function benchContext() {
       selected.value = new Set(ids)
       selectedPort.value = null
       selectedSegment.value = null
-      selectedStroke.value = null
+      clearStrokeSelection()
     },
   }
 }
@@ -8031,9 +8668,20 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 10V3.5A1.5 1.5 0 0 1 4.5 2H11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
         </button>
-        <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !selectedStroke && !selectedSegment && !hasGraphicPathSelection" title="Delete — Del" aria-label="Delete" @click="removeSelection">
+        <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !hasStrokeSelection && !selectedSegment && !hasGraphicPathSelection" title="Delete — Del" aria-label="Delete" @click="removeSelection">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6 5V3.5h4V5m-.5 0v8h-5V5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
         </button>
+        <template v-if="hasStrokeSelection && tool === 'select' && !hasGraphicPathSelection">
+          <label class="tool-check" data-stroke-locked title="Lock freehand strokes — Alt+click to select when locked">
+            <input
+              type="checkbox"
+              :checked="strokeLockMixed.checked"
+              :disabled="strokeLockMixed.disabled"
+              @change="commitStrokesLocked($event)"
+            />
+            Lock
+          </label>
+        </template>
         <template v-if="hasGraphicPathSelection && tool === 'select'">
           <button
             v-if="selectedGraphicPathIds.size === 1"
@@ -8656,9 +9304,36 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           :key="stroke.id"
           :d="outline(stroke.points, stroke.size)"
           class="ink"
-          :class="{ selected: stroke.id === selectedStroke }"
-          @pointerdown="selectStroke(stroke.id, $event)"
+          :class="{ selected: strokeIsSelected(stroke.id) }"
+          @pointerdown="onStrokePointerDown(stroke.id, $event)"
         />
+        <g v-if="strokeEditUi" class="stroke-resize" data-stroke-edit>
+          <rect
+            class="stroke-resize-frame"
+            :x="strokeEditUi.bounds.x"
+            :y="strokeEditUi.bounds.y"
+            :width="strokeEditUi.bounds.width"
+            :height="strokeEditUi.bounds.height"
+            pointer-events="none"
+          />
+          <g v-for="item in strokeEditUi.handles" :key="`stk-${item.handle}`">
+            <circle
+              class="stroke-resize-hit"
+              :cx="item.x"
+              :cy="item.y"
+              :r="strokeEditUi.hitR"
+              @pointerdown="onStrokeResizeStart(item.handle, $event)"
+            />
+            <rect
+              class="stroke-resize-handle"
+              :x="item.x - strokeEditUi.handleSize / 2"
+              :y="item.y - strokeEditUi.handleSize / 2"
+              :width="strokeEditUi.handleSize"
+              :height="strokeEditUi.handleSize"
+              pointer-events="none"
+            />
+          </g>
+        </g>
         <path v-if="drawing" :d="outline(drawing, 8)" class="ink live" />
         <rect v-if="marqueeBox" class="marquee" :x="marqueeBox.x" :y="marqueeBox.y" :width="marqueeBox.width" :height="marqueeBox.height" />
         <rect
@@ -8754,7 +9429,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         </label>
         <p class="hint" data-group-member-count>{{ activeGroup.blockIds.length }} members · Alt+click selects one member</p>
       </template>
-      <template v-if="!activeSymbol && !oneBlock && !activeGroup && !graphicPathInspector">
+      <template v-if="!activeSymbol && !oneBlock && !activeGroup && !graphicPathInspector && !strokeInspector">
         <p class="hint">Arrowheads (whole sheet)</p>
         <label>
           Diagram default
@@ -9042,6 +9717,39 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <label>Position <input :value="activePort.t ?? 0.5" data-port-instance-t type="number" min="0" max="1" step="0.05" @change="commitPortT" /></label>
         <button type="button" data-delete-port @click="deleteActivePort">Delete port</button>
         <p class="hint">{{ activePort.placed ? 'This instance keeps its own position.' : 'The symbol pin supplies the position.' }}</p>
+      </template>
+      <template v-else-if="strokeInspector">
+        <p data-stroke-inspector>Freehand stroke</p>
+        <p class="hint" data-stroke-inspector-count>
+          {{
+            strokeInspector.count === 1
+              ? 'Stroke'
+              : `${strokeInspector.count} strokes selected`
+          }}
+        </p>
+        <p v-if="strokeInspector.sampleCount !== null" class="hint" data-stroke-inspector-samples>
+          Samples: {{ strokeInspector.sampleCount }}
+        </p>
+        <p v-if="strokeInspector.brushSize !== null" class="hint" data-stroke-inspector-brush>
+          Brush size: {{ strokeInspector.brushSize }}
+        </p>
+        <label data-stroke-inspector-locked>
+          <input
+            data-stroke-inspector-locked-input
+            type="checkbox"
+            :checked="strokeLockMixed.checked"
+            :disabled="strokeLockMixed.disabled"
+            @change="commitStrokesLocked($event)"
+          />
+          Locked
+        </label>
+        <p v-if="strokeLockMixed.indeterminate" class="hint" data-stroke-lock-mixed>
+          Mixed lock state — toggle sets all selected strokes.
+        </p>
+        <p class="hint">Alt+click selects locked strokes for unlock, copy, or duplicate.</p>
+        <p v-if="selectedStrokeIds.size === 1" class="hint" data-stroke-wire-convert-hint>
+          Wire convert (toolbar): orthogonalize this sketch into a net; locked strokes cannot be converted.
+        </p>
       </template>
       <template v-else-if="graphicPathInspector">
         <p data-graphic-path-inspector>Graphic path</p>

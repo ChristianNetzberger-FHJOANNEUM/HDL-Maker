@@ -1,4 +1,5 @@
 import { createId, type DiagramDocument, type GraphicPath, type Point, type Stroke } from './document'
+import type { StrokeSnapshot } from './strokeObjectEdit'
 import { applyValidatedSnapshot, type GraphicPathSnapshot } from './graphicPathEdit'
 import { DEFAULT_GRAPHIC_PATH_STYLE } from './graphicPathDefaults'
 import type { GraphicPathCommit } from './graphicPathTool'
@@ -59,6 +60,21 @@ export function adoptWire(doc: DiagramDocument, points: Point[], strokeId: strin
 
 export function removeStroke(doc: DiagramDocument, strokeId: string): void {
   doc.strokes = doc.strokes.filter((item) => item.id !== strokeId)
+}
+
+export function removeStrokes(doc: DiagramDocument, strokeIds: string[]): void {
+  const drop = new Set(strokeIds)
+  doc.strokes = doc.strokes.filter((item) => !drop.has(item.id))
+}
+
+/** Replace sample geometry; brush size and pressure samples unchanged by resize policy. */
+export function applyStrokeSnapshot(doc: DiagramDocument, strokeId: string, snap: StrokeSnapshot): boolean {
+  const stroke = doc.strokes.find((item) => item.id === strokeId)
+  if (!stroke || stroke.locked) return false
+  stroke.points = snap.points.map((p) => ({ ...p }))
+  stroke.color = snap.color
+  stroke.size = snap.size
+  return true
 }
 
 export function addGraphicPath(doc: DiagramDocument, commit: GraphicPathCommit): GraphicPath {

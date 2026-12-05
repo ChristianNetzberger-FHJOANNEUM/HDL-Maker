@@ -382,6 +382,7 @@ export type Stroke = {
   points: Array<Point & { pressure: number }>
   color: string
   size: number
+  locked?: boolean
 }
 
 /** UA1b — decorative sheet path (no electrical semantics). */

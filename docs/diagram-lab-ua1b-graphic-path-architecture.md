@@ -1,7 +1,7 @@
 # UA1b.0 — Graphic path architecture and integration review
 
 **Status:** **UA1b.3 accepted** (Dec 2026) — graphic paths from draw through object operations (Fix1/Fix2). Checkpoint parent `9ccf754c1914b26bc3360203bda473adc130123a`.  
-**Next:** **UA1b.4** freehand object editing (reuse path ops patterns; keep `Stroke` model).
+**Next:** **UA1c** appearance (UA1b.4 freehand object editing **ACCEPTED** — see [ua1b.4-acceptance.md](diagram-lab-ua1b.4-acceptance.md)).
 
 **Strategic intent:** Introduce **editable graphical lines, open polylines, and closed polygons** as one shared **graphic path** geometry type — efficient scientific illustration, not a general vector editor. Reuse the existing editor architecture; do **not** add a parallel canvas or editing engine.
 
@@ -667,9 +667,9 @@ Tests: `ua1b3GraphicPathSelfcheck`, `d5d0-ua1b3-graphic-path-ops-smoke.ts`. Manu
 
 **Smoke:** `d5d0-ua1b3-graphic-path-ops-smoke.ts` — keyboard Shift down, LMB on path body, drag past threshold, assert live duplicate count, undo; multi-select includes undo between cases. Requires `npm run build` before preview.
 
-### UA1b.4 — Freehand object editing (roadmap only)
+### UA1b.4 — Freehand object editing
 
-**Not implemented.** Planned immediately after UA1b.3 acceptance.
+**Status:** **ACCEPTED** — [diagram-lab-ua1b.4-acceptance.md](diagram-lab-ua1b.4-acceptance.md) (Fix A/B/C, 11/11 regression).
 
 | Area | Scope |
 | --- | --- |
@@ -690,8 +690,8 @@ Preserve stroke order and pressure samples; scale geometry only (stroke width / 
 | Step | Milestone |
 | --- | --- |
 | Done | UA1a artwork import; UA1b.1 draw; UA1b.2 geometry edit; **UA1b.3 + Fix1 + Fix2** object ops (accepted) |
-| Next | **UA1b.4** — freehand object editing (`Stroke` retained; reuse GraphicPath gesture/clipboard patterns) |
-| Then | **UA1c** appearance; **UA1d** text; **UA1e** universal selection/groups |
+| Done | **UA1b.4** — freehand object editing (**ACCEPTED**) |
+| Next | **UA1c** — appearance; then **UA1d** text; **UA1e** universal selection/groups |
 | Later | **D5e** SVG acceptance; **D5e.3 / DLP1** publication |
 | Optional | Aspect-ratio unlock; affine transforms ([graphic-transform vision](diagram-lab-graphic-transform-and-effects-vision.md)) |
 | Proposal | Project-wide **Ctrl/Cmd+Shift+L** lock toggle — not implemented |

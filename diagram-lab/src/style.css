@@ -369,6 +369,30 @@ button:disabled {
   pointer-events: none;
 }
 
+.stroke-resize-frame {
+  fill: none;
+  stroke: #1d6fd6;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+.stroke-resize-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+  cursor: nwse-resize;
+}
+
+.stroke-resize-handle {
+  fill: #ffffff;
+  stroke: #1d6fd6;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
 .graphic-vertex-handle {
   fill: #ffffff;
   stroke: #1d6fd6;

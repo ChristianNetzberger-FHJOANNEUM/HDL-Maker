@@ -158,6 +158,18 @@ export function setBlockLocked(doc: DiagramDocument, blockId: string, locked: bo
   return true
 }
 
+export function setStrokesLocked(doc: DiagramDocument, strokeIds: string[], locked: boolean): number {
+  const chosen = new Set(strokeIds)
+  let count = 0
+  for (const stroke of doc.strokes) {
+    if (!chosen.has(stroke.id)) continue
+    if (locked) stroke.locked = true
+    else delete stroke.locked
+    count += 1
+  }
+  return count
+}
+
 export function setGraphicPathsLocked(doc: DiagramDocument, pathIds: string[], locked: boolean): number {
   const chosen = new Set(pathIds)
   let count = 0

@@ -21,6 +21,8 @@ export function parseFragmentJson(json: string): Fragment | null {
     if (parsed?.v !== 1 || !parsed.fragment || !Array.isArray(parsed.fragment.blocks)) return null
     const paths = parsed.fragment.graphicPaths
     if (paths !== undefined && !Array.isArray(paths)) return null
+    const strokes = parsed.fragment.strokes
+    if (strokes !== undefined && !Array.isArray(strokes)) return null
     return parsed.fragment
   } catch {
     return null

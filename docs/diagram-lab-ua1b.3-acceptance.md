@@ -338,13 +338,13 @@ Focus on previously failed / blocked IDs. Open workcopy: `ua1b3-editing-workcopy
 
 | Milestone | Scope |
 |-----------|--------|
-| **UA1b.4** | Freehand **object** editing (whole-`Stroke` ops; preserve samples/pressure). [Architecture](diagram-lab-ua1b-graphic-path-architecture.md#ua1b4--freehand-object-editing-roadmap-only). |
+| **UA1b.4** | Freehand **object** editing — **ACCEPTED**. [Acceptance](diagram-lab-ua1b.4-acceptance.md). |
 | **UA1c** | Lines, widths, arrows, fills, transparency. |
 | **UA1d** | Extended text authoring. |
 | **UA1e** | Mixed selection; persistent universal grouping. |
 | **Future** | Aspect-ratio unlock; affine transforms (vision). |
 | **Proposal** | Ctrl/Cmd+Shift+L lock toggle — not implemented (§3). |
 
-**UA1b.4 acceptance:** Cursor runs systematic regressions; user validates a **small set of representative manual flows**.
+**UA1b.4:** **ACCEPTED** — see [diagram-lab-ua1b.4-acceptance.md](diagram-lab-ua1b.4-acceptance.md).
 
 **Long-term architecture (documentation only):** [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md) — separation of universal editing, parametric properties, and specialized modules; animation as time-varying properties; document vs presentation. **UA1c hint:** model stroke/fill as persistent semantic fields, not presentation-only CSS.

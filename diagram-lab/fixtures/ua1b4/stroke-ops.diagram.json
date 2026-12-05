@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "id": "prj_ua1b4_stroke_ops",
+  "name": "UA1b.4 stroke ops",
+  "rootDocumentId": "doc_ua1b4_stroke_ops",
+  "documents": [
+    {
+      "schemaVersion": 2,
+      "id": "doc_ua1b4_stroke_ops",
+      "blocks": [],
+      "symbols": [],
+      "assets": [],
+      "ports": [],
+      "nets": [],
+      "junctions": [],
+      "segments": [],
+      "labels": [],
+      "graphicPaths": [],
+      "groups": [],
+      "strokes": [
+        {
+          "id": "stk_horiz_ua1b4",
+          "points": [
+            { "x": 80, "y": 80, "pressure": 0.5 },
+            { "x": 200, "y": 80, "pressure": 0.5 }
+          ],
+          "color": "#2c3a4a",
+          "size": 8
+        },
+        {
+          "id": "stk_vert_ua1b4",
+          "points": [
+            { "x": 260, "y": 60, "pressure": 0.5 },
+            { "x": 260, "y": 160, "pressure": 0.5 }
+          ],
+          "color": "#2c3a4a",
+          "size": 8
+        }
+      ],
+      "extensions": {}
+    }
+  ],
+  "components": [],
+  "extra": {}
+}

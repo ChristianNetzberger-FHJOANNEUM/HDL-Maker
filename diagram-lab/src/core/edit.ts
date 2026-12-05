@@ -13,6 +13,7 @@ import {
   type Point,
   type Port,
   type Segment,
+  type Stroke,
 } from './document'
 import { pruneSingletonGroups } from './groups'
 import {
@@ -957,10 +958,16 @@ export type Fragment = {
   group: FragmentGroup | null
   /** UA1b.3 — path-only or future mixed fragments; omitted in legacy captures. */
   graphicPaths?: GraphicPath[]
+  /** UA1b.4 — stroke-only fragments. */
+  strokes?: Stroke[]
 }
 
 export function fragmentHasPasteableContent(fragment: Fragment): boolean {
-  return fragment.blocks.length > 0 || (fragment.graphicPaths?.length ?? 0) > 0
+  return (
+    fragment.blocks.length > 0 ||
+    (fragment.graphicPaths?.length ?? 0) > 0 ||
+    (fragment.strokes?.length ?? 0) > 0
+  )
 }
 
 export function captureGraphicPathFragment(doc: DiagramDocument, pathIds: string[]): Fragment {
@@ -987,6 +994,31 @@ export function captureGraphicPathFragment(doc: DiagramDocument, pathIds: string
 
 export function duplicateGraphicPaths(doc: DiagramDocument, pathIds: string[], dx: number, dy: number): string[] {
   return pasteFragment(doc, captureGraphicPathFragment(doc, pathIds), dx, dy)
+}
+
+export function captureStrokeFragment(doc: DiagramDocument, strokeIds: string[]): Fragment {
+  const chosen = new Set(strokeIds)
+  const strokes = doc.strokes
+    .filter((stroke) => chosen.has(stroke.id))
+    .map((stroke) => ({
+      ...stroke,
+      points: stroke.points.map((p) => ({ ...p })),
+    }))
+  return {
+    blocks: [],
+    ports: [],
+    nets: [],
+    junctions: [],
+    segments: [],
+    labels: [],
+    group: null,
+    groupName: null,
+    strokes,
+  }
+}
+
+export function duplicateStrokes(doc: DiagramDocument, strokeIds: string[], dx: number, dy: number): string[] {
+  return pasteFragment(doc, captureStrokeFragment(doc, strokeIds), dx, dy)
 }
 
 /**
@@ -1202,6 +1234,18 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
     }
     if (path.locked === true) copy.locked = true
     doc.graphicPaths.push(copy)
+  }
+  for (const stroke of fragment.strokes ?? []) {
+    const id = createId('stk')
+    created.push(id)
+    const copy = {
+      id,
+      color: stroke.color,
+      size: stroke.size,
+      points: stroke.points.map((p) => ({ x: p.x + dx, y: p.y + dy, pressure: p.pressure })),
+    }
+    if (stroke.locked === true) Object.assign(copy, { locked: true as const })
+    doc.strokes.push(copy)
   }
   return created
 }
