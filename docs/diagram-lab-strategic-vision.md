@@ -78,6 +78,7 @@ Potential capabilities:
 - Orthogonal and arbitrary-angle connections.
 - Graphical grouping and alignment; object layering and Z-order.
 - Flexible visual styling.
+- Optional **signal & event runtime** (dashboard/HMI authoring): Qt-like bindings on graphical objects, external adapters outside the editor core — see [parametric graphics vision §5.3](diagram-lab-parametric-graphics-and-presentation-vision.md) (vision only; no implementation mandate).
 
 General diagram objects must not necessarily be subject to HDL-specific net semantics.
 

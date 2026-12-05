@@ -274,7 +274,24 @@ Harmonic alternative: \(w(t) = w_{\mathrm{mid}} + A\sin(2\pi f t)\).
 
 Independent channels (fill hue, stroke width) share **clock** \(t\) but separate property paths — no new animation type per effect.
 
-### 5.3 Electrical connectivity
+### 5.3 Optional signal and event runtime (dashboard / HMI — vision only)
+
+A further specialization of the same presentation stack — **not** part of the static editor core, **not** authorized for implementation alongside UA1b.4:
+
+| Layer | Role |
+| --- | --- |
+| **Canonical document** | Persistent geometry, appearance, symbols; optional authored **binding graphs** (not live wire values) |
+| **Dynamic presentation state** | Effective colours, positions, visibility (as in §5.1) |
+| **Optional signal & event runtime** | Qt-like **signals/slots** on graphical objects: `valueChanged`, `clicked`, property **slots** (`color`, `visible`, …) |
+| **Communication adapters** | MQTT, WebSocket, REST, queues, Python/FastAPI gateway for TCP/UDP — **outside** the diagram kernel |
+
+**Principles:** Opening a diagram does **not** open network connections or execute untrusted control logic. Electrical **HDL nets** are **not** auto-mapped to runtime signal buses — hosts define semantics. Design view (blocks, logical links, bindings) vs presentation view (instruments only) may share one project model in specialized hosts.
+
+Property values may be driven by keyframes, functions, simulation, user input, other objects, or network samples — one evaluator interface: \(p(t) = f(t, \mathbf{x}, \mathbf{u}, \mathbf{s})\) (see §4–5). Dashboard/HMI authoring is **draw + parametrize + wire**, not a parallel widget toolkit.
+
+**Today:** document only. No schema fields, event bus, adapters, or editor dependencies.
+
+### 5.4 Electrical connectivity
 
 Functional blocks, ports, and nets retain **semantic** topology. Purely visual motion of a decorative overlay must not rewrite `netId` or port attachment. Moving connected blocks while keeping wires consistent is a **hard** problem — ADR defers animated block translation on connected nets.
 
