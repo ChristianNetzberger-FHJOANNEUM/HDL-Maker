@@ -382,6 +382,8 @@ export type Stroke = {
   points: Array<Point & { pressure: number }>
   color: string
   size: number
+  /** UA1c.1 — ink silhouette opacity; omitted ≡ 1. */
+  opacity?: number
   locked?: boolean
 }
 

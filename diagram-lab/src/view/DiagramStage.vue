@@ -4,7 +4,6 @@ const props = withDefaults(
   { benchWorkspace: false, benchPanelsLocked: false },
 )
 import { VueFlow, type NodeDragEvent, type ViewportTransform } from '@vue-flow/core'
-import { getStroke } from 'perfect-freehand'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
 import {
   addGraphicPath,
@@ -62,7 +61,11 @@ import {
   hitToleranceWorld,
   worldVertices,
 } from '../core/graphicPathGeometry'
+import { linePaintFromGraphicPath, linePaintPresentation } from '../core/graphicPathPaint'
 import type { GraphicPathMode } from '../core/graphicPathValidation'
+import { DEFAULT_GRAPHIC_PATH_STYLE } from '../core/graphicPathDefaults'
+import { inkStrokePath } from '../core/inkOutline'
+import { inkPaintFromStroke } from '../core/strokeInkPaint'
 import {
   appendGraphicPathVertex,
   GRAPHIC_PATH_DRAW_HINT,
@@ -1887,6 +1890,23 @@ const gridLines = computed(() => {
 })
 
 const oneBlock = computed(() => (selected.value.size === 1 ? doc.value.blocks.find((block) => selected.value.has(block.id)) ?? null : null))
+
+const graphicPathLinePresentation = computed(() => {
+  const out = new Map<string, ReturnType<typeof linePaintPresentation>>()
+  for (const path of doc.value.graphicPaths) {
+    out.set(path.id, linePaintPresentation(linePaintFromGraphicPath(path)))
+  }
+  return out
+})
+
+const strokeInkPresentationById = computed(() => {
+  const out = new Map<string, NonNullable<ReturnType<typeof inkPaintFromStroke>>>()
+  for (const stroke of doc.value.strokes) {
+    const paint = inkPaintFromStroke(stroke)
+    if (paint) out.set(stroke.id, paint)
+  }
+  return out
+})
 
 const activeGroup = computed(() => groupMatchingSelection(doc.value, selected.value))
 
@@ -8288,21 +8308,6 @@ function onKeyUp(event: KeyboardEvent): void {
   }
 }
 
-function outline(points: Array<Point & { pressure?: number }>, size: number): string {
-  const stroke = getStroke(
-    points.map((point) => [point.x, point.y, point.pressure ?? 0.5]),
-    { size, thinning: 0.5, smoothing: 0.6, streamline: 0.4 },
-  )
-  if (stroke.length === 0) return ''
-  const commands = stroke.reduce<Array<string | number>>((path, [x0, y0], index, all) => {
-    const [x1, y1] = all[(index + 1) % all.length]
-    path.push(x0, y0, (x0 + x1) / 2, (y0 + y1) / 2)
-    return path
-  }, ['M', ...stroke[0], 'Q'])
-  commands.push('Z')
-  return commands.join(' ')
-}
-
 function pointsAttr(points: Point[]): string {
   return points.map((point) => `${point.x},${point.y}`).join(' ')
 }
@@ -9227,6 +9232,11 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             :points="pointsAttr(worldVertices(gpath))"
             class="graphic-path"
             :class="{ selected: graphicPathIsSelected(gpath.id) }"
+            :stroke="graphicPathLinePresentation.get(gpath.id)!.stroke"
+            :stroke-width="graphicPathLinePresentation.get(gpath.id)!.strokeWidth"
+            :stroke-opacity="graphicPathLinePresentation.get(gpath.id)!.strokeOpacity"
+            fill="none"
+            vector-effect="non-scaling-stroke"
             pointer-events="none"
           />
           <polygon
@@ -9234,6 +9244,11 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             :points="pointsAttr(worldVertices(gpath))"
             class="graphic-path"
             :class="{ selected: graphicPathIsSelected(gpath.id) }"
+            :stroke="graphicPathLinePresentation.get(gpath.id)!.stroke"
+            :stroke-width="graphicPathLinePresentation.get(gpath.id)!.strokeWidth"
+            :stroke-opacity="graphicPathLinePresentation.get(gpath.id)!.strokeOpacity"
+            fill="none"
+            vector-effect="non-scaling-stroke"
             pointer-events="none"
           />
         </template>
@@ -9298,11 +9313,19 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           v-if="graphicPathPreviewPoints && graphicPathPreviewPoints.length >= 1"
           :points="pointsAttr(graphicPathPreviewPoints)"
           class="preview graphic-path-live"
+          :stroke="DEFAULT_GRAPHIC_PATH_STYLE.stroke"
+          :stroke-width="DEFAULT_GRAPHIC_PATH_STYLE.strokeWidth"
+          fill="none"
+          vector-effect="non-scaling-stroke"
         />
         <path
           v-for="stroke in doc.strokes"
+          v-show="strokeInkPresentationById.has(stroke.id)"
           :key="stroke.id"
-          :d="outline(stroke.points, stroke.size)"
+          :data-stroke-id="stroke.id"
+          :d="strokeInkPresentationById.get(stroke.id)!.d"
+          :fill="strokeInkPresentationById.get(stroke.id)!.fill"
+          :fill-opacity="strokeInkPresentationById.get(stroke.id)!.fillOpacity"
           class="ink"
           :class="{ selected: strokeIsSelected(stroke.id) }"
           @pointerdown="onStrokePointerDown(stroke.id, $event)"
@@ -9334,7 +9357,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             />
           </g>
         </g>
-        <path v-if="drawing" :d="outline(drawing, 8)" class="ink live" />
+        <path v-if="drawing" :d="inkStrokePath(drawing, 8)" class="ink live" fill="#2c3a4a" />
         <rect v-if="marqueeBox" class="marquee" :x="marqueeBox.x" :y="marqueeBox.y" :width="marqueeBox.width" :height="marqueeBox.height" />
         <rect
           v-if="groupSelectionOutline"

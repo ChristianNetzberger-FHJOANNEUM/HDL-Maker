@@ -129,7 +129,12 @@ export function collectiveResizeStrokesFromPointer(
       y: scaled[i]!.y,
       pressure: p.pressure,
     }))
-    out.set(member.strokeId, { color: member.snap.color, size: member.snap.size, points })
+    out.set(member.strokeId, {
+      color: member.snap.color,
+      size: member.snap.size,
+      opacity: member.snap.opacity,
+      points,
+    })
   }
   return out
 }

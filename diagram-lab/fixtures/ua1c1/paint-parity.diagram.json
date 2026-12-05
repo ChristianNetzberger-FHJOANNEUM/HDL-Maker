@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "prj_ua1c1_paint",
+  "name": "UA1c.1 paint parity",
+  "rootDocumentId": "doc_ua1c1_paint",
+  "documents": [
+    {
+      "schemaVersion": 2,
+      "id": "doc_ua1c1_paint",
+      "blocks": [],
+      "symbols": [],
+      "assets": [],
+      "ports": [],
+      "nets": [],
+      "junctions": [],
+      "segments": [],
+      "labels": [],
+      "graphicPaths": [
+        {
+          "id": "gph_open_red",
+          "x": 60,
+          "y": 80,
+          "points": [{ "x": 0, "y": 0 }, { "x": 180, "y": 0 }],
+          "closed": false,
+          "style": {
+            "stroke": "#c0392b",
+            "strokeWidth": 3,
+            "strokeOpacity": 0.75
+          }
+        },
+        {
+          "id": "gph_closed_teal",
+          "x": 320,
+          "y": 60,
+          "points": [
+            { "x": 0, "y": 0 },
+            { "x": 80, "y": 0 },
+            { "x": 40, "y": 70 }
+          ],
+          "closed": true,
+          "style": {
+            "stroke": "#16a085",
+            "strokeWidth": 2.2,
+            "strokeOpacity": 1
+          }
+        }
+      ],
+      "strokes": [
+        {
+          "id": "stk_purple",
+          "points": [
+            { "x": 80, "y": 200, "pressure": 0.5 },
+            { "x": 200, "y": 240, "pressure": 0.6 },
+            { "x": 280, "y": 200, "pressure": 0.5 }
+          ],
+          "color": "#8e44ad",
+          "size": 12,
+          "opacity": 0.55
+        },
+        {
+          "id": "stk_default_ink",
+          "points": [
+            { "x": 360, "y": 200, "pressure": 0.5 },
+            { "x": 460, "y": 200, "pressure": 0.5 }
+          ],
+          "color": "#2c3a4a",
+          "size": 8
+        }
+      ],
+      "groups": [],
+      "extensions": {}
+    }
+  ],
+  "components": [],
+  "extra": {}
+}

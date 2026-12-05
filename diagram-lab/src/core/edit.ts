@@ -14,7 +14,11 @@ import {
   type Port,
   type Segment,
   type Stroke,
+  type GraphicPathStyle,
 } from './document'
+import { clampOpacity } from './blockStylePaint'
+import { DEFAULT_GRAPHIC_PATH_STYLE } from './graphicPathDefaults'
+import { DEFAULT_STROKE_COLOR, DEFAULT_STROKE_SIZE } from './strokeInkPaint'
 import { pruneSingletonGroups } from './groups'
 import {
   capturePortAnchors,
@@ -824,6 +828,78 @@ export function resetBlockStyle(doc: DiagramDocument, blockId: string): void {
   setBlockStyle(doc, blockId, null)
 }
 
+function mergeGraphicPathStyle(existing: GraphicPathStyle | undefined, patch: Partial<GraphicPathStyle>): GraphicPathStyle {
+  const merged: GraphicPathStyle = { ...existing }
+  if (patch.stroke !== undefined) {
+    if (patch.stroke.length === 0) delete merged.stroke
+    else merged.stroke = patch.stroke
+  }
+  if (patch.strokeWidth !== undefined) {
+    if (!Number.isFinite(patch.strokeWidth) || patch.strokeWidth <= 0) delete merged.strokeWidth
+    else merged.strokeWidth = patch.strokeWidth
+  }
+  if (patch.strokeOpacity !== undefined) {
+    if (!Number.isFinite(patch.strokeOpacity) || patch.strokeOpacity >= 1) delete merged.strokeOpacity
+    else merged.strokeOpacity = clampStyleOpacity(patch.strokeOpacity)
+  }
+  if (patch.fill !== undefined) {
+    if (patch.fill.length === 0) delete merged.fill
+    else merged.fill = patch.fill
+  }
+  if (patch.fillOpacity !== undefined) {
+    if (!Number.isFinite(patch.fillOpacity) || patch.fillOpacity >= 1) delete merged.fillOpacity
+    else merged.fillOpacity = clampStyleOpacity(patch.fillOpacity)
+  }
+  return merged
+}
+
+/** Merge instance graphic-path appearance. Pass `null` to reset to UA1b defaults (geometry unchanged). */
+export function setGraphicPathStyle(
+  doc: DiagramDocument,
+  pathId: string,
+  patch: Partial<GraphicPathStyle> | null,
+): void {
+  const path = doc.graphicPaths.find((item) => item.id === pathId)
+  if (!path) return
+  if (patch === null) {
+    path.style = { ...DEFAULT_GRAPHIC_PATH_STYLE }
+    return
+  }
+  path.style = mergeGraphicPathStyle(path.style, patch)
+}
+
+export type StrokeAppearancePatch = {
+  color?: string
+  size?: number
+  opacity?: number
+}
+
+/** Appearance-only stroke fields (geometry and pressure samples unchanged). */
+export function setStrokeAppearance(doc: DiagramDocument, strokeId: string, patch: StrokeAppearancePatch): void {
+  const stroke = doc.strokes.find((item) => item.id === strokeId)
+  if (!stroke) return
+  if (patch.color !== undefined) {
+    if (patch.color.length === 0) stroke.color = DEFAULT_STROKE_COLOR
+    else stroke.color = patch.color
+  }
+  if (patch.size !== undefined) {
+    if (Number.isFinite(patch.size) && patch.size > 0) stroke.size = patch.size
+  }
+  if (patch.opacity !== undefined) {
+    if (!Number.isFinite(patch.opacity) || patch.opacity >= 1) delete stroke.opacity
+    else stroke.opacity = clampOpacity(patch.opacity)
+  }
+}
+
+/** Reset stroke colour, brush size, and opacity to creation defaults. */
+export function resetStrokeAppearance(doc: DiagramDocument, strokeId: string): void {
+  const stroke = doc.strokes.find((item) => item.id === strokeId)
+  if (!stroke) return
+  stroke.color = DEFAULT_STROKE_COLOR
+  stroke.size = DEFAULT_STROKE_SIZE
+  delete stroke.opacity
+}
+
 /**
  * Set P2 display-text offset from the block centre (P3a).
  * Pass `null` or `{ x: 0, y: 0 }` to restore automatic centring (deletes the field).
@@ -1238,14 +1314,11 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
   for (const stroke of fragment.strokes ?? []) {
     const id = createId('stk')
     created.push(id)
-    const copy = {
+    doc.strokes.push({
+      ...stroke,
       id,
-      color: stroke.color,
-      size: stroke.size,
       points: stroke.points.map((p) => ({ x: p.x + dx, y: p.y + dy, pressure: p.pressure })),
-    }
-    if (stroke.locked === true) Object.assign(copy, { locked: true as const })
-    doc.strokes.push(copy)
+    })
   }
   return created
 }

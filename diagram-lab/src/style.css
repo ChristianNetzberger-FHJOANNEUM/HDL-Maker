@@ -324,19 +324,10 @@ button:disabled {
 .graphic-path {
   fill: none;
   pointer-events: none;
-  stroke: #243140;
-  stroke-width: 1.4;
   vector-effect: non-scaling-stroke;
 }
 
-.graphic-path.selected {
-  stroke: #1d6fd6;
-  stroke-width: 2.2;
-}
-
 .graphic-path-live {
-  stroke: #243140;
-  stroke-width: 1.4;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
@@ -580,14 +571,9 @@ button:disabled {
 }
 
 .ink {
-  fill: #2c3a4a;
   stroke: none;
   pointer-events: auto;
   cursor: pointer;
-}
-
-.ink.selected {
-  fill: #1d6fd6;
 }
 
 .ink.live {

@@ -74,6 +74,10 @@ export function applyStrokeSnapshot(doc: DiagramDocument, strokeId: string, snap
   stroke.points = snap.points.map((p) => ({ ...p }))
   stroke.color = snap.color
   stroke.size = snap.size
+  if ('opacity' in snap) {
+    if (typeof snap.opacity === 'number' && snap.opacity < 1) stroke.opacity = snap.opacity
+    else delete stroke.opacity
+  }
   return true
 }
 

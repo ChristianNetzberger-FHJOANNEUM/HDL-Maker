@@ -18,6 +18,7 @@ export type StrokeSnapshot = {
   points: Array<Point & { pressure: number }>
   color: string
   size: number
+  opacity?: number
 }
 
 export function snapshotStroke(stroke: Stroke): StrokeSnapshot {
@@ -25,6 +26,7 @@ export function snapshotStroke(stroke: Stroke): StrokeSnapshot {
     points: stroke.points.map((p) => ({ ...p })),
     color: stroke.color,
     size: stroke.size,
+    opacity: stroke.opacity,
   }
 }
 
@@ -129,6 +131,7 @@ export function resizeStrokeFromPointer(
   return {
     color: snap.color,
     size: snap.size,
+    opacity: snap.opacity,
     points: mergeScaledPressure(snap, scaled),
   }
 }

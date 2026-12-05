@@ -14,10 +14,10 @@ import {
 } from '../view/diagramPresentationBuild'
 import { buildExportPresentationCaches, type ExportPresentationCaches } from './exportPresentationCache'
 import { collectSheetExportDiagnostics, type ExportDiagnostic } from './exportDiagnostics'
-import { normalizeGraphicPathStyle } from '../core/graphicPathDefaults'
+import { linePaintFromGraphicPath } from '../core/graphicPathPaint'
 import { worldVertices } from '../core/graphicPathGeometry'
+import { inkPaintFromStroke } from '../core/strokeInkPaint'
 import { computeSheetExportBounds, pointsAttr } from './exportBounds'
-import { inkStrokePath } from './inkOutline'
 import { blockHostCenterTranslateY, embedAnchoredHostFragment, embedCenteredHostFragment } from './embedHostSvg'
 import { PRESENTATION_THEME, type ExportBackground } from './presentationTheme'
 import {
@@ -55,18 +55,18 @@ function emitGraphicPaths(doc: DiagramDocument): string {
   const parts: string[] = []
   for (const path of paths) {
     const verts = worldVertices(path)
-  const style = normalizeGraphicPathStyle(path.style)
-    const opacity = style.strokeOpacity < 1 ? ` stroke-opacity="${style.strokeOpacity}"` : ''
+    const paint = linePaintFromGraphicPath(path)
+    const opacity = paint.strokeOpacity < 1 ? ` stroke-opacity="${paint.strokeOpacity}"` : ''
     const pts = pointsAttr(verts)
-    const stroke = escapeAttr(style.stroke)
-    const sw = style.strokeWidth
+    const stroke = escapeAttr(paint.stroke)
+    const sw = paint.strokeWidth
     if (path.closed) {
       parts.push(
-        `<polygon class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}"${opacity}/>`,
+        `<polygon class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke"${opacity}/>`,
       )
     } else {
       parts.push(
-        `<polyline class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}"${opacity}/>`,
+        `<polyline class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke"${opacity}/>`,
       )
     }
   }
@@ -77,11 +77,14 @@ function emitInkStrokes(doc: DiagramDocument): string {
   if (doc.strokes.length === 0) return ''
   const paths: string[] = []
   for (const stroke of doc.strokes) {
-    const d = inkStrokePath(stroke.points, stroke.size)
-    if (!d) continue
-    const fill = stroke.color ?? '#2c3a4a'
+    const paint = inkPaintFromStroke(stroke)
+    if (!paint) continue
+    const opacity =
+      typeof paint.fillOpacity === 'number' && paint.fillOpacity < 1
+        ? ` fill-opacity="${paint.fillOpacity}"`
+        : ''
     paths.push(
-      `<path class="ink-stroke" data-stroke-id="${escapeAttr(stroke.id)}" d="${d}" fill="${escapeAttr(fill)}"/>`,
+      `<path class="ink-stroke" data-stroke-id="${escapeAttr(stroke.id)}" d="${paint.d}" fill="${escapeAttr(paint.fill)}"${opacity}/>`,
     )
   }
   if (paths.length === 0) return ''
