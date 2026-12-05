@@ -78,6 +78,11 @@ export function removeGraphicPath(doc: DiagramDocument, pathId: string): void {
   doc.graphicPaths = doc.graphicPaths.filter((item) => item.id !== pathId)
 }
 
+export function removeGraphicPaths(doc: DiagramDocument, pathIds: string[]): void {
+  const drop = new Set(pathIds)
+  doc.graphicPaths = doc.graphicPaths.filter((item) => !drop.has(item.id))
+}
+
 /** Replace placement and local vertices; returns false if validation fails. */
 export function applyGraphicPathSnapshot(doc: DiagramDocument, pathId: string, snap: GraphicPathSnapshot): boolean {
   const path = doc.graphicPaths.find((item) => item.id === pathId)

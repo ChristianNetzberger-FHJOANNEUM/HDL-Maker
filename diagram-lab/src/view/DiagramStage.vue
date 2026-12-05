@@ -6,7 +6,15 @@ const props = withDefaults(
 import { VueFlow, type NodeDragEvent, type ViewportTransform } from '@vue-flow/core'
 import { getStroke } from 'perfect-freehand'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
-import { addGraphicPath, adoptWire, addStroke, applyGraphicPathSnapshot, removeGraphicPath, removeStroke } from '../core/commands'
+import {
+  addGraphicPath,
+  adoptWire,
+  addStroke,
+  applyGraphicPathSnapshot,
+  removeGraphicPath,
+  removeGraphicPaths,
+  removeStroke,
+} from '../core/commands'
 import {
   deleteVertexAt,
   findClosestSegment,
@@ -19,7 +27,21 @@ import {
   translateSnapshot,
   type GraphicPathSnapshot,
 } from '../core/graphicPathEdit'
-import { GRAPHIC_PATH_HIT_SCREEN_PX, hitToleranceWorld, worldVertices } from '../core/graphicPathGeometry'
+import {
+  collectiveInteractionBounds,
+  collectiveMembersFromPaths,
+  collectiveResizeFromPointer,
+  collectiveResizeHandles,
+  collectiveTranslateSnapshots,
+  resizeHandlesCenters,
+} from '../core/graphicPathCollectiveEdit'
+import {
+  geometryBounds,
+  graphicPathAtPoint,
+  GRAPHIC_PATH_HIT_SCREEN_PX,
+  hitToleranceWorld,
+  worldVertices,
+} from '../core/graphicPathGeometry'
 import type { GraphicPathMode } from '../core/graphicPathValidation'
 import {
   appendGraphicPathVertex,
@@ -36,6 +58,7 @@ import {
   reorderBlockInLayer,
   setBlockDiagramRole,
   setBlockLocked,
+  setGraphicPathsLocked,
   setBlockRenderLayer,
   sortedBlockIdsForPaint,
   type StackOp,
@@ -57,9 +80,12 @@ import {
   type Fragment,
   blockTextFormat,
   captureFragment,
+  captureGraphicPathFragment,
   deleteBlocks,
   duplicateBlocks,
+  duplicateGraphicPaths,
   duplicateGroup,
+  fragmentHasPasteableContent,
   emptyDocument,
   groupBlocks,
   pasteFragment,
@@ -73,6 +99,7 @@ import {
   renameInstancePort,
   unusedPortName,
   resizeBox,
+  resizeBoxProportional,
   resizeBoxUniform,
   symbolResizePreservesAspect,
   blockUniformResizeEligible,
@@ -424,6 +451,7 @@ type ResizeDrag = {
 type Marquee = { x: number; y: number; width: number; height: number; shift: boolean }
 type ContextMenu =
   | { kind: 'block'; blockId: string; x: number; y: number }
+  | { kind: 'graphicPath'; pathIds: string[]; x: number; y: number }
   | { kind: 'stage'; x: number; y: number }
 
 const doc = ref<DiagramDocument>(emptyDocument())
@@ -437,15 +465,79 @@ const portPreview = ref<{ x: number; y: number; side: PortSide; t: number } | nu
 /** S5b.2: port snap target while dragging a free wire end. */
 const freeEndSnapPort = ref<{ portId: string; x: number; y: number; allow: boolean } | null>(null)
 const selectedStroke = ref<string | null>(null)
-const selectedGraphicPathId = ref<string | null>(null)
+const selectedGraphicPathIds = ref<Set<string>>(new Set())
+/** Marquee / Select All target when paths were last selected. */
+const selectionDomain = ref<'blocks' | 'graphicPaths'>('blocks')
 const selectedGraphicVertexIndex = ref<number | null>(null)
 type GraphicPathEditMode = 'object' | 'vertex'
 const graphicPathEditMode = ref<GraphicPathEditMode>('object')
 
-function clearGraphicPathSelection(): void {
-  selectedGraphicPathId.value = null
+function clearGraphicPathSelection(resetDomain = false): void {
+  selectedGraphicPathIds.value = new Set()
   selectedGraphicVertexIndex.value = null
   graphicPathEditMode.value = 'object'
+  if (resetDomain) selectionDomain.value = 'blocks'
+}
+
+function normalizeGraphicPathSelection(sheet: DiagramDocument): void {
+  const kept = [...selectedGraphicPathIds.value].filter((id) => sheet.graphicPaths.some((path) => path.id === id))
+  selectedGraphicPathIds.value = new Set(kept)
+  if (kept.length === 0 && selectionDomain.value === 'graphicPaths') selectionDomain.value = 'blocks'
+  if (kept.length !== 1) setGraphicPathObjectEdit()
+}
+
+function unlockedGraphicPathIds(ids: Iterable<string>): string[] {
+  const out: string[] = []
+  for (const id of ids) {
+    const path = doc.value.graphicPaths.find((item) => item.id === id)
+    if (path && !path.locked) out.push(id)
+  }
+  return out
+}
+
+function focusGraphicPathSelection(ids: string[], replace = true, preserveEditMode = false): void {
+  if (ids.length === 0) {
+    clearGraphicPathSelection()
+    return
+  }
+  selectionDomain.value = 'graphicPaths'
+  selected.value = new Set()
+  selectedPort.value = null
+  selectedSegment.value = null
+  selectedStroke.value = null
+  if (replace) {
+    selectedGraphicPathIds.value = new Set(ids)
+    if (!preserveEditMode) setGraphicPathObjectEdit()
+  } else {
+    const next = new Set(selectedGraphicPathIds.value)
+    for (const id of ids) next.add(id)
+    selectedGraphicPathIds.value = next
+    if (!preserveEditMode) setGraphicPathObjectEdit()
+  }
+}
+
+function toggleGraphicPathInSelection(pathId: string): void {
+  const next = new Set(selectedGraphicPathIds.value)
+  if (next.has(pathId)) next.delete(pathId)
+  else next.add(pathId)
+  selectionDomain.value = 'graphicPaths'
+  selected.value = new Set()
+  selectedPort.value = null
+  selectedSegment.value = null
+  selectedStroke.value = null
+  selectedGraphicPathIds.value = next
+  setGraphicPathObjectEdit()
+  if (next.size === 0) selectionDomain.value = 'blocks'
+}
+
+function graphicPathIsSelected(pathId: string): boolean {
+  return selectedGraphicPathIds.value.has(pathId)
+}
+
+function selectAllUnlockedGraphicPathIds(): void {
+  focusGraphicPathSelection(
+    doc.value.graphicPaths.filter((path) => path.locked !== true).map((path) => path.id),
+  )
 }
 
 function setGraphicPathObjectEdit(): void {
@@ -617,11 +709,18 @@ let spanDrag: SpanDrag | null = null
 let freeEndDrag: FreeEndDrag | null = null
 let junctionDrag: { id: string; originX: number; originY: number; pointer: Point } | null = null
 let graphicPathBodyDrag: {
-  pathId: string
-  origin: GraphicPathSnapshot
+  anchorPathId: string
+  pathIds: string[]
+  origins: Map<string, GraphicPathSnapshot>
   startWorld: Point
   documentId: string
   cancelled: boolean
+  mode: 'move' | 'duplicate'
+  lastDx: number
+  lastDy: number
+  createdIds: string[]
+  pointerId: number
+  captureEl: Element | null
 } | null = null
 let graphicPathVertexDrag: {
   pathId: string
@@ -631,10 +730,9 @@ let graphicPathVertexDrag: {
   cancelled: boolean
 } | null = null
 let graphicPathResizeDrag: {
-  pathId: string
+  pathIds: string[]
+  members: ReturnType<typeof collectiveMembersFromPaths>
   handle: ResizeHandle
-  origin: GraphicPathSnapshot
-  baselineWorld: Point[]
   originInteraction: { x: number; y: number; width: number; height: number }
   documentId: string
   cancelled: boolean
@@ -1691,7 +1789,44 @@ const canUngroupSelection = computed(
 )
 
 /** Shared eligibility for Duplicate (toolbar, keyboard, context menu). */
-const canDuplicateSelection = computed(() => selected.value.size > 0)
+const canDuplicateSelection = computed(
+  () => selected.value.size > 0 || graphicPathIdsForDuplicate(selectedGraphicPathIds.value).length > 0,
+)
+
+const hasGraphicPathSelection = computed(() => selectedGraphicPathIds.value.size > 0)
+
+const graphicPathInspector = computed(() => {
+  if (selected.value.size > 0 || selectedGraphicPathIds.value.size === 0) return null
+  const paths = [...selectedGraphicPathIds.value]
+    .map((id) => doc.value.graphicPaths.find((item) => item.id === id))
+    .filter((path): path is NonNullable<typeof path> => Boolean(path))
+  if (paths.length === 0) return null
+  const first = paths[0]!
+  let kind = 'Polyline'
+  if (paths.length === 1) {
+    if (first.closed) kind = 'Polygon'
+    else if (first.points.length === 2) kind = 'Line'
+    else kind = 'Polyline'
+  }
+  return {
+    count: paths.length,
+    kind,
+    vertexCount: paths.length === 1 ? first.points.length : null as number | null,
+  }
+})
+
+const graphicPathLockMixed = computed(() => {
+  const paths = [...selectedGraphicPathIds.value]
+    .map((id) => doc.value.graphicPaths.find((item) => item.id === id))
+    .filter((path): path is NonNullable<typeof path> => Boolean(path))
+  if (paths.length === 0) return { checked: false, indeterminate: false, disabled: true }
+  const lockedCount = paths.filter((path) => path.locked === true).length
+  return {
+    checked: lockedCount === paths.length,
+    indeterminate: lockedCount > 0 && lockedCount < paths.length,
+    disabled: false,
+  }
+})
 
 /** UA1a-Fix2-Fix1 — multi-select uniform anchor only when selection is not a formal group. */
 const memberUniformResizeAnchorId = computed(() => {
@@ -2018,28 +2153,51 @@ const graphicPathHandleWorld = computed(() => {
 })
 
 const graphicPathEditUi = computed(() => {
-  const id = selectedGraphicPathId.value
-  if (!id || tool.value !== 'select') return null
-  const path = doc.value.graphicPaths.find((item) => item.id === id)
-  if (!path || path.locked) return null
+  const ids = [...selectedGraphicPathIds.value]
+  if (ids.length === 0 || tool.value !== 'select') return null
+  const paths = ids
+    .map((id) => doc.value.graphicPaths.find((item) => item.id === id))
+    .filter((path): path is NonNullable<typeof path> => Boolean(path))
+  if (paths.length === 0) return null
   const { min, vertexR, hitR, handleSize } = graphicPathHandleWorld.value
-  const ibox = interactionBoundsBox(path, min)
-  const handles = resizeHandlesForPath(path).map((handle) => {
-    const c = resizeHandleCenter(ibox, handle)
-    return { handle, x: c.x, y: c.y }
-  })
-  const verts = worldVertices(path)
-  const mode = graphicPathEditMode.value
+  if (paths.length === 1) {
+    const path = paths[0]!
+    if (path.locked) return null
+    const ibox = interactionBoundsBox(path, min)
+    const handles = resizeHandlesForPath(path).map((handle) => {
+      const c = resizeHandleCenter(ibox, handle)
+      return { handle, x: c.x, y: c.y }
+    })
+    const verts = worldVertices(path)
+    const mode = graphicPathEditMode.value
+    return {
+      multi: false as const,
+      pathId: path.id,
+      mode,
+      bounds: ibox,
+      verts,
+      handles,
+      vertexR,
+      hitR,
+      handleSize,
+      selectedVertex: selectedGraphicVertexIndex.value,
+    }
+  }
+  const unlocked = paths.filter((path) => path.locked !== true)
+  if (unlocked.length === 0) return null
+  const ibox = collectiveInteractionBounds(unlocked, min)
+  const handles = resizeHandlesCenters(ibox, collectiveResizeHandles(unlocked))
   return {
-    pathId: id,
-    mode,
+    multi: true as const,
+    pathIds: unlocked.map((path) => path.id),
+    mode: 'object' as const,
     bounds: ibox,
-    verts,
+    verts: [] as Point[],
     handles,
     vertexR,
     hitR,
     handleSize,
-    selectedVertex: selectedGraphicVertexIndex.value,
+    selectedVertex: null as number | null,
   }
 })
 
@@ -2076,7 +2234,7 @@ function commitGraphicPathFromDraft(forceClose = false): void {
   selectedPort.value = null
   selectedSegment.value = null
   selectedStroke.value = null
-  selectedGraphicPathId.value = createdId
+  focusGraphicPathSelection([createdId])
   refreshHistory()
   status.value = 'Graphic path added.'
 }
@@ -2144,16 +2302,23 @@ function applyGraphicPathPointerHit(event: PointerEvent): void {
   status.value = GRAPHIC_PATH_DRAW_HINT
 }
 
+const graphicPathWindowCapture = { capture: true } as const
+
 function clearGraphicPathEditListeners(): void {
-  window.removeEventListener('pointermove', onGraphicPathBodyMove)
-  window.removeEventListener('pointerup', onGraphicPathBodyEnd)
-  window.removeEventListener('pointercancel', onGraphicPathBodyCancel)
-  window.removeEventListener('pointermove', onGraphicPathVertexMove)
-  window.removeEventListener('pointerup', onGraphicPathVertexEnd)
-  window.removeEventListener('pointercancel', onGraphicPathVertexCancel)
-  window.removeEventListener('pointermove', onGraphicPathResizeMove)
-  window.removeEventListener('pointerup', onGraphicPathResizeEnd)
-  window.removeEventListener('pointercancel', onGraphicPathResizeCancel)
+  window.removeEventListener('pointermove', onGraphicPathBodyMove, graphicPathWindowCapture)
+  window.removeEventListener('pointerup', onGraphicPathBodyEnd, graphicPathWindowCapture)
+  window.removeEventListener('pointercancel', onGraphicPathBodyCancel, graphicPathWindowCapture)
+  window.removeEventListener('pointermove', onGraphicPathVertexMove, graphicPathWindowCapture)
+  window.removeEventListener('pointerup', onGraphicPathVertexEnd, graphicPathWindowCapture)
+  window.removeEventListener('pointercancel', onGraphicPathVertexCancel, graphicPathWindowCapture)
+  window.removeEventListener('pointermove', onGraphicPathResizeMove, graphicPathWindowCapture)
+  window.removeEventListener('pointerup', onGraphicPathResizeEnd, graphicPathWindowCapture)
+  window.removeEventListener('pointercancel', onGraphicPathResizeCancel, graphicPathWindowCapture)
+}
+
+/** Unsnapped world point for drag thresholds and duplicate offsets (matches block drag). */
+function graphicPathPointerWorld(event: PointerEvent): Point {
+  return clientToWorld(event)
 }
 
 function stopGraphicPathGestures(): void {
@@ -2167,53 +2332,122 @@ function graphicPathMinWorld(): number {
   return graphicPathHandleWorld.value.min
 }
 
+function graphicPathIdsForDuplicate(ids: Iterable<string>): string[] {
+  return [...ids].filter((id) => doc.value.graphicPaths.some((path) => path.id === id))
+}
+
+/** Selected stroke under pointer (body), for Shift+duplicate over collective resize handles. */
+function selectedGraphicPathAtStroke(world: Point): string | null {
+  const hit = graphicPathAtPoint(doc.value, world, viewport.value.zoom)
+  if (!hit || !selectedGraphicPathIds.value.has(hit.id)) return null
+  return hit.id
+}
+
+function graphicPathDragOrigins(pathIds: string[]): Map<string, GraphicPathSnapshot> {
+  const origins = new Map<string, GraphicPathSnapshot>()
+  for (const id of pathIds) {
+    const path = doc.value.graphicPaths.find((item) => item.id === id)
+    if (path && !path.locked) origins.set(id, snapshotGraphicPath(path))
+  }
+  return origins
+}
+
 function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
   if (tool.value !== 'select' || event.button !== 0) return
   event.stopPropagation()
   const path = doc.value.graphicPaths.find((item) => item.id === pathId)
-  if (!path || path.locked) {
-    selectedGraphicPathId.value = pathId
-    return
+  if (!path) return
+  const alt = event.altKey
+  const shift = event.shiftKey || event.getModifierState('Shift')
+  if (typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready') {
+    document.body.dataset.gpLastPathPointerDownShift = shift ? '1' : '0'
+  }
+  if (path.locked && !alt) {
+    if (!shift || !selectedGraphicPathIds.value.has(pathId)) return
   }
   if (edits().isGesturing) cancelActiveDocumentGesture()
-  selected.value = new Set()
-  selectedPort.value = null
-  selectedSegment.value = null
-  selectedStroke.value = null
-  const changedPath = selectedGraphicPathId.value !== pathId
-  selectedGraphicPathId.value = pathId
-  if (changedPath) setGraphicPathObjectEdit()
-  else if (graphicPathEditMode.value === 'object') selectedGraphicVertexIndex.value = null
   preview.value = null
-  beginGraphicPathBodyDrag(pathId, event)
+  if (blockDragMode(shift) === 'duplicate') {
+    beginGraphicPathBodyDrag(pathId, event, 'duplicate')
+    return
+  }
+  if (!selectedGraphicPathIds.value.has(pathId)) {
+    focusGraphicPathSelection([pathId])
+  } else if (selectedGraphicPathIds.value.size === 1 && graphicPathEditMode.value === 'object') {
+    selectedGraphicVertexIndex.value = null
+  }
+  if (path.locked) {
+    if (alt) focusGraphicPathSelection([pathId])
+    return
+  }
+  const activeIds = unlockedGraphicPathIds(
+    selectedGraphicPathIds.value.has(pathId) ? selectedGraphicPathIds.value : [pathId],
+  )
+  if (activeIds.length === 0) return
+  beginGraphicPathBodyDrag(pathId, event, 'move')
 }
 
-function beginGraphicPathBodyDrag(pathId: string, event: PointerEvent): void {
-  const path = doc.value.graphicPaths.find((item) => item.id === pathId)
-  if (!path) return
+function beginGraphicPathBodyDrag(
+  anchorPathId: string,
+  event: PointerEvent,
+  mode: 'move' | 'duplicate',
+  captureEl: Element | null = event.currentTarget instanceof Element ? event.currentTarget : null,
+  startWorldOverride?: Point,
+): void {
+  const selection =
+    selectedGraphicPathIds.value.has(anchorPathId) ? selectedGraphicPathIds.value : new Set([anchorPathId, ...selectedGraphicPathIds.value])
+  const pathIds =
+    mode === 'duplicate' ? graphicPathIdsForDuplicate(selection) : unlockedGraphicPathIds(selection)
+  if (pathIds.length === 0) return
+  const origins = graphicPathDragOrigins(pathIds)
+  if (mode === 'move' && origins.size === 0) return
   graphicPathBodyDrag = {
-    pathId,
-    origin: snapshotGraphicPath(path),
-    startWorld: gridSnapPoint(clientToWorld(event)),
+    anchorPathId: anchorPathId,
+    pathIds: mode === 'duplicate' ? pathIds : [...origins.keys()],
+    origins,
+    startWorld: startWorldOverride ?? graphicPathPointerWorld(event),
     documentId: doc.value.id,
     cancelled: false,
+    mode,
+    lastDx: 0,
+    lastDy: 0,
+    createdIds: [],
+    pointerId: event.pointerId,
+    captureEl,
   }
   beginDocumentGesture()
   clearGraphicPathEditListeners()
-  window.addEventListener('pointermove', onGraphicPathBodyMove)
-  window.addEventListener('pointerup', onGraphicPathBodyEnd)
-  window.addEventListener('pointercancel', onGraphicPathBodyCancel)
-  ;(event.currentTarget as Element)?.setPointerCapture?.(event.pointerId)
+  window.addEventListener('pointermove', onGraphicPathBodyMove, graphicPathWindowCapture)
+  window.addEventListener('pointerup', onGraphicPathBodyEnd, graphicPathWindowCapture)
+  window.addEventListener('pointercancel', onGraphicPathBodyCancel, graphicPathWindowCapture)
+  if (mode === 'duplicate') {
+    status.value = 'Duplicating… release to place, Esc to cancel.'
+    if (typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready') {
+      document.body.dataset.graphicPathShiftPhase = 'duplicate-drag'
+    }
+  }
+  try {
+    ;(captureEl ?? document.body).setPointerCapture(event.pointerId)
+  } catch {
+    /* ignore */
+  }
 }
 
 function onGraphicPathBodyMove(event: PointerEvent): void {
   const dragState = graphicPathBodyDrag
   if (!dragState || dragState.cancelled || gestureLatch.isClosing || dragState.documentId !== doc.value.id) return
-  const world = gridSnapPoint(clientToWorld(event))
+  const world = graphicPathPointerWorld(event)
   const dx = world.x - dragState.startWorld.x
   const dy = world.y - dragState.startWorld.y
+  dragState.lastDx = dx
+  dragState.lastDy = dy
   edits().preview((draft) => {
-    applyGraphicPathSnapshot(draft, dragState.pathId, translateSnapshot(dragState.origin, dx, dy))
+    if (dragState.mode === 'duplicate') {
+      dragState.createdIds = duplicateGraphicPaths(draft, dragState.pathIds, dx, dy)
+      return
+    }
+    const moved = collectiveTranslateSnapshots(dragState.origins, dx, dy)
+    for (const [id, snap] of moved) applyGraphicPathSnapshot(draft, id, snap)
   })
 }
 
@@ -2225,21 +2459,51 @@ function finishGraphicPathBodyGesture(commit: boolean): void {
     if (edits().isGesturing) cancelActiveDocumentGesture()
     return
   }
+  const mode = dragState.mode
+  const anchorPathId = dragState.anchorPathId
+  const moved = duplicateDragMoved(dragState.lastDx, dragState.lastDy)
   graphicPathBodyDrag = null
   if (!commit) {
     cancelActiveDocumentGesture()
     return
   }
-  const pathNow = doc.value.graphicPaths.find((p) => p.id === dragState.pathId)
-  if (
-    !pathNow ||
-    (Math.abs(pathNow.x - dragState.origin.x) < 1e-6 && Math.abs(pathNow.y - dragState.origin.y) < 1e-6)
-  ) {
+  if (mode === 'duplicate' && !moved) {
+    cancelActiveDocumentGesture()
+    toggleGraphicPathInSelection(anchorPathId)
+    if (typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready') {
+      document.body.dataset.graphicPathShiftPhase = 'toggle'
+    }
+    return
+  }
+  if (mode === 'move' && !moved) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  if (mode === 'duplicate') {
+    const created = [...dragState.createdIds]
+    commitDocumentGesture()
+    if (created.length > 0) focusGraphicPathSelection(created)
+    if (typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready') {
+      document.body.dataset.graphicPathShiftPhase = 'duplicate'
+    }
+    status.value = `Duplicated ${created.length} graphic path${created.length === 1 ? '' : 's'}.`
+    return
+  }
+  let changed = false
+  for (const [id, origin] of dragState.origins) {
+    const pathNow = doc.value.graphicPaths.find((p) => p.id === id)
+    if (!pathNow) continue
+    if (Math.abs(pathNow.x - origin.x) > 1e-6 || Math.abs(pathNow.y - origin.y) > 1e-6) changed = true
+  }
+  if (!changed) {
     cancelActiveDocumentGesture()
     return
   }
   commitDocumentGesture()
-  status.value = 'Graphic path moved.'
+  status.value =
+    dragState.pathIds.length > 1
+      ? `Moved ${dragState.pathIds.length} graphic paths.`
+      : 'Graphic path moved.'
 }
 
 function onGraphicPathBodyEnd(): void {
@@ -2264,9 +2528,9 @@ function beginGraphicPathVertexDrag(pathId: string, vertexIndex: number, event: 
   }
   beginDocumentGesture()
   clearGraphicPathEditListeners()
-  window.addEventListener('pointermove', onGraphicPathVertexMove)
-  window.addEventListener('pointerup', onGraphicPathVertexEnd)
-  window.addEventListener('pointercancel', onGraphicPathVertexCancel)
+  window.addEventListener('pointermove', onGraphicPathVertexMove, graphicPathWindowCapture)
+  window.addEventListener('pointerup', onGraphicPathVertexEnd, graphicPathWindowCapture)
+  window.addEventListener('pointercancel', onGraphicPathVertexCancel, graphicPathWindowCapture)
   ;(event.currentTarget as Element)?.setPointerCapture?.(event.pointerId)
   event.stopPropagation()
   event.preventDefault()
@@ -2323,35 +2587,55 @@ function onGraphicPathVertexHandleDown(pathId: string, index: number, event: Poi
   if (!path || path.locked) return
   if (edits().isGesturing) cancelActiveDocumentGesture()
   selected.value = new Set()
-  selectedGraphicPathId.value = pathId
+  focusGraphicPathSelection([pathId], true, true)
+  setGraphicPathVertexEdit()
   selectedGraphicVertexIndex.value = index
   beginGraphicPathVertexDrag(pathId, index, event)
 }
 
 function onGraphicPathResizeStart(handle: ResizeHandle, event: PointerEvent): void {
   if (tool.value !== 'select' || event.button !== 0) return
-  if (graphicPathEditMode.value !== 'object') return
+  if (selectedGraphicPathIds.value.size === 1 && graphicPathEditMode.value !== 'object') return
   const ui = graphicPathEditUi.value
-  if (!ui) return
+  if (!ui || ui.mode !== 'object') return
+  const shift = event.shiftKey || event.getModifierState('Shift')
+  const cornerResize =
+    handle === 'nw' || handle === 'ne' || handle === 'sw' || handle === 'se'
+  const bodyId =
+    cornerResize && shift ? null : selectedGraphicPathAtStroke(graphicPathPointerWorld(event))
+  if (bodyId) {
+    const mode = blockDragMode(shift)
+    if (mode === 'duplicate' && typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready') {
+      document.body.dataset.gpLastPathPointerDownShift = '1'
+    }
+    event.stopPropagation()
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    preview.value = null
+    beginGraphicPathBodyDrag(bodyId, event, mode)
+    return
+  }
   event.stopPropagation()
   event.preventDefault()
   if (edits().isGesturing) cancelActiveDocumentGesture()
-  const path = doc.value.graphicPaths.find((item) => item.id === ui.pathId)
-  if (!path || path.locked) return
+  const pathIds = ui.multi ? ui.pathIds : [ui.pathId]
+  const paths = pathIds
+    .map((id) => doc.value.graphicPaths.find((item) => item.id === id))
+    .filter((path): path is NonNullable<typeof path> => Boolean(path))
+  if (paths.length === 0) return
+  const min = graphicPathMinWorld()
   graphicPathResizeDrag = {
-    pathId: ui.pathId,
+    pathIds: paths.map((path) => path.id),
+    members: collectiveMembersFromPaths(paths),
     handle,
-    origin: snapshotGraphicPath(path),
-    baselineWorld: worldVertices(path).map((p) => ({ ...p })),
-    originInteraction: interactionBoundsBox(path, graphicPathMinWorld()),
+    originInteraction: ui.multi ? collectiveInteractionBounds(paths, min) : interactionBoundsBox(paths[0]!, min),
     documentId: doc.value.id,
     cancelled: false,
   }
   beginDocumentGesture()
   clearGraphicPathEditListeners()
-  window.addEventListener('pointermove', onGraphicPathResizeMove)
-  window.addEventListener('pointerup', onGraphicPathResizeEnd)
-  window.addEventListener('pointercancel', onGraphicPathResizeCancel)
+  window.addEventListener('pointermove', onGraphicPathResizeMove, graphicPathWindowCapture)
+  window.addEventListener('pointerup', onGraphicPathResizeEnd, graphicPathWindowCapture)
+  window.addEventListener('pointercancel', onGraphicPathResizeCancel, graphicPathWindowCapture)
   ;(event.currentTarget as Element)?.setPointerCapture?.(event.pointerId)
 }
 
@@ -2361,9 +2645,25 @@ function onGraphicPathResizeMove(event: PointerEvent): void {
   const uniform = event.shiftKey
   const pointer = gridSnapPoint(clientToWorld(event))
   edits().preview((draft) => {
-    const scaled = resizeGraphicPathFromPointer(
-      dragState.origin,
-      dragState.baselineWorld,
+    if (dragState.members.length === 1) {
+      const member = dragState.members[0]!
+      const scaled = resizeGraphicPathFromPointer(
+        member.snap,
+        member.baselineWorld,
+        dragState.originInteraction,
+        dragState.handle,
+        pointer,
+        activeSnapEnabled(),
+        activeSnapSpacing(),
+        uniform,
+        graphicPathMinWorld(),
+      )
+      if ('reason' in scaled) return
+      applyGraphicPathSnapshot(draft, member.pathId, scaled)
+      return
+    }
+    const scaled = collectiveResizeFromPointer(
+      dragState.members,
       dragState.originInteraction,
       dragState.handle,
       pointer,
@@ -2373,7 +2673,7 @@ function onGraphicPathResizeMove(event: PointerEvent): void {
       graphicPathMinWorld(),
     )
     if ('reason' in scaled) return
-    applyGraphicPathSnapshot(draft, dragState.pathId, scaled)
+    for (const [id, snap] of scaled) applyGraphicPathSnapshot(draft, id, snap)
   })
 }
 
@@ -2386,18 +2686,28 @@ function onGraphicPathResizeEnd(): void {
     return
   }
   graphicPathResizeDrag = null
-  const path = doc.value.graphicPaths.find((p) => p.id === dragState.pathId)
-  const unchanged =
-    path &&
-    path.x === dragState.origin.x &&
-    path.y === dragState.origin.y &&
-    JSON.stringify(path.points) === JSON.stringify(dragState.origin.points)
+  let unchanged = true
+  for (const member of dragState.members) {
+    const path = doc.value.graphicPaths.find((p) => p.id === member.pathId)
+    if (
+      !path ||
+      path.x !== member.snap.x ||
+      path.y !== member.snap.y ||
+      JSON.stringify(path.points) !== JSON.stringify(member.snap.points)
+    ) {
+      unchanged = false
+      break
+    }
+  }
   if (unchanged) {
     cancelActiveDocumentGesture()
     return
   }
   commitDocumentGesture()
-  status.value = 'Graphic path resized.'
+  status.value =
+    dragState.members.length > 1
+      ? `Resized ${dragState.members.length} graphic paths.`
+      : 'Graphic path resized.'
 }
 
 function onGraphicPathResizeCancel(): void {
@@ -2408,7 +2718,7 @@ function onGraphicPathResizeCancel(): void {
 
 function onGraphicPathDblClick(pathId: string, event: MouseEvent): void {
   if (tool.value !== 'select' || event.button !== 0) return
-  if (selectedGraphicPathId.value !== pathId) return
+  if (!graphicPathIsSelected(pathId) || selectedGraphicPathIds.value.size !== 1) return
   event.stopPropagation()
   event.preventDefault()
   const path = doc.value.graphicPaths.find((item) => item.id === pathId)
@@ -2843,6 +3153,18 @@ function commitBlockDiagramRole(event: Event): void {
   }
   refreshHistory()
   status.value = value === 'decorative' ? 'Block role: decorative.' : 'Block role: functional.'
+}
+
+function commitGraphicPathsLocked(event: Event): void {
+  const ids = [...selectedGraphicPathIds.value]
+  if (ids.length === 0) return
+  const locked = (event.target as HTMLInputElement).checked
+  const label = locked ? 'Lock graphic paths' : 'Unlock graphic paths'
+  executeSheetTransaction(label, (draft) => {
+    setGraphicPathsLocked(draft, ids, locked)
+  })
+  refreshHistory()
+  status.value = locked ? 'Graphic path(s) locked.' : 'Graphic path(s) unlocked.'
 }
 
 function commitBlockLocked(event: Event): void {
@@ -3529,6 +3851,8 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
   portPreview.value = null
   selectedStroke.value = null
   selectedSegment.value = null
+  clearGraphicPathSelection()
+  normalizeGraphicPathSelection(sheet)
   editingSymbol.value = null
   updatePreview.value = null
   refreshHistory()
@@ -3594,6 +3918,7 @@ function rebindAfterProject(): void {
   selected.value = new Set([...selected.value].filter((id) => sheet?.blocks.some((block) => block.id === id)))
   selectedPort.value = selectedPort.value && sheet?.ports.some((port) => port.id === selectedPort.value) ? selectedPort.value : null
   selectedSegment.value = selectedSegment.value && sheet?.segments.some((segment) => segment.id === selectedSegment.value) ? selectedSegment.value : null
+  normalizeGraphicPathSelection(sheet ?? doc.value)
   refreshHistory()
   syncNav()
   if (resolved.message) status.value = resolved.message
@@ -4086,6 +4411,47 @@ function onBlockContext(blockId: string, event: MouseEvent): void {
   contextMenu.value = { kind: 'block', blockId, x: event.clientX, y: event.clientY }
 }
 
+function onGraphicPathContext(pathId: string, event: MouseEvent): void {
+  event.preventDefault()
+  event.stopPropagation()
+  const path = doc.value.graphicPaths.find((item) => item.id === pathId)
+  if (!path) return
+  const alt = event.altKey
+  if (path.locked && !alt && !selectedGraphicPathIds.value.has(pathId)) return
+  if (!selectedGraphicPathIds.value.has(pathId)) {
+    focusGraphicPathSelection([pathId])
+  }
+  contextMenu.value = {
+    kind: 'graphicPath',
+    pathIds: [...selectedGraphicPathIds.value],
+    x: event.clientX,
+    y: event.clientY,
+  }
+}
+
+function runGraphicPathContextLock(locked: boolean): void {
+  const menu = contextMenu.value
+  if (!menu || menu.kind !== 'graphicPath') return
+  const ids = menu.pathIds
+  contextMenu.value = null
+  if (ids.length === 0) return
+  selectedGraphicPathIds.value = new Set(ids)
+  selectionDomain.value = 'graphicPaths'
+  executeSheetTransaction(locked ? 'Lock graphic paths' : 'Unlock graphic paths', (draft) => {
+    setGraphicPathsLocked(draft, ids, locked)
+  })
+  refreshHistory()
+  status.value = locked ? 'Graphic path(s) locked.' : 'Graphic path(s) unlocked.'
+}
+
+function runGraphicPathContextDuplicate(): void {
+  const menu = contextMenu.value
+  if (!menu || menu.kind !== 'graphicPath') return
+  contextMenu.value = null
+  focusGraphicPathSelection(menu.pathIds)
+  duplicateSelection()
+}
+
 function onStageContextMenu(event: MouseEvent): void {
   // RMB is reserved for menus — never pan/zoom. Stub menu on empty canvas (D5b.5a).
   if (event.button !== 2 && event.type === 'contextmenu') {
@@ -4113,7 +4479,7 @@ function runContextAction(): void {
 
 function runStageContextPaste(): void {
   contextMenu.value = null
-  if (clip && clip.blocks.length > 0) {
+  if (clip && fragmentHasPasteableContent(clip)) {
     paste()
     return
   }
@@ -4255,6 +4621,8 @@ function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchE
   selectedPort.value = null
   selectedSegment.value = null
   selectedStroke.value = null
+  clearGraphicPathSelection()
+  selectionDomain.value = 'blocks'
   const id = payload.node.id
   const block = doc.value.blocks.find((item) => item.id === id)
   const alt = payload.event instanceof MouseEvent && payload.event.altKey
@@ -4378,7 +4746,7 @@ function onResizeMove(event: PointerEvent): void {
     const symbol = block?.symbolId ? draft.symbols.find((item) => item.id === block.symbolId) : undefined
     const uniform = symbolResizePreservesAspect(symbol)
     const box = uniform
-      ? resizeBoxUniform(current.origin, current.handle, world, snap, spacing)
+      ? resizeBoxProportional(current.origin, current.handle, world, snap, spacing)
       : resizeBox(current.origin, current.handle, world, snap, spacing)
     setBlockFields(draft, current.blockId, box)
   })
@@ -4571,6 +4939,26 @@ function onDragStop(): void {
   })
 }
 
+function nudgeGraphicPaths(dx: number, dy: number): void {
+  const ids = unlockedGraphicPathIds(selectedGraphicPathIds.value)
+  if (ids.length === 0) return
+  edits().execute((draft) => {
+    for (const id of ids) {
+      const path = draft.graphicPaths.find((item) => item.id === id)
+      if (!path || path.locked) continue
+      const next = translateSnapshot(snapshotGraphicPath(path), dx, dy)
+      const placement = {
+        x: snapValue(next.x, activeSnapEnabled(), activeSnapSpacing()),
+        y: snapValue(next.y, activeSnapEnabled(), activeSnapSpacing()),
+      }
+      applyGraphicPathSnapshot(draft, id, { ...next, ...placement })
+    }
+  })
+  refreshHistory()
+  status.value =
+    ids.length > 1 ? `Nudged ${ids.length} graphic paths.` : 'Graphic path nudged.'
+}
+
 function onNudge(id: string, dx: number, dy: number): void {
   const ids = selected.value.has(id) ? [...selected.value] : [id]
   edits().execute((draft) => {
@@ -4632,9 +5020,21 @@ function commitActiveGroupName(event: Event): void {
 }
 
 function duplicateSelection(): void {
+  const pathIds = graphicPathIdsForDuplicate(selectedGraphicPathIds.value)
+  if (pathIds.length > 0 && selected.value.size === 0) {
+    let created: string[] = []
+    const ok = executeSheetTransaction('Duplicate graphic paths', (draft) => {
+      created = duplicateGraphicPaths(draft, pathIds, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
+    })
+    if (!ok) return
+    focusGraphicPathSelection(created)
+    refreshHistory()
+    status.value = `Duplicated ${created.length} graphic path${created.length === 1 ? '' : 's'}.`
+    return
+  }
   const ids = [...selected.value]
   if (ids.length === 0) {
-    status.value = 'Select a block to duplicate.'
+    status.value = 'Select a block or graphic path to duplicate.'
     return
   }
   const group = groupMatchingSelection(doc.value, selected.value)
@@ -4657,8 +5057,15 @@ function duplicateSelection(): void {
 }
 
 function copySelection(): void {
+  const pathIds = [...selectedGraphicPathIds.value]
+  if (pathIds.length > 0 && selected.value.size === 0) {
+    clip = captureGraphicPathFragment(doc.value, pathIds)
+    clipPasteCount = 0
+    status.value = `Copied ${pathIds.length} graphic path${pathIds.length === 1 ? '' : 's'}.`
+    return
+  }
   if (selected.value.size === 0) {
-    status.value = 'Select a block to copy.'
+    status.value = 'Select a block or graphic path to copy.'
     return
   }
   clip = captureFragment(doc.value, [...selected.value])
@@ -4674,8 +5081,8 @@ function adoptClipboardFragment(fragment: Fragment): void {
 }
 
 function paste(): void {
-  if (!clip || clip.blocks.length === 0) {
-    status.value = 'Clipboard is empty. Copy a block first.'
+  if (!clip || !fragmentHasPasteableContent(clip)) {
+    status.value = 'Clipboard is empty. Copy a selection first.'
     return
   }
   clipPasteCount += 1
@@ -4687,11 +5094,24 @@ function paste(): void {
     created = pasteFragment(draft, fragment, dx, dy)
   })
   if (!ok) return
-  selected.value = new Set(created)
+  const pathIds = created.filter((id) => doc.value.graphicPaths.some((path) => path.id === id))
+  const blockIds = created.filter((id) => doc.value.blocks.some((block) => block.id === id))
+  if (pathIds.length > 0 && blockIds.length === 0) {
+    focusGraphicPathSelection(pathIds)
+  } else {
+    selected.value = new Set(blockIds)
+    clearGraphicPathSelection()
+    selectionDomain.value = 'blocks'
+  }
   selectedPort.value = null
   selectedSegment.value = null
   refreshHistory()
-  status.value = created.length > 0 ? `Pasted ${created.length} block${created.length === 1 ? '' : 's'}.` : 'Paste failed.'
+  const noun =
+    pathIds.length > 0 && blockIds.length === 0
+      ? `graphic path${pathIds.length === 1 ? '' : 's'}`
+      : `block${blockIds.length === 1 ? '' : 's'}`
+  const count = pathIds.length > 0 && blockIds.length === 0 ? pathIds.length : blockIds.length
+  status.value = count > 0 ? `Pasted ${count} ${noun}.` : 'Paste failed.'
 }
 
 function isNativeClipboardTarget(target: EventTarget | null): boolean {
@@ -4770,8 +5190,9 @@ function onWindowCopy(event: ClipboardEvent): void {
   if (activeSymbol.value) return
   if (isNativeClipboardTarget(event.target)) return
   if (!stageCopyPublish && selected.value.size === 0) return
-  if (selected.value.size > 0 && (!clip || clip.blocks.length === 0)) copySelection()
-  if (!clip || clip.blocks.length === 0) return
+  if ((selected.value.size > 0 || selectedGraphicPathIds.value.size > 0) && (!clip || !fragmentHasPasteableContent(clip)))
+    copySelection()
+  if (!clip || !fragmentHasPasteableContent(clip)) return
   const board = event.clipboardData
   if (!board) return
   event.preventDefault()
@@ -4872,19 +5293,20 @@ function focusSegmentSelection(segmentId: string): void {
 function removeSelection(): void {
   const ids = [...selected.value]
   const strokeId = selectedStroke.value
-  const graphicPathId = selectedGraphicPathId.value
-  const segmentId = ids.length === 0 && !graphicPathId ? selectedSegment.value : null
-  const portOnly = ids.length === 0 && !strokeId && !segmentId && !graphicPathId && selectedPort.value
-  if (ids.length === 0 && !strokeId && !segmentId && !graphicPathId && !portOnly) return
+  const pathIds = [...selectedGraphicPathIds.value]
+  const segmentId = ids.length === 0 && pathIds.length === 0 ? selectedSegment.value : null
+  const portOnly = ids.length === 0 && !strokeId && !segmentId && pathIds.length === 0 && selectedPort.value
+  if (ids.length === 0 && !strokeId && !segmentId && pathIds.length === 0 && !portOnly) return
   if (portOnly) {
     deleteActivePort()
     return
   }
-  if (graphicPathId) {
-    const vertexIndex = selectedGraphicVertexIndex.value
-    if (vertexIndex !== null) {
+  if (pathIds.length > 0) {
+    if (pathIds.length === 1 && selectedGraphicVertexIndex.value !== null) {
+      const graphicPathId = pathIds[0]!
       const path = doc.value.graphicPaths.find((item) => item.id === graphicPathId)
-      if (!path) return
+      if (!path || path.locked) return
+      const vertexIndex = selectedGraphicVertexIndex.value
       const snap = snapshotGraphicPath(path)
       const deleted = deleteVertexAt(snap, vertexIndex)
       if ('reason' in deleted) {
@@ -4900,12 +5322,20 @@ function removeSelection(): void {
       status.value = 'Vertex removed.'
       return
     }
-    executeSheetTransaction('Delete graphic path', (draft) => {
-      removeGraphicPath(draft, graphicPathId)
+    const deletable = unlockedGraphicPathIds(pathIds)
+    if (deletable.length === 0) {
+      status.value = 'Locked graphic paths cannot be deleted.'
+      return
+    }
+    executeSheetTransaction('Delete graphic paths', (draft) => {
+      removeGraphicPaths(draft, deletable)
     })
     clearGraphicPathSelection()
     refreshHistory()
-    status.value = 'Graphic path deleted.'
+    status.value =
+      deletable.length > 1
+        ? `Deleted ${deletable.length} graphic paths.`
+        : 'Graphic path deleted.'
     return
   }
   let created: string[] = []
@@ -6033,6 +6463,25 @@ function onStagePointerUp(event: PointerEvent): void {
   const y1 = Math.min(box.y, box.y + box.height)
   const x2 = Math.max(box.x, box.x + box.width)
   const y2 = Math.max(box.y, box.y + box.height)
+  if (selectionDomain.value === 'graphicPaths') {
+    const pathHits = doc.value.graphicPaths
+      .filter((path) => {
+        if (path.locked === true) return false
+        const g = geometryBounds(path)
+        const w = Math.max(g.width, 0)
+        const h = Math.max(g.height, 0)
+        return g.x < x2 && g.x + w > x1 && g.y < y2 && g.y + h > y1
+      })
+      .map((path) => path.id)
+    const basePaths = box.shift ? new Set([...selectedGraphicPathIds.value, ...pathHits]) : new Set(pathHits)
+    focusGraphicPathSelection([...basePaths])
+    if (pathHits.length > 0 || !box.shift) {
+      selectedPort.value = null
+      selectedSegment.value = null
+      selectedStroke.value = null
+    }
+    return
+  }
   const hits = doc.value.blocks
     .filter(
       (block) =>
@@ -6892,6 +7341,8 @@ function onEditorChromePointerDown(event: PointerEvent): void {
 }
 
 function applySelectAllBlocks(): void {
+  selectionDomain.value = 'blocks'
+  clearGraphicPathSelection()
   selected.value = new Set(selectAllUnlockedBlockIds(doc.value.blocks))
   selectedPort.value = null
   selectedSegment.value = null
@@ -6912,6 +7363,32 @@ function onKeySelectAllCapture(event: KeyboardEvent): void {
   event.preventDefault()
   event.stopPropagation()
   if (action !== 'diagram-blocks') return
+  if (selectionDomain.value === 'graphicPaths') {
+    if (
+      blockSelectAllBlockedByGesture(
+        edits().isGesturing,
+        Boolean(
+          resizeDrag ||
+            portDrag ||
+            drag ||
+            bendDrag ||
+            spanDrag ||
+            freeEndDrag ||
+            junctionDrag ||
+            labelDrag ||
+            displayTextDrag ||
+            nameDrag ||
+            graphicPathBodyDrag ||
+            graphicPathVertexDrag ||
+            graphicPathResizeDrag,
+        ),
+      )
+    ) {
+      return
+    }
+    selectAllUnlockedGraphicPathIds()
+    return
+  }
   if (
     blockSelectAllBlockedByGesture(
       edits().isGesturing,
@@ -6987,11 +7464,11 @@ function onKey(event: KeyboardEvent): void {
       Boolean(selectedPort.value) ||
       Boolean(selectedSegment.value) ||
       Boolean(selectedStroke.value) ||
-      Boolean(selectedGraphicPathId.value)
+      hasGraphicPathSelection.value
     if (
       !hasTransient &&
       graphicPathEditMode.value === 'vertex' &&
-      selectedGraphicPathId.value &&
+      selectedGraphicPathIds.value.size === 1 &&
       tool.value === 'select'
     ) {
       setGraphicPathObjectEdit()
@@ -7035,7 +7512,7 @@ function onKey(event: KeyboardEvent): void {
       selectedPort.value = null
       selectedSegment.value = null
       selectedStroke.value = null
-      clearGraphicPathSelection()
+      clearGraphicPathSelection(true)
       clearIncidentalNativeTextSelection()
       return
     }
@@ -7058,13 +7535,36 @@ function onKey(event: KeyboardEvent): void {
     return
   }
   if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey && !typingTarget(event.target)) {
-    if (selectedGraphicPathId.value && tool.value === 'select') {
+    if (selectedGraphicPathIds.value.size === 1 && tool.value === 'select') {
       event.preventDefault()
       toggleGraphicPathEditMode()
       return
     }
   }
   if (typingTarget(event.target)) return
+  if (selectedGraphicPathIds.value.size > 0 && selected.value.size === 0) {
+    const step = 20
+    if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      nudgeGraphicPaths(step, 0)
+      return
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      nudgeGraphicPaths(-step, 0)
+      return
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      nudgeGraphicPaths(0, step)
+      return
+    }
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      nudgeGraphicPaths(0, -step)
+      return
+    }
+  }
   if (event.key === ' ') {
     // Arm Space-pan; elbow toggles on keyup only if no pan occurred (D5b.5b).
     event.preventDefault()
@@ -7102,8 +7602,8 @@ function onKey(event: KeyboardEvent): void {
   }
   if (command && key === 'c') {
     if (activeSymbol.value || isNativeClipboardTarget(event.target)) return
-    if (selected.value.size === 0) {
-      status.value = 'Select a block to copy.'
+    if (selected.value.size === 0 && selectedGraphicPathIds.value.size === 0) {
+      status.value = 'Select a block or graphic path to copy.'
       return
     }
     event.preventDefault()
@@ -7531,11 +8031,12 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         >
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 10V3.5A1.5 1.5 0 0 1 4.5 2H11" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
         </button>
-        <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !selectedStroke && !selectedSegment && !selectedGraphicPathId" title="Delete — Del" aria-label="Delete" @click="removeSelection">
+        <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !selectedStroke && !selectedSegment && !hasGraphicPathSelection" title="Delete — Del" aria-label="Delete" @click="removeSelection">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6 5V3.5h4V5m-.5 0v8h-5V5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
         </button>
-        <template v-if="selectedGraphicPathId && tool === 'select'">
+        <template v-if="hasGraphicPathSelection && tool === 'select'">
           <button
+            v-if="selectedGraphicPathIds.size === 1"
             type="button"
             class="tool-btn tool-btn-segment"
             data-graphic-path-edit-mode="object"
@@ -7548,6 +8049,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             Obj
           </button>
           <button
+            v-if="selectedGraphicPathIds.size === 1"
             type="button"
             class="tool-btn tool-btn-segment"
             data-graphic-path-edit-mode="vertex"
@@ -7559,6 +8061,15 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           >
             Vtx
           </button>
+          <label class="tool-check" data-graphic-path-locked title="Lock graphic paths — Alt+click to select when locked">
+            <input
+              type="checkbox"
+              :checked="graphicPathLockMixed.checked"
+              :disabled="graphicPathLockMixed.disabled"
+              @change="commitGraphicPathsLocked($event)"
+            />
+            Lock
+          </label>
         </template>
         <button
           type="button"
@@ -8051,6 +8562,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             class="graphic-path-hit"
             :stroke-width="graphicHitStrokeWorld"
             @pointerdown="onGraphicPathPointerDown(gpath.id, $event)"
+            @contextmenu="onGraphicPathContext(gpath.id, $event)"
             @dblclick="onGraphicPathDblClick(gpath.id, $event)"
           />
           <polygon
@@ -8059,20 +8571,21 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             class="graphic-path-hit"
             :stroke-width="graphicHitStrokeWorld"
             @pointerdown="onGraphicPathPointerDown(gpath.id, $event)"
+            @contextmenu="onGraphicPathContext(gpath.id, $event)"
             @dblclick="onGraphicPathDblClick(gpath.id, $event)"
           />
           <polyline
             v-if="!gpath.closed"
             :points="pointsAttr(worldVertices(gpath))"
             class="graphic-path"
-            :class="{ selected: gpath.id === selectedGraphicPathId }"
+            :class="{ selected: graphicPathIsSelected(gpath.id) }"
             pointer-events="none"
           />
           <polygon
             v-else
             :points="pointsAttr(worldVertices(gpath))"
             class="graphic-path"
-            :class="{ selected: gpath.id === selectedGraphicPathId }"
+            :class="{ selected: graphicPathIsSelected(gpath.id) }"
             pointer-events="none"
           />
         </template>
@@ -8241,7 +8754,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         </label>
         <p class="hint" data-group-member-count>{{ activeGroup.blockIds.length }} members · Alt+click selects one member</p>
       </template>
-      <template v-if="!activeSymbol && !oneBlock && !activeGroup">
+      <template v-if="!activeSymbol && !oneBlock && !activeGroup && !graphicPathInspector">
         <p class="hint">Arrowheads (whole sheet)</p>
         <label>
           Diagram default
@@ -8529,6 +9042,33 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <label>Position <input :value="activePort.t ?? 0.5" data-port-instance-t type="number" min="0" max="1" step="0.05" @change="commitPortT" /></label>
         <button type="button" data-delete-port @click="deleteActivePort">Delete port</button>
         <p class="hint">{{ activePort.placed ? 'This instance keeps its own position.' : 'The symbol pin supplies the position.' }}</p>
+      </template>
+      <template v-else-if="graphicPathInspector">
+        <p data-graphic-path-inspector>Graphic path</p>
+        <p class="hint" data-graphic-path-kind>
+          {{
+            graphicPathInspector.count === 1
+              ? graphicPathInspector.kind
+              : `${graphicPathInspector.count} paths selected`
+          }}
+        </p>
+        <p v-if="graphicPathInspector.vertexCount !== null" class="hint" data-graphic-path-vertices>
+          Vertices: {{ graphicPathInspector.vertexCount }}
+        </p>
+        <label data-graphic-path-inspector-locked>
+          <input
+            data-graphic-path-inspector-locked-input
+            type="checkbox"
+            :checked="graphicPathLockMixed.checked"
+            :disabled="graphicPathLockMixed.disabled"
+            @change="commitGraphicPathsLocked($event)"
+          />
+          Locked
+        </label>
+        <p v-if="graphicPathLockMixed.indeterminate" class="hint" data-graphic-path-lock-mixed>
+          Mixed lock state — toggle sets all selected paths.
+        </p>
+        <p class="hint">Alt+click selects locked paths for unlock, copy, or duplicate.</p>
       </template>
       <template v-else-if="oneBlock">
         <section class="block-properties" data-properties-instance aria-label="Instance">
@@ -8913,7 +9453,12 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
     </footer>
     <div v-if="contextMenu" class="menu-back" @pointerdown="contextMenu = null">
       <div class="context-menu" data-context-menu :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }" @pointerdown.stop>
-        <template v-if="contextMenu.kind === 'block'">
+        <template v-if="contextMenu.kind === 'graphicPath'">
+          <button type="button" data-graphic-path-context-lock @click="runGraphicPathContextLock(true)">Lock</button>
+          <button type="button" data-graphic-path-context-unlock @click="runGraphicPathContextLock(false)">Unlock</button>
+          <button type="button" data-graphic-path-context-duplicate @click="runGraphicPathContextDuplicate">Duplicate</button>
+        </template>
+        <template v-else-if="contextMenu.kind === 'block'">
           <button v-if="blockContextOpenLabel" type="button" data-context-action @click="runContextAction">{{ blockContextOpenLabel }}</button>
           <button
             v-if="selected.size >= 2"
@@ -8970,7 +9515,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <button type="button" data-stack-backward @click="selected = new Set([contextMenu.blockId]); runStackOrder('backward'); contextMenu = null">Send backward</button>
           <button type="button" data-stack-back @click="selected = new Set([contextMenu.blockId]); runStackOrder('back'); contextMenu = null">Send to back</button>
         </template>
-        <template v-else>
+        <template v-else-if="contextMenu.kind === 'stage'">
           <button type="button" data-context-action="paste-copy-again" title="Repeats the last Diagram Lab copy with stacking offset (not the OS clipboard)" @click="runStageContextPaste">
             Paste copy again
           </button>

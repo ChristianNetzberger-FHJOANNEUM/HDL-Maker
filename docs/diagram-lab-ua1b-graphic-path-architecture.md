@@ -1,7 +1,7 @@
 # UA1b.0 — Graphic path architecture and integration review
 
-**Status:** UA1b.0 architecture **approved**; **UA1b.1 implemented** (Dec 2026) — awaiting user acceptance. **No commit** until explicit approval.  
-**Baseline:** UA1a+Fix2 — `9222d1edba3be526420277694b6b3a899a559a70`.
+**Status:** **UA1b.3 accepted** (Dec 2026) — graphic paths from draw through object operations (Fix1/Fix2). Checkpoint parent `9ccf754c1914b26bc3360203bda473adc130123a`.  
+**Next:** **UA1b.4** freehand object editing (reuse path ops patterns; keep `Stroke` model).
 
 **Strategic intent:** Introduce **editable graphical lines, open polylines, and closed polygons** as one shared **graphic path** geometry type — efficient scientific illustration, not a general vector editor. Reuse the existing editor architecture; do **not** add a parallel canvas or editing engine.
 
@@ -631,3 +631,69 @@ Graphic path **Shift+resize** uses `resizeBoxProportional` (w′/h′ = w₀/h�
 ### Future: selection cycling (documentation only — UA1e+)
 
 For overlapping **objects** (blocks, images, paths, wires), repeated clicks at the same screen position could cycle eligible hits in deterministic paint order. This is **object selection**, not operation choice on one selected path. Cross-ref UA1e mixed selection / layer policy. Not implemented in UA1b.2-Fix1.
+
+### UA1b.3 — object operations (implemented)
+
+| Area | Implementation |
+| --- | --- |
+| Multi-select | `selectedGraphicPathIds` + `selectionDomain`; Shift+click toggle; marquee when domain is `graphicPaths` |
+| Collective move/resize | `graphicPathCollectiveEdit.ts`; multi pathIds on body/resize gestures |
+| Clipboard | `Fragment.graphicPaths?`; `captureGraphicPathFragment`; empty `blocks[]` path-only fragments |
+| Duplicate | `duplicateGraphicPaths`; Ctrl/Cmd+D; Shift+drag (no move → toggle on shift+click) |
+| Lock | `setGraphicPathsLocked`; toolbar checkbox; missing `locked` → unlocked on load |
+| Nudge | Arrow keys when path selection active (diagram surface, not text fields) |
+
+Single-path **Obj/Vtx** (UA1b.2) unchanged when `selectedGraphicPathIds.size === 1`. Multi-select hides vertex overlays.
+
+Tests: `ua1b3GraphicPathSelfcheck`, `d5d0-ua1b3-graphic-path-ops-smoke.ts`. Manual matrix: [diagram-lab-ua1b.3-acceptance.md](diagram-lab-ua1b.3-acceptance.md). First manual acceptance: **44/63 PASS**, 7 FAIL, 12 OPEN (preserved in acceptance doc).
+
+### UA1b.3-Fix1 — manual acceptance corrections (implemented, no commit)
+
+| Area | Fix |
+| --- | --- |
+| Shift+drag duplicate | Path-hit pointer capture; duplicate all deliberately selected paths (incl. locked source); align with block Ctrl/Cmd+D |
+| Vertex regression | `focusGraphicPathSelection(..., preserveEditMode)` on vertex pointer-down |
+| Lock UX | Properties `data-graphic-path-inspector`; context-menu Lock/Unlock |
+| Artwork resize (I02) | Single preserve-aspect block resize → `resizeBoxProportional` (not `resizeBoxUniform`) |
+| Tests | Extended selfcheck + UA1b.3 smoke (shift+drag dup, vtx click mode, inspector) |
+
+**Temporary exclusions (unchanged):** mixed block+path selection; persistent path groups — **UA1e**. Future groups: evolve `BlockGroup` toward typed `ObjectRef[]` membership (example in acceptance §11), not parallel `GraphicPathGroup`.
+
+### UA1b.3-Fix2 — Shift+drag duplication (block-aligned, no commit)
+
+**Root cause:** Fix1 used a separate two-phase shift gesture and snapped world deltas at threshold; combined with collective **north** resize handles drawn above path hits, Shift+LMB on a stroke often started resize (or a no-move “toggle”) instead of duplicate. Late-Shift during an ordinary move was not an acceptable substitute for Shift-before-drag.
+
+**Correction (parity with block `onDragStart`):** On path stroke pointer-down with Shift, call `beginGraphicPathBodyDrag(..., 'duplicate')` immediately without changing selection; use unsnapped `clientToWorld` for threshold and preview; on pointer-up without `duplicateDragMoved`, `toggleGraphicPathInSelection` (Shift+click). Window listeners use `{ capture: true }` for body/vertex/resize. When a collective edge handle and stroke overlap, stroke wins for move/duplicate except **Shift+corner** handles (proportional resize). Late-Shift upgrade in body-move removed.
+
+**Smoke:** `d5d0-ua1b3-graphic-path-ops-smoke.ts` — keyboard Shift down, LMB on path body, drag past threshold, assert live duplicate count, undo; multi-select includes undo between cases. Requires `npm run build` before preview.
+
+### UA1b.4 — Freehand object editing (roadmap only)
+
+**Not implemented.** Planned immediately after UA1b.3 acceptance.
+
+| Area | Scope |
+| --- | --- |
+| Whole-stroke move | Placement / rigid translate of sample points |
+| Resize | Free X/Y + Shift proportional (reuse collective bbox / gesture baseline) |
+| Clipboard | Extend `Fragment` or parallel stroke payload in same pipeline |
+| Duplicate | Ctrl/Cmd+D + Shift+drag (stroke-only multi-select) |
+| Multi-select | Stroke-only domain (no mixed ink/block until UA1e) |
+| Lock / nudge / delete | Same conventions as GraphicPath (20-world nudge) |
+| Undo / persistence / SVG | Existing stroke model; no per-sample vertex UI |
+
+Preserve stroke order and pressure samples; scale geometry only (stroke width / pressure metadata unchanged, aligned with GraphicPath resize policy).
+
+**UA1e** remains: mixed-object selection, grouping, freehand sample editing.
+
+### Post–UA1b.3 roadmap (user plan)
+
+| Step | Milestone |
+| --- | --- |
+| Done | UA1a artwork import; UA1b.1 draw; UA1b.2 geometry edit; **UA1b.3 + Fix1 + Fix2** object ops (accepted) |
+| Next | **UA1b.4** — freehand object editing (`Stroke` retained; reuse GraphicPath gesture/clipboard patterns) |
+| Then | **UA1c** appearance; **UA1d** text; **UA1e** universal selection/groups |
+| Later | **D5e** SVG acceptance; **D5e.3 / DLP1** publication |
+| Optional | Aspect-ratio unlock; affine transforms ([graphic-transform vision](diagram-lab-graphic-transform-and-effects-vision.md)) |
+| Proposal | Project-wide **Ctrl/Cmd+Shift+L** lock toggle — not implemented |
+
+**UA1b.4 testing:** prefer full automated regression in CI/agent runs; user manual acceptance on representative flows only.

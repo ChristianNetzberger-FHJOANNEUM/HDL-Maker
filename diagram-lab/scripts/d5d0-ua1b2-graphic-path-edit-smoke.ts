@@ -225,11 +225,17 @@ async function main(): Promise<void> {
     const resizeInVertex = await page.locator('svg.world .graphic-path-resize-hit').count()
     if (resizeInVertex > 0) issues.push('resize hits must not show in vertex mode')
     const dragWorldVertex = async (index: number, dx: number, dy: number) => {
-      if (!worldVerts?.[index]) return null
-      const start = await page.evaluate(
-        ([wx, wy]) => window.__C2E_DRIVER__!.worldToClient(wx, wy),
-        [worldVerts[index]!.x, worldVerts[index]!.y],
-      )
+      const hit = page.locator('svg.world .graphic-vertex-hit').nth(index)
+      const box = await hit.boundingBox()
+      const start =
+        box != null
+          ? { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+          : worldVerts?.[index]
+            ? await page.evaluate(
+                ([wx, wy]) => window.__C2E_DRIVER__!.worldToClient(wx, wy),
+                [worldVerts[index]!.x, worldVerts[index]!.y],
+              )
+            : null
       if (!start) return null
       await page.mouse.move(start.x, start.y)
       await page.mouse.down()
@@ -238,25 +244,36 @@ async function main(): Promise<void> {
       await settle(page, 2)
       return start
     }
-    const vStart = await dragWorldVertex(1, 0, 0)
-    if (vStart) {
-      await page.mouse.move(vStart.x, vStart.y)
+    const snapBeforeVtx = await page.evaluate(() =>
+      JSON.stringify(window.__C2E_DRIVER__!.getDoc().graphicPaths?.[0]?.points),
+    )
+    let pointsAfterVtx = snapBeforeVtx
+    const moved = await dragWorldVertex(1, 35, -30)
+    if (!moved) issues.push('vertex drag target missing')
+    else {
+      pointsAfterVtx = await page.evaluate(() => JSON.stringify(window.__C2E_DRIVER__!.getDoc().graphicPaths?.[0]?.points))
+      if (pointsAfterVtx === snapBeforeVtx) issues.push('vertex drag did not change geometry')
+    }
+  // Escape during an in-progress vertex drag must revert preview (R07 / Fix1 G02).
+    const escHit = page.locator('svg.world .graphic-vertex-hit').nth(2)
+    const escBox = await escHit.boundingBox()
+    if (!escBox) issues.push('vertex Esc test: missing vertex hit')
+    else {
+      const ecx = escBox.x + escBox.width / 2
+      const ecy = escBox.y + escBox.height / 2
+      await page.mouse.move(ecx, ecy)
       await page.mouse.down()
+      await page.mouse.move(ecx + 48, ecy - 36, { steps: 8 })
       await page.keyboard.press('Escape')
       await page.mouse.up()
-      await settle(page, 2)
+      await settle(page, 3)
+      const afterEsc = await page.evaluate(() => JSON.stringify(window.__C2E_DRIVER__!.getDoc().graphicPaths?.[0]?.points))
+      if (afterEsc !== pointsAfterVtx) issues.push('vertex drag Esc did not revert to last committed geometry')
+      const vtxModeAfterEsc = await page.locator('[data-graphic-path-edit][data-graphic-path-edit-mode="vertex"]').count()
+      if (vtxModeAfterEsc < 1) issues.push('vertex drag Esc left vertex editing mode')
+      const pathCountAfterEsc = await page.evaluate(() => window.__C2E_DRIVER__!.getDoc().graphicPaths?.length ?? 0)
+      if (pathCountAfterEsc !== 1) issues.push(`vertex drag Esc corrupted path count (got ${pathCountAfterEsc})`)
     }
-    const pointsAfterCancel = await page.evaluate(() => JSON.stringify(window.__C2E_DRIVER__!.getDoc().graphicPaths?.[0]?.points))
-    if (vStart) {
-      const snapBeforeVtx = pointsAfterCancel
-      const moved = await dragWorldVertex(1, 35, -30)
-      if (!moved) issues.push('vertex drag worldToClient failed')
-      else {
-        const pointsAfterVtx = await page.evaluate(() => JSON.stringify(window.__C2E_DRIVER__!.getDoc().graphicPaths?.[0]?.points))
-        if (pointsAfterVtx === snapBeforeVtx) issues.push('vertex drag did not change geometry')
-      }
-    }
-
     const selectVtx = await page.evaluate(() => {
       const p = window.__C2E_DRIVER__!.getDoc().graphicPaths?.[0]
       if (!p || p.points.length < 3) return null

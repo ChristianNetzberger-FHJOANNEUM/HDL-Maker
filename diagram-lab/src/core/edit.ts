@@ -9,6 +9,7 @@ import {
   type Junction,
   type Label,
   type Net,
+  type GraphicPath,
   type Point,
   type Port,
   type Segment,
@@ -954,6 +955,38 @@ export type Fragment = {
   /** @deprecated Prefer `group`. */
   groupName: string | null
   group: FragmentGroup | null
+  /** UA1b.3 — path-only or future mixed fragments; omitted in legacy captures. */
+  graphicPaths?: GraphicPath[]
+}
+
+export function fragmentHasPasteableContent(fragment: Fragment): boolean {
+  return fragment.blocks.length > 0 || (fragment.graphicPaths?.length ?? 0) > 0
+}
+
+export function captureGraphicPathFragment(doc: DiagramDocument, pathIds: string[]): Fragment {
+  const chosen = new Set(pathIds)
+  const graphicPaths = doc.graphicPaths
+    .filter((path) => chosen.has(path.id))
+    .map((path) => ({
+      ...path,
+      style: { ...path.style },
+      points: path.points.map((p) => ({ ...p })),
+    }))
+  return {
+    blocks: [],
+    ports: [],
+    nets: [],
+    junctions: [],
+    segments: [],
+    labels: [],
+    group: null,
+    groupName: null,
+    graphicPaths,
+  }
+}
+
+export function duplicateGraphicPaths(doc: DiagramDocument, pathIds: string[], dx: number, dy: number): string[] {
+  return pasteFragment(doc, captureGraphicPathFragment(doc, pathIds), dx, dy)
 }
 
 /**
@@ -1156,6 +1189,20 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
     }
   }
   refreshDocumentSegmentsById(doc, [...segmentMap.values()])
+  for (const path of fragment.graphicPaths ?? []) {
+    const id = createId('gph')
+    created.push(id)
+    const copy: GraphicPath = {
+      id,
+      x: path.x + dx,
+      y: path.y + dy,
+      points: path.points.map((p) => ({ ...p })),
+      closed: path.closed,
+      style: { ...path.style },
+    }
+    if (path.locked === true) copy.locked = true
+    doc.graphicPaths.push(copy)
+  }
   return created
 }
 

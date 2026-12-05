@@ -18,7 +18,9 @@ export function serializeFragmentForClipboard(fragment: Fragment): string {
 export function parseFragmentJson(json: string): Fragment | null {
   try {
     const parsed = JSON.parse(json) as ClipboardFragmentPayload
-    if (parsed?.v !== 1 || !Array.isArray(parsed.fragment?.blocks)) return null
+    if (parsed?.v !== 1 || !parsed.fragment || !Array.isArray(parsed.fragment.blocks)) return null
+    const paths = parsed.fragment.graphicPaths
+    if (paths !== undefined && !Array.isArray(paths)) return null
     return parsed.fragment
   } catch {
     return null
