@@ -1,7 +1,7 @@
 {
   "id": "d5d0-opt41b-browser-reactive-verify",
-  "capturedAt": "2026-12-01T15:04:06.374Z",
-  "gitHead": "851061a302870d4471c70b4a3c5b11b5a0f06b26",
+  "capturedAt": "2026-12-01T19:19:20.809Z",
+  "gitHead": "84b3f26fdb0353b45eb2c5ecfef7b0d5d83e5625",
   "checks": {
     "c75PreviewRigid": true,
     "c75HoldStable": true,
@@ -19,7 +19,7 @@
     "zeroUncaughtPageErrors": true
   },
   "c75SingleBlock": {
-    "gestureWallMs": 10626,
+    "gestureWallMs": 5179,
     "previewRigidMid": true,
     "holdDigestStable": true,
     "commit": {
@@ -53,16 +53,16 @@
             "geom:closure": 30
           },
           "applyBlockPlacementsCalls": 2,
-          "labelPlacementCalls": 2280,
+          "labelPlacementCalls": 1155,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 151,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 77,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -75,9 +75,10 @@
             "labelPatches": 30,
             "scopedFlowNodesEvalBypass": 2,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -109,7 +110,7 @@
             "workingLookupSegments": 2250
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -140,16 +141,16 @@
             "geom:closure": 45
           },
           "applyBlockPlacementsCalls": 3,
-          "labelPlacementCalls": 2295,
+          "labelPlacementCalls": 1170,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 152,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 78,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -162,9 +163,10 @@
             "labelPatches": 45,
             "scopedFlowNodesEvalBypass": 3,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -196,7 +198,7 @@
             "workingLookupSegments": 3375
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -227,16 +229,16 @@
             "geom:closure": 60
           },
           "applyBlockPlacementsCalls": 4,
-          "labelPlacementCalls": 2310,
+          "labelPlacementCalls": 1185,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 153,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 79,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -249,9 +251,10 @@
             "labelPatches": 60,
             "scopedFlowNodesEvalBypass": 4,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -283,7 +286,7 @@
             "workingLookupSegments": 4500
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -314,16 +317,16 @@
             "geom:closure": 75
           },
           "applyBlockPlacementsCalls": 5,
-          "labelPlacementCalls": 2325,
+          "labelPlacementCalls": 1200,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 154,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 80,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -336,9 +339,10 @@
             "labelPatches": 75,
             "scopedFlowNodesEvalBypass": 5,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -370,7 +374,7 @@
             "workingLookupSegments": 5625
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -401,16 +405,16 @@
             "geom:closure": 90
           },
           "applyBlockPlacementsCalls": 6,
-          "labelPlacementCalls": 2340,
+          "labelPlacementCalls": 1215,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 155,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 81,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -423,9 +427,10 @@
             "labelPatches": 90,
             "scopedFlowNodesEvalBypass": 6,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -457,7 +462,7 @@
             "workingLookupSegments": 6750
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -488,16 +493,16 @@
             "geom:closure": 105
           },
           "applyBlockPlacementsCalls": 7,
-          "labelPlacementCalls": 2355,
+          "labelPlacementCalls": 1230,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 156,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 82,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -510,9 +515,10 @@
             "labelPatches": 105,
             "scopedFlowNodesEvalBypass": 7,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -544,7 +550,7 @@
             "workingLookupSegments": 7875
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -575,16 +581,16 @@
             "geom:closure": 120
           },
           "applyBlockPlacementsCalls": 8,
-          "labelPlacementCalls": 2370,
+          "labelPlacementCalls": 1245,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 157,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 83,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -597,9 +603,10 @@
             "labelPatches": 120,
             "scopedFlowNodesEvalBypass": 8,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -631,7 +638,7 @@
             "workingLookupSegments": 9000
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -662,16 +669,16 @@
             "geom:closure": 135
           },
           "applyBlockPlacementsCalls": 9,
-          "labelPlacementCalls": 2385,
+          "labelPlacementCalls": 1260,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 158,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 84,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -684,9 +691,10 @@
             "labelPatches": 135,
             "scopedFlowNodesEvalBypass": 9,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -718,7 +726,7 @@
             "workingLookupSegments": 10125
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -749,16 +757,16 @@
             "geom:closure": 150
           },
           "applyBlockPlacementsCalls": 10,
-          "labelPlacementCalls": 2400,
+          "labelPlacementCalls": 1275,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 159,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 85,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -771,9 +779,10 @@
             "labelPatches": 150,
             "scopedFlowNodesEvalBypass": 10,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -805,7 +814,7 @@
             "workingLookupSegments": 11250
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -836,16 +845,16 @@
             "geom:closure": 165
           },
           "applyBlockPlacementsCalls": 11,
-          "labelPlacementCalls": 2415,
+          "labelPlacementCalls": 1290,
           "renderPipeline": {
             "stageViewportSetCalls": 0,
             "flowBridgeSetViewportCalls": 0,
             "flowBridgeViewportPublishCalls": 0,
             "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 2,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 2,
-            "blockNodeUpdateCalls": 160,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 0,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 86,
             "longTaskCount": 0,
             "longTaskDurationMs": 0
           },
@@ -858,9 +867,10 @@
             "labelPatches": 165,
             "scopedFlowNodesEvalBypass": 11,
             "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 2,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 2
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 0,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 1
           },
           "editing": {
             "editPreviewBaselineRestores": 0,
@@ -892,7 +902,7 @@
             "workingLookupSegments": 12375
           },
           "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
+            "buildNetArrowAnalysesCalls": 1
           },
           "frameIntervalMs": []
         }
@@ -909,16 +919,16 @@
         "geom:closure": 195
       },
       "applyBlockPlacementsCalls": 13,
-      "labelPlacementCalls": 3555,
+      "labelPlacementCalls": 2430,
       "renderPipeline": {
         "stageViewportSetCalls": 0,
         "flowBridgeSetViewportCalls": 0,
         "flowBridgeViewportPublishCalls": 0,
         "computedWorldStyleEval": 0,
-        "computedFlowNodesEval": 3,
-        "computedWiresEval": 2,
-        "computedLabelsEval": 3,
-        "blockNodeUpdateCalls": 236,
+        "computedFlowNodesEval": 2,
+        "computedWiresEval": 1,
+        "computedLabelsEval": 2,
+        "blockNodeUpdateCalls": 162,
         "longTaskCount": 0,
         "longTaskDurationMs": 0
       },
@@ -931,9 +941,10 @@
         "labelPatches": 180,
         "scopedFlowNodesEvalBypass": 12,
         "presentationCacheCaptures": 1,
-        "flowNodesFullEvaluations": 3,
-        "wiresFullEvaluations": 2,
-        "labelsFullEvaluations": 3
+        "flowNodesFullEvaluations": 2,
+        "wiresFullEvaluations": 1,
+        "labelsFullEvaluations": 2,
+        "presentationIdleCaptureReuses": 1
       },
       "editing": {
         "editPreviewBaselineRestores": 0,
@@ -965,21 +976,21 @@
         "workingLookupSegments": 14625
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 3
+        "buildNetArrowAnalysesCalls": 2
       },
       "frameIntervalMs": []
     }
   },
   "fullGroupDeferToOpt40a": true,
   "netArrowAnalysis": {
-    "c75GestureCalls": 2,
+    "c75GestureCalls": 1,
     "note": "Semantic analysis uses net membership and port direction, not block x/y; called once per scoped publish."
   },
   "consolePageErrors": [],
   "summary": {
     "pass": true,
-    "blockNodeUpdates": 160,
-    "flowNodesFullEval": 2,
+    "blockNodeUpdates": 86,
+    "flowNodesFullEval": 1,
     "flowNodesEvalBypass": 11,
     "geometryPlacement": {
       "topologyIndexBuilds": 1,
@@ -1021,16 +1032,16 @@
         "geom:closure": 45
       },
       "applyBlockPlacementsCalls": 9,
-      "labelPlacementCalls": 104,
+      "labelPlacementCalls": 88,
       "renderPipeline": {
         "stageViewportSetCalls": 0,
         "flowBridgeSetViewportCalls": 0,
         "flowBridgeViewportPublishCalls": 1,
         "computedWorldStyleEval": 2,
-        "computedFlowNodesEval": 4,
-        "computedWiresEval": 3,
-        "computedLabelsEval": 4,
-        "blockNodeUpdateCalls": 27,
+        "computedFlowNodesEval": 3,
+        "computedWiresEval": 2,
+        "computedLabelsEval": 3,
+        "blockNodeUpdateCalls": 23,
         "longTaskCount": 0,
         "longTaskDurationMs": 0
       },
@@ -1043,9 +1054,10 @@
         "labelPatches": 40,
         "scopedFlowNodesEvalBypass": 8,
         "presentationCacheCaptures": 1,
-        "flowNodesFullEvaluations": 4,
-        "wiresFullEvaluations": 3,
-        "labelsFullEvaluations": 4
+        "flowNodesFullEvaluations": 3,
+        "wiresFullEvaluations": 2,
+        "labelsFullEvaluations": 3,
+        "presentationIdleCaptureReuses": 1
       },
       "editing": {
         "editPreviewBaselineRestores": 0,
@@ -1077,7 +1089,7 @@
         "workingLookupSegments": 180
       },
       "netArrow": {
-        "buildNetArrowAnalysesCalls": 4
+        "buildNetArrowAnalysesCalls": 3
       },
       "frameIntervalMs": []
     },
@@ -1116,7 +1128,8 @@
         "presentationCacheCaptures": 0,
         "flowNodesFullEvaluations": 4,
         "wiresFullEvaluations": 2,
-        "labelsFullEvaluations": 4
+        "labelsFullEvaluations": 4,
+        "presentationIdleCaptureReuses": 0
       },
       "editing": {
         "editPreviewBaselineRestores": 0,
@@ -1187,7 +1200,8 @@
         "presentationCacheCaptures": 0,
         "flowNodesFullEvaluations": 3,
         "wiresFullEvaluations": 2,
-        "labelsFullEvaluations": 3
+        "labelsFullEvaluations": 3,
+        "presentationIdleCaptureReuses": 0
       },
       "editing": {
         "editPreviewBaselineRestores": 0,

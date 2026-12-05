@@ -1,9 +1,9 @@
 {
   "meta": {
     "id": "d5d0-opt41c1-performance-attribution",
-    "capturedAt": "2026-12-01T13:57:35.902Z",
+    "capturedAt": "2026-12-01T19:20:16.200Z",
     "parentCheckpoint": "0f356469878d672a010d212786e07589459cfb8b",
-    "gitRevision": "851061a302870d4471c70b4a3c5b11b5a0f06b26",
+    "gitRevision": "84b3f26fdb0353b45eb2c5ecfef7b0d5d83e5625",
     "gitDirty": true,
     "buildMode": "production",
     "browser": "chromium-headless",
@@ -46,8 +46,8 @@
     }
   },
   "controlUninstrumented": {
-    "medianRunMs": 1156.2999999970198,
-    "medianPerStepMs": 15.300000000745058
+    "medianRunMs": 1254.300000011921,
+    "medianPerStepMs": 16.69999999552965
   },
   "s1Sync": {
     "scenario": "S1-sync",
@@ -60,16 +60,397 @@
         "previewSteps": 10,
         "syncPreviewWallMs": {
           "samples": 1,
-          "median": 1300.3000000044703,
-          "p95": 1300.3000000044703,
-          "max": 1300.3000000044703,
-          "min": 1300.3000000044703
+          "median": 1325.0999999940395,
+          "p95": 1325.0999999940395,
+          "max": 1325.0999999940395,
+          "min": 1325.0999999940395
         },
         "perStepSyncMs": {
           "samples": 10,
-          "median": 16.049999997019768,
-          "p95": 642.9100000031281,
-          "max": 1153.3000000044703,
+          "median": 16.94999999552965,
+          "p95": 653.7799999959755,
+          "max": 1172,
+          "min": 15.099999994039536
+        },
+        "counters": {
+          "c2e": {
+            "gesturePreviewCalls": 10,
+            "rebindAfterProjectCalls": 1
+          },
+          "editing": {
+            "editPreviewBaselineRestores": 0,
+            "projectPreviewBaselineRestores": 0,
+            "projectPreviewSheetLocalRestores": 0,
+            "projectPreviewClosureLocalRestores": 10,
+            "projectPreviewClosureFieldsRestored": 160,
+            "projectPreviewActiveDocumentClones": 0,
+            "projectPreviewInactiveDocumentAliases": 0,
+            "projectGestureBaselineCaptures": 1,
+            "editCommitSerializeCalls": 0,
+            "projectCommitSerializeCalls": 0
+          },
+          "geometry": {
+            "topologyIndexBuilds": 1,
+            "topologyIndexReuses": 10,
+            "topologyIndexInvalidations": 0,
+            "workingLookupBuilds": 10,
+            "placementCalls": 10,
+            "portsInspected": 150,
+            "portsCaptured": 150,
+            "segmentsScanned": 300,
+            "refreshAllCalls": 0,
+            "refreshSegmentCalls": 150,
+            "affectedClosureSegments": 150,
+            "movedBlocksMax": 1,
+            "workingLookupBlocks": 750,
+            "workingLookupPorts": 11250,
+            "workingLookupSegments": 11250
+          },
+          "presentation": {
+            "scopedPublicationCalls": 10,
+            "skippedFullRebindCalls": 10,
+            "flowNodePatches": 10,
+            "flowNodeReplacements": 0,
+            "wirePatches": 150,
+            "labelPatches": 150,
+            "scopedFlowNodesEvalBypass": 0,
+            "presentationCacheCaptures": 1,
+            "flowNodesFullEvaluations": 1,
+            "wiresFullEvaluations": 1,
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 0
+          },
+          "render": {
+            "stageViewportSetCalls": 0,
+            "flowBridgeSetViewportCalls": 0,
+            "flowBridgeViewportPublishCalls": 0,
+            "computedWorldStyleEval": 0,
+            "computedFlowNodesEval": 1,
+            "computedWiresEval": 1,
+            "computedLabelsEval": 1,
+            "blockNodeUpdateCalls": 0,
+            "longTaskCount": 0,
+            "longTaskDurationMs": 0
+          },
+          "netArrow": {
+            "buildNetArrowAnalysesCalls": 2
+          },
+          "semanticNetArrow": {
+            "reuseCalls": 10,
+            "invalidationCalls": 0,
+            "gestureInitBuilds": 1
+          },
+          "timing": {
+            "enabled": true,
+            "previewSamples": 10,
+            "phases": {
+              "presentation.capture.evalFlowNodes": {
+                "calls": 1,
+                "totalMs": 190.09999999403954,
+                "medianMs": 190.09999999403954,
+                "maxMs": 190.09999999403954
+              },
+              "presentation.capture.evalWires": {
+                "calls": 1,
+                "totalMs": 290.79999999701977,
+                "medianMs": 290.79999999701977,
+                "maxMs": 290.79999999701977
+              },
+              "presentation.capture.evalLabels": {
+                "calls": 1,
+                "totalMs": 674,
+                "medianMs": 674,
+                "maxMs": 674
+              },
+              "presentation.capture.clone": {
+                "calls": 1,
+                "totalMs": 0.10000000894069672,
+                "medianMs": 0.10000000894069672,
+                "maxMs": 0.10000000894069672
+              },
+              "presentation.capture": {
+                "calls": 1,
+                "totalMs": 1155.0999999940395,
+                "medianMs": 1155.0999999940395,
+                "maxMs": 1155.0999999940395
+              },
+              "presentation.closure": {
+                "calls": 10,
+                "totalMs": 49.400000020861626,
+                "medianMs": 4.800000004470348,
+                "maxMs": 7
+              },
+              "presentation.netArrow": {
+                "calls": 10,
+                "totalMs": 0,
+                "medianMs": 0,
+                "maxMs": 0
+              },
+              "presentation.scopedPatch": {
+                "calls": 10,
+                "totalMs": 116.29999999701977,
+                "medianMs": 11.199999995529652,
+                "maxMs": 14.200000002980232
+              },
+              "preview.syncTotal": {
+                "calls": 10,
+                "totalMs": 1325,
+                "medianMs": 16.94999999552965,
+                "maxMs": 1172
+              }
+            },
+            "rawSamples": [
+              {
+                "phase": "presentation.capture.evalFlowNodes",
+                "ms": 190.09999999403954,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.capture.evalWires",
+                "ms": 290.79999999701977,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.capture.evalLabels",
+                "ms": 674,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.capture.clone",
+                "ms": 0.10000000894069672,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.capture",
+                "ms": 1155.0999999940395,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.200000002980232,
+                "previewIndex": 0
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 1172,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5.299999997019768,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.700000002980232,
+                "previewIndex": 1
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 17.799999997019768,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.5,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.199999988079071,
+                "previewIndex": 2
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 16.099999994039536,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.700000002980232,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 14.200000002980232,
+                "previewIndex": 3
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 18.80000001192093,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5.100000008940697,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 12,
+                "previewIndex": 4
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 20.399999991059303,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.799999997019768,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11,
+                "previewIndex": 5
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.700000002980232,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.200000002980232,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 10.5,
+                "previewIndex": 6
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.099999994039536,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 7,
+                "previewIndex": 7
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 7
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 13.299999997019768,
+                "previewIndex": 7
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 18.200000002980232,
+                "previewIndex": 7
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.800000011920929,
+                "previewIndex": 8
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 8
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11,
+                "previewIndex": 8
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.799999997019768,
+                "previewIndex": 8
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4,
+                "previewIndex": 9
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 9
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 10.200000002980232,
+                "previewIndex": 9
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.100000008940697,
+                "previewIndex": 9
+              }
+            ]
+          },
+          "blockNode": {
+            "total": 0,
+            "distinctBlocks": 0,
+            "byBlockId": {},
+            "topBlocks": [],
+            "histogram": []
+          }
+        }
+      },
+      {
+        "runIndex": 1,
+        "previewSteps": 10,
+        "syncPreviewWallMs": {
+          "samples": 1,
+          "median": 1309.2000000029802,
+          "p95": 1309.2000000029802,
+          "max": 1309.2000000029802,
+          "min": 1309.2000000029802
+        },
+        "perStepSyncMs": {
+          "samples": 10,
+          "median": 15.950000002980232,
+          "p95": 648.4999999999989,
+          "max": 1161.5,
           "min": 15.299999997019768
         },
         "counters": {
@@ -117,7 +498,8 @@
             "presentationCacheCaptures": 1,
             "flowNodesFullEvaluations": 1,
             "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 1
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 0
           },
           "render": {
             "stageViewportSetCalls": 0,
@@ -145,21 +527,21 @@
             "phases": {
               "presentation.capture.evalFlowNodes": {
                 "calls": 1,
-                "totalMs": 191.29999999701977,
-                "medianMs": 191.29999999701977,
-                "maxMs": 191.29999999701977
+                "totalMs": 192.1000000089407,
+                "medianMs": 192.1000000089407,
+                "maxMs": 192.1000000089407
               },
               "presentation.capture.evalWires": {
                 "calls": 1,
-                "totalMs": 287,
-                "medianMs": 287,
-                "maxMs": 287
+                "totalMs": 303.19999998807907,
+                "medianMs": 303.19999998807907,
+                "maxMs": 303.19999998807907
               },
               "presentation.capture.evalLabels": {
                 "calls": 1,
-                "totalMs": 654.5,
-                "medianMs": 654.5,
-                "maxMs": 654.5
+                "totalMs": 643.4000000059605,
+                "medianMs": 643.4000000059605,
+                "maxMs": 643.4000000059605
               },
               "presentation.capture.clone": {
                 "calls": 1,
@@ -169,15 +551,15 @@
               },
               "presentation.capture": {
                 "calls": 1,
-                "totalMs": 1133.1000000014901,
-                "medianMs": 1133.1000000014901,
-                "maxMs": 1133.1000000014901
+                "totalMs": 1138.9000000059605,
+                "medianMs": 1138.9000000059605,
+                "maxMs": 1138.9000000059605
               },
               "presentation.closure": {
                 "calls": 10,
-                "totalMs": 46.19999999552965,
+                "totalMs": 49.99999998509884,
                 "medianMs": 4.5,
-                "maxMs": 5
+                "maxMs": 9.200000002980232
               },
               "presentation.netArrow": {
                 "calls": 10,
@@ -187,31 +569,31 @@
               },
               "presentation.scopedPatch": {
                 "calls": 10,
-                "totalMs": 113.5,
-                "medianMs": 11.449999999254942,
-                "maxMs": 11.699999995529652
+                "totalMs": 116.09999996423721,
+                "medianMs": 11.049999997019768,
+                "maxMs": 16.299999997019768
               },
               "preview.syncTotal": {
                 "calls": 10,
-                "totalMs": 1300.0000000074506,
-                "medianMs": 16.049999997019768,
-                "maxMs": 1153.2000000029802
+                "totalMs": 1309,
+                "medianMs": 15.950000002980232,
+                "maxMs": 1161.2999999970198
               }
             },
             "rawSamples": [
               {
                 "phase": "presentation.capture.evalFlowNodes",
-                "ms": 191.29999999701977,
+                "ms": 192.1000000089407,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture.evalWires",
-                "ms": 287,
+                "ms": 303.19999998807907,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture.evalLabels",
-                "ms": 654.5,
+                "ms": 643.4000000059605,
                 "previewIndex": 0
               },
               {
@@ -221,32 +603,32 @@
               },
               {
                 "phase": "presentation.capture",
-                "ms": 1133.1000000014901,
+                "ms": 1138.9000000059605,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 9.200000002980232,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 16.299999997019768,
+                "previewIndex": 0
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 1161.2999999970198,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.closure",
                 "ms": 4.5,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.5,
-                "previewIndex": 0
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 1153.2000000029802,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.800000004470348,
                 "previewIndex": 1
               },
               {
@@ -256,497 +638,117 @@
               },
               {
                 "phase": "presentation.scopedPatch",
-                "ms": 11.5,
+                "ms": 11,
                 "previewIndex": 1
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 16.099999994039536,
+                "ms": 16,
                 "previewIndex": 1
               },
               {
                 "phase": "presentation.closure",
-                "ms": 5,
+                "ms": 4,
                 "previewIndex": 2
               },
               {
                 "phase": "presentation.netArrow",
                 "ms": 0,
                 "previewIndex": 2
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.699999995529652,
-                "previewIndex": 2
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 16.600000001490116,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 5,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.5,
-                "previewIndex": 3
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 16.80000000447035,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.399999998509884,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.399999998509884,
-                "previewIndex": 4
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 19.100000001490116,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.399999998509884,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.200000002980232,
-                "previewIndex": 5
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.700000002980232,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.199999995529652,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 6
               },
               {
                 "phase": "presentation.scopedPatch",
                 "ms": 10.799999997019768,
-                "previewIndex": 6
+                "previewIndex": 2
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 15.299999997019768,
-                "previewIndex": 6
+                "ms": 15.400000005960464,
+                "previewIndex": 2
               },
               {
                 "phase": "presentation.closure",
                 "ms": 4.5,
-                "previewIndex": 7
+                "previewIndex": 3
               },
               {
                 "phase": "presentation.netArrow",
                 "ms": 0,
-                "previewIndex": 7
+                "previewIndex": 3
               },
               {
                 "phase": "presentation.scopedPatch",
                 "ms": 11,
-                "previewIndex": 7
+                "previewIndex": 3
               },
               {
                 "phase": "preview.syncTotal",
                 "ms": 15.5,
-                "previewIndex": 7
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.699999988079071,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.599999994039536,
+                "previewIndex": 4
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 16.5,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.200000002980232,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 10.5,
+                "previewIndex": 5
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.299999997019768,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.800000011920929,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.5,
+                "previewIndex": 6
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 16.299999997019768,
+                "previewIndex": 6
               },
               {
                 "phase": "presentation.closure",
                 "ms": 4.5,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.300000004470348,
-                "previewIndex": 8
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.700000002980232,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.899999998509884,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.600000001490116,
-                "previewIndex": 9
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 16,
-                "previewIndex": 9
-              }
-            ]
-          },
-          "blockNode": {
-            "total": 0,
-            "distinctBlocks": 0,
-            "byBlockId": {},
-            "topBlocks": [],
-            "histogram": []
-          }
-        }
-      },
-      {
-        "runIndex": 1,
-        "previewSteps": 10,
-        "syncPreviewWallMs": {
-          "samples": 1,
-          "median": 1254.7999999970198,
-          "p95": 1254.7999999970198,
-          "max": 1254.7999999970198,
-          "min": 1254.7999999970198
-        },
-        "perStepSyncMs": {
-          "samples": 10,
-          "median": 15.950000002980232,
-          "p95": 618.410000001638,
-          "max": 1107.2000000029802,
-          "min": 15.399999998509884
-        },
-        "counters": {
-          "c2e": {
-            "gesturePreviewCalls": 10,
-            "rebindAfterProjectCalls": 1
-          },
-          "editing": {
-            "editPreviewBaselineRestores": 0,
-            "projectPreviewBaselineRestores": 0,
-            "projectPreviewSheetLocalRestores": 0,
-            "projectPreviewClosureLocalRestores": 10,
-            "projectPreviewClosureFieldsRestored": 160,
-            "projectPreviewActiveDocumentClones": 0,
-            "projectPreviewInactiveDocumentAliases": 0,
-            "projectGestureBaselineCaptures": 1,
-            "editCommitSerializeCalls": 0,
-            "projectCommitSerializeCalls": 0
-          },
-          "geometry": {
-            "topologyIndexBuilds": 1,
-            "topologyIndexReuses": 10,
-            "topologyIndexInvalidations": 0,
-            "workingLookupBuilds": 10,
-            "placementCalls": 10,
-            "portsInspected": 150,
-            "portsCaptured": 150,
-            "segmentsScanned": 300,
-            "refreshAllCalls": 0,
-            "refreshSegmentCalls": 150,
-            "affectedClosureSegments": 150,
-            "movedBlocksMax": 1,
-            "workingLookupBlocks": 750,
-            "workingLookupPorts": 11250,
-            "workingLookupSegments": 11250
-          },
-          "presentation": {
-            "scopedPublicationCalls": 10,
-            "skippedFullRebindCalls": 10,
-            "flowNodePatches": 10,
-            "flowNodeReplacements": 0,
-            "wirePatches": 150,
-            "labelPatches": 150,
-            "scopedFlowNodesEvalBypass": 0,
-            "presentationCacheCaptures": 1,
-            "flowNodesFullEvaluations": 1,
-            "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 1
-          },
-          "render": {
-            "stageViewportSetCalls": 0,
-            "flowBridgeSetViewportCalls": 0,
-            "flowBridgeViewportPublishCalls": 0,
-            "computedWorldStyleEval": 0,
-            "computedFlowNodesEval": 1,
-            "computedWiresEval": 1,
-            "computedLabelsEval": 1,
-            "blockNodeUpdateCalls": 0,
-            "longTaskCount": 0,
-            "longTaskDurationMs": 0
-          },
-          "netArrow": {
-            "buildNetArrowAnalysesCalls": 2
-          },
-          "semanticNetArrow": {
-            "reuseCalls": 10,
-            "invalidationCalls": 0,
-            "gestureInitBuilds": 1
-          },
-          "timing": {
-            "enabled": true,
-            "previewSamples": 10,
-            "phases": {
-              "presentation.capture.evalFlowNodes": {
-                "calls": 1,
-                "totalMs": 178.69999999552965,
-                "medianMs": 178.69999999552965,
-                "maxMs": 178.69999999552965
-              },
-              "presentation.capture.evalWires": {
-                "calls": 1,
-                "totalMs": 279.20000000298023,
-                "medianMs": 279.20000000298023,
-                "maxMs": 279.20000000298023
-              },
-              "presentation.capture.evalLabels": {
-                "calls": 1,
-                "totalMs": 628.1000000014901,
-                "medianMs": 628.1000000014901,
-                "maxMs": 628.1000000014901
-              },
-              "presentation.capture.clone": {
-                "calls": 1,
-                "totalMs": 0.29999999701976776,
-                "medianMs": 0.29999999701976776,
-                "maxMs": 0.29999999701976776
-              },
-              "presentation.capture": {
-                "calls": 1,
-                "totalMs": 1086.2999999970198,
-                "medianMs": 1086.2999999970198,
-                "maxMs": 1086.2999999970198
-              },
-              "presentation.closure": {
-                "calls": 10,
-                "totalMs": 49.30000000447035,
-                "medianMs": 4.599999997764826,
-                "maxMs": 8.5
-              },
-              "presentation.netArrow": {
-                "calls": 10,
-                "totalMs": 0,
-                "medianMs": 0,
-                "maxMs": 0
-              },
-              "presentation.scopedPatch": {
-                "calls": 10,
-                "totalMs": 114.60000000149012,
-                "medianMs": 11.050000000745058,
-                "maxMs": 15.200000002980232
-              },
-              "preview.syncTotal": {
-                "calls": 10,
-                "totalMs": 1254.6000000014901,
-                "medianMs": 15.950000002980232,
-                "maxMs": 1107.2000000029802
-              }
-            },
-            "rawSamples": [
-              {
-                "phase": "presentation.capture.evalFlowNodes",
-                "ms": 178.69999999552965,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.capture.evalWires",
-                "ms": 279.20000000298023,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.capture.evalLabels",
-                "ms": 628.1000000014901,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.capture.clone",
-                "ms": 0.29999999701976776,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.capture",
-                "ms": 1086.2999999970198,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 8.5,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 15.200000002980232,
-                "previewIndex": 0
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 1107.2000000029802,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.5999999940395355,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.199999995529652,
-                "previewIndex": 1
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.699999995529652,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.600000001490116,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 10.899999998509884,
-                "previewIndex": 2
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.399999998509884,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.5,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11,
-                "previewIndex": 3
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.700000002980232,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.700000002980232,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.300000004470348,
-                "previewIndex": 4
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 16.100000001490116,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.800000004470348,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.300000004470348,
-                "previewIndex": 5
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 16,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.300000004470348,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11,
-                "previewIndex": 6
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.599999994039536,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.399999998509884,
                 "previewIndex": 7
               },
               {
@@ -756,37 +758,37 @@
               },
               {
                 "phase": "presentation.scopedPatch",
-                "ms": 10.899999998509884,
+                "ms": 11.099999994039536,
                 "previewIndex": 7
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 16,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.299999997019768,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.100000001490116,
-                "previewIndex": 8
               },
               {
                 "phase": "preview.syncTotal",
                 "ms": 15.900000005960464,
+                "previewIndex": 7
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 4.399999991059303,
+                "previewIndex": 8
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 8
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 10.899999991059303,
+                "previewIndex": 8
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.299999997019768,
                 "previewIndex": 8
               },
               {
                 "phase": "presentation.closure",
-                "ms": 4.600000001490116,
+                "ms": 5.199999988079071,
                 "previewIndex": 9
               },
               {
@@ -796,12 +798,12 @@
               },
               {
                 "phase": "presentation.scopedPatch",
-                "ms": 10.699999995529652,
+                "ms": 11.399999991059303,
                 "previewIndex": 9
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 21,
+                "ms": 21.5,
                 "previewIndex": 9
               }
             ]
@@ -820,17 +822,17 @@
         "previewSteps": 10,
         "syncPreviewWallMs": {
           "samples": 1,
-          "median": 1222.6000000014901,
-          "p95": 1222.6000000014901,
-          "max": 1222.6000000014901,
-          "min": 1222.6000000014901
+          "median": 1427.7999999970198,
+          "p95": 1427.7999999970198,
+          "max": 1427.7999999970198,
+          "min": 1427.7999999970198
         },
         "perStepSyncMs": {
           "samples": 10,
-          "median": 15.549999997019768,
-          "p95": 602.5399999983597,
-          "max": 1080.7999999970198,
-          "min": 14.399999998509884
+          "median": 17.850000001490116,
+          "p95": 705.6799999997006,
+          "max": 1256.2999999970198,
+          "min": 15.5
         },
         "counters": {
           "c2e": {
@@ -877,7 +879,8 @@
             "presentationCacheCaptures": 1,
             "flowNodesFullEvaluations": 1,
             "wiresFullEvaluations": 1,
-            "labelsFullEvaluations": 1
+            "labelsFullEvaluations": 1,
+            "presentationIdleCaptureReuses": 0
           },
           "render": {
             "stageViewportSetCalls": 0,
@@ -905,39 +908,39 @@
             "phases": {
               "presentation.capture.evalFlowNodes": {
                 "calls": 1,
-                "totalMs": 173,
-                "medianMs": 173,
-                "maxMs": 173
+                "totalMs": 220,
+                "medianMs": 220,
+                "maxMs": 220
               },
               "presentation.capture.evalWires": {
                 "calls": 1,
-                "totalMs": 270.19999999552965,
-                "medianMs": 270.19999999552965,
-                "maxMs": 270.19999999552965
+                "totalMs": 320.69999998807907,
+                "medianMs": 320.69999998807907,
+                "maxMs": 320.69999998807907
               },
               "presentation.capture.evalLabels": {
                 "calls": 1,
-                "totalMs": 619.9000000059605,
-                "medianMs": 619.9000000059605,
-                "maxMs": 619.9000000059605
+                "totalMs": 691.9000000059605,
+                "medianMs": 691.9000000059605,
+                "maxMs": 691.9000000059605
               },
               "presentation.capture.clone": {
                 "calls": 1,
-                "totalMs": 0.29999999701976776,
-                "medianMs": 0.29999999701976776,
-                "maxMs": 0.29999999701976776
+                "totalMs": 0.4000000059604645,
+                "medianMs": 0.4000000059604645,
+                "maxMs": 0.4000000059604645
               },
               "presentation.capture": {
                 "calls": 1,
-                "totalMs": 1063.3999999985099,
-                "medianMs": 1063.3999999985099,
-                "maxMs": 1063.3999999985099
+                "totalMs": 1233.1000000089407,
+                "medianMs": 1233.1000000089407,
+                "maxMs": 1233.1000000089407
               },
               "presentation.closure": {
                 "calls": 10,
-                "totalMs": 47.400000005960464,
-                "medianMs": 4.75,
-                "maxMs": 5.399999998509884
+                "totalMs": 65.7999999821186,
+                "medianMs": 5.8499999940395355,
+                "maxMs": 13.400000005960464
               },
               "presentation.netArrow": {
                 "calls": 10,
@@ -947,241 +950,241 @@
               },
               "presentation.scopedPatch": {
                 "calls": 10,
-                "totalMs": 108.79999999701977,
-                "medianMs": 10.799999997019768,
-                "maxMs": 12.399999998509884
+                "totalMs": 134.5,
+                "medianMs": 12.299999997019768,
+                "maxMs": 23.80000001192093
               },
               "preview.syncTotal": {
                 "calls": 10,
-                "totalMs": 1222.3999999985099,
-                "medianMs": 15.549999997019768,
-                "maxMs": 1080.7999999970198
+                "totalMs": 1427.7999999970198,
+                "medianMs": 17.850000001490116,
+                "maxMs": 1256.2999999970198
               }
             },
             "rawSamples": [
               {
                 "phase": "presentation.capture.evalFlowNodes",
-                "ms": 173,
+                "ms": 220,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture.evalWires",
-                "ms": 270.19999999552965,
+                "ms": 320.69999998807907,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture.evalLabels",
-                "ms": 619.9000000059605,
+                "ms": 691.9000000059605,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture.clone",
-                "ms": 0.29999999701976776,
+                "ms": 0.4000000059604645,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.capture",
-                "ms": 1063.3999999985099,
+                "ms": 1233.1000000089407,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.closure",
-                "ms": 4.899999998509884,
+                "ms": 8,
                 "previewIndex": 0
               },
               {
                 "phase": "presentation.netArrow",
                 "ms": 0,
                 "previewIndex": 0
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 15.400000005960464,
+                "previewIndex": 0
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 1256.2999999970198,
+                "previewIndex": 0
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 6.399999991059303,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 12.599999994039536,
+                "previewIndex": 1
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 18.5,
+                "previewIndex": 1
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5.100000008940697,
+                "previewIndex": 2
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 2
               },
               {
                 "phase": "presentation.scopedPatch",
                 "ms": 11.299999997019768,
-                "previewIndex": 0
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 1080.7999999970198,
-                "previewIndex": 0
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 5.300000004470348,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 12.399999998509884,
-                "previewIndex": 1
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 18,
-                "previewIndex": 1
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.299999997019768,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 2
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 10.699999995529652,
                 "previewIndex": 2
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 15.899999998509884,
+                "ms": 16.200000002980232,
                 "previewIndex": 2
               },
               {
                 "phase": "presentation.closure",
-                "ms": 4.100000001490116,
+                "ms": 4.0999999940395355,
                 "previewIndex": 3
               },
               {
                 "phase": "presentation.netArrow",
                 "ms": 0,
                 "previewIndex": 3
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 9.899999998509884,
-                "previewIndex": 3
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.100000001490116,
-                "previewIndex": 3
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.300000004470348,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 10,
-                "previewIndex": 4
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 14.399999998509884,
-                "previewIndex": 4
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.700000002980232,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 10.799999997019768,
-                "previewIndex": 5
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 14.899999998509884,
-                "previewIndex": 5
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 5.399999998509884,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 11.400000005960464,
-                "previewIndex": 6
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 16.900000005960464,
-                "previewIndex": 6
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.899999998509884,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 10.800000004470348,
-                "previewIndex": 7
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.5,
-                "previewIndex": 7
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.799999997019768,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.scopedPatch",
-                "ms": 10.799999997019768,
-                "previewIndex": 8
-              },
-              {
-                "phase": "preview.syncTotal",
-                "ms": 15.599999994039536,
-                "previewIndex": 8
-              },
-              {
-                "phase": "presentation.closure",
-                "ms": 4.700000002980232,
-                "previewIndex": 9
-              },
-              {
-                "phase": "presentation.netArrow",
-                "ms": 0,
-                "previewIndex": 9
               },
               {
                 "phase": "presentation.scopedPatch",
                 "ms": 10.700000002980232,
+                "previewIndex": 3
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 15.5,
+                "previewIndex": 3
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 13.400000005960464,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 23.80000001192093,
+                "previewIndex": 4
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 32.70000000298023,
+                "previewIndex": 4
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5.4000000059604645,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 11.600000008940697,
+                "previewIndex": 5
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 17.5,
+                "previewIndex": 5
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5.899999991059303,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 12.299999997019768,
+                "previewIndex": 6
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 16.799999997019768,
+                "previewIndex": 6
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 6,
+                "previewIndex": 7
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 7
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 12.299999997019768,
+                "previewIndex": 7
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 18,
+                "previewIndex": 7
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5.699999988079071,
+                "previewIndex": 8
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 8
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 12.399999991059303,
+                "previewIndex": 8
+              },
+              {
+                "phase": "preview.syncTotal",
+                "ms": 18.599999994039536,
+                "previewIndex": 8
+              },
+              {
+                "phase": "presentation.closure",
+                "ms": 5.799999997019768,
+                "previewIndex": 9
+              },
+              {
+                "phase": "presentation.netArrow",
+                "ms": 0,
+                "previewIndex": 9
+              },
+              {
+                "phase": "presentation.scopedPatch",
+                "ms": 12.099999994039536,
                 "previewIndex": 9
               },
               {
                 "phase": "preview.syncTotal",
-                "ms": 15.300000004470348,
+                "ms": 17.700000002980232,
                 "previewIndex": 9
               }
             ]
@@ -1196,94 +1199,94 @@
         }
       }
     ],
-    "medianRunWallMs": 1254.7999999970198,
-    "medianPerStepMs": 15.950000002980232
+    "medianRunWallMs": 1325.0999999940395,
+    "medianPerStepMs": 16.94999999552965
   },
   "s2Paced": {
     "scenario": "S2-paced",
     "steps": 10,
-    "totalWallMs": 3728.89999999851,
-    "syncAccumMs": 1202.9999999925494,
-    "settleAccumMs": 2525.8000000044703,
+    "totalWallMs": 4103.70000000298,
+    "syncAccumMs": 1384.199999988079,
+    "settleAccumMs": 2719.300000011921,
     "stepsSamples": [
       {
         "step": 1,
-        "syncMs": 1047.5999999940395,
-        "settleMs": 262.30000000447035,
+        "syncMs": 1206.7999999970198,
+        "settleMs": 270.09999999403954,
         "frameDeltas": [
-          262.30000000447035
+          270.09999999403954
         ]
       },
       {
         "step": 2,
-        "syncMs": 16.799999997019768,
-        "settleMs": 284.20000000298023,
+        "syncMs": 19.200000002980232,
+        "settleMs": 262.90000000596046,
         "frameDeltas": [
-          284.20000000298023
+          262.90000000596046
         ]
       },
       {
         "step": 3,
-        "syncMs": 17.5,
-        "settleMs": 247.5,
+        "syncMs": 18.899999991059303,
+        "settleMs": 257.80000001192093,
         "frameDeltas": [
-          247.5
+          257.80000001192093
         ]
       },
       {
         "step": 4,
-        "syncMs": 16.299999997019768,
-        "settleMs": 250.89999999850988,
+        "syncMs": 20.5,
+        "settleMs": 263.8999999910593,
         "frameDeltas": [
-          250.89999999850988
+          263.8999999910593
         ]
       },
       {
         "step": 5,
-        "syncMs": 16.900000005960464,
-        "settleMs": 245.89999999850988,
+        "syncMs": 19.69999998807907,
+        "settleMs": 280.90000000596046,
         "frameDeltas": [
-          245.89999999850988
+          280.90000000596046
         ]
       },
       {
         "step": 6,
-        "syncMs": 18.100000001490116,
-        "settleMs": 247.79999999701977,
+        "syncMs": 18.599999994039536,
+        "settleMs": 302.6000000089407,
         "frameDeltas": [
-          247.79999999701977
+          302.6000000089407
         ]
       },
       {
         "step": 7,
-        "syncMs": 16.399999998509884,
-        "settleMs": 246.89999999850988,
+        "syncMs": 21.900000005960464,
+        "settleMs": 289.29999999701977,
         "frameDeltas": [
-          246.89999999850988
+          289.29999999701977
         ]
       },
       {
         "step": 8,
-        "syncMs": 20,
-        "settleMs": 250.40000000596046,
+        "syncMs": 19.900000005960464,
+        "settleMs": 273,
         "frameDeltas": [
-          250.40000000596046
+          273
         ]
       },
       {
         "step": 9,
-        "syncMs": 16.799999997019768,
-        "settleMs": 246.10000000149012,
+        "syncMs": 19.099999994039536,
+        "settleMs": 257.29999999701977,
         "frameDeltas": [
-          246.10000000149012
+          257.29999999701977
         ]
       },
       {
         "step": 10,
-        "syncMs": 16.600000001490116,
-        "settleMs": 243.79999999701977,
+        "syncMs": 19.600000008940697,
+        "settleMs": 261.5,
         "frameDeltas": [
-          243.79999999701977
+          261.5
         ]
       }
     ],
@@ -1332,7 +1335,8 @@
         "presentationCacheCaptures": 1,
         "flowNodesFullEvaluations": 1,
         "wiresFullEvaluations": 1,
-        "labelsFullEvaluations": 1
+        "labelsFullEvaluations": 1,
+        "presentationIdleCaptureReuses": 0
       },
       "render": {
         "stageViewportSetCalls": 0,
@@ -1350,9 +1354,9 @@
         "buildNetArrowAnalysesCalls": 2
       },
       "semanticNetArrow": {
-        "reuseCalls": 20,
+        "reuseCalls": 10,
         "invalidationCalls": 0,
-        "gestureInitBuilds": 2
+        "gestureInitBuilds": 1
       },
       "timing": {
         "enabled": true,
@@ -1360,39 +1364,39 @@
         "phases": {
           "presentation.capture.evalFlowNodes": {
             "calls": 1,
-            "totalMs": 173.10000000149012,
-            "medianMs": 173.10000000149012,
-            "maxMs": 173.10000000149012
+            "totalMs": 194.59999999403954,
+            "medianMs": 194.59999999403954,
+            "maxMs": 194.59999999403954
           },
           "presentation.capture.evalWires": {
             "calls": 1,
-            "totalMs": 266.1000000014901,
-            "medianMs": 266.1000000014901,
-            "maxMs": 266.1000000014901
+            "totalMs": 277.79999999701977,
+            "medianMs": 277.79999999701977,
+            "maxMs": 277.79999999701977
           },
           "presentation.capture.evalLabels": {
             "calls": 1,
-            "totalMs": 585.3999999985099,
-            "medianMs": 585.3999999985099,
-            "maxMs": 585.3999999985099
+            "totalMs": 715.6000000089407,
+            "medianMs": 715.6000000089407,
+            "maxMs": 715.6000000089407
           },
           "presentation.capture.clone": {
             "calls": 1,
-            "totalMs": 0.29999999701976776,
-            "medianMs": 0.29999999701976776,
-            "maxMs": 0.29999999701976776
+            "totalMs": 0.20000000298023224,
+            "medianMs": 0.20000000298023224,
+            "maxMs": 0.20000000298023224
           },
           "presentation.capture": {
             "calls": 1,
-            "totalMs": 1024.8999999985099,
-            "medianMs": 1024.8999999985099,
-            "maxMs": 1024.8999999985099
+            "totalMs": 1188.2000000029802,
+            "medianMs": 1188.2000000029802,
+            "maxMs": 1188.2000000029802
           },
           "presentation.closure": {
             "calls": 10,
-            "totalMs": 52.30000000447035,
-            "medianMs": 5.25000000372529,
-            "maxMs": 5.799999997019768
+            "totalMs": 63.39999997615814,
+            "medianMs": 6.299999997019768,
+            "maxMs": 7.299999997019768
           },
           "presentation.netArrow": {
             "calls": 10,
@@ -1402,146 +1406,146 @@
           },
           "presentation.scopedPatch": {
             "calls": 10,
-            "totalMs": 115.90000000596046,
-            "medianMs": 11.350000005215406,
-            "maxMs": 13.900000005960464
+            "totalMs": 130.09999999403954,
+            "medianMs": 12.75,
+            "maxMs": 14.299999997019768
           },
           "preview.syncTotal": {
             "calls": 10,
-            "totalMs": 1202.9999999925494,
-            "medianMs": 16.850000001490116,
-            "maxMs": 1047.5999999940395
+            "totalMs": 1384.0999999940395,
+            "medianMs": 19.649999998509884,
+            "maxMs": 1206.7999999970198
           }
         },
         "rawSamples": [
           {
             "phase": "presentation.capture.evalFlowNodes",
-            "ms": 173.10000000149012,
+            "ms": 194.59999999403954,
             "previewIndex": 0
           },
           {
             "phase": "presentation.capture.evalWires",
-            "ms": 266.1000000014901,
+            "ms": 277.79999999701977,
             "previewIndex": 0
           },
           {
             "phase": "presentation.capture.evalLabels",
-            "ms": 585.3999999985099,
+            "ms": 715.6000000089407,
             "previewIndex": 0
           },
           {
             "phase": "presentation.capture.clone",
-            "ms": 0.29999999701976776,
+            "ms": 0.20000000298023224,
             "previewIndex": 0
           },
           {
             "phase": "presentation.capture",
-            "ms": 1024.8999999985099,
+            "ms": 1188.2000000029802,
             "previewIndex": 0
-          },
-          {
-            "phase": "presentation.closure",
-            "ms": 5.600000001490116,
-            "previewIndex": 0
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 0,
-            "previewIndex": 0
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 11.799999997019768,
-            "previewIndex": 0
-          },
-          {
-            "phase": "preview.syncTotal",
-            "ms": 1047.5999999940395,
-            "previewIndex": 0
-          },
-          {
-            "phase": "presentation.closure",
-            "ms": 5.300000004470348,
-            "previewIndex": 1
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 0,
-            "previewIndex": 1
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 11.5,
-            "previewIndex": 1
-          },
-          {
-            "phase": "preview.syncTotal",
-            "ms": 16.799999997019768,
-            "previewIndex": 1
-          },
-          {
-            "phase": "presentation.closure",
-            "ms": 4.899999998509884,
-            "previewIndex": 2
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 0,
-            "previewIndex": 2
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 10.899999998509884,
-            "previewIndex": 2
-          },
-          {
-            "phase": "preview.syncTotal",
-            "ms": 17.5,
-            "previewIndex": 2
-          },
-          {
-            "phase": "presentation.closure",
-            "ms": 5,
-            "previewIndex": 3
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 0,
-            "previewIndex": 3
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 10.899999998509884,
-            "previewIndex": 3
-          },
-          {
-            "phase": "preview.syncTotal",
-            "ms": 16.299999997019768,
-            "previewIndex": 3
-          },
-          {
-            "phase": "presentation.closure",
-            "ms": 5.300000004470348,
-            "previewIndex": 4
-          },
-          {
-            "phase": "presentation.netArrow",
-            "ms": 0,
-            "previewIndex": 4
-          },
-          {
-            "phase": "presentation.scopedPatch",
-            "ms": 11.400000005960464,
-            "previewIndex": 4
-          },
-          {
-            "phase": "preview.syncTotal",
-            "ms": 16.900000005960464,
-            "previewIndex": 4
           },
           {
             "phase": "presentation.closure",
             "ms": 5.799999997019768,
+            "previewIndex": 0
+          },
+          {
+            "phase": "presentation.netArrow",
+            "ms": 0,
+            "previewIndex": 0
+          },
+          {
+            "phase": "presentation.scopedPatch",
+            "ms": 12.099999994039536,
+            "previewIndex": 0
+          },
+          {
+            "phase": "preview.syncTotal",
+            "ms": 1206.7999999970198,
+            "previewIndex": 0
+          },
+          {
+            "phase": "presentation.closure",
+            "ms": 6,
+            "previewIndex": 1
+          },
+          {
+            "phase": "presentation.netArrow",
+            "ms": 0,
+            "previewIndex": 1
+          },
+          {
+            "phase": "presentation.scopedPatch",
+            "ms": 12.700000002980232,
+            "previewIndex": 1
+          },
+          {
+            "phase": "preview.syncTotal",
+            "ms": 19.200000002980232,
+            "previewIndex": 1
+          },
+          {
+            "phase": "presentation.closure",
+            "ms": 6.0999999940395355,
+            "previewIndex": 2
+          },
+          {
+            "phase": "presentation.netArrow",
+            "ms": 0,
+            "previewIndex": 2
+          },
+          {
+            "phase": "presentation.scopedPatch",
+            "ms": 12.599999994039536,
+            "previewIndex": 2
+          },
+          {
+            "phase": "preview.syncTotal",
+            "ms": 18.899999991059303,
+            "previewIndex": 2
+          },
+          {
+            "phase": "presentation.closure",
+            "ms": 6.5,
+            "previewIndex": 3
+          },
+          {
+            "phase": "presentation.netArrow",
+            "ms": 0,
+            "previewIndex": 3
+          },
+          {
+            "phase": "presentation.scopedPatch",
+            "ms": 12.700000002980232,
+            "previewIndex": 3
+          },
+          {
+            "phase": "preview.syncTotal",
+            "ms": 20.5,
+            "previewIndex": 3
+          },
+          {
+            "phase": "presentation.closure",
+            "ms": 6.200000002980232,
+            "previewIndex": 4
+          },
+          {
+            "phase": "presentation.netArrow",
+            "ms": 0,
+            "previewIndex": 4
+          },
+          {
+            "phase": "presentation.scopedPatch",
+            "ms": 13.299999997019768,
+            "previewIndex": 4
+          },
+          {
+            "phase": "preview.syncTotal",
+            "ms": 19.69999998807907,
+            "previewIndex": 4
+          },
+          {
+            "phase": "presentation.closure",
+            "ms": 6.200000002980232,
             "previewIndex": 5
           },
           {
@@ -1551,17 +1555,17 @@
           },
           {
             "phase": "presentation.scopedPatch",
-            "ms": 12.100000001490116,
+            "ms": 12.599999994039536,
             "previewIndex": 5
           },
           {
             "phase": "preview.syncTotal",
-            "ms": 18.100000001490116,
+            "ms": 18.599999994039536,
             "previewIndex": 5
           },
           {
             "phase": "presentation.closure",
-            "ms": 4.699999995529652,
+            "ms": 7.299999997019768,
             "previewIndex": 6
           },
           {
@@ -1571,17 +1575,17 @@
           },
           {
             "phase": "presentation.scopedPatch",
-            "ms": 10.799999997019768,
+            "ms": 14.299999997019768,
             "previewIndex": 6
           },
           {
             "phase": "preview.syncTotal",
-            "ms": 16.399999998509884,
+            "ms": 21.900000005960464,
             "previewIndex": 6
           },
           {
             "phase": "presentation.closure",
-            "ms": 5.200000002980232,
+            "ms": 6.5,
             "previewIndex": 7
           },
           {
@@ -1591,17 +1595,17 @@
           },
           {
             "phase": "presentation.scopedPatch",
-            "ms": 13.900000005960464,
+            "ms": 13.300000011920929,
             "previewIndex": 7
           },
           {
             "phase": "preview.syncTotal",
-            "ms": 20,
+            "ms": 19.80000001192093,
             "previewIndex": 7
           },
           {
             "phase": "presentation.closure",
-            "ms": 5.199999995529652,
+            "ms": 6.399999991059303,
             "previewIndex": 8
           },
           {
@@ -1611,17 +1615,17 @@
           },
           {
             "phase": "presentation.scopedPatch",
-            "ms": 11.299999997019768,
+            "ms": 12.799999997019768,
             "previewIndex": 8
           },
           {
             "phase": "preview.syncTotal",
-            "ms": 16.799999997019768,
+            "ms": 19.099999994039536,
             "previewIndex": 8
           },
           {
             "phase": "presentation.closure",
-            "ms": 5.300000004470348,
+            "ms": 6.399999991059303,
             "previewIndex": 9
           },
           {
@@ -1631,12 +1635,12 @@
           },
           {
             "phase": "presentation.scopedPatch",
-            "ms": 11.300000004470348,
+            "ms": 13.700000002980232,
             "previewIndex": 9
           },
           {
             "phase": "preview.syncTotal",
-            "ms": 16.600000001490116,
+            "ms": 19.600000008940697,
             "previewIndex": 9
           }
         ]
@@ -2114,8 +2118,8 @@
     "holdMs": 2000,
     "holdPreviewsDelta": 0,
     "holdBlockNodeDelta": 0,
-    "syncGestureMs": 8099.19999999553,
-    "settleAfterUpMs": 34.70000000298023,
+    "syncGestureMs": 7345.4000000059605,
+    "settleAfterUpMs": 30.399999991059303,
     "midGesture": {
       "scoped": true,
       "diag": {
@@ -2129,16 +2133,16 @@
           "geom:closure": 165
         },
         "applyBlockPlacementsCalls": 11,
-        "labelPlacementCalls": 2415,
+        "labelPlacementCalls": 1290,
         "renderPipeline": {
           "stageViewportSetCalls": 0,
           "flowBridgeSetViewportCalls": 0,
           "flowBridgeViewportPublishCalls": 0,
           "computedWorldStyleEval": 0,
-          "computedFlowNodesEval": 2,
-          "computedWiresEval": 1,
-          "computedLabelsEval": 2,
-          "blockNodeUpdateCalls": 160,
+          "computedFlowNodesEval": 1,
+          "computedWiresEval": 0,
+          "computedLabelsEval": 1,
+          "blockNodeUpdateCalls": 86,
           "longTaskCount": 0,
           "longTaskDurationMs": 0
         },
@@ -2151,9 +2155,10 @@
           "labelPatches": 165,
           "scopedFlowNodesEvalBypass": 11,
           "presentationCacheCaptures": 1,
-          "flowNodesFullEvaluations": 2,
-          "wiresFullEvaluations": 1,
-          "labelsFullEvaluations": 2
+          "flowNodesFullEvaluations": 1,
+          "wiresFullEvaluations": 0,
+          "labelsFullEvaluations": 1,
+          "presentationIdleCaptureReuses": 1
         },
         "editing": {
           "editPreviewBaselineRestores": 0,
@@ -2185,7 +2190,7 @@
           "workingLookupSegments": 12375
         },
         "netArrow": {
-          "buildNetArrowAnalysesCalls": 2
+          "buildNetArrowAnalysesCalls": 1
         },
         "frameIntervalMs": []
       }

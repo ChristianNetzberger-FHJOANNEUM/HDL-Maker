@@ -1,0 +1,52 @@
+---
+title: "Diagram Lab — PLD publishing pilot"
+subtitle: "Static SVG from an A2 BPSK transmitter reference"
+author: "Embedded Systems Laboratory (DLP1)"
+date: today
+date-format: "MMMM D, YYYY"
+format:
+  html:
+    grid:
+      body-width: 1000px
+---
+
+::: {.callout-note}
+## DLP1 demonstrator
+
+This document is separate from the RTC lab narrative. It shows how a **real Diagram Lab** project is published as **standalone offline HTML** via Quarto (`embed-resources: true`).
+
+**Canonical editable source:** `diagrams/a2-bpsk-sender.diagram.json` (copy of the immutable [BPSK demonstrator 2 sender](../../docs/examples/a2-bpsk-demonstrator-2-sender.diagram.json) reference).
+:::
+
+## Context
+
+Binary Phase Shift Keying (BPSK) is a fundamental digital modulation scheme. The transmitter chain maps bits to antipodal symbols and multiplies by a carrier.
+
+The block diagram in @fig-bpsk-tx shows the **digital transmitter** portion of the accepted A2 reference — built from generic catalogue symbols only (no BPSK-specific library).
+
+## Reference figure
+
+![BPSK digital transmitter (Diagram Lab A2 sender reference)](diagrams/bpsk-sender.svg){#fig-bpsk-tx width="100%" fig-alt="BPSK transmitter: bit source, mapper, oscillator, and multiplier with wire labels b[k], a[k], and s(t)."}
+
+The diagram in @fig-bpsk-tx includes LaTeX wire labels such as $b[k]$, $a[k]$, and $s(t)$, and a Markdown section frame for the digital transmitter.
+
+## Regenerating the publication SVG
+
+Full product **D5e** sheet SVG export is **not** implemented in Diagram Lab yet. DLP1 uses the narrow **D5e-pilot** Playwright exporter (`diagram-lab/scripts/d5e-pilot-export-sheet-svg.ts`):
+
+1. Open and edit the project in Diagram Lab (or edit JSON under version control).
+2. Save the canonical `.diagram.json` project file.
+3. From `diagram-lab/` after `npm run build`:
+
+   ```bash
+   npx tsx scripts/d5e-pilot-export-sheet-svg.ts path/to/project.json ../_PLD/RTC-Pilot/diagrams/bpsk-sender.svg
+   ```
+
+4. Render PLD: `_PLD/RTC-Pilot/render.ps1`
+5. Open `dist/diagram-demo.html` via `file://` (or copy to an isolated folder).
+
+Quarto **Live Preview** is expected to pick up changes to `diagrams/bpsk-sender.svg` on re-render when the QMD reference is unchanged (observed: standard image path refresh applies).
+
+## Layout controls
+
+Use the PLD width and font controls in the header. The diagram scales with the content column (`width="100%"`). Known limitation: this pilot SVG uses `foreignObject` for Vue Flow blocks — some vector-only viewers may render blocks differently from the live editor.

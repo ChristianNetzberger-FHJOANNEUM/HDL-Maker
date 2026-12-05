@@ -1,7 +1,7 @@
 # PLD0 — Acceptance record
 
 **Diagram Lab baseline (frozen for PLD work):** `6e04a88`  
-**PLD0.4b closeout checkpoint:** see § PLD0.4b below (after Fix6a).
+**PLD0.4b closeout checkpoint:** `eb2695b` (2026-12-04, local only — not pushed).
 
 ---
 

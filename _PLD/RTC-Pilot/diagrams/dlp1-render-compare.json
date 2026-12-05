@@ -1,0 +1,26 @@
+{
+  "standalone": {
+    "foreignObjectClientW": 630,
+    "foreignObjectClientH": 369.546875,
+    "blockClientW": 1019.997802734375,
+    "blockVisible": true,
+    "vueFlowNodes": 7,
+    "symbolNodes": 7,
+    "wirePolylines": 4,
+    "wireComputedStroke": "none",
+    "polylineHasStrokeAttr": null
+  },
+  "asImgTag": {
+    "imgW": 900,
+    "imgH": 528.5625,
+    "vueFlowNodes": 0,
+    "symbolNodes": 0,
+    "foreignObjectCount": 0
+  },
+  "quarto": {
+    "imgW": 666.40625,
+    "imgH": 391.375,
+    "vueFlowNodes": 0,
+    "symbolNodes": 0
+  }
+}

@@ -1,0 +1,7 @@
+id=doc_38907dd46809
+blocks=24 symbols=11 assets=9
+groups=3 strokes=1 locked=0
+decorative=14
+badSym=0
+audit=ok
+maxName=13

@@ -1,0 +1,881 @@
+{
+  "id": "d5d0-opt41c3b-spatial-wire-probe",
+  "capturedAt": "2026-12-02T16:03:13.584Z",
+  "buildLabel": "int1-post-svg-fix",
+  "diagramLabRoot": "c:\\_Git\\HDL-Maker\\.worktrees\\91b328c-stability\\diagram-lab",
+  "gitHead": "91b328c012e69101bab43b288827695a916164d9",
+  "useBenchDriver": true,
+  "port": 4181,
+  "pageErrors": [],
+  "samples": [
+    {
+      "clientX": 454,
+      "clientY": 258.17125,
+      "fracX": 0.15,
+      "fracY": 0.12,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "svg",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "svg",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": true,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 258.17125,
+      "fracX": 0.35,
+      "fracY": 0.12,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "wireHint": false
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 258.17125,
+      "fracX": 0.5,
+      "fracY": 0.12,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "svg",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": true,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 258.17125,
+      "fracX": 0.65,
+      "fracY": 0.12,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "wireHint": false
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 258.17125,
+      "fracX": 0.85,
+      "fracY": 0.12,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 368.94125,
+      "fracX": 0.15,
+      "fracY": 0.28,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "svg",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "svg",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": true,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 368.94125,
+      "fracX": 0.35,
+      "fracY": 0.28,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "wireHint": false
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 368.94125,
+      "fracX": 0.5,
+      "fracY": 0.28,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "svg",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "svg",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": true,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 368.94125,
+      "fracX": 0.65,
+      "fracY": 0.28,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "wireHint": false
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 368.94125,
+      "fracX": 0.85,
+      "fracY": 0.28,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 479.71125,
+      "fracX": 0.15,
+      "fracY": 0.44,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "svg",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "svg",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": true,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 479.71125,
+      "fracX": 0.35,
+      "fracY": 0.44,
+      "inWorldBounds": true,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Select.",
+        "hasPreview": false,
+        "wireHint": false
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 479.71125,
+      "fracX": 0.5,
+      "fracY": 0.44,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "svg",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": true,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 479.71125,
+      "fracX": 0.65,
+      "fracY": 0.44,
+      "inWorldBounds": true,
+      "topIsPane": false,
+      "topTag": "polyline",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "polyline",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-select",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Segment moved.",
+        "hasPreview": false,
+        "wireHint": false
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 479.71125,
+      "fracX": 0.85,
+      "fracY": 0.44,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 590.48125,
+      "fracX": 0.15,
+      "fracY": 0.6,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 590.48125,
+      "fracX": 0.35,
+      "fracY": 0.6,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 590.48125,
+      "fracX": 0.5,
+      "fracY": 0.6,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 590.48125,
+      "fracX": 0.65,
+      "fracY": 0.6,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 590.48125,
+      "fracX": 0.85,
+      "fracY": 0.6,
+      "inWorldBounds": false,
+      "topIsPane": false,
+      "topTag": "rect",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "rect",
+        "rect",
+        "svg",
+        "div.block.symbol",
+        "div.vue-flow__node.vue-flow__node-block",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 701.25125,
+      "fracX": 0.15,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 701.25125,
+      "fracX": 0.35,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 701.25125,
+      "fracX": 0.5,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": false,
+      "topTag": "circle",
+      "topClass": "[object SVGAnimatedString]",
+      "stack": [
+        "circle",
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "Two targets overlap. Choose one.",
+        "hasPreview": false,
+        "wireHint": false
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 701.25125,
+      "fracX": 0.65,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 701.25125,
+      "fracX": 0.85,
+      "fracY": 0.76,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 454,
+      "clientY": 784.32875,
+      "fracX": 0.15,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 686,
+      "clientY": 784.32875,
+      "fracX": 0.35,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 860,
+      "clientY": 784.32875,
+      "fracX": 0.5,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 1034,
+      "clientY": 784.32875,
+      "fracX": 0.65,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    },
+    {
+      "clientX": 1266,
+      "clientY": 784.32875,
+      "fracX": 0.85,
+      "fracY": 0.88,
+      "inWorldBounds": false,
+      "topIsPane": true,
+      "topTag": "DIV",
+      "topClass": "vue-flow__pane vue-flow__container",
+      "stack": [
+        "div.vue-flow__pane.vue-flow__container",
+        "div.vue-flow__viewport.vue-flow__container",
+        "div.vue-flow",
+        "div.stage.cursor-draw",
+        "div.sheet-column",
+        "div.lab.bench-workspace.bench-panels-collapsed.bc-diagram",
+        "main.bc-stage",
+        "div.bc-layout"
+      ],
+      "world": null,
+      "afterClick": {
+        "status": "LMB: Add point | Double-click: Finish | Esc/Backspace: Undo point | Shift+Esc: Cancel",
+        "hasPreview": false,
+        "wireHint": true
+      }
+    }
+  ],
+  "stageLayout": {
+    "stage": {
+      "w": 1160,
+      "h": 692.3125,
+      "top": 175.09375,
+      "left": 280
+    },
+    "world": {
+      "w": 993.479248046875,
+      "h": 592.929443359375,
+      "top": -3.0522308349609375,
+      "left": 237.79075622558594
+    },
+    "pane": {
+      "w": 1160,
+      "h": 692.3125,
+      "top": 175.09375,
+      "left": 280
+    },
+    "gapBottomPx": 277.52903747558594,
+    "gapTopPx": -178.14598083496094,
+    "worldPointerEvents": "auto",
+    "worldDrawing": true,
+    "panePointerEvents": "auto",
+    "tool": "wire"
+  },
+  "postConditions": {
+    "fitViewport": "not-exposed-on-driver"
+  },
+  "summary": {
+    "total": 30,
+    "gapBottomPx": 277.52903747558594,
+    "pointsOutsideWorld": 18,
+    "paneTopHits": 20,
+    "wirePreviewCount": 6,
+    "wireHintCount": 23,
+    "paneSamplesWireHint": 16,
+    "byRow": [
+      {
+        "fracY": 0.12,
+        "outsideWorld": 1,
+        "paneTop": 2,
+        "preview": 2,
+        "n": 5
+      },
+      {
+        "fracY": 0.28,
+        "outsideWorld": 1,
+        "paneTop": 3,
+        "preview": 2,
+        "n": 5
+      },
+      {
+        "fracY": 0.44,
+        "outsideWorld": 1,
+        "paneTop": 2,
+        "preview": 2,
+        "n": 5
+      },
+      {
+        "fracY": 0.6,
+        "outsideWorld": 5,
+        "paneTop": 4,
+        "preview": 0,
+        "n": 5
+      },
+      {
+        "fracY": 0.76,
+        "outsideWorld": 5,
+        "paneTop": 4,
+        "preview": 0,
+        "n": 5
+      },
+      {
+        "fracY": 0.88,
+        "outsideWorld": 5,
+        "paneTop": 5,
+        "preview": 0,
+        "n": 5
+      }
+    ],
+    "dominantTopTags": {
+      "svg": 4,
+      "DIV": 20,
+      "polyline": 4,
+      "rect": 1,
+      "circle": 1
+    }
+  }
+}

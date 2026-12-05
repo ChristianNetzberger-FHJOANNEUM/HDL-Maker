@@ -5,6 +5,7 @@ project:
     - lab01.qmd
     - widget-demo.qmd
     - quiz-demo.qmd
+    - diagram-demo.qmd
 
 lang: en
 
