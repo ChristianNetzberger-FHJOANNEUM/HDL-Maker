@@ -456,6 +456,48 @@ export function applyUniformGroupResize(
 }
 
 /**
+ * Proportional resize: width' / height' = width / height (sx = sy).
+ * Not the same as {@link resizeBoxUniform}, which forces a square (width === height).
+ */
+export function resizeBoxProportional(
+  origin: { x: number; y: number; width: number; height: number },
+  handle: ResizeHandle,
+  pointer: Point,
+  snap: boolean,
+  spacing: number = DEFAULT_SNAP_SPACING,
+): { x: number; y: number; width: number; height: number } {
+  const free = resizeBox(origin, handle, pointer, snap, spacing)
+  const right = origin.x + origin.width
+  const bottom = origin.y + origin.height
+  const east = handle === 'ne' || handle === 'e' || handle === 'se'
+  const west = handle === 'nw' || handle === 'w' || handle === 'sw'
+  const south = handle === 'sw' || handle === 's' || handle === 'se'
+  const north = handle === 'nw' || handle === 'n' || handle === 'ne'
+  const corner = (east || west) && (north || south)
+  const sx = origin.width > 0 ? free.width / origin.width : 1
+  const sy = origin.height > 0 ? free.height / origin.height : 1
+  let s = 1
+  if (corner) {
+    s = Math.abs(sx - 1) >= Math.abs(sy - 1) ? sx : sy
+  } else if (east || west) {
+    s = sx
+  } else {
+    s = sy
+  }
+  const minS = MIN_BLOCK_SIZE / Math.max(origin.width, origin.height, MIN_BLOCK_SIZE)
+  s = Math.max(s, minS)
+  let width = Math.max(MIN_BLOCK_SIZE, origin.width * s)
+  let height = Math.max(MIN_BLOCK_SIZE, origin.height * s)
+  let x = origin.x
+  let y = origin.y
+  if (west && !east) x = right - width
+  if (north && !south) y = bottom - height
+  if ((east || west) && !north && !south) y = origin.y + (origin.height - height) / 2
+  if ((north || south) && !east && !west) x = origin.x + (origin.width - width) / 2
+  return { x, y, width, height }
+}
+
+/**
  * Square resize: width === height. Reuses snap and fixed-opposite-edge semantics from `resizeBox`,
  * then applies a single size. Edge handles center the block on the axis they do not move.
  */

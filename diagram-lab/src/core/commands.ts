@@ -1,4 +1,5 @@
 import { createId, type DiagramDocument, type GraphicPath, type Point, type Stroke } from './document'
+import { applyValidatedSnapshot, type GraphicPathSnapshot } from './graphicPathEdit'
 import { DEFAULT_GRAPHIC_PATH_STYLE } from './graphicPathDefaults'
 import type { GraphicPathCommit } from './graphicPathTool'
 import { nearestPort, refreshAll, setTrunkX } from './geometry'
@@ -75,4 +76,11 @@ export function addGraphicPath(doc: DiagramDocument, commit: GraphicPathCommit):
 
 export function removeGraphicPath(doc: DiagramDocument, pathId: string): void {
   doc.graphicPaths = doc.graphicPaths.filter((item) => item.id !== pathId)
+}
+
+/** Replace placement and local vertices; returns false if validation fails. */
+export function applyGraphicPathSnapshot(doc: DiagramDocument, pathId: string, snap: GraphicPathSnapshot): boolean {
+  const path = doc.graphicPaths.find((item) => item.id === pathId)
+  if (!path || path.locked) return false
+  return applyValidatedSnapshot(path, snap)
 }

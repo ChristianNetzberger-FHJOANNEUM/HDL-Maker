@@ -341,6 +341,54 @@ button:disabled {
   pointer-events: none;
 }
 
+.graphic-path-edit {
+  pointer-events: none;
+}
+
+.graphic-path-resize-frame {
+  fill: none;
+  stroke: #1d6fd6;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+.graphic-path-resize-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+  cursor: nwse-resize;
+}
+
+.graphic-path-resize-handle {
+  fill: #ffffff;
+  stroke: #1d6fd6;
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.graphic-vertex-handle {
+  fill: #ffffff;
+  stroke: #1d6fd6;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.graphic-vertex-handle.on {
+  fill: #1d6fd6;
+  stroke: #0b3d8a;
+}
+
+.graphic-vertex-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+  cursor: move;
+}
+
 .tool-mode-row {
   display: inline-flex;
   gap: 0.2rem;

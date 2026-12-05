@@ -582,3 +582,52 @@ Graphic paths therefore paint **above functional blocks** in the editor (world S
 ### Out of scope (UA1b.1)
 
 - UA1b.2 vertex edit / resize; UA1b.3 clipboard; mixed UA1e operations; style inspector (UA1c)
+
+---
+
+## 19. UA1b.2 implementation notes (geometry editing)
+
+### Interaction
+
+- Editing is in **Select** tool only (`graphicPathEditUi` overlay).
+- **Round** vertex handles (`.graphic-vertex-hit` / `.graphic-vertex-handle`); **square** resize handles (`.graphic-path-resize-handle` with `.graphic-path-resize-hit` targets).
+- Vertex hit circles are rendered **after** resize hits so corners remain usable.
+- Whole-path drag uses **placement translation**; vertex drag uses **`moveVertexWorld`**; resize uses **baseline world vertices** + `canonicalizeGraphicPathFromWorld` (no stored matrix).
+
+### Bounds
+
+- **`geometryBounds`** — canonical extents (may be zero width/height).
+- **`interactionBoundsBox`** — minimum world size for resize UI only.
+- **`paintBounds`** — export / Fit View (unchanged from UA1b.1).
+
+### Tests
+
+| Gate | Content |
+| --- | --- |
+| `ua1b2GraphicPathEditSelfcheck` | Move, vertex, insert, delete rejection, H-line resize, save/export |
+| `d5d0-ua1b2-graphic-path-edit-smoke.ts` | Browser move, vertex, resize, Esc, delete, undo |
+
+See [diagram-lab-ua1b.2-acceptance.md](diagram-lab-ua1b.2-acceptance.md) for manual matrix.
+
+### UA1b.2-Fix1 — object vs vertex editing
+
+Overlapping resize and vertex handles at corners and line endpoints blocked resize (E08/E09/F01/F02). **Fix1** splits **Select** into two transient UI states:
+
+| State | Overlay | Operations |
+| --- | --- | --- |
+| **Object** (default on path select) | Dashed frame + square resize hits | Move stroke, resize, delete path |
+| **Vertex** | Round vertex hits only | Move / insert / delete vertices, move stroke |
+
+Switching: toolbar **Obj** / **Vtx**, **Tab** (when a path is selected), double-click insert → vertex mode; **Esc** (no active gesture) → object mode. Not serialized; no history entry.
+
+**Vertex topology:** `validateVertexMove` rejects coincidences; no silent `removeConsecutiveDuplicates` during vertex drag (B06).
+
+**Freehand regression (I04):** stage pointer capture for canvas drawing must forward `pointermove` / `pointerup` to ink handlers while `drawing` is active.
+
+### UA1b.2-Fix2 — proportional vs square resize
+
+Graphic path **Shift+resize** uses `resizeBoxProportional` (w′/h′ = w₀/h₀). Do **not** use `resizeBoxUniform` for paths — that helper is square-only (w′ = h′) for circles and legacy uniform block chrome.
+
+### Future: selection cycling (documentation only — UA1e+)
+
+For overlapping **objects** (blocks, images, paths, wires), repeated clicks at the same screen position could cycle eligible hits in deterministic paint order. This is **object selection**, not operation choice on one selected path. Cross-ref UA1e mixed selection / layer policy. Not implemented in UA1b.2-Fix1.

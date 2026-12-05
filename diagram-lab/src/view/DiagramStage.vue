@@ -6,7 +6,19 @@ const props = withDefaults(
 import { VueFlow, type NodeDragEvent, type ViewportTransform } from '@vue-flow/core'
 import { getStroke } from 'perfect-freehand'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, shallowRef, watch } from 'vue'
-import { addGraphicPath, adoptWire, addStroke, removeGraphicPath, removeStroke } from '../core/commands'
+import { addGraphicPath, adoptWire, addStroke, applyGraphicPathSnapshot, removeGraphicPath, removeStroke } from '../core/commands'
+import {
+  deleteVertexAt,
+  findClosestSegment,
+  insertVertexOnSegment,
+  interactionBoundsBox,
+  moveVertexWorld,
+  resizeGraphicPathFromPointer,
+  resizeHandlesForPath,
+  snapshotGraphicPath,
+  translateSnapshot,
+  type GraphicPathSnapshot,
+} from '../core/graphicPathEdit'
 import { GRAPHIC_PATH_HIT_SCREEN_PX, hitToleranceWorld, worldVertices } from '../core/graphicPathGeometry'
 import type { GraphicPathMode } from '../core/graphicPathValidation'
 import {
@@ -426,6 +438,44 @@ const portPreview = ref<{ x: number; y: number; side: PortSide; t: number } | nu
 const freeEndSnapPort = ref<{ portId: string; x: number; y: number; allow: boolean } | null>(null)
 const selectedStroke = ref<string | null>(null)
 const selectedGraphicPathId = ref<string | null>(null)
+const selectedGraphicVertexIndex = ref<number | null>(null)
+type GraphicPathEditMode = 'object' | 'vertex'
+const graphicPathEditMode = ref<GraphicPathEditMode>('object')
+
+function clearGraphicPathSelection(): void {
+  selectedGraphicPathId.value = null
+  selectedGraphicVertexIndex.value = null
+  graphicPathEditMode.value = 'object'
+}
+
+function setGraphicPathObjectEdit(): void {
+  graphicPathEditMode.value = 'object'
+  selectedGraphicVertexIndex.value = null
+}
+
+function setGraphicPathVertexEdit(): void {
+  graphicPathEditMode.value = 'vertex'
+}
+
+function toggleGraphicPathEditMode(): void {
+  if (graphicPathEditMode.value === 'object') {
+    setGraphicPathVertexEdit()
+    status.value = 'Vertex editing — round handles.'
+  } else {
+    setGraphicPathObjectEdit()
+    status.value = 'Object editing — resize handles.'
+  }
+}
+
+function uiGraphicPathObjectMode(): void {
+  setGraphicPathObjectEdit()
+  status.value = 'Object editing — resize handles.'
+}
+
+function uiGraphicPathVertexMode(): void {
+  setGraphicPathVertexEdit()
+  status.value = 'Vertex editing — round handles.'
+}
 const graphicPathMode = ref<GraphicPathMode>('polyline')
 const graphicPathDraft = ref<GraphicPathDraft | null>(null)
 const graphicPathDraftDocumentId = ref<string | null>(null)
@@ -566,6 +616,29 @@ let bendDrag: BendDrag | null = null
 let spanDrag: SpanDrag | null = null
 let freeEndDrag: FreeEndDrag | null = null
 let junctionDrag: { id: string; originX: number; originY: number; pointer: Point } | null = null
+let graphicPathBodyDrag: {
+  pathId: string
+  origin: GraphicPathSnapshot
+  startWorld: Point
+  documentId: string
+  cancelled: boolean
+} | null = null
+let graphicPathVertexDrag: {
+  pathId: string
+  vertexIndex: number
+  origin: GraphicPathSnapshot
+  documentId: string
+  cancelled: boolean
+} | null = null
+let graphicPathResizeDrag: {
+  pathId: string
+  handle: ResizeHandle
+  origin: GraphicPathSnapshot
+  baselineWorld: Point[]
+  originInteraction: { x: number; y: number; width: number; height: number }
+  documentId: string
+  cancelled: boolean
+} | null = null
 let labelDrag: {
   labelId: string
   origin: {
@@ -1939,6 +2012,37 @@ const graphicHitStrokeWorld = computed(() => {
   return GRAPHIC_PATH_HIT_SCREEN_PX / zoom
 })
 
+const graphicPathHandleWorld = computed(() => {
+  const zoom = viewport.value.zoom > 0 ? viewport.value.zoom : 1
+  return { min: 8 / zoom, vertexR: 5.5 / zoom, hitR: 10 / zoom, handleSize: 7 / zoom }
+})
+
+const graphicPathEditUi = computed(() => {
+  const id = selectedGraphicPathId.value
+  if (!id || tool.value !== 'select') return null
+  const path = doc.value.graphicPaths.find((item) => item.id === id)
+  if (!path || path.locked) return null
+  const { min, vertexR, hitR, handleSize } = graphicPathHandleWorld.value
+  const ibox = interactionBoundsBox(path, min)
+  const handles = resizeHandlesForPath(path).map((handle) => {
+    const c = resizeHandleCenter(ibox, handle)
+    return { handle, x: c.x, y: c.y }
+  })
+  const verts = worldVertices(path)
+  const mode = graphicPathEditMode.value
+  return {
+    pathId: id,
+    mode,
+    bounds: ibox,
+    verts,
+    handles,
+    vertexR,
+    hitR,
+    handleSize,
+    selectedVertex: selectedGraphicVertexIndex.value,
+  }
+})
+
 const graphicPathPreviewPoints = computed((): Point[] | null => {
   const draft = graphicPathDraft.value
   if (!draft) return null
@@ -2040,15 +2144,293 @@ function applyGraphicPathPointerHit(event: PointerEvent): void {
   status.value = GRAPHIC_PATH_DRAW_HINT
 }
 
-function selectGraphicPath(pathId: string, event: PointerEvent): void {
-  if (tool.value !== 'select') return
+function clearGraphicPathEditListeners(): void {
+  window.removeEventListener('pointermove', onGraphicPathBodyMove)
+  window.removeEventListener('pointerup', onGraphicPathBodyEnd)
+  window.removeEventListener('pointercancel', onGraphicPathBodyCancel)
+  window.removeEventListener('pointermove', onGraphicPathVertexMove)
+  window.removeEventListener('pointerup', onGraphicPathVertexEnd)
+  window.removeEventListener('pointercancel', onGraphicPathVertexCancel)
+  window.removeEventListener('pointermove', onGraphicPathResizeMove)
+  window.removeEventListener('pointerup', onGraphicPathResizeEnd)
+  window.removeEventListener('pointercancel', onGraphicPathResizeCancel)
+}
+
+function stopGraphicPathGestures(): void {
+  graphicPathBodyDrag = null
+  graphicPathVertexDrag = null
+  graphicPathResizeDrag = null
+  clearGraphicPathEditListeners()
+}
+
+function graphicPathMinWorld(): number {
+  return graphicPathHandleWorld.value.min
+}
+
+function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0) return
   event.stopPropagation()
+  const path = doc.value.graphicPaths.find((item) => item.id === pathId)
+  if (!path || path.locked) {
+    selectedGraphicPathId.value = pathId
+    return
+  }
+  if (edits().isGesturing) cancelActiveDocumentGesture()
   selected.value = new Set()
   selectedPort.value = null
   selectedSegment.value = null
   selectedStroke.value = null
+  const changedPath = selectedGraphicPathId.value !== pathId
   selectedGraphicPathId.value = pathId
+  if (changedPath) setGraphicPathObjectEdit()
+  else if (graphicPathEditMode.value === 'object') selectedGraphicVertexIndex.value = null
   preview.value = null
+  beginGraphicPathBodyDrag(pathId, event)
+}
+
+function beginGraphicPathBodyDrag(pathId: string, event: PointerEvent): void {
+  const path = doc.value.graphicPaths.find((item) => item.id === pathId)
+  if (!path) return
+  graphicPathBodyDrag = {
+    pathId,
+    origin: snapshotGraphicPath(path),
+    startWorld: gridSnapPoint(clientToWorld(event)),
+    documentId: doc.value.id,
+    cancelled: false,
+  }
+  beginDocumentGesture()
+  clearGraphicPathEditListeners()
+  window.addEventListener('pointermove', onGraphicPathBodyMove)
+  window.addEventListener('pointerup', onGraphicPathBodyEnd)
+  window.addEventListener('pointercancel', onGraphicPathBodyCancel)
+  ;(event.currentTarget as Element)?.setPointerCapture?.(event.pointerId)
+}
+
+function onGraphicPathBodyMove(event: PointerEvent): void {
+  const dragState = graphicPathBodyDrag
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing || dragState.documentId !== doc.value.id) return
+  const world = gridSnapPoint(clientToWorld(event))
+  const dx = world.x - dragState.startWorld.x
+  const dy = world.y - dragState.startWorld.y
+  edits().preview((draft) => {
+    applyGraphicPathSnapshot(draft, dragState.pathId, translateSnapshot(dragState.origin, dx, dy))
+  })
+}
+
+function finishGraphicPathBodyGesture(commit: boolean): void {
+  const dragState = graphicPathBodyDrag
+  clearGraphicPathEditListeners()
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing) {
+    graphicPathBodyDrag = null
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    return
+  }
+  graphicPathBodyDrag = null
+  if (!commit) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  const pathNow = doc.value.graphicPaths.find((p) => p.id === dragState.pathId)
+  if (
+    !pathNow ||
+    (Math.abs(pathNow.x - dragState.origin.x) < 1e-6 && Math.abs(pathNow.y - dragState.origin.y) < 1e-6)
+  ) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  commitDocumentGesture()
+  status.value = 'Graphic path moved.'
+}
+
+function onGraphicPathBodyEnd(): void {
+  finishGraphicPathBodyGesture(true)
+}
+
+function onGraphicPathBodyCancel(): void {
+  if (!graphicPathBodyDrag || gestureLatch.isClosing) return
+  graphicPathBodyDrag.cancelled = true
+  cancelActiveDocumentGesture('Graphic path move cancelled.')
+}
+
+function beginGraphicPathVertexDrag(pathId: string, vertexIndex: number, event: PointerEvent): void {
+  const path = doc.value.graphicPaths.find((item) => item.id === pathId)
+  if (!path) return
+  graphicPathVertexDrag = {
+    pathId,
+    vertexIndex,
+    origin: snapshotGraphicPath(path),
+    documentId: doc.value.id,
+    cancelled: false,
+  }
+  beginDocumentGesture()
+  clearGraphicPathEditListeners()
+  window.addEventListener('pointermove', onGraphicPathVertexMove)
+  window.addEventListener('pointerup', onGraphicPathVertexEnd)
+  window.addEventListener('pointercancel', onGraphicPathVertexCancel)
+  ;(event.currentTarget as Element)?.setPointerCapture?.(event.pointerId)
+  event.stopPropagation()
+  event.preventDefault()
+}
+
+function onGraphicPathVertexMove(event: PointerEvent): void {
+  const dragState = graphicPathVertexDrag
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing || dragState.documentId !== doc.value.id) return
+  const world = gridSnapPoint(clientToWorld(event))
+  edits().preview((draft) => {
+    const moved = moveVertexWorld(dragState.origin, dragState.vertexIndex, world)
+    if ('reason' in moved) {
+      applyGraphicPathSnapshot(draft, dragState.pathId, dragState.origin)
+      return
+    }
+    applyGraphicPathSnapshot(draft, dragState.pathId, moved)
+  })
+}
+
+function onGraphicPathVertexEnd(): void {
+  const dragState = graphicPathVertexDrag
+  clearGraphicPathEditListeners()
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing) {
+    graphicPathVertexDrag = null
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    return
+  }
+  graphicPathVertexDrag = null
+  const path = doc.value.graphicPaths.find((p) => p.id === dragState.pathId)
+  const unchanged =
+    path &&
+    path.x === dragState.origin.x &&
+    path.y === dragState.origin.y &&
+    JSON.stringify(path.points) === JSON.stringify(dragState.origin.points)
+  if (unchanged) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  commitDocumentGesture()
+  status.value = 'Vertex moved.'
+}
+
+function onGraphicPathVertexCancel(): void {
+  if (!graphicPathVertexDrag || gestureLatch.isClosing) return
+  graphicPathVertexDrag.cancelled = true
+  cancelActiveDocumentGesture('Vertex move cancelled.')
+}
+
+function onGraphicPathVertexHandleDown(pathId: string, index: number, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0 || graphicPathEditMode.value !== 'vertex') return
+  event.stopPropagation()
+  event.preventDefault()
+  const path = doc.value.graphicPaths.find((item) => item.id === pathId)
+  if (!path || path.locked) return
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  selected.value = new Set()
+  selectedGraphicPathId.value = pathId
+  selectedGraphicVertexIndex.value = index
+  beginGraphicPathVertexDrag(pathId, index, event)
+}
+
+function onGraphicPathResizeStart(handle: ResizeHandle, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0) return
+  if (graphicPathEditMode.value !== 'object') return
+  const ui = graphicPathEditUi.value
+  if (!ui) return
+  event.stopPropagation()
+  event.preventDefault()
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  const path = doc.value.graphicPaths.find((item) => item.id === ui.pathId)
+  if (!path || path.locked) return
+  graphicPathResizeDrag = {
+    pathId: ui.pathId,
+    handle,
+    origin: snapshotGraphicPath(path),
+    baselineWorld: worldVertices(path).map((p) => ({ ...p })),
+    originInteraction: interactionBoundsBox(path, graphicPathMinWorld()),
+    documentId: doc.value.id,
+    cancelled: false,
+  }
+  beginDocumentGesture()
+  clearGraphicPathEditListeners()
+  window.addEventListener('pointermove', onGraphicPathResizeMove)
+  window.addEventListener('pointerup', onGraphicPathResizeEnd)
+  window.addEventListener('pointercancel', onGraphicPathResizeCancel)
+  ;(event.currentTarget as Element)?.setPointerCapture?.(event.pointerId)
+}
+
+function onGraphicPathResizeMove(event: PointerEvent): void {
+  const dragState = graphicPathResizeDrag
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing || dragState.documentId !== doc.value.id) return
+  const uniform = event.shiftKey
+  const pointer = gridSnapPoint(clientToWorld(event))
+  edits().preview((draft) => {
+    const scaled = resizeGraphicPathFromPointer(
+      dragState.origin,
+      dragState.baselineWorld,
+      dragState.originInteraction,
+      dragState.handle,
+      pointer,
+      activeSnapEnabled(),
+      activeSnapSpacing(),
+      uniform,
+      graphicPathMinWorld(),
+    )
+    if ('reason' in scaled) return
+    applyGraphicPathSnapshot(draft, dragState.pathId, scaled)
+  })
+}
+
+function onGraphicPathResizeEnd(): void {
+  const dragState = graphicPathResizeDrag
+  clearGraphicPathEditListeners()
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing) {
+    graphicPathResizeDrag = null
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    return
+  }
+  graphicPathResizeDrag = null
+  const path = doc.value.graphicPaths.find((p) => p.id === dragState.pathId)
+  const unchanged =
+    path &&
+    path.x === dragState.origin.x &&
+    path.y === dragState.origin.y &&
+    JSON.stringify(path.points) === JSON.stringify(dragState.origin.points)
+  if (unchanged) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  commitDocumentGesture()
+  status.value = 'Graphic path resized.'
+}
+
+function onGraphicPathResizeCancel(): void {
+  if (!graphicPathResizeDrag || gestureLatch.isClosing) return
+  graphicPathResizeDrag.cancelled = true
+  cancelActiveDocumentGesture('Resize cancelled.')
+}
+
+function onGraphicPathDblClick(pathId: string, event: MouseEvent): void {
+  if (tool.value !== 'select' || event.button !== 0) return
+  if (selectedGraphicPathId.value !== pathId) return
+  event.stopPropagation()
+  event.preventDefault()
+  const path = doc.value.graphicPaths.find((item) => item.id === pathId)
+  if (!path || path.locked) return
+  const snap = snapshotGraphicPath(path)
+  const world = clientPointToWorld(event.clientX, event.clientY)
+  const seg = findClosestSegment(snap, world)
+  const tol = hitToleranceWorld(viewport.value.zoom, GRAPHIC_PATH_HIT_SCREEN_PX)
+  if (!seg || seg.dist > tol) return
+  const inserted = insertVertexOnSegment(snap, seg.segIndex, seg.point)
+  if ('reason' in inserted) {
+    status.value = inserted.reason
+    return
+  }
+  const ok = executeSheetTransaction('Insert graphic vertex', (sheet) => {
+    applyGraphicPathSnapshot(sheet, pathId, inserted)
+  })
+  if (!ok) return
+  setGraphicPathVertexEdit()
+  selectedGraphicVertexIndex.value = seg.segIndex + 1
+  refreshHistory()
+  status.value = 'Vertex inserted.'
 }
 
 function setGraphicPathMode(mode: GraphicPathMode): void {
@@ -2929,6 +3311,7 @@ function clearUiGestureState(): void {
   symbolEditor.value?.abandonGesture()
   if (wireDraft.value) clearWireDraft()
   if (graphicPathDraft.value) clearGraphicPathDraft()
+  stopGraphicPathGestures()
   mergeFrom.value = null
   preview.value = null
   drawing.value = null
@@ -2980,6 +3363,9 @@ function cancelActiveDocumentGesture(message?: string): boolean {
       nameDrag ||
       wireDraft.value ||
       graphicPathDraft.value ||
+      graphicPathBodyDrag ||
+      graphicPathVertexDrag ||
+      graphicPathResizeDrag ||
       drawing.value,
   )
   if (!wasGesturing && !hadUi && !gestureLatch.isClosing) {
@@ -4495,10 +4881,29 @@ function removeSelection(): void {
     return
   }
   if (graphicPathId) {
+    const vertexIndex = selectedGraphicVertexIndex.value
+    if (vertexIndex !== null) {
+      const path = doc.value.graphicPaths.find((item) => item.id === graphicPathId)
+      if (!path) return
+      const snap = snapshotGraphicPath(path)
+      const deleted = deleteVertexAt(snap, vertexIndex)
+      if ('reason' in deleted) {
+        status.value = deleted.reason
+        return
+      }
+      const ok = executeSheetTransaction('Delete graphic vertex', (draft) => {
+        applyGraphicPathSnapshot(draft, graphicPathId, deleted)
+      })
+      if (!ok) return
+      selectedGraphicVertexIndex.value = null
+      refreshHistory()
+      status.value = 'Vertex removed.'
+      return
+    }
     executeSheetTransaction('Delete graphic path', (draft) => {
       removeGraphicPath(draft, graphicPathId)
     })
-    selectedGraphicPathId.value = null
+    clearGraphicPathSelection()
     refreshHistory()
     status.value = 'Graphic path deleted.'
     return
@@ -5456,7 +5861,7 @@ function isCanvasDrawingTool(current: EditorTool): boolean {
 
 /** World-SVG children that own their own pointer handlers — stage must not steal these. */
 const WORLD_OWNED_INTERACTIVE =
-  'svg.world .bend, svg.world .bend-hit, svg.world .free-end, svg.world .free-end-hit, svg.world .ink, svg.world .graphic-path-hit, svg.world .hit, svg.world .junction, svg.world .label-group, svg.world .label-hit'
+  'svg.world .bend, svg.world .bend-hit, svg.world .free-end, svg.world .free-end-hit, svg.world .ink, svg.world .graphic-path-hit, svg.world .graphic-vertex-hit, svg.world .graphic-path-resize-hit, svg.world .hit, svg.world .junction, svg.world .label-group, svg.world .label-hit'
 
 function isVueFlowEmptyCanvasTarget(target: Element): boolean {
   if (target.closest(`.vue-flow__node, .props, .palette, button, input, select, textarea, ${WORLD_OWNED_INTERACTIVE}`)) return false
@@ -5572,13 +5977,18 @@ function onStagePointerDown(event: PointerEvent): void {
       selectedPort.value = null
       selectedSegment.value = null
       selectedStroke.value = null
-      selectedGraphicPathId.value = null
+      clearGraphicPathSelection()
       return
     }
   }
   const target = event.target
   if (!(target instanceof Element)) return
-  if (target.closest('.vue-flow__node, .bend, .bend-hit, .free-end, .free-end-hit, .ink, .graphic-path-hit, .hit, .junction, .label-group, .label-hit, .props, button, input')) return
+  if (
+    target.closest(
+      '.vue-flow__node, .bend, .bend-hit, .free-end, .free-end-hit, .ink, .graphic-path-hit, .graphic-vertex-hit, .graphic-path-resize-hit, .hit, .junction, .label-group, .label-hit, .props, button, input',
+    )
+  )
+    return
   marquee.value = { x: start.x, y: start.y, width: 0, height: 0, shift: event.shiftKey }
 }
 
@@ -5588,6 +5998,10 @@ function onStageAuxMouseDown(event: MouseEvent): void {
 }
 
 function onStagePointerMove(event: PointerEvent): void {
+  if (drawing.value || graphicPathDraft.value || (wireDraft.value && tool.value === 'wire')) {
+    onPointerMove(event)
+    return
+  }
   if (shouldRouteStageCanvasPointerMove(event)) {
     onPointerMove(event)
     return
@@ -5597,7 +6011,11 @@ function onStagePointerMove(event: PointerEvent): void {
   marquee.value = { ...marquee.value, width: point.x - marquee.value.x, height: point.y - marquee.value.y }
 }
 
-function onStagePointerUp(): void {
+function onStagePointerUp(event: PointerEvent): void {
+  if (drawing.value) {
+    onPointerUp(event)
+    return
+  }
   const box = marquee.value
   if (!box) return
   marquee.value = null
@@ -5607,7 +6025,7 @@ function onStagePointerUp(): void {
       selectedPort.value = null
       selectedSegment.value = null
       selectedStroke.value = null
-      selectedGraphicPathId.value = null
+      clearGraphicPathSelection()
     }
     return
   }
@@ -5631,7 +6049,7 @@ function onStagePointerUp(): void {
     selectedPort.value = null
     selectedSegment.value = null
     selectedStroke.value = null
-    selectedGraphicPathId.value = null
+    clearGraphicPathSelection()
   }
 }
 
@@ -6558,7 +6976,11 @@ function onKey(event: KeyboardEvent): void {
         junctionDrag ||
         labelDrag ||
         displayTextDrag ||
-        nameDrag,
+        nameDrag ||
+        graphicPathBodyDrag ||
+        graphicPathVertexDrag ||
+        graphicPathResizeDrag ||
+        drawing.value,
     )
     const hasSelection =
       selected.value.size > 0 ||
@@ -6566,6 +6988,16 @@ function onKey(event: KeyboardEvent): void {
       Boolean(selectedSegment.value) ||
       Boolean(selectedStroke.value) ||
       Boolean(selectedGraphicPathId.value)
+    if (
+      !hasTransient &&
+      graphicPathEditMode.value === 'vertex' &&
+      selectedGraphicPathId.value &&
+      tool.value === 'select'
+    ) {
+      setGraphicPathObjectEdit()
+      status.value = 'Object editing — resize handles.'
+      return
+    }
     const escape = nextEscapeAction(tool.value, hasTransient, hasSelection)
     if (escape === 'cancel') {
       if (mergeFrom.value) {
@@ -6603,7 +7035,7 @@ function onKey(event: KeyboardEvent): void {
       selectedPort.value = null
       selectedSegment.value = null
       selectedStroke.value = null
-      selectedGraphicPathId.value = null
+      clearGraphicPathSelection()
       clearIncidentalNativeTextSelection()
       return
     }
@@ -6624,6 +7056,13 @@ function onKey(event: KeyboardEvent): void {
     // wireHover is already free-snapped / target-exact via wireHoverFromWorld (P4a).
     acceptWire(finishFree(wireDraft.value, wireHover.value))
     return
+  }
+  if (event.key === 'Tab' && !event.ctrlKey && !event.metaKey && !event.altKey && !typingTarget(event.target)) {
+    if (selectedGraphicPathId.value && tool.value === 'select') {
+      event.preventDefault()
+      toggleGraphicPathEditMode()
+      return
+    }
   }
   if (typingTarget(event.target)) return
   if (event.key === ' ') {
@@ -7095,6 +7534,32 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !selectedStroke && !selectedSegment && !selectedGraphicPathId" title="Delete — Del" aria-label="Delete" @click="removeSelection">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6 5V3.5h4V5m-.5 0v8h-5V5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
         </button>
+        <template v-if="selectedGraphicPathId && tool === 'select'">
+          <button
+            type="button"
+            class="tool-btn tool-btn-segment"
+            data-graphic-path-edit-mode="object"
+            :class="{ on: graphicPathEditMode === 'object' }"
+            title="Object editing — move and resize path (Tab)"
+            aria-label="Object editing"
+            :aria-pressed="graphicPathEditMode === 'object'"
+            @click="uiGraphicPathObjectMode()"
+          >
+            Obj
+          </button>
+          <button
+            type="button"
+            class="tool-btn tool-btn-segment"
+            data-graphic-path-edit-mode="vertex"
+            :class="{ on: graphicPathEditMode === 'vertex' }"
+            title="Vertex editing — move, insert, delete vertices (Tab)"
+            aria-label="Vertex editing"
+            :aria-pressed="graphicPathEditMode === 'vertex'"
+            @click="uiGraphicPathVertexMode()"
+          >
+            Vtx
+          </button>
+        </template>
         <button
           type="button"
           class="tool-btn"
@@ -7585,14 +8050,16 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             :points="pointsAttr(worldVertices(gpath))"
             class="graphic-path-hit"
             :stroke-width="graphicHitStrokeWorld"
-            @pointerdown="selectGraphicPath(gpath.id, $event)"
+            @pointerdown="onGraphicPathPointerDown(gpath.id, $event)"
+            @dblclick="onGraphicPathDblClick(gpath.id, $event)"
           />
           <polygon
             v-else
             :points="pointsAttr(worldVertices(gpath))"
             class="graphic-path-hit"
             :stroke-width="graphicHitStrokeWorld"
-            @pointerdown="selectGraphicPath(gpath.id, $event)"
+            @pointerdown="onGraphicPathPointerDown(gpath.id, $event)"
+            @dblclick="onGraphicPathDblClick(gpath.id, $event)"
           />
           <polyline
             v-if="!gpath.closed"
@@ -7609,6 +8076,63 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             pointer-events="none"
           />
         </template>
+        <g
+          v-if="graphicPathEditUi"
+          class="graphic-path-edit"
+          data-graphic-path-edit
+          :data-graphic-path-edit-mode="graphicPathEditUi.mode"
+        >
+          <template v-if="graphicPathEditUi.mode === 'object'">
+            <rect
+              class="graphic-path-resize-frame"
+              :x="graphicPathEditUi.bounds.x"
+              :y="graphicPathEditUi.bounds.y"
+              :width="graphicPathEditUi.bounds.width"
+              :height="graphicPathEditUi.bounds.height"
+              pointer-events="none"
+            />
+            <g v-for="item in graphicPathEditUi.handles" :key="`gr-${item.handle}`">
+              <circle
+                class="graphic-path-resize-hit"
+                data-graphic-path-resize-hit
+                :data-resize="item.handle"
+                :cx="item.x"
+                :cy="item.y"
+                :r="graphicPathEditUi.hitR"
+                @pointerdown="onGraphicPathResizeStart(item.handle, $event)"
+              />
+              <rect
+                class="graphic-path-resize-handle"
+                :x="item.x - graphicPathEditUi.handleSize / 2"
+                :y="item.y - graphicPathEditUi.handleSize / 2"
+                :width="graphicPathEditUi.handleSize"
+                :height="graphicPathEditUi.handleSize"
+                pointer-events="none"
+              />
+            </g>
+          </template>
+          <template v-else>
+            <circle
+              v-for="(pt, idx) in graphicPathEditUi.verts"
+              :key="`gv-${idx}`"
+              class="graphic-vertex-handle"
+              :class="{ on: graphicPathEditUi.selectedVertex === idx }"
+              :cx="pt.x"
+              :cy="pt.y"
+              :r="graphicPathEditUi.vertexR"
+              pointer-events="none"
+            />
+            <circle
+              v-for="(pt, idx) in graphicPathEditUi.verts"
+              :key="`gv-hit-${idx}`"
+              class="graphic-vertex-hit"
+              :cx="pt.x"
+              :cy="pt.y"
+              :r="graphicPathEditUi.hitR"
+              @pointerdown="onGraphicPathVertexHandleDown(graphicPathEditUi.pathId, idx, $event)"
+            />
+          </template>
+        </g>
         <polyline
           v-if="graphicPathPreviewPoints && graphicPathPreviewPoints.length >= 1"
           :points="pointsAttr(graphicPathPreviewPoints)"
