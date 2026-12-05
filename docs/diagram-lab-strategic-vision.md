@@ -292,6 +292,21 @@ These align with directions already present in this vision document:
 | **Guided engineering design and learning** | Teach methods through **executable educational design patterns** |
 | **Extreme content creation efficiency** | Produce high-quality interactive teaching material at scale |
 
+#### Workspace and diagrams (Ist-Analyse, Dec 2026 — vision only)
+
+Supports **efficiency at scale** (reuse across exercises, side-by-side versions, example libraries). **Not** on the current roadmap; no implementation mandate.
+
+| Capability | Today (Diagram-Lab editor) |
+| --- | --- |
+| **Multi-sheet (one project)** | **Yes** — `DiagramProject.documents[]`, hierarchy navigation, **sheet tabs** (`sheetTabs`: multiple implementation documents open as tabs in one project). |
+| **Multi-tab UI (same project)** | **Yes** — tab bar in `DiagramStage.vue`; one **shared project graph** and **one** `TransactionManager` / undo stack per editor instance. Multiple tabs must **not** fork competing document copies or history. |
+| **View state per sheet** | **Partial** — `viewMemory` stores viewport (pan/zoom) and block `selection[]` per sheet key; graphic-path/stroke selection not fully isolated in view memory. |
+| **Multi-project (one editor instance)** | **No** — single `project` ref; opening another project **replaces** the current one (tabs/view memory/selection reset for that instance). |
+| **Multiple browser tabs / windows** | **Yes** — independent app instances; OS clipboard can carry `application/vnd.diagram-lab.fragment+json` between same-origin tabs when supported. |
+| **Cross-project copy/paste (in-app)** | **No** — session `clip` targets the **active** project only. |
+
+**Long-term workspace direction (architecture sketch, not a spec):** an optional **workspace** layer above projects — several independent projects open as tabs, each with **separate** dirty state, persistence, and undo history; **project-scoped** clipboard; shared generic core. Same-project multi-tab remains **one** document + **one** history (view/zoom/selection per tab only).
+
 **Executable educational design patterns** connect theory, diagram edit, transformation, simulation and verification. See also §3.12 (composite domain commands such as *Insert Register* as future **inspectable** transformations—not autonomous black boxes).
 
 **Stack (conceptual):** Diagram-Lab core (canonical model, hierarchy, transactions, editor) → HDL-Maker / Python Studio / Ginko hosts → domain exercises, patterns, and optional AI policy in the **application layer**.
