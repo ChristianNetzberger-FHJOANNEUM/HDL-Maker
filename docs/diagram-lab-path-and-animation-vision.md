@@ -2,11 +2,11 @@
 
 **Status:** Vision / planning only (Dec 2026). **Documentation only** — **no** production implementation, **no** data model changes, **no** animation engine, **no** timeline UI, **no** transform preflight.
 
-**Companion to:** [diagram-lab-graphic-transform-and-effects-vision.md](diagram-lab-graphic-transform-and-effects-vision.md) (affine transforms, masks, effects).
+**Companion to:** [diagram-lab-graphic-transform-and-effects-vision.md](diagram-lab-graphic-transform-and-effects-vision.md) (affine transforms, masks, effects); [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md) (universal ops, property descriptors, presentation vs document).
 
 **Goal:** Efficient scientific and interactive educational content — **not** a general-purpose professional animation or graphics suite.
 
-**Current codebase:** Does **not** support path reuse, motion paths, keyframes, or property animation. **UA1a+Fix2** accepted 2026-12-04; **next planned slice: UA1b** (graphic paths — lines, polylines, polygons, control points).
+**Current codebase:** Graphic paths support static geometry editing and object operations (**UA1b.3** accepted). **Does not** support motion paths, keyframes, property animation, or a presentation evaluator. **Next planned slice:** **UA1b.4** (freehand object editing) — see [diagram-lab-ua1b.3-acceptance.md](diagram-lab-ua1b.3-acceptance.md) §12.
 
 **Related:** [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md), [diagram-lab-ua0-essential-static-artwork-and-clipboard-strategy.md](diagram-lab-ua0-essential-static-artwork-and-clipboard-strategy.md), [diagram-lab-ua1a-fix2-freehand-deferred.md](diagram-lab-ua1a-fix2-freehand-deferred.md), [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md), [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md), [diagram-lab-scientific-content-authoring-vision.md](diagram-lab-scientific-content-authoring-vision.md), [diagram-lab-viewer-obsidian-ginko-integration-roadmap.md](diagram-lab-viewer-obsidian-ginko-integration-roadmap.md).
 
@@ -198,7 +198,7 @@ UA1b should prefer data shapes that can later attach **usage** metadata (display
 | Transform preflight (T1) | **Not authorized** (per user roadmap) |
 | Claims of current implementation | **None** |
 
-**Immediate priority:** User acceptance of UA1a-Fix2 items F2-01, F2-03, F2-04 → UA1a+Fix2 git checkpoint after explicit approval.
+**Implementation priority:** Follow the active UA roadmap (UA1b.4 → UA1c → …) in acceptance docs — not this vision file.
 
 ---
 
@@ -206,6 +206,7 @@ UA1b should prefer data shapes that can later attach **usage** metadata (display
 
 | Document | Link |
 | --- | --- |
+| Parametric properties, descriptors, six layers | [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md) |
 | Transforms, masks, effects | [diagram-lab-graphic-transform-and-effects-vision.md](diagram-lab-graphic-transform-and-effects-vision.md) |
 | Strategic animation posture | [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md), [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md) |
 | UA slices UA1a–e | [diagram-lab-ua0-essential-static-artwork-and-clipboard-strategy.md](diagram-lab-ua0-essential-static-artwork-and-clipboard-strategy.md) |

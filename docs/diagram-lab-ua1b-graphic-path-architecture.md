@@ -697,3 +697,5 @@ Preserve stroke order and pressure samples; scale geometry only (stroke width / 
 | Proposal | Project-wide **Ctrl/Cmd+Shift+L** lock toggle — not implemented |
 
 **UA1b.4 testing:** prefer full automated regression in CI/agent runs; user manual acceptance on representative flows only.
+
+Long-term **parametric appearance, property descriptors, animation as parameter interpolation**, and **generator modules** (CAD, sim bindings) are vision-only: [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md). UA1c should persist stroke/fill as **semantic** document fields, not scattered presentation-only CSS.
