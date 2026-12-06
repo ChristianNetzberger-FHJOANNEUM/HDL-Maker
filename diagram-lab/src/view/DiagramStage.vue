@@ -178,6 +178,12 @@ import {
   applyGraphicPathLineStrokeWidth,
 } from '../core/appearance/graphicPathLineAppearance'
 import {
+  applyGraphicPathMarkerEndpoint,
+  applyGraphicPathMarkerShape,
+  applyGraphicPathMarkerSize,
+  applyGraphicPathMarkerSizeMode,
+} from '../core/appearance/graphicPathMarkerAppearance'
+import {
   boundsOfBlocks,
   expandSelectionToCompleteGroups,
   groupMatchingSelection,
@@ -2195,12 +2201,28 @@ function graphicPathAppearanceApply(pathIds: readonly string[]) {
     applyFillOpacity: (draft: DiagramDocument, opacity: number) =>
       applyGraphicPathFillOpacity(draft, pathIds, opacity),
     applyMarkerStart: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) => {
-      if (pathIds.length !== 1) return
-      setGraphicPathStyle(draft, pathIds[0]!, patch === null ? { markerStart: null } : { markerStart: patch })
+      applyGraphicPathMarkerEndpoint(draft, pathIds, 'start', patch)
     },
     applyMarkerEnd: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) => {
-      if (pathIds.length !== 1) return
-      setGraphicPathStyle(draft, pathIds[0]!, patch === null ? { markerEnd: null } : { markerEnd: patch })
+      applyGraphicPathMarkerEndpoint(draft, pathIds, 'end', patch)
+    },
+    applyMarkerStartShape: (draft: DiagramDocument, shape: import('../core/document').PathMarkerShapeId | 'none') => {
+      applyGraphicPathMarkerShape(draft, pathIds, 'start', shape)
+    },
+    applyMarkerEndShape: (draft: DiagramDocument, shape: import('../core/document').PathMarkerShapeId | 'none') => {
+      applyGraphicPathMarkerShape(draft, pathIds, 'end', shape)
+    },
+    applyMarkerStartSize: (draft: DiagramDocument, size: number) => {
+      applyGraphicPathMarkerSize(draft, pathIds, 'start', size)
+    },
+    applyMarkerEndSize: (draft: DiagramDocument, size: number) => {
+      applyGraphicPathMarkerSize(draft, pathIds, 'end', size)
+    },
+    applyMarkerStartSizeMode: (draft: DiagramDocument, mode: import('../core/document').PathMarkerSizeMode) => {
+      applyGraphicPathMarkerSizeMode(draft, pathIds, 'start', mode)
+    },
+    applyMarkerEndSizeMode: (draft: DiagramDocument, mode: import('../core/document').PathMarkerSizeMode) => {
+      applyGraphicPathMarkerSizeMode(draft, pathIds, 'end', mode)
     },
   }
 }

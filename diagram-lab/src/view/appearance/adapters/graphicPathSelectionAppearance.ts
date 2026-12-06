@@ -46,3 +46,14 @@ export function lineAppearanceViewForSelection(paths: readonly GraphicPath[]): G
 export function fillAppearanceViewForSelection(paths: readonly GraphicPath[]): GraphicPathFillAppearanceView {
   return buildGraphicPathFillAppearanceView(paths)
 }
+
+export {
+  applyGraphicPathMarkerEndpoint,
+  applyGraphicPathMarkerShape,
+  applyGraphicPathMarkerSize,
+  applyGraphicPathMarkerSizeMode,
+  buildGraphicPathMarkerEndpointView,
+  graphicPathMarkerEndpointActive,
+  type GraphicPathMarkerEndpointView,
+  type PathMarkerEndpoint,
+} from '../../../core/appearance/graphicPathMarkerAppearance'

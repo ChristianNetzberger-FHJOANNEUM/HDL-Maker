@@ -12,6 +12,9 @@ import {
   buildGraphicPathLineAppearanceView,
   scalarUniformValue,
 } from '../../core/appearance/graphicPathLineAppearance'
+import {
+  buildGraphicPathMarkerEndpointView,
+} from '../../core/appearance/graphicPathMarkerAppearance'
 import AppearanceColorField from './AppearanceColorField.vue'
 import AppearanceOpacityControl from './AppearanceOpacityControl.vue'
 import AppearanceWidthControl from './AppearanceWidthControl.vue'
@@ -43,6 +46,24 @@ const props = defineProps<{
   markerEndSizeGesture: AppearanceContinuousGesture
   applyMarkerStart: (draft: import('../../core/document').DiagramDocument, patch: PathMarkerInstance | null) => void
   applyMarkerEnd: (draft: import('../../core/document').DiagramDocument, patch: PathMarkerInstance | null) => void
+  applyMarkerStartShape: (
+    draft: import('../../core/document').DiagramDocument,
+    shape: import('../../core/document').PathMarkerShapeId | 'none',
+  ) => void
+  applyMarkerEndShape: (
+    draft: import('../../core/document').DiagramDocument,
+    shape: import('../../core/document').PathMarkerShapeId | 'none',
+  ) => void
+  applyMarkerStartSize: (draft: import('../../core/document').DiagramDocument, size: number) => void
+  applyMarkerEndSize: (draft: import('../../core/document').DiagramDocument, size: number) => void
+  applyMarkerStartSizeMode: (
+    draft: import('../../core/document').DiagramDocument,
+    mode: import('../../core/document').PathMarkerSizeMode,
+  ) => void
+  applyMarkerEndSizeMode: (
+    draft: import('../../core/document').DiagramDocument,
+    mode: import('../../core/document').PathMarkerSizeMode,
+  ) => void
   onReset: () => void
 }>()
 
@@ -77,7 +98,9 @@ const fillOpacity = computed(() =>
 )
 
 const showFill = computed(() => lineView.value.capabilities.fill)
-const showMarkers = computed(() => lineView.value.capabilities.markers && props.paths.length === 1)
+const markerStartView = computed(() => buildGraphicPathMarkerEndpointView(props.paths, 'start'))
+const markerEndView = computed(() => buildGraphicPathMarkerEndpointView(props.paths, 'end'))
+const showMarkers = computed(() => lineView.value.capabilities.markers && props.paths.length >= 1)
 
 onBeforeUnmount(() => {
   if (!props.host.isGesturing()) return
@@ -146,12 +169,20 @@ function onResetClick(): void {
     />
     <AppearancePathMarkersSection
       v-if="showMarkers"
-      :path="primaryPath"
+      :paths="paths"
+      :marker-start-view="markerStartView"
+      :marker-end-view="markerEndView"
       :host="host"
       :marker-start-size-gesture="markerStartSizeGesture"
       :marker-end-size-gesture="markerEndSizeGesture"
       :apply-marker-start="applyMarkerStart"
       :apply-marker-end="applyMarkerEnd"
+      :apply-marker-start-shape="applyMarkerStartShape"
+      :apply-marker-end-shape="applyMarkerEndShape"
+      :apply-marker-start-size="applyMarkerStartSize"
+      :apply-marker-end-size="applyMarkerEndSize"
+      :apply-marker-start-size-mode="applyMarkerStartSizeMode"
+      :apply-marker-end-size-mode="applyMarkerEndSizeMode"
     />
     <AppearanceFillSection
       v-if="showFill"

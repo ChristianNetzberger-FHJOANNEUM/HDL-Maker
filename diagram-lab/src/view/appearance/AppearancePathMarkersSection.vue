@@ -3,19 +3,21 @@ import { computed } from 'vue'
 import type { GraphicPath, PathMarkerShapeId, PathMarkerSizeMode } from '../../core/document'
 import {
   defaultMarkerSize,
-  normalizePathMarkerInstance,
-  normalizePathMarkerSizeMode,
   MARKER_SIZE_ABSOLUTE_MAX,
   MARKER_SIZE_ABSOLUTE_MIN,
   MARKER_SIZE_STROKE_RELATIVE_MAX,
   MARKER_SIZE_STROKE_RELATIVE_MIN,
 } from '../../core/pathMarkers/normalize'
+import type { GraphicPathMarkerEndpointView } from '../../core/appearance/graphicPathMarkerAppearance'
+import { scalarUniformValue } from '../../core/appearance/graphicPathMarkerAppearance'
 import type { AppearanceContinuousGesture, AppearanceGestureHost } from './appearanceGesture'
 import { appearanceDiscrete } from './appearanceGesture'
 import AppearanceWidthControl from './AppearanceWidthControl.vue'
 
 const props = defineProps<{
-  path: GraphicPath
+  paths: GraphicPath[]
+  markerStartView: GraphicPathMarkerEndpointView
+  markerEndView: GraphicPathMarkerEndpointView
   host: AppearanceGestureHost
   markerStartSizeGesture: AppearanceContinuousGesture
   markerEndSizeGesture: AppearanceContinuousGesture
@@ -27,6 +29,24 @@ const props = defineProps<{
     draft: import('../../core/document').DiagramDocument,
     patch: import('../../core/document').PathMarkerInstance | null,
   ) => void
+  applyMarkerStartShape: (
+    draft: import('../../core/document').DiagramDocument,
+    shape: PathMarkerShapeId | 'none',
+  ) => void
+  applyMarkerEndShape: (
+    draft: import('../../core/document').DiagramDocument,
+    shape: PathMarkerShapeId | 'none',
+  ) => void
+  applyMarkerStartSizeMode: (
+    draft: import('../../core/document').DiagramDocument,
+    mode: PathMarkerSizeMode,
+  ) => void
+  applyMarkerEndSizeMode: (
+    draft: import('../../core/document').DiagramDocument,
+    mode: PathMarkerSizeMode,
+  ) => void
+  applyMarkerStartSize: (draft: import('../../core/document').DiagramDocument, size: number) => void
+  applyMarkerEndSize: (draft: import('../../core/document').DiagramDocument, size: number) => void
 }>()
 
 type ShapeOption = { id: PathMarkerShapeId | 'none'; label: string }
@@ -45,120 +65,103 @@ const shapeOptions: ShapeOption[] = [
   { id: 'barDouble', label: 'Double bar' },
 ]
 
-const startNorm = computed(() => normalizePathMarkerInstance(props.path.style?.markerStart))
-const endNorm = computed(() => normalizePathMarkerInstance(props.path.style?.markerEnd))
+const primaryPath = computed(() => props.paths[0]!)
 
-function startShapeValue(): PathMarkerShapeId | 'none' {
-  return startNorm.value?.shape ?? 'none'
-}
-function endShapeValue(): PathMarkerShapeId | 'none' {
-  return endNorm.value?.shape ?? 'none'
-}
+const startShapeDisplay = computed(() =>
+  scalarUniformValue(
+    props.markerStartView.shape,
+    props.markerStartView.shape.kind === 'uniform'
+      ? props.markerStartView.shape.value
+      : 'none',
+  ),
+)
+const endShapeDisplay = computed(() =>
+  scalarUniformValue(props.markerEndView.shape, props.markerEndView.shape.kind === 'uniform' ? props.markerEndView.shape.value : 'none'),
+)
 
-function startSize(): number {
-  const n = startNorm.value
-  if (!n) return defaultMarkerSize('arrowFilled', 'strokeRelative')
-  return n.size
-}
-function endSize(): number {
-  const n = endNorm.value
-  if (!n) return defaultMarkerSize('arrowFilled', 'absolute')
-  return n.size
-}
+const startSize = computed(() =>
+  scalarUniformValue(props.markerStartView.size, defaultMarkerSize('arrowFilled', 'strokeRelative')),
+)
+const endSize = computed(() =>
+  scalarUniformValue(props.markerEndView.size, defaultMarkerSize('arrowFilled', 'strokeRelative')),
+)
 
-function startSizeMode(): PathMarkerSizeMode {
-  return startNorm.value?.sizeMode ?? 'strokeRelative'
-}
-function endSizeMode(): PathMarkerSizeMode {
-  return endNorm.value?.sizeMode ?? 'strokeRelative'
-}
+const startSizeModeDisplay = computed(() =>
+  scalarUniformValue(props.markerStartView.sizeMode, 'strokeRelative' as PathMarkerSizeMode),
+)
+const endSizeModeDisplay = computed(() =>
+  scalarUniformValue(props.markerEndView.sizeMode, 'strokeRelative' as PathMarkerSizeMode),
+)
 
 function onStartShape(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value as PathMarkerShapeId | 'none'
+  const raw = (event.target as HTMLSelectElement).value
+  if (!raw) return
+  const value = raw as PathMarkerShapeId | 'none'
+  const mixed = props.markerStartView.shape.kind === 'mixed'
   appearanceDiscrete(
     props.host,
     'Path appearance',
-    (draft) => {
-      if (value === 'none') props.applyMarkerStart(draft, null)
-      else {
-        const prior = normalizePathMarkerInstance(props.path.style?.markerStart)
-        props.applyMarkerStart(draft, {
-          shape: value,
-          size: prior?.size,
-          sizeMode: prior?.sizeMode,
-        })
-      }
-    },
+    (draft) => props.applyMarkerStartShape(draft, value),
     'Start marker updated.',
-    () => startShapeValue() === value,
+    () => !mixed && startShapeDisplay.value === value,
   )
 }
 
 function onEndShape(event: Event): void {
-  const value = (event.target as HTMLSelectElement).value as PathMarkerShapeId | 'none'
+  const raw = (event.target as HTMLSelectElement).value
+  if (!raw) return
+  const value = raw as PathMarkerShapeId | 'none'
+  const mixed = props.markerEndView.shape.kind === 'mixed'
   appearanceDiscrete(
     props.host,
     'Path appearance',
-    (draft) => {
-      if (value === 'none') props.applyMarkerEnd(draft, null)
-      else {
-        const prior = normalizePathMarkerInstance(props.path.style?.markerEnd)
-        props.applyMarkerEnd(draft, {
-          shape: value,
-          size: prior?.size,
-          sizeMode: prior?.sizeMode,
-        })
-      }
-    },
+    (draft) => props.applyMarkerEndShape(draft, value),
     'End marker updated.',
-    () => endShapeValue() === value,
+    () => !mixed && endShapeDisplay.value === value,
   )
 }
 
 function onStartSizeMode(event: Event): void {
   const mode = (event.target as HTMLSelectElement).value as PathMarkerSizeMode
-  if (startShapeValue() === 'none') return
+  if (mode !== 'absolute' && mode !== 'strokeRelative') return
+  const mixed = props.markerStartView.sizeMode.kind === 'mixed'
   appearanceDiscrete(
     props.host,
     'Path appearance',
-    (draft) => {
-      const prior = normalizePathMarkerInstance(props.path.style?.markerStart)
-      if (!prior) return
-      props.applyMarkerStart(draft, { ...prior, sizeMode: mode })
-    },
+    (draft) => props.applyMarkerStartSizeMode(draft, mode),
     'Start marker size mode updated.',
-    () => startSizeMode() === mode,
+    () => !mixed && startSizeModeDisplay.value === mode,
   )
 }
 
 function onEndSizeMode(event: Event): void {
   const mode = (event.target as HTMLSelectElement).value as PathMarkerSizeMode
-  if (endShapeValue() === 'none') return
+  if (mode !== 'absolute' && mode !== 'strokeRelative') return
+  const mixed = props.markerEndView.sizeMode.kind === 'mixed'
   appearanceDiscrete(
     props.host,
     'Path appearance',
-    (draft) => {
-      const prior = normalizePathMarkerInstance(props.path.style?.markerEnd)
-      if (!prior) return
-      props.applyMarkerEnd(draft, { ...prior, sizeMode: mode })
-    },
+    (draft) => props.applyMarkerEndSizeMode(draft, mode),
     'End marker size mode updated.',
-    () => endSizeMode() === mode,
+    () => !mixed && endSizeModeDisplay.value === mode,
   )
 }
 
 const startSizeMin = computed(() =>
-  startSizeMode() === 'absolute' ? MARKER_SIZE_ABSOLUTE_MIN : MARKER_SIZE_STROKE_RELATIVE_MIN,
+  startSizeModeDisplay.value === 'absolute' ? MARKER_SIZE_ABSOLUTE_MIN : MARKER_SIZE_STROKE_RELATIVE_MIN,
 )
 const startSizeMax = computed(() =>
-  startSizeMode() === 'absolute' ? MARKER_SIZE_ABSOLUTE_MAX : MARKER_SIZE_STROKE_RELATIVE_MAX,
+  startSizeModeDisplay.value === 'absolute' ? MARKER_SIZE_ABSOLUTE_MAX : MARKER_SIZE_STROKE_RELATIVE_MAX,
 )
 const endSizeMin = computed(() =>
-  endSizeMode() === 'absolute' ? MARKER_SIZE_ABSOLUTE_MIN : MARKER_SIZE_STROKE_RELATIVE_MIN,
+  endSizeModeDisplay.value === 'absolute' ? MARKER_SIZE_ABSOLUTE_MIN : MARKER_SIZE_STROKE_RELATIVE_MIN,
 )
 const endSizeMax = computed(() =>
-  endSizeMode() === 'absolute' ? MARKER_SIZE_ABSOLUTE_MAX : MARKER_SIZE_STROKE_RELATIVE_MAX,
+  endSizeModeDisplay.value === 'absolute' ? MARKER_SIZE_ABSOLUTE_MAX : MARKER_SIZE_STROKE_RELATIVE_MAX,
 )
+
+const startMixedMode = computed(() => props.markerStartView.sizeMode.kind === 'mixed')
+const endMixedMode = computed(() => props.markerEndView.sizeMode.kind === 'mixed')
 </script>
 
 <template>
@@ -166,55 +169,79 @@ const endSizeMax = computed(() =>
     <p class="hint">Path markers</p>
     <div class="appearance-marker-endpoint" data-marker-start>
       <label>Start shape
-        <select data-path-marker-start-shape :value="startShapeValue()" @change="onStartShape">
+        <select
+          data-path-marker-start-shape
+          :value="markerStartView.shape.kind === 'mixed' ? '' : startShapeDisplay"
+          @change="onStartShape"
+        >
+          <option v-if="markerStartView.shape.kind === 'mixed'" value="" disabled selected hidden>Mixed</option>
           <option v-for="opt in shapeOptions" :key="`s-${opt.id}`" :value="opt.id">{{ opt.label }}</option>
         </select>
       </label>
-      <template v-if="startShapeValue() !== 'none'">
+      <template v-if="markerStartView.endpointActive">
         <label>Start size mode
-          <select data-path-marker-start-mode :value="startSizeMode()" @change="onStartSizeMode">
+          <select
+            data-path-marker-start-mode
+            :value="markerStartView.sizeMode.kind === 'mixed' ? '' : startSizeModeDisplay"
+            @change="onStartSizeMode"
+          >
+            <option v-if="markerStartView.sizeMode.kind === 'mixed'" value="" disabled selected hidden>Mixed</option>
             <option value="strokeRelative">Stroke-relative</option>
             <option value="absolute">Absolute</option>
           </select>
         </label>
+        <p v-if="startMixedMode" class="hint" data-path-marker-start-mode-mixed>Size modes differ — numeric size has no shared unit</p>
         <AppearanceWidthControl
           label="Start size"
-          :width="startSize()"
+          :width="startSize"
+          :mixed="markerStartView.size.kind === 'mixed'"
           :min="startSizeMin"
           :max="startSizeMax"
-          :step="startSizeMode() === 'absolute' ? 0.5 : 0.25"
+          :step="startSizeModeDisplay === 'absolute' ? 0.5 : 0.25"
           data-attr="path-marker-start-size"
           commit-label="Path appearance"
           :host="host"
           :gesture="markerStartSizeGesture"
-          :apply-width="(draft, value) => applyMarkerStart(draft, { shape: startShapeValue() as PathMarkerShapeId, size: value, sizeMode: startSizeMode() })"
+          :apply-width="(draft, value) => applyMarkerStartSize(draft, value)"
         />
       </template>
     </div>
     <div class="appearance-marker-endpoint" data-marker-end>
       <label>End shape
-        <select data-path-marker-end-shape :value="endShapeValue()" @change="onEndShape">
+        <select
+          data-path-marker-end-shape
+          :value="markerEndView.shape.kind === 'mixed' ? '' : endShapeDisplay"
+          @change="onEndShape"
+        >
+          <option v-if="markerEndView.shape.kind === 'mixed'" value="" disabled selected hidden>Mixed</option>
           <option v-for="opt in shapeOptions" :key="`e-${opt.id}`" :value="opt.id">{{ opt.label }}</option>
         </select>
       </label>
-      <template v-if="endShapeValue() !== 'none'">
+      <template v-if="markerEndView.endpointActive">
         <label>End size mode
-          <select data-path-marker-end-mode :value="endSizeMode()" @change="onEndSizeMode">
+          <select
+            data-path-marker-end-mode
+            :value="markerEndView.sizeMode.kind === 'mixed' ? '' : endSizeModeDisplay"
+            @change="onEndSizeMode"
+          >
+            <option v-if="markerEndView.sizeMode.kind === 'mixed'" value="" disabled selected hidden>Mixed</option>
             <option value="strokeRelative">Stroke-relative</option>
             <option value="absolute">Absolute</option>
           </select>
         </label>
+        <p v-if="endMixedMode" class="hint" data-path-marker-end-mode-mixed>Size modes differ — numeric size has no shared unit</p>
         <AppearanceWidthControl
           label="End size"
-          :width="endSize()"
+          :width="endSize"
+          :mixed="markerEndView.size.kind === 'mixed'"
           :min="endSizeMin"
           :max="endSizeMax"
-          :step="endSizeMode() === 'absolute' ? 0.5 : 0.25"
+          :step="endSizeModeDisplay === 'absolute' ? 0.5 : 0.25"
           data-attr="path-marker-end-size"
           commit-label="Path appearance"
           :host="host"
           :gesture="markerEndSizeGesture"
-          :apply-width="(draft, value) => applyMarkerEnd(draft, { shape: endShapeValue() as PathMarkerShapeId, size: value, sizeMode: endSizeMode() })"
+          :apply-width="(draft, value) => applyMarkerEndSize(draft, value)"
         />
       </template>
     </div>

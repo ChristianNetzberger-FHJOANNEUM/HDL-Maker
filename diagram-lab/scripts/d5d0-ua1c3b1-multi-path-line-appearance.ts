@@ -336,7 +336,9 @@ async function main(): Promise<void> {
     if ((await page.locator('[data-appearance-opacity-mixed="path-stroke-opacity"]').count()) !== 1) {
       issues.push('multi: mixed opacity hint missing')
     }
-    if ((await page.locator('[data-path-markers]').count()) !== 0) issues.push('multi open: markers must be hidden')
+    if ((await page.locator('[data-path-markers]').count()) !== 1) {
+      issues.push('multi open: marker section visible for all-open selection (UA1c.3b.3)')
+    }
 
     const opBeforeMix = await readStrokeOpacities(page, [ids.openA, ids.openB])
     const histBefore = await page.evaluate(() => window.__C2E_DRIVER__!.history())
