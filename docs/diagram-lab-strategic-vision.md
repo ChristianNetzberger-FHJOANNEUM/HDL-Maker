@@ -23,6 +23,21 @@ The central principle is:
 
 The current development must not be burdened with speculative features, abstractions or infrastructure.
 
+### Architecture First – Pre-Production Freedom (Dec 2026)
+
+Diagram Lab has **no** production corpus of native designs that obliges long-term **internal** backward compatibility. External **HDL Designer library import** remains a functional requirement; that is **not** the same as preserving every historical internal API or parallel UI stack.
+
+| Still binding | Not an architecture goal (pre-production) |
+| --- | --- |
+| Accepted functional behaviour, regression contracts, undo/transact semantics, data integrity, HDL net semantics, stage/export parity | Keeping older internal implementations alive in parallel “because they exist” |
+| HDL Designer import | Mandating document-format migration layers before first production format freeze |
+
+**Planning rule:** Prefer the **best long-term architecture** justified by real requirements and risk — not the smallest diff against yesterday’s code. Regression tests guard **behaviour**, not accidental preservation of obsolete implementation paths. Tests and fixtures may change when an architecture change is explicitly freigabe’d; tests must not be weakened merely to turn green.
+
+When product adoption warrants it, a deliberate transition to **stable document versioning**, public APIs, and extension compatibility will be agreed separately — no fixed date in vision docs.
+
+**Operational detail:** [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md) (§1.1); UA1c multi-appearance [diagram-lab-ua1c.3b-architecture-preflight.md](diagram-lab-ua1c.3b-architecture-preflight.md).
+
 ### Documentation layers (how to read the docs)
 
 | Layer | Role | Examples |

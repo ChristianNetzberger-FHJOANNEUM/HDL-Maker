@@ -19,6 +19,21 @@ Legend: **Fact** = measured or code-backed; **Hypothesis** = plausible, needs fi
 
 **Recommendation:** Suspend further **very large diagram** optimisation (C200-scale campaigns). Keep performance knowledge in docs; do not trade stability for marginal drag-path gains.
 
+### 1.1 Architecture First – Pre-Production Freedom
+
+**Fact:** No shipped Diagram-Lab-native document base yet requires internal backward compatibility or parallel “legacy” UI stacks for their own sake.
+
+| Class | Treatment |
+| --- | --- |
+| **Functional stability** | **Required** — accepted milestones, gates 1–21+, undo/redo, transact preview/commit/cancel, HDL semantics, import of external designer libraries |
+| **Internal implementation continuity** | **Not required** — data shapes, module boundaries, and inspector mechanisms may be **replaced or unified** when a preflight shows lower long-term complexity |
+| **Regression tests** | Assert **intended behaviour**; fixtures may change with freigabe’d architecture shifts; **no** weakening tests to mask regressions |
+| **True external compatibility** | HDL Designer import and (later) agreed public APIs — separate decisions |
+
+Preflights should ask whether parallel mechanisms (e.g. block appearance vs path appearance) are **still optimal** or **historical forks** — see checklist in [diagram-lab-ua1c.3b-architecture-preflight.md](diagram-lab-ua1c.3b-architecture-preflight.md) §16. Strategic framing: [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) (Architecture First).
+
+**Future:** When real production documents exist, introduce explicit **format versioning / migration** policy — timing not fixed here.
+
 ---
 
 ## 2. Stable baseline recommendation

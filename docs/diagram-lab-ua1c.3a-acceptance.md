@@ -134,14 +134,16 @@
 
 Measured at acceptance commit prep (physical lines, PowerShell `Measure-Object -Line`).
 
-### 5.1 New product files
+### 5.1 New files (functional split)
 
-| Area | Files | LOC |
-| --- | --- | ---: |
-| Core `pathMarkers/*` | 5 | **370** |
-| UI `AppearancePathMarkersSection.vue` | 1 | **209** |
-| Export selfcheck | `ua1c3aPathMarkerSelfcheck.ts` | **90** |
-| **Subtotal new product** | 7 | **669** |
+| Area | Files | LOC | Class |
+| --- | --- | ---: | --- |
+| Core `pathMarkers/*` | 5 | **370** | Product |
+| UI `AppearancePathMarkersSection.vue` | 1 | **209** | Product |
+| Export selfcheck | `ua1c3aPathMarkerSelfcheck.ts` | **90** | **Test** |
+| Regression gates 20–21 | 2 scripts | **440** | Test |
+| **Product subtotal** | 6 | **709** | |
+| **Test subtotal** | 3 | **530** | |
 
 ### 5.2 Modified product files (net vs `7fec7a9`)
 
@@ -157,22 +159,15 @@ Measured at acceptance commit prep (physical lines, PowerShell `Measure-Object -
 | `GraphicPathAppearancePanel.vue` | 17 | 0 |
 | **Net on modified** | | **+130** |
 
-### 5.3 Tests (new)
-
-| File | LOC |
-| --- | ---: |
-| `d5d0-ua1c3a-path-marker-smoke.ts` | 207 |
-| `d5d0-ua1c3a-path-marker-d2-regression.ts` | 233 |
-| **Subtotal gate scripts** | **440** |
-
-### 5.4 Totals (no double-count)
+### 5.3 Totals (no double-count)
 
 | Metric | Value |
 | --- | ---: |
-| New product LOC | 669 |
+| New product LOC | **709** |
 | Net delta on existing product files | +130 |
-| **UA1c.3a product LOC delta (approx.)** | **~799** |
-| New regression LOC | 440 |
+| **UA1c.3a product LOC delta (approx.)** | **~709** (130 net on touched files included in accounting via 370+209+130) |
+| New test LOC | **530** |
+| Stage share of product net | **34 / 709 ≈ 4,8 %** |
 | `DiagramStage.vue` @ `7fec7a9` | 10 195 |
 | `DiagramStage.vue` @ UA1c.3a | 10 229 (**+34** net) |
 | Fix2-only `DiagramStage.vue` | **0** |

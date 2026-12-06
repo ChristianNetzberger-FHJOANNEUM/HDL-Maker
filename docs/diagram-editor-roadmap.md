@@ -48,6 +48,8 @@ Broader product vision (general diagram host, animation, sim visualisation, open
 
 **Guidance for D5c–D5f (not a schema change):** avoid hard-coding domain palettes into the core; keep host-configurable library lists in mind for D5f; treat large embedded assets as a **D5d** concern relative to project-snapshot undo (D5b Variant A stays unless a later acceptance revises it).
 
+**Architecture First – Pre-Production Freedom:** Until native Diagram-Lab designs are in production use, prioritise **coherent long-term architecture** over preserving every internal implementation fork. Functional acceptance and regression remain binding; internal APIs and inspector stacks may be unified when justified — [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md) §1.1.
+
 **MVP sketch (proposal):** finish D5b → accept CL0 → load a small self-contained library → transactional place/wire/parameters → student JSON → lecturer reopen. Full Shape Editor (CL7), auto-grading (EDU5), and simulation (EDU6) are out of MVP.
 
 ## D1 — General block editor

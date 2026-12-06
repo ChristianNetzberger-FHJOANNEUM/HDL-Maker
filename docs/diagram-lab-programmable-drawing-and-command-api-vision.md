@@ -1,8 +1,8 @@
 # Diagram Lab — Programmable Drawing, Command API, Composable Extensions, and CAD Integration
 
-**Status:** Architecture and documentation only (Dec 2026). **Not** an implementation authorization. Product path: **UA1c.3a ACCEPTED** (`b85815f`); **UA1c.3b** multi-appearance preflight and later implementation follow separate freigabe. Does not authorize Command API, array-copy pilots, or CAD pipelines by itself.
+**Status:** Architecture and documentation only (Dec 2026). **Not** an implementation authorization. **Architecture First** ([strategic vision](diagram-lab-strategic-vision.md)). Command API targets **core** mutations + single transact spine — not duplicate inspector paths. Does not authorize Command API product code, array-copy pilots, or CAD pipelines by itself.
 
-**Related:** [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md), [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md), [diagram-lab-path-marker-architecture.md](diagram-lab-path-marker-architecture.md), [diagram-lab-ua1b-graphic-path-architecture.md](diagram-lab-ua1b-graphic-path-architecture.md), [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md), [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md).
+**Related:** [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md), [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md), [diagram-lab-programmable-educational-authoring-vision.md](diagram-lab-programmable-educational-authoring-vision.md), [diagram-lab-path-marker-architecture.md](diagram-lab-path-marker-architecture.md), [diagram-lab-ua1b-graphic-path-architecture.md](diagram-lab-ua1b-graphic-path-architecture.md), [diagram-lab-ua1c.3b-architecture-preflight.md](diagram-lab-ua1c.3b-architecture-preflight.md), [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md), [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md).
 
 ---
 
@@ -11,7 +11,8 @@
 | Item | State |
 | --- | --- |
 | UA1c.3a path markers | **ACCEPTED** — `b85815f`, regression **21/21**, M3a **12/12** |
-| UA1c.3b multi-appearance | **Not implemented** — homogenous batch `setGraphicPathStyle` / shared inspector adapter (preflight) |
+| UA1c.3b multi-appearance | **Architecture freigabe Variante B** — object + selection adapters, blocks included; **3b.1** multi-path line slice in progress / not accepted |
+| UA1c.4 drawing presets | **Proposed** — separate implementierungsfreigabe |
 | Line trimming / marker hollow interiors | Documented [path-marker-architecture.md](diagram-lab-path-marker-architecture.md) **§30** — future presentation |
 | Wire markers / bus width | Long-term reuse of path presentation stack **§16–§24** same doc — no wire migration in UA1c.3 |
 
@@ -71,6 +72,25 @@ Classification:
 | One undo step per user operation | `EditSession.commit`, `TransactionManager.transact` | **A** | Batch = **one** `transact` / `execute` applying N core mutations |
 | Nested `transact` | `TransactionManager` | **C** | **Refused** — extensions must fold work into a single `apply` |
 | Preview / cancel | Gesture APIs on both layers | **A** | Same baseline-restore semantics as UI drags |
+
+### 2.1 Transaction layers — long-term architecture question (open)
+
+**Not a refactoring mandate today.** Before any **public** Command API, analyse:
+
+| Mechanism | Location | Observed role |
+| --- | --- | --- |
+| `EditSession` | `session.ts` | Sheet document: gesture preview/commit, `execute` for discrete edits when project envelope absent |
+| `TransactionManager` | `transaction.ts` | Project envelope: `transact`, sheet-local gesture baseline, nested transact refused |
+| `ProjectSession` | `project.ts` | Alternate/simpler project transact paths (older call sites) |
+| `executeSheetTransaction` | `DiagramStage.vue` | Routes sheet edits to `EditSession` or `TransactionManager` |
+
+**Open (Architecture First — no obligation to keep all three forever):**
+
+1. Which layers encode **distinct product semantics** (sheet-only vs project-wide, gesture baseline scope)?  
+2. Which are **historical parallel entry points** that could converge behind one **internal** adapter (not a second history engine)?  
+3. Whether a single **document command runner** (`runOnDraft(projectId, sheetId, apply)`) should become the only non-UI entry — **facade only**, still one `past[]`.  
+
+**Constraints until freigabe:** No new history engine; no mandatory merge in UA1c.3b; regressions must keep current undo semantics.
 
 **Headless evidence:** `diagram-lab/src/core/selfcheck.ts`, export selfchecks (`ua1c3aPathMarkerSelfcheck.ts`, `ua1b3GraphicPathSelfcheck.ts`), Gate 20 smoke scripts (Playwright drives **document** via `__C2E_DRIVER__`, not synthetic pointer routing for edits).
 
@@ -194,6 +214,18 @@ Illustrative operation names (not signatures): `createObject`, `deleteObjects`, 
 | No direct mutation of canonical graphs by plugins | External code receives draft inside `apply` callback |
 | No second transaction engine | Command layer is a **facade** |
 
+### 3.1.1 Trust boundaries (callers)
+
+| Tier | Examples | Draft access |
+| --- | --- | --- |
+| **T1 — Trusted internal TS** | In-repo extensions, selfcheck, gates, HDL generators in same process | `transact` / `execute` callbacks on clones; full core API |
+| **T2 — Validated declarative commands** | Versioned JSON/command list after schema + policy checks | Facade executes validated steps only |
+| **T3 — External Python / backend** | FastAPI adapters, batch jobs | **No** direct handle to live mutable graph; request → validate → transact |
+| **T4 — AI-generated plans** | LLM output | Must pass same validator as T2; human confirm before transact (see §8) |
+| **T5 — External plugins (future SDK)** | Third-party extensions | Same as T2/T3; capability model TBD |
+
+An **internal draft** inside `transact` is **not** a security sandbox — it is **isolation from accidental live mutation**. Untrusted callers must never receive mutable references to the store’s canonical project graph.
+
 ### 3.2 Integration with existing infrastructure
 
 ```mermaid
@@ -240,6 +272,8 @@ sequenceDiagram
 
 **Stage 1** is sufficient for rectangular array copy, align/distribute prototypes, HDL structure scripts, and curriculum generators.
 
+**Trust (see §3.1.1):** Stage 1 = **T1** only. Stage 2 = **T2+** with validator. Stage 3 plugins = **T5** unless sandboxed by host policy.
+
 ---
 
 ## 5. Array copy as architecture benchmark (future pilot)
@@ -251,8 +285,27 @@ sequenceDiagram
 1. `captureFragment` or `captureGraphicPathFragment` for selection.
 2. For each cell `(row, col)`, compute `(dx, dy)` from pitch.
 3. Inside **one** `transact('Rectangular array', draft => { … })`, call `pasteFragment(draft, fragment, dx, dy)` (or duplicate helpers).
-4. Respect locks: skip or refuse locked members (policy decision).
+4. **Lock semantics** — align with **accepted duplicate/copy** (see §5.1); do not invent a stricter array-only policy without stakeholder freigabe.
 5. Internal wires in copied block islands remap via existing `portMap` / `junctionMap` in `pasteFragment`.
+
+### 5.1 Lock semantics and array copy (documentation)
+
+**Distinction:**
+
+| Concern | Accepted product behaviour |
+| --- | --- |
+| **Geometry edit** on locked instance | Blocked unless deliberately selected (e.g. Alt+click on paths; D1 appearance edit allowed) |
+| **Copy / duplicate / paste** of locked selection | **Allowed** — user may copy locked originals to produce **new** instances |
+
+**Evidence (graphic paths):** `pasteFragment` copies `graphicPaths` and preserves `locked === true` on the **new** instance when the source path was locked (`edit.ts`). Strokes pasted from fragment are new IDs; lock policy follows stroke model.
+
+**Array-copy guidance:**
+
+- Do **not** skip locked members solely because they are locked if **Duplicate** would include them.  
+- New instances follow **duplicate/paste** lock inheritance (path: may copy lock flag; blocks: copied as part of fragment with same fields).  
+- Geometry on **originals** remains protected; **copies** are new objects with their own lock state.  
+
+**Open (O3):** Abort entire batch when **any** member locked vs partial success — default lean: **mirror duplicate UI** (include locked in copy, no move of originals).
 
 **Success criteria (future pilot):**
 
@@ -264,7 +317,8 @@ sequenceDiagram
 | One undo step | **Yes** — single transact |
 | Appearance + markers preserved | **Yes** — already in fragment copy (UA1c.3a selfcheck) |
 | New IDs and refs | **Yes** — `createId` maps in `pasteFragment` |
-| Locked objects | Skip or fail closed — mirror duplicate UI |
+| Locked originals | Copy allowed; geometry edit on originals still blocked |
+| Lock on new instances | Per duplicate/paste rules (e.g. graphic path may inherit `locked`) |
 | Accidental net merge between copies | **Use block islands**; do not wire across copies unless explicitly requested |
 
 **Variant B (associative / parametric array):** persistent driver object, regen on parameter change — **parametric graphics** territory; may need new stored structure (**D**).
@@ -288,6 +342,20 @@ Use cases (non-exhaustive):
 Python/NumPy may compute vertices externally; ingestion path is **validated command batch** or **internal TS extension** calling `addGraphicPath` / `setGraphicPathStyle`, not raw JSON injection into the live graph.
 
 Respect [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md): **canonical document** vs **parametric evaluation** vs **transient presentation** (animation, live sim overlays).
+
+### 6.1 Educational authoring (future consumer)
+
+[diagram-lab-programmable-educational-authoring-vision.md](diagram-lab-programmable-educational-authoring-vision.md) describes **native Diagram-Lab** curriculum generation using the same command facade:
+
+- Master templates and layout slots  
+- Automated object creation (blocks, wires, paths, labels)  
+- Batch appearance for didactic consistency (after UA1c.3b object adapters)  
+- Hierarchical presentation viewports and vertical lesson stacks  
+- Synchronized explanation outputs (single source → multiple presentations)  
+- Generator provenance and manual override on regen  
+- Reusable didactic **presentation** patterns (transient — not document mutations)
+
+**Do not mix:** persistent transact edits · parametric regen · presentation-only state in one code path.
 
 ---
 
@@ -364,6 +432,7 @@ Documented example: parametric mechanical part (e.g. polar wedge for a travel tr
 | [Multi-project workspace](diagram-lab-unified-authoring-and-workspace-architecture.md) | Commands carry `projectId` + `sheetId` |
 | [Universal selection / groups UA1e](diagram-lab-mixed-selection-architecture.md) | Future commands may address multi-type selections |
 | [Scientific authoring](diagram-lab-scientific-content-authoring-vision.md) | Publication pipeline consumes same document |
+| [Programmable educational authoring](diagram-lab-programmable-educational-authoring-vision.md) | Generators + templates as Command API consumer |
 | [HDL-Maker / Studio](diagram-editor-roadmap.md) | HDL remains adapter; diagram core first |
 | [Stability / composable extensibility](diagram-lab-stability-and-safe-extensibility-roadmap.md) | Priority 3: compose transactions, not view patches |
 
@@ -371,18 +440,19 @@ Documented example: parametric mechanical part (e.g. polar wedge for a travel tr
 
 ---
 
-## 12. Roadmap integration (unchanged near term)
+## 12. Roadmap integration (current)
 
 | Milestone | Status |
 | --- | --- |
-| UA1c.3a | Fix1 done; M3a + checkpoint pending |
-| UA1c.3b | Multi-appearance (not accelerated by this doc) |
-| UA1c.4 | Drawing appearance presets (per existing freigabe) |
-| UA1d | Text objects |
-| UA1e | Universal selection & groups |
-| D5e / DLP / viewers | Per existing roadmap |
+| **UA1c.3a** | **ACCEPTED** — checkpoint `b85815f`, regression **21/21**, M3a **12/12** |
+| **UA1c.3b** | **Architecture freigabe Variante B** (unified appearance); implementation slices **3b.1…3b.6** per [preflight](diagram-lab-ua1c.3b-architecture-preflight.md); **3b.1** not accepted until sign-off |
+| **UA1c.4** | **Drawing appearance presets** — proposed; **separate implementierungsfreigabe** |
+| UA1d | Text objects — planned |
+| UA1e | Universal selection & groups — planned |
+| Command API / array copy | Vision only (this document) |
+| D5e / DLP / viewers | Per [diagram-editor-roadmap.md](diagram-editor-roadmap.md) |
 
-**Long term (no dates):** Command API stage 1 → declarative stage 2 → optional SDK; array-copy pilot as composability proof; CAD adapters as separate programs.
+**Long term (no dates):** Command API stage 1 → declarative stage 2 → optional SDK; array-copy pilot as composability proof; CAD adapters as separate programs; transaction-layer consolidation study (§2.1) before public API freeze.
 
 ---
 
@@ -392,7 +462,7 @@ Documented example: parametric mechanical part (e.g. polar wedge for a travel tr
 | --- | --- |
 | O1 | Single `diagram-lab` package command module vs `HDL-Maker` backend orchestration |
 | O2 | JSON command schema versioning and refusal UX |
-| O3 | Lock policy on batch duplicate (skip vs abort entire batch) |
+| O3 | Batch abort when any member locked vs mirror duplicate (lean: **duplicate semantics**, §5.1) |
 | O4 | Wire routing quality for `connectPorts` in generators (simple trunk vs autoroute) |
 | O5 | Whether stage-1 extensions live beside `edit.ts` or under `core/commands/` namespace |
 | O6 | FastAPI surface: read-only project vs validated transact endpoint |
