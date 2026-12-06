@@ -42,7 +42,7 @@ D5b–D5f stay the active diagram-engine completion path. After that, two **prop
 | **CL** | Domain-neutral component libraries, manager, parameters, assets | [component-library-system-architecture.md](component-library-system-architecture.md) |
 | **EDU** | Browser assignments, packs, student JSON, viewer/checker | [educational-web-editor-architecture.md](educational-web-editor-architecture.md) |
 
-Broader product vision (general diagram host, animation, sim visualisation, open-source posture) lives in [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md). Its F0–F11 stages are **orientation only** — they do not renumber D/CL/EDU or authorise work.
+Broader product vision (general diagram host, animation, sim visualisation, open-source posture) lives in [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md). Its F0–F11 stages are **orientation only** — they do not renumber D/CL/EDU or authorise work. **Programmable drawing / command API** (composable edits, extensions, CAD hooks) — [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) — vision only; does not change D-series schedule.
 
 **Scientific Content Authoring & Multimedia (2026-12-02):** planning docs under [diagram-lab-scientific-content-authoring-vision.md](diagram-lab-scientific-content-authoring-vision.md) — aligns with **D5e/D5f**, **CL**, and symbol work (D3c–D3e); does not replace D-series IDs or authorize L/M/V/P phases without freigabe.
 

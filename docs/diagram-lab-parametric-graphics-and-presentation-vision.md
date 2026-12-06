@@ -15,6 +15,7 @@
 | Scientific authoring efficiency | [diagram-lab-scientific-content-authoring-vision.md](diagram-lab-scientific-content-authoring-vision.md) |
 | Implemented graphic-path editing (UA1b) | [diagram-lab-ua1b-graphic-path-architecture.md](diagram-lab-ua1b-graphic-path-architecture.md) |
 | UA1b.3 acceptance (done) | [diagram-lab-ua1b.3-acceptance.md](diagram-lab-ua1b.3-acceptance.md) |
+| Programmable drawing / command facade | [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) |
 
 ---
 

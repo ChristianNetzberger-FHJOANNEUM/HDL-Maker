@@ -1,0 +1,425 @@
+# Diagram Lab — Programmable Drawing, Command API, Composable Extensions, and CAD Integration
+
+**Status:** Architecture and documentation only (Dec 2026). **Not** an implementation authorization. Product path: **UA1c.3a ACCEPTED** (`b85815f`); **UA1c.3b** multi-appearance preflight and later implementation follow separate freigabe. Does not authorize Command API, array-copy pilots, or CAD pipelines by itself.
+
+**Related:** [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md), [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md), [diagram-lab-path-marker-architecture.md](diagram-lab-path-marker-architecture.md), [diagram-lab-ua1b-graphic-path-architecture.md](diagram-lab-ua1b-graphic-path-architecture.md), [diagram-lab-group-ungroup-architecture.md](diagram-lab-group-ungroup-architecture.md), [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md).
+
+---
+
+## 0. Context vs accepted product (Dec 2026)
+
+| Item | State |
+| --- | --- |
+| UA1c.3a path markers | **ACCEPTED** — `b85815f`, regression **21/21**, M3a **12/12** |
+| UA1c.3b multi-appearance | **Not implemented** — homogenous batch `setGraphicPathStyle` / shared inspector adapter (preflight) |
+| Line trimming / marker hollow interiors | Documented [path-marker-architecture.md](diagram-lab-path-marker-architecture.md) **§30** — future presentation |
+| Wire markers / bus width | Long-term reuse of path presentation stack **§16–§24** same doc — no wire migration in UA1c.3 |
+
+---
+
+## 1. Motivation and strategic goal
+
+Diagram Lab should evolve from an editor driven only by pointer, keyboard, and inspector into a **programmable diagram platform**: the same semantic edits that a user performs should be executable from TypeScript, Python, declarative command batches, HDL generators, and (with validation) AI-assisted planners — **without** simulating mouse paths or keyboard events.
+
+**Central principle:** Fachlich relevante Dokumentoperationen sind möglichst **unabhängig von der Auslösungsart** ausführbar. The canonical `DiagramDocument` / `DiagramProject` and existing **transaction + history** remain authoritative. No second document store, no parallel undo engine, no unchecked external mutation of live project graphs.
+
+```mermaid
+flowchart LR
+  subgraph triggers [Triggers]
+    UI[Pointer / Inspector]
+    TS[Internal TS extensions]
+    DEC[Declarative JSON commands]
+    PY[Python / backend adapters]
+    GEN[HDL / curriculum generators]
+    AI[Validated AI plans]
+  end
+  subgraph facade [Future command facade]
+    API[Diagram Command API]
+  end
+  subgraph core [Existing core]
+    EDIT[edit.ts / commands.ts / nets.ts / …]
+    TM[TransactionManager / EditSession]
+    DOC[(DiagramDocument / Project)]
+  end
+  triggers --> API
+  API --> EDIT
+  EDIT --> TM
+  TM --> DOC
+```
+
+---
+
+## 2. Repository-based inventory (Dec 2026)
+
+Classification:
+
+| Class | Meaning |
+| --- | --- |
+| **A** | Already runnable **without Vue / DiagramStage / selection** on a `DiagramDocument` (or project via `TransactionManager`) |
+| **B** | Core logic exists; typical product entry is **UI wrapper** (selection, tool state, gestures) |
+| **C** | Missing or not composable enough for batch / headless use |
+| **D** | Would require **new persistent model** or major semantic extension |
+
+### 2.1 Document shell, transactions, history
+
+| Concern | Location | Class | Notes |
+| --- | --- | --- | --- |
+| Sheet-level undo + gesture preview/commit | `diagram-lab/src/core/session.ts` (`EditSession`) | **A** | Used in selfcheck and headless tests; `execute` / `preview` / `commit` / `cancel` |
+| Project-level atomic transact + gesture | `diagram-lab/src/core/transaction.ts` (`TransactionManager`) | **A** | Framework-free; wired from `DiagramStage` for project commands |
+| Project session (alternate) | `diagram-lab/src/core/project.ts` (`ProjectSession`) | **A** | Simpler project transact; older paths |
+| UI bridge `executeSheetTransaction` | `DiagramStage.vue` | **B** | Routes to `EditSession` or `TransactionManager` by project mode |
+| One undo step per user operation | `EditSession.commit`, `TransactionManager.transact` | **A** | Batch = **one** `transact` / `execute` applying N core mutations |
+| Nested `transact` | `TransactionManager` | **C** | **Refused** — extensions must fold work into a single `apply` |
+| Preview / cancel | Gesture APIs on both layers | **A** | Same baseline-restore semantics as UI drags |
+
+**Headless evidence:** `diagram-lab/src/core/selfcheck.ts`, export selfchecks (`ua1c3aPathMarkerSelfcheck.ts`, `ua1b3GraphicPathSelfcheck.ts`), Gate 20 smoke scripts (Playwright drives **document** via `__C2E_DRIVER__`, not synthetic pointer routing for edits).
+
+### 2.2 Blocks, ports, groups, resize
+
+| Operation | Core API | Class |
+| --- | --- | --- |
+| Add / delete blocks | `addBlock`, `deleteBlocks` (`edit.ts`) | **A** |
+| Resize (free / uniform / group) | `resizeBox*`, `applyUniformGroupResize` (`edit.ts`) | **A** |
+| Move blocks (placement map) | Used via `snapBlocks`, group move helpers (`edit.ts`, geometry refresh) | **A** / **B** |
+| Group / ungroup | `groupBlocks`, `ungroup`, `duplicateGroup` (`edit.ts`) | **A** |
+| Port add / place / rename / direction | `addPortAt`, `placePort`, `renameInstancePort`, `setPortDirection` | **A** |
+| Lock policy on resize | `block.locked` checks in resize helpers | **A** |
+
+UI: selection sets, marquee, resize handles — **B**.
+
+### 2.3 Wires, nets, segments
+
+| Operation | Core API | Class |
+| --- | --- | --- |
+| Link two ports (manual trunk route) | `linkPorts` (`edit.ts`) | **A** |
+| Delete segment | `deleteSegment` (`nets.ts`) | **A** |
+| Connect free end to port | `connectFreeEnd` (`nets.ts`) | **A** |
+| Bend add/remove | `addBend`, `removeBend` (`nets.ts`) | **A** |
+| Net merge / naming | `mergeNets`, `mergeNetsByName` (`nets.ts`) | **A** |
+| Geometry refresh | `refreshAll`, `refreshSegment` (`geometry.ts`) | **A** |
+| Sketch adopt wire | `adoptWire` (`commands.ts`) | **A** |
+| Full interactive wire tool (snap, continuation) | `DiagramStage` + draft state | **B** |
+
+**HDL rule:** Functional connectivity uses `Segment` + `netId` + port endpoints — not `GraphicPath`. Generators must call **net** APIs, not decorative paths.
+
+### 2.4 Graphic paths, strokes (UA1b / UA1c)
+
+| Operation | Core API | Class |
+| --- | --- | --- |
+| Create path | `addGraphicPath` (`commands.ts`) | **A** |
+| Delete paths | `removeGraphicPath(s)` | **A** |
+| Apply geometry snapshot | `applyGraphicPathSnapshot` (+ validation in `graphicPathEdit.ts`) | **A** |
+| Translate (geometry) | `translateSnapshot` + `applyGraphicPathSnapshot` | **A** (pattern used in UI `nudgeGraphicPaths`) |
+| Vertex edit / delete | `graphicPathEdit.ts` | **A** |
+| Appearance (stroke, fill, pattern) | `setGraphicPathStyle`, `resetGraphicPathStyle` (`edit.ts`) | **A** |
+| Path markers (UA1c.3a) | `setGraphicPathStyle` + `pathMarkers/*` presentation/export | **A** |
+| Freehand strokes | `addStroke`, `applyStrokeSnapshot`, appearance patches | **A** |
+| Draw tool draft → commit | `graphicPathTool.ts` | **A** commit; **B** pointer-driven draft in stage |
+| Collective multi-path drag | `graphicPathCollectiveEdit.ts` | **A** logic; **B** selection-driven entry |
+
+### 2.5 Clipboard, duplicate, fragments
+
+| Operation | Core API | Class |
+| --- | --- | --- |
+| Capture block island (+ internal wires, stubs, junctions) | `captureFragment` | **A** |
+| Capture paths / strokes only | `captureGraphicPathFragment`, `captureStrokeFragment` | **A** |
+| Paste with ID remap + offset | `pasteFragment` | **A** |
+| Duplicate blocks / paths / strokes | `duplicateBlocks`, `duplicateGraphicPaths`, `duplicateStrokes` | **A** |
+| Mixed-type fragment in one paste | `pasteFragment` (supports blocks + paths + strokes in one fragment) | **A** |
+| Lock on copy | Preserves `locked` on paths when set (`edit.ts`) | **A** |
+
+This stack is the **primary composability anchor** for array copy, generators, and macro-like extensions.
+
+### 2.6 Appearance and presentation
+
+| Operation | Class | Notes |
+| --- | --- | --- |
+| Block style / typography | **A** (`setBlockStyle`, `setBlockTypography`, …) | |
+| Path / stroke appearance | **A** | Includes markers in UA1c.3a tree |
+| Wire arrowheads (automatic) | **B** | Presentation policy + port marker visibility; distinct from path markers |
+| Live opacity preview (gesture) | **B** | `AppearanceGestureHost` in Vue; commit still goes through `setGraphicPathStyle` |
+| Parametric / derived presentation | **D** / vision | See parametric graphics doc |
+
+### 2.7 Project / hierarchy / components
+
+| Operation | Location | Class |
+| --- | --- | --- |
+| Sheets, components, extract/expand | `component.ts`, hierarchy commands | **A** with `TransactionManager` |
+| Symbol library edits | `library.ts`, `symbols.ts` | **A** (library document), **B** when coupled to UI editors |
+
+### 2.8 Dependencies on Vue / DiagramStage / selection
+
+| Concern | Class |
+| --- | --- |
+| Mutations on `DiagramDocument` via `edit.ts` / `commands.ts` / `nets.ts` | **A** — no Vue |
+| `TransactionManager` | **A** |
+| Tool mode, hit testing, selection sets, inspector bindings | **B** — `DiagramStage.vue` |
+| `appearanceGraphicPath` (single selected open path) | **B** — selection cardinality |
+| `executeSheetTransaction` label + rebind | **B** — thin wrapper; logic is transact-on-draft |
+| C2E driver `selectGraphicPathIds` | **B** — test hook, not product API |
+
+**Implication:** A future Command API should call **core functions with explicit IDs** and optional **sheet/project context**, not read `selectedGraphicPathIds` from the view.
+
+### 2.9 Summary gap table (architecture, not backlog)
+
+| Gap | Class | Smallest future mitigation (documentation only) |
+| --- | --- | --- |
+| No unified `DiagramCommand` facade | **C** | Thin module mapping illustrative ops → existing functions |
+| Path translate/nudge not named in `edit.ts` | **C** | Export `translateGraphicPaths(doc, ids, dx, dy)` wrapping snapshot pattern |
+| Wire tool as one-shot “connect these ports” | **C** | Already `linkPorts`; richer routing = more core helpers |
+| Align / distribute / polar array | **C** | Compose translate + duplicate; no new primitive |
+| Associative parametric array | **D** | Persistent array object — see parametric vision |
+| Mixed selection commands (UA1e) | **C** | Selection model not unified yet |
+| Declarative JSON command schema | **C** | Versioned DTO + validator |
+| Python runtime inside diagram-lab bundle | **C** | Out of process via FastAPI / scripts per ADR |
+| CAD STEP projection pipeline | **C** / **D** | Asset + recipe model in parametric vision §6 |
+| KI execution sandbox | **C** | Validate-then-transact only |
+
+---
+
+## 3. Command API — target picture
+
+Illustrative operation names (not signatures): `createObject`, `deleteObjects`, `captureFragment`, `pasteFragment`, `duplicateObjects`, `translateObjects`, `resizeObjects`, `transformObjects`, `setAppearance`, `connectPorts`, `disconnectPorts`, `createGroup`, `executeBatch`.
+
+### 3.1 Design rules
+
+| Rule | Rationale |
+| --- | --- |
+| Explicit object IDs and sheet/project IDs | No reliance on current UI selection |
+| World coordinates in diagram units | Same space as `DiagramDocument` / export |
+| Validation before or during apply | Refuse illegal HDL or geometry; respect `locked` |
+| Single history entry per successful batch | One `TransactionManager.transact` or `EditSession.execute` |
+| Rollback on error | Draft clone never published on failure (`transaction.ts`) |
+| Optional preview + cancel | Reuse gesture `begin` / `preview` / `commit` / `cancel` |
+| No direct mutation of canonical graphs by plugins | External code receives draft inside `apply` callback |
+| No second transaction engine | Command layer is a **facade** |
+
+### 3.2 Integration with existing infrastructure
+
+```mermaid
+sequenceDiagram
+  participant Caller as Extension / Python / AI
+  participant API as Command facade
+  participant TM as TransactionManager
+  participant Core as edit/commands/nets
+  participant Store as Project store
+
+  Caller->>API: executeBatch(label, steps[])
+  API->>API: resolve IDs, validate
+  API->>TM: transact(label, draft => …)
+  loop each step
+    TM->>Core: mutate draft sheet
+  end
+  Core-->>TM: refreshed geometry
+  TM->>Store: parseProject(snapshot) on success
+  Note over TM,Store: One past[] entry if diff
+```
+
+**Sheet-only mode (no project envelope):** `EditSession.execute((doc) => …)` — already used when `project` is null in the stage.
+
+**Mapping examples (conceptual):**
+
+| Illustrative command | Existing core |
+| --- | --- |
+| `duplicateObjects` | `duplicateBlocks` / `duplicateGraphicPaths` / `duplicateStrokes` |
+| `pasteFragment` | `pasteFragment` |
+| `setAppearance` | `setGraphicPathStyle`, `setStrokeAppearance`, `setBlockStyle`, … |
+| `connectPorts` | `linkPorts` or wire helpers in `nets.ts` |
+| `translateObjects` | Block placement updates + `translateSnapshot` for paths |
+| `executeBatch` | Single lambda calling multiple rows above |
+
+---
+
+## 4. Composable editor extensions — three stages
+
+| Stage | Description | Plug-in system? |
+| --- | --- | --- |
+| **1 — Internal command extensions** | TypeScript modules in-repo composing core calls inside one transact | **No** |
+| **2 — Declarative command API** | Versioned JSON (or similar) validated then executed via same facade | Optional host only |
+| **3 — Extension SDK** | Registered commands, toolbar, dialogs, permissions | **Optional** — not required |
+
+**Stage 1** is sufficient for rectangular array copy, align/distribute prototypes, HDL structure scripts, and curriculum generators.
+
+---
+
+## 5. Array copy as architecture benchmark (future pilot)
+
+**Preferred variant:** **Independent array** (A) — one-time grid of copies, no persistent parametric link.
+
+**Conceptual algorithm:**
+
+1. `captureFragment` or `captureGraphicPathFragment` for selection.
+2. For each cell `(row, col)`, compute `(dx, dy)` from pitch.
+3. Inside **one** `transact('Rectangular array', draft => { … })`, call `pasteFragment(draft, fragment, dx, dy)` (or duplicate helpers).
+4. Respect locks: skip or refuse locked members (policy decision).
+5. Internal wires in copied block islands remap via existing `portMap` / `junctionMap` in `pasteFragment`.
+
+**Success criteria (future pilot):**
+
+| Criterion | Expectation |
+| --- | --- |
+| New primitive geometry op | **Not required** |
+| Data model change | **Not required** for variant A |
+| DiagramStage array-specific logic | **Forbidden** — extension only |
+| One undo step | **Yes** — single transact |
+| Appearance + markers preserved | **Yes** — already in fragment copy (UA1c.3a selfcheck) |
+| New IDs and refs | **Yes** — `createId` maps in `pasteFragment` |
+| Locked objects | Skip or fail closed — mirror duplicate UI |
+| Accidental net merge between copies | **Use block islands**; do not wire across copies unless explicitly requested |
+
+**Variant B (associative / parametric array):** persistent driver object, regen on parameter change — **parametric graphics** territory; may need new stored structure (**D**).
+
+**Assessment (documentation):** **Independent rectangular array copy is plausibly achievable without core schema changes**, using only `captureFragment` / `captureGraphicPathFragment`, `pasteFragment`, and `TransactionManager.transact`. Smallest additions: a **facade helper** for batch paste offsets and exported **translate** helpers for paths; **no** change to `DiagramStage` required for the benchmark.
+
+---
+
+## 6. Programmable drawing and scientific content
+
+Use cases (non-exhaustive):
+
+| Domain | Typical output | Persistence |
+| --- | --- | --- |
+| sin/cos, plots, filter responses | Polylines / paths via `addGraphicPath` | Document objects |
+| Timing / eye diagrams | Paths + labels | Document or derived assets |
+| Modulation / constellation | Paths, markers, blocks | Mixed |
+| Measured data | Import CSV → points | Often derived asset + instance |
+| LaTeX / math labels | Existing block label model | Document |
+
+Python/NumPy may compute vertices externally; ingestion path is **validated command batch** or **internal TS extension** calling `addGraphicPath` / `setGraphicPathStyle`, not raw JSON injection into the live graph.
+
+Respect [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md): **canonical document** vs **parametric evaluation** vs **transient presentation** (animation, live sim overlays).
+
+---
+
+## 7. HDL-Maker and executable educational design patterns
+
+**Strategic use:** Generators instantiate blocks (`addBlock`, `placeTemplate`), position them, configure parameters, and **`linkPorts` / segment APIs** for nets — reusing the same commands a lecturer would perform manually.
+
+| Requirement | Approach |
+| --- | --- |
+| No graphic path as net | Enforce in generator guidelines + command validation |
+| Net semantics | `nets.ts`, port endpoints, junction rules |
+| Bus width / types | Future model fields — **D** where not yet in schema |
+| Independent copies | Duplicate islands; do not alias ports across copies |
+| Markers on wires | Reuse generalized path marker **presentation** for wire annotations only where product allows; markers ≠ electrical semantics ([path marker architecture](diagram-lab-path-marker-architecture.md)) |
+
+Align with [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) §7.1 (AI-resilient education) and **Executable Educational Design Patterns** — generators produce **inspectable diagrams** students can open and trace, not opaque bitmaps.
+
+---
+
+## 8. AI-assisted diagram generation (conceptual)
+
+1. User task → structured plan  
+2. Model emits **declarative command list** (stage 2)  
+3. Validator checks IDs, locks, HDL rules  
+4. Optional **preview** via gesture layer  
+5. User confirm / reject  
+6. **Single transact** on confirm  
+
+**Non-goals:** arbitrary code execution in the editor, silent mutation, mandatory cloud, auto-run without confirmation.
+
+---
+
+## 9. External CAD integration (Fusion as example)
+
+Fusion API / scripts illustrate an **external CAD provider**; FreeCAD or projection libraries remain equally conceivable. **Not** a dependency of Diagram Lab.
+
+### 9.1 Direction A — CAD → Diagram Lab
+
+Reuse **Source asset → Recipe → Derived asset → Instance** ([parametric vision §6](diagram-lab-parametric-graphics-and-presentation-vision.md)):
+
+- STEP (or similar) stored in project assets  
+- Projection recipe (orthographic / hidden line)  
+- Derived SVG (or path list) regenerated in a transaction  
+- Symbol / decorative block instance on sheet  
+
+### 9.2 Direction B — Diagram Lab → CAD
+
+Export **mechanical parameters** (hole grid, connector XY, envelope size) to an adapter — not every graphic path is a CAD feature. Requires explicit units, coordinate frame, tolerances.
+
+### 9.3 Direction C — Shared parameters
+
+One parameter set drives Fusion model and diagram annotation; **single owner** per parameter to avoid sync cycles.
+
+### 9.4 Direction D — Optional live bridge
+
+Diagram Lab ↔ local **FastAPI** (`backend/app/`) ↔ Fusion add-in. Each app keeps its own model and history; **no distributed undo**. Adapter handles Fusion threading/events.
+
+---
+
+## 10. Personal CAD / 3D-print pilot (optional, long term)
+
+Documented example: parametric mechanical part (e.g. polar wedge for a travel tracker) in Fusion → STEP exchange → Diagram Lab technical illustration (SVG) → Bambu Studio (3MF/STL). **Does not** authorize current milestone work.
+
+---
+
+## 11. Relationship to existing visions (no duplication)
+
+| Topic | Relationship to Command API |
+| --- | --- |
+| [Parametric graphics & presentation](diagram-lab-parametric-graphics-and-presentation-vision.md) | **Parameters + generators** feed command batches; distinct from undoable edits |
+| [Signal / event runtime](diagram-lab-path-and-animation-vision.md) | **Transient** — not Command API targets |
+| [Path markers](diagram-lab-path-marker-architecture.md) | Appearance on open paths via `setGraphicPathStyle` |
+| [Shape library / derived assets](adr-universal-symbol-artwork-and-asset-architecture.md) | CAD/import outputs become assets, then `createObject` |
+| [Multi-project workspace](diagram-lab-unified-authoring-and-workspace-architecture.md) | Commands carry `projectId` + `sheetId` |
+| [Universal selection / groups UA1e](diagram-lab-mixed-selection-architecture.md) | Future commands may address multi-type selections |
+| [Scientific authoring](diagram-lab-scientific-content-authoring-vision.md) | Publication pipeline consumes same document |
+| [HDL-Maker / Studio](diagram-editor-roadmap.md) | HDL remains adapter; diagram core first |
+| [Stability / composable extensibility](diagram-lab-stability-and-safe-extensibility-roadmap.md) | Priority 3: compose transactions, not view patches |
+
+**Three engines (do not merge):** Command / document edit · Parametric evaluation · Presentation / animation runtime.
+
+---
+
+## 12. Roadmap integration (unchanged near term)
+
+| Milestone | Status |
+| --- | --- |
+| UA1c.3a | Fix1 done; M3a + checkpoint pending |
+| UA1c.3b | Multi-appearance (not accelerated by this doc) |
+| UA1c.4 | Drawing appearance presets (per existing freigabe) |
+| UA1d | Text objects |
+| UA1e | Universal selection & groups |
+| D5e / DLP / viewers | Per existing roadmap |
+
+**Long term (no dates):** Command API stage 1 → declarative stage 2 → optional SDK; array-copy pilot as composability proof; CAD adapters as separate programs.
+
+---
+
+## 13. Open decisions
+
+| ID | Question |
+| --- | --- |
+| O1 | Single `diagram-lab` package command module vs `HDL-Maker` backend orchestration |
+| O2 | JSON command schema versioning and refusal UX |
+| O3 | Lock policy on batch duplicate (skip vs abort entire batch) |
+| O4 | Wire routing quality for `connectPorts` in generators (simple trunk vs autoroute) |
+| O5 | Whether stage-1 extensions live beside `edit.ts` or under `core/commands/` namespace |
+| O6 | FastAPI surface: read-only project vs validated transact endpoint |
+| O7 | CAD recipe storage: project JSON vs sidecar files |
+
+---
+
+## 14. Non-goals (this vision and any implementation until freigabe)
+
+- Command API product code, array copy, plug-in loader, Python in browser  
+- New transaction engine or history  
+- DiagramStage refactors for array / macros  
+- CAD/Fusion add-in, STEP import, live bridge implementation  
+- Parametric engine, KI product, cloud mandate  
+- Vorgezogene UA1c.3b+ milestones  
+- Closing architecture gaps in this assignment  
+
+---
+
+## 15. Code anchors (quick reference)
+
+| Area | Primary files |
+| --- | --- |
+| Mutations | `diagram-lab/src/core/edit.ts`, `commands.ts`, `nets.ts`, `graphicPathEdit.ts` |
+| Transactions | `diagram-lab/src/core/transaction.ts`, `session.ts` |
+| Fragments | `captureFragment`, `pasteFragment` in `edit.ts` |
+| Project | `diagram-lab/src/core/component.ts`, `project.ts` |
+| UI bridge | `diagram-lab/src/view/DiagramStage.vue` (`executeSheetTransaction`) |
+| Headless tests | `selfcheck.ts`, `diagram-lab/scripts/d5d0-*`, export selfchecks |
+| Backend host (future adapter) | `backend/app/main.py`, `backend/app/api/` |
