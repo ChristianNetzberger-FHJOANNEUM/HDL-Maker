@@ -356,7 +356,7 @@ No dedicated optimisation pass in 3b; avoid full-sheet `refreshAll` on appearanc
 | **3b.0** | Adapter types + batch apply wiring in Stage (hidden behind flag or paths only) | Unit-style pure tests on aggregator |
 | **3b.1** | Multi **line** appearance (colour, width, opacity, pattern) open+closed mix | Gate: 3 paths mixed opacity → undo restores 3 values |
 | **3b.2** | Multi **fill** with capability gating | Closed-only apply; open paths unchanged |
-| **3b.3** | Multi **markers** (per-field mixed) | Shape change does not clobber size/mode |
+| **3b.3** | Multi **markers** (per-field mixed) | Shape change does not clobber size/mode — [3b.3 preflight](diagram-lab-ua1c.3b.3-architecture-preflight.md) |
 | **3b.4** | Multi **stroke** | Parallel to 3b.1 |
 | **3b.5** | **Block** — migrate single-block to `BlockAppearancePanel` + shared host | Parity with path live opacity; gate on block export/stage if needed |
 | **3b.6** | Multi **block** appearance | Mixed border/fill/text; `refreshAll` once per transact |

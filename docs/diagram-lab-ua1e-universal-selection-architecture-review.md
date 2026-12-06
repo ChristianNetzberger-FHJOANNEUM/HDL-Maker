@@ -1,6 +1,6 @@
 # Diagram-Lab — Universal Selection & Appearance (Architecture Review)
 
-**Status:** Analysis and planning only (2026-12-06). **No implementation authorized.** **No roadmap change** without explicit freigabe.  
+**Status:** Analysis and planning only (2026-12-06). **Roadmap order updated 2026-12-06** per user freigabe ([UA1c.3b.3 preflight](diagram-lab-ua1c.3b.3-architecture-preflight.md)). **No UA1e implementation** without separate slice freigabe.  
 **Triggers:** UA1c.3b.1 Fix1 Nachabnahme; user observation „2 strokes selected“ without appearance controls; Architecture First + UA1e direction.
 
 **Related:**
@@ -33,7 +33,20 @@ Documented target architecture — **not implemented** in UA1c.3b.1. Selection d
 | **US-11** | Move/copy/duplicate/group respect **transformation closure** on wires and functional links where applicable. |
 | **US-12** | Command API uses **explicit IDs**, not view-local `selectionDomain` (vision §2.8). |
 
-**Roadmap:** Implement **3b.2–3b.6** on current per-kind selection first (**Variant A**); UA1e consolidates selection state and cross-type appearance when freigabe’d.
+**Roadmap (2026-12-06, binding order):**
+
+1. **UA1c.3b.3** — Multi-path marker appearance  
+2. **UA1c.3b.4** — Multi-stroke appearance  
+3. **UA1c.3b.5** — Block appearance migration (shared panel + gesture host)  
+4. **UA1c.3b.6** — Multi-block appearance  
+5. **Konsolidierter Appearance-Abschluss** — Stabilität / Regression across slices 3b.1–3b.6  
+6. **UA1e.1** — Universal selection (typed multi-set, modifier policy, inspector routing)  
+7. **UA1d** — Text objects and text editing **on top of** UA1e.1 (no fourth parallel selection domain)  
+8. **UA1e.2** — Persistent object groups  
+
+**Drawing appearance presets** (UA1c.4) remain a **separate** product decision; they are **not** prerequisite for UA1e.1.
+
+Implementation of appearance slices **3b.3–3b.6** stays on **temporary per-kind selection domains** (**Variant A** appearance path). UA1e.1 consolidates selection **after** the appearance chapter closes.
 
 ---
 
@@ -247,7 +260,7 @@ flowchart TB
 
 ### Variante A — Roadmap wie freigegeben
 
-**Order:** 3b.2 fill multi → 3b.3 markers → 3b.4 stroke multi → 3b.5 block panel → 3b.6 multi block → **UA1e** universal selection.
+**Order (updated):** 3b.3 markers → 3b.4 stroke multi → 3b.5 block panel → 3b.6 multi block → appearance consolidation → **UA1e.1** universal selection → **UA1d** text → **UA1e.2** groups. (3b.1–3b.2 **done** at UA1c.3b.2 close.)
 
 | Pros | Cons |
 | --- | --- |
@@ -282,7 +295,7 @@ flowchart TB
 
 **Variante B** nur erwägen, wenn Product **cross-type move/copy** vor multi-stroke-appearance priorisiert — derzeit ist Appearance-3b der freigegebene Pfad.
 
-**Roadmap:** unverändert bis explizite Freigabe.
+**Roadmap:** see **§0** (updated 2026-12-06). **UA1e Foundation early (Variante B)** is **not** selected — text and cross-type selection wait for **UA1e.1** after appearance.
 
 ---
 
@@ -300,7 +313,8 @@ flowchart TB
 | --- | --- |
 | UA1c.3b.4 implementieren | **No** |
 | UA1e implementieren | **No** |
-| Roadmap ändern | **No** |
+| Roadmap dokumentieren | **Yes** — §0 order (2026-12-06) |
+| Roadmap ohne Freigabe weiter ändern | **No** |
 | UA1c.3b.1 Abnahme blockieren | **No** — stroke UI gap is explained |
 | Produktcommit | **No** |
 
