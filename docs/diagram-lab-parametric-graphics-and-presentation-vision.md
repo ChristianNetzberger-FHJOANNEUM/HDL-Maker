@@ -16,6 +16,7 @@
 | Implemented graphic-path editing (UA1b) | [diagram-lab-ua1b-graphic-path-architecture.md](diagram-lab-ua1b-graphic-path-architecture.md) |
 | UA1b.3 acceptance (done) | [diagram-lab-ua1b.3-acceptance.md](diagram-lab-ua1b.3-acceptance.md) |
 | Programmable drawing / command facade | [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) |
+| Application controllers, DSP dataflow, external I/O | [diagram-lab-application-controllers-dataflow-and-external-io-vision.md](diagram-lab-application-controllers-dataflow-and-external-io-vision.md) (extends §5.3) |
 | Pre-production architecture freedom | [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) (Architecture First) |
 
 ---
@@ -292,6 +293,8 @@ A further specialization of the same presentation stack — **not** part of the 
 Property values may be driven by keyframes, functions, simulation, user input, other objects, or network samples — one evaluator interface: \(p(t) = f(t, \mathbf{x}, \mathbf{u}, \mathbf{s})\) (see §4–5). Dashboard/HMI authoring is **draw + parametrize + wire**, not a parallel widget toolkit.
 
 **Today:** document only. No schema fields, event bus, adapters, or editor dependencies.
+
+**Extended vision:** application controllers, executable DSP graphs, audio/network adapters, and trust boundaries for runtime I/O — [application controllers, dataflow and external I/O](diagram-lab-application-controllers-dataflow-and-external-io-vision.md) (does not supersede this section).
 
 ### 5.4 Electrical connectivity
 
