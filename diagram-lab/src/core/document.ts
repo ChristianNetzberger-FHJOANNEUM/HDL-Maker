@@ -392,8 +392,12 @@ export type GraphicPathStyle = {
   stroke?: string
   strokeWidth?: number
   strokeOpacity?: number
+  /** When true, closed paths have no fill (default for new/legacy paths). */
+  fillTransparent?: boolean
   fill?: string
   fillOpacity?: number
+  /** Centreline pattern (UA1c.2). Omitted ≡ solid. */
+  strokePattern?: StrokePattern
 }
 
 export type GraphicPath = {

@@ -14,7 +14,7 @@ import {
 } from '../view/diagramPresentationBuild'
 import { buildExportPresentationCaches, type ExportPresentationCaches } from './exportPresentationCache'
 import { collectSheetExportDiagnostics, type ExportDiagnostic } from './exportDiagnostics'
-import { linePaintFromGraphicPath } from '../core/graphicPathPaint'
+import { linePaintFromGraphicPath, linePaintPresentation } from '../core/graphicPathPaint'
 import { worldVertices } from '../core/graphicPathGeometry'
 import { inkPaintFromStroke } from '../core/strokeInkPaint'
 import { computeSheetExportBounds, pointsAttr } from './exportBounds'
@@ -55,18 +55,22 @@ function emitGraphicPaths(doc: DiagramDocument): string {
   const parts: string[] = []
   for (const path of paths) {
     const verts = worldVertices(path)
-    const paint = linePaintFromGraphicPath(path)
-    const opacity = paint.strokeOpacity < 1 ? ` stroke-opacity="${paint.strokeOpacity}"` : ''
+    const pres = linePaintPresentation(linePaintFromGraphicPath(path))
     const pts = pointsAttr(verts)
-    const stroke = escapeAttr(paint.stroke)
-    const sw = paint.strokeWidth
+    const stroke = escapeAttr(pres.stroke)
+    const sw = pres.strokeWidth
+    const strokeOpacity = pres.strokeOpacity !== undefined ? ` stroke-opacity="${pres.strokeOpacity}"` : ''
+    const dash = pres.strokeDasharray ? ` stroke-dasharray="${escapeAttr(pres.strokeDasharray)}"` : ''
+    const fill = escapeAttr(pres.fill)
+    const fillOpacity = pres.fillOpacity !== undefined ? ` fill-opacity="${pres.fillOpacity}"` : ''
+    const attrs = `points="${pts}" fill="${fill}"${fillOpacity} stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke"${strokeOpacity}${dash}`
     if (path.closed) {
       parts.push(
-        `<polygon class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke"${opacity}/>`,
+        `<polygon class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" ${attrs}/>`,
       )
     } else {
       parts.push(
-        `<polyline class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" points="${pts}" fill="none" stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke"${opacity}/>`,
+        `<polyline class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" ${attrs}/>`,
       )
     }
   }

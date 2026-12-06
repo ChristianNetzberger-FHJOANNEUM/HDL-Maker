@@ -146,6 +146,8 @@ export type C2eDriver = {
   countEndpointGaps: (tol?: number) => number
   nativeTextSelectionLength: () => number
   setSidePanelsOpen: (open: boolean) => void
+  selectGraphicPathIds: (ids: string[]) => Promise<void>
+  selectStrokeIds: (ids: string[]) => Promise<void>
   focusSelectAllZone: (zone: 'stage' | 'props-chrome' | 'palette-chrome' | 'inspector-name') => void
   inspectorNameInputSelection: () => { start: number; end: number; valueLength: number } | null
   opt41c1Fingerprint: () => ReturnType<typeof recipeFingerprint>
@@ -590,6 +592,18 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
 
     setSidePanelsOpen(open) {
       ctx.setSidePanelsOpen(open)
+    },
+
+    async selectGraphicPathIds(ids: string[]) {
+      ctx.setSelectedGraphicPathIds?.(ids)
+      await nextTick()
+      await driver.settle(1)
+    },
+
+    async selectStrokeIds(ids: string[]) {
+      ctx.setSelectedStrokeIds?.(ids)
+      await nextTick()
+      await driver.settle(1)
     },
 
     focusSelectAllZone(zone) {

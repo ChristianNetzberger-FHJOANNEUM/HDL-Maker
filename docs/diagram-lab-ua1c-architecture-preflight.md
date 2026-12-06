@@ -1,15 +1,14 @@
 # Diagram-Lab — UA1c Appearance: Architecture Preflight
 
-**Status:** Preflight only — **no implementation**, **no commit**, **no push**.
+**Status:** Preflight + **implementation status** (UA1c.1–UA1c.2 accepted on `main`; see §15–§16). **Not pushed** unless separately noted in acceptance docs.
 
-**Baseline (accepted UA1b.4 checkpoint):**
+**Baseline (original preflight, UA1b.4):**
 
 | Item | Value |
 | --- | --- |
 | Branch | `main` |
-| HEAD | `6228ee7` (`feat(diagram-lab): UA1b.4 freehand stroke object editing and Fix1`) |
-| Ahead of `origin/main` | 4 commits |
-| `DiagramStage.vue` (line count at baseline) | ~10 436 lines |
+| Original preflight HEAD | `6228ee7` (UA1b.4) |
+| `DiagramStage.vue` (at original preflight) | ~10 436 lines |
 
 **Parent context:** UA1b.4 **ACCEPTED**; quantitative architecture observation (DiagramStage growth, parallel selection/gesture paths) recorded for **UA1e** — **no** general DiagramStage refactoring in UA1c.
 
@@ -370,13 +369,24 @@ Subdivision keeps the **stage/export correctness fix** early and delivers increm
 - Discrete undo steps + gesture undo for sliders.
 - **Exit:** Manual matrix §10.2 paths/strokes PASS.
 
-### Phase UA1c.3 — Markers and polish
+### Phase UA1c.3 — Markers and multi-object appearance
 
 - Start/end arrow markers on open graphic paths (persistent).
 - Export bounds + hit-test padding for markers.
 - Multi-select mixed-value appearance.
 - Optional: block panel adopts shared widgets (no behaviour change).
 - **Exit:** Marker scenarios PASS; acceptance doc complete.
+- **Note:** Before implementation, a **small architecture review** of continuous appearance controls (opacity vs width duplication) is recommended — see [UA1c.2 acceptance §8](diagram-lab-ua1c.2-acceptance.md).
+
+### Phase UA1c.4 — Drawing appearance presets (**proposed**, not approved)
+
+- Separate **Drawing appearance** (defaults for the next created object) from **Object appearance** (selected instance; document history).
+- Tool-active inspector shows drawing presets where applicable (freehand, line/poly tools, later text UA1d).
+- New objects copy preset at creation; preset edits do not mutate existing objects; object edits do not auto-sync presets.
+- Live draw preview uses drawing preset; object creation + attributes = one undo step; preset-only changes are not document undo.
+- Reuse existing appearance widgets; optional later: “use selection for drawing”.
+- **Exit:** Manual matrix for freehand + at least one graphic-path create tool; no regression to UA1c.2 object inspector.
+- **Note:** UA1c.2 scope is **post-hoc** object appearance only; draw-time defaults are a **new** requirement (UA1c.4), not a UA1c.2 defect.
 
 **Alternative:** Combine 1+2 if team prefers single delivery; phase 1 is still the **first merge slice** recommended for the critical bug.
 
@@ -467,7 +477,7 @@ UA1c is architecturally feasible without a mega-schema by introducing a **shared
 
 Existing **gesture preview / commit** infrastructure in `EditSession` and project `TransactionManager` is a suitable model for slider-driven appearance edits (one undo step per completed interaction).
 
-**Next step:** UA1c.1 implementation (freigegeben 2026-12-05) → manual acceptance → UA1c.2 freigabe.
+**Next step:** UA1c.1 and UA1c.2 **ACCEPTED** — optional continuous-control pre-review, then **UA1c.3** when separately freigegeben. **UA1c.4** remains proposed only.
 
 ---
 
@@ -484,4 +494,16 @@ Existing **gesture preview / commit** infrastructure in `EditSession` and projec
 | Paste/duplicate/copy opacity | Done (Fix1: fragment spread + snapshot guards) |
 | `DiagramStage.vue` net growth vs `6228ee7` | **+22** lines (closeout measurement) |
 
-*Preflight originally generated at HEAD `6228ee7`; §12 updated after stakeholder sign-off; §15 updated after UA1c.1 ACCEPTED.*
+## 16. UA1c.2 implementation status
+
+| Item | Status |
+| --- | --- |
+| Phase | **ACCEPTED** — manual **M1–M8: 8/8** + Fix6-N **6/6**; regression **18/18** ([ua1c.2-acceptance.md](diagram-lab-ua1c.2-acceptance.md), 2026-12-06) |
+| `view/appearance/*`, path + stroke inspectors | Done |
+| Live opacity (stroke, fill, ink) + discrete width/colour | Done (Fix1–Fix6) |
+| Locked selection chrome (frame, no handles) | Done (Fix5) |
+| `DiagramStage.vue` net vs `6382c17` | **+265** lines (10 187 physical lines at accept) |
+| Appearance UI (new) | **~845** lines |
+| UA1c.4 drawing presets | **Not implemented** — proposed in §9 only |
+
+*Preflight originally generated at HEAD `6228ee7`; §12 updated after stakeholder sign-off; §15 after UA1c.1 ACCEPTED; §16 after UA1c.2 ACCEPTED.*

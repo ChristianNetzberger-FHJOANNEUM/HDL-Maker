@@ -47,6 +47,8 @@ export type BenchmarkStageContext = {
   fitViewport: () => void
   getSelectedBlockIds: () => readonly string[]
   setSelectedBlockIds: (ids: readonly string[]) => void
+  setSelectedGraphicPathIds?: (ids: readonly string[]) => void
+  setSelectedStrokeIds?: (ids: readonly string[]) => void
 }
 
 export type ViewportMeasureDiagnostics = {

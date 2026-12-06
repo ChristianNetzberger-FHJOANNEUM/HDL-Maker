@@ -44,7 +44,7 @@ export class EditSession {
     apply(this.current())
   }
 
-  begin(): void {
+  begin(_label?: string): void {
     if (this.gesture !== null) return
     this.gesture = serialize(this.current())
   }

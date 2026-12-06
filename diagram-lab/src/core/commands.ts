@@ -1,7 +1,7 @@
 import { createId, type DiagramDocument, type GraphicPath, type Point, type Stroke } from './document'
 import type { StrokeSnapshot } from './strokeObjectEdit'
 import { applyValidatedSnapshot, type GraphicPathSnapshot } from './graphicPathEdit'
-import { DEFAULT_GRAPHIC_PATH_STYLE } from './graphicPathDefaults'
+import { defaultGraphicPathStyleForPath } from './graphicPathDefaults'
 import type { GraphicPathCommit } from './graphicPathTool'
 import { nearestPort, refreshAll, setTrunkX } from './geometry'
 
@@ -88,7 +88,7 @@ export function addGraphicPath(doc: DiagramDocument, commit: GraphicPathCommit):
     y: commit.placement.y,
     points: commit.localPoints.map((p) => ({ ...p })),
     closed: commit.closed,
-    style: { ...DEFAULT_GRAPHIC_PATH_STYLE },
+    style: defaultGraphicPathStyleForPath(commit.closed),
   }
   doc.graphicPaths.push(path)
   return path

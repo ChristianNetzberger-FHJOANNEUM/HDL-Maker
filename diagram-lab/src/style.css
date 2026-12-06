@@ -321,8 +321,8 @@ button:disabled {
   cursor: pointer;
 }
 
+/* Fill/stroke come from persisted presentation attributes (UA1c); do not override here. */
 .graphic-path {
-  fill: none;
   pointer-events: none;
   vector-effect: non-scaling-stroke;
 }
@@ -343,6 +343,11 @@ button:disabled {
   stroke-dasharray: 4 3;
   vector-effect: non-scaling-stroke;
   opacity: 0.85;
+}
+
+.graphic-path-resize-frame.locked {
+  stroke-dasharray: 6 4;
+  opacity: 0.95;
 }
 
 .graphic-path-resize-hit {
@@ -367,6 +372,11 @@ button:disabled {
   stroke-dasharray: 4 3;
   vector-effect: non-scaling-stroke;
   opacity: 0.85;
+}
+
+.stroke-resize-frame.locked {
+  stroke-dasharray: 6 4;
+  opacity: 0.95;
 }
 
 .stroke-resize-hit {

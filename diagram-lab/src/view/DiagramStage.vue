@@ -63,7 +63,15 @@ import {
 } from '../core/graphicPathGeometry'
 import { linePaintFromGraphicPath, linePaintPresentation } from '../core/graphicPathPaint'
 import type { GraphicPathMode } from '../core/graphicPathValidation'
-import { DEFAULT_GRAPHIC_PATH_STYLE } from '../core/graphicPathDefaults'
+import {
+  DEFAULT_GRAPHIC_PATH_STYLE,
+  normalizeGraphicPathStyle,
+  DEFAULT_GRAPHIC_PATH_FILL_COLOUR,
+  graphicPathFillState,
+} from '../core/graphicPathDefaults'
+import GraphicPathAppearancePanel from './appearance/GraphicPathAppearancePanel.vue'
+import StrokeAppearancePanel from './appearance/StrokeAppearancePanel.vue'
+import { createAppearanceContinuousGesture, type AppearanceGestureHost } from './appearance/appearanceGesture'
 import { inkStrokePath } from '../core/inkOutline'
 import { inkPaintFromStroke } from '../core/strokeInkPaint'
 import {
@@ -96,6 +104,7 @@ import {
   type Port,
   type PortSide,
   type RenderLayer,
+  type StrokePattern,
   type SymbolDefinition,
 } from '../core/document'
 import {
@@ -143,6 +152,10 @@ import {
   setBlockTextFormat,
   setBlockStyle,
   resetBlockStyle,
+  setGraphicPathStyle,
+  resetGraphicPathStyle,
+  setStrokeAppearance,
+  resetStrokeAppearance,
   setDisplayTextOffset,
   setNameOffset,
   setSegmentLabelsVisible,
@@ -974,15 +987,15 @@ const projectSheetAdapter = {
       if (pinned) doc.value = pinned
     } else status.value = result.message
   },
-  begin(options?: { activeDocumentId: string; previewRestore: 'sheet-local' }): void {
+  begin(label: string = 'Gesture', options?: { activeDocumentId: string; previewRestore: 'sheet-local' }): void {
     gestureLatch.reset()
     const manager = ensureProjectTransactions()
     if (!manager) return
     if (options?.previewRestore === 'sheet-local') {
-      manager.begin('Gesture', options)
+      manager.begin(label, options)
       return
     }
-    manager.begin('Gesture')
+    manager.begin(label)
   },
   preview(apply: (draft: DiagramDocument) => void): void {
     const manager = ensureProjectTransactions()
@@ -1891,19 +1904,85 @@ const gridLines = computed(() => {
 
 const oneBlock = computed(() => (selected.value.size === 1 ? doc.value.blocks.find((block) => selected.value.has(block.id)) ?? null : null))
 
+/** Sheet-local appearance preview mutates the live project in place; bump to refresh stage paint (D6). */
+const appearanceLivePaintToken = ref(0)
+/** Ephemeral opacity while inspector sliders drag (key: `${kind}:${id}`). */
+const appearanceLiveOpacityByKey = ref(new Map<string, number>())
+
+function liveOpacityKey(kind: 'path-stroke' | 'path-fill' | 'stroke', id: string): string {
+  return `${kind}:${id}`
+}
+
+function syncAppearancePreviewToStage(): void {
+  appearanceLivePaintToken.value += 1
+  const live = project.value
+  if (!live) return
+  const sheet = documentById(live, activeSheetId())
+  if (sheet) doc.value = sheet
+}
+
+function setLiveOpacityPreview(
+  target: import('./appearance/appearanceGesture').AppearanceLiveOpacityTarget,
+  opacity: number | null,
+): void {
+  const kind =
+    target.kind === 'path-stroke' ? 'path-stroke' : target.kind === 'path-fill' ? 'path-fill' : 'stroke'
+  const key = liveOpacityKey(kind, target.id)
+  const next = new Map(appearanceLiveOpacityByKey.value)
+  if (opacity === null) next.delete(key)
+  else next.set(key, opacity)
+  appearanceLiveOpacityByKey.value = next
+  syncAppearancePreviewToStage()
+}
+
 const graphicPathLinePresentation = computed(() => {
+  void appearanceLivePaintToken.value
+  void appearanceLiveOpacityByKey.value
   const out = new Map<string, ReturnType<typeof linePaintPresentation>>()
   for (const path of doc.value.graphicPaths) {
-    out.set(path.id, linePaintPresentation(linePaintFromGraphicPath(path)))
+    let paint = linePaintFromGraphicPath(path)
+    const strokeLive = appearanceLiveOpacityByKey.value.get(liveOpacityKey('path-stroke', path.id))
+    const fillLive = appearanceLiveOpacityByKey.value.get(liveOpacityKey('path-fill', path.id))
+    if (strokeLive !== undefined) {
+      paint = { ...paint, strokeOpacity: strokeLive, hideStroke: strokeLive <= 0 }
+    }
+    if (fillLive !== undefined) {
+      let fill = paint.fill
+      if (path.closed && (fill === 'none' || fill.length === 0)) {
+        const fillState = graphicPathFillState(path.style, true)
+        if (fillState.fill !== 'none') fill = fillState.fill
+        else if (normalizeGraphicPathStyle(path.style).fillTransparent === false) {
+          const norm = normalizeGraphicPathStyle(path.style)
+          fill =
+            typeof norm.fill === 'string' && norm.fill.length > 0
+              ? norm.fill
+              : DEFAULT_GRAPHIC_PATH_FILL_COLOUR
+        }
+      }
+      paint = { ...paint, fill, fillOpacity: fillLive }
+    }
+    out.set(path.id, linePaintPresentation(paint))
   }
   return out
 })
 
 const strokeInkPresentationById = computed(() => {
+  void appearanceLivePaintToken.value
+  void appearanceLiveOpacityByKey.value
   const out = new Map<string, NonNullable<ReturnType<typeof inkPaintFromStroke>>>()
   for (const stroke of doc.value.strokes) {
-    const paint = inkPaintFromStroke(stroke)
-    if (paint) out.set(stroke.id, paint)
+    let paint = inkPaintFromStroke(stroke)
+    if (!paint) continue
+    const live = appearanceLiveOpacityByKey.value.get(liveOpacityKey('stroke', stroke.id))
+    if (live !== undefined) {
+      const baseColor =
+        typeof stroke.color === 'string' && stroke.color.length > 0 ? stroke.color : '#2c3a4a'
+      paint =
+        live < 1
+          ? { d: paint.d, fill: baseColor, fillOpacity: live }
+          : { d: paint.d, fill: baseColor, fillOpacity: undefined }
+    }
+    out.set(stroke.id, paint)
   }
   return out
 })
@@ -1987,6 +2066,121 @@ const strokeInspector = computed(() => {
     brushSize: strokes.length === 1 ? first.size : null as number | null,
   }
 })
+
+const appearanceGraphicPath = computed(() => {
+  if (selected.value.size > 0 || selectedGraphicPathIds.value.size !== 1) return null
+  const id = [...selectedGraphicPathIds.value][0]!
+  return doc.value.graphicPaths.find((item) => item.id === id) ?? null
+})
+
+const appearanceStroke = computed(() => {
+  if (selected.value.size > 0 || hasGraphicPathSelection.value || selectedStrokeIds.value.size !== 1) return null
+  const id = [...selectedStrokeIds.value][0]!
+  return doc.value.strokes.find((item) => item.id === id) ?? null
+})
+
+function commitAppearanceGesture(): boolean {
+  // Inspector appearance commits must not be blocked by unrelated sheet gestures
+  // (e.g. graphic-path draw tool state). Physical drags cancel via cancelAppearanceGesture.
+  const recorded = commitDocumentGesture()
+  gestureLatch.reset()
+  return recorded
+}
+
+function cancelAppearanceGesture(): boolean {
+  if (hasPhysicalDocumentGesture()) return false
+  if (!edits().isGesturing) return false
+  cancelActiveDocumentGesture()
+  gestureLatch.reset()
+  return true
+}
+
+const appearanceGestureHost: AppearanceGestureHost = {
+  isGesturing: () => edits().isGesturing,
+  beginSheetLocal: (label) => beginSheetLocalDocumentGesture(label),
+  preview: (apply) => {
+    edits().preview(apply)
+    syncAppearancePreviewToStage()
+    void nextTick(syncAppearancePreviewToStage)
+  },
+  commitGesture: () => commitAppearanceGesture(),
+  cancelGesture: () => cancelAppearanceGesture(),
+  transact: (label, apply, message) => {
+    executeSheetTransaction(label, apply)
+    refreshHistory()
+    status.value = message
+  },
+  setLiveOpacityPreview,
+}
+
+const pathAppearanceGestures = {
+  strokeColour: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
+  strokeOpacity: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
+  strokeWidth: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
+  fillColour: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
+  fillOpacity: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
+}
+
+const strokeAppearanceGestures = {
+  colour: createAppearanceContinuousGesture(appearanceGestureHost, 'Stroke appearance'),
+  opacity: createAppearanceContinuousGesture(appearanceGestureHost, 'Stroke appearance'),
+  brush: createAppearanceContinuousGesture(appearanceGestureHost, 'Stroke appearance'),
+}
+
+function graphicPathAppearanceApply(pathId: string) {
+  return {
+    applyStrokeColour: (draft: DiagramDocument, colour: string) => setGraphicPathStyle(draft, pathId, { stroke: colour }),
+    applyStrokeOpacity: (draft: DiagramDocument, opacity: number) =>
+      setGraphicPathStyle(draft, pathId, { strokeOpacity: opacity }),
+    applyStrokeWidth: (draft: DiagramDocument, width: number) => setGraphicPathStyle(draft, pathId, { strokeWidth: width }),
+    applyStrokePattern: (draft: DiagramDocument, pattern: StrokePattern) =>
+      setGraphicPathStyle(draft, pathId, { strokePattern: pattern }),
+    applyFillColour: (draft: DiagramDocument, colour: string) =>
+      setGraphicPathStyle(draft, pathId, { fill: colour, fillTransparent: false }),
+    applyFillTransparent: (draft: DiagramDocument, transparent: boolean) =>
+      setGraphicPathStyle(draft, pathId, { fillTransparent: transparent }),
+    applyFillOpacity: (draft: DiagramDocument, opacity: number) =>
+      setGraphicPathStyle(draft, pathId, { fillOpacity: opacity }),
+  }
+}
+
+function resetGraphicPathAppearance(): void {
+  const path = appearanceGraphicPath.value
+  if (!path) return
+  appearanceGestureHost.transact(
+    'Path appearance',
+    (draft) => resetGraphicPathStyle(draft, path.id),
+    'Appearance reset.',
+  )
+}
+
+function resetStrokeAppearanceUi(): void {
+  const stroke = appearanceStroke.value
+  if (!stroke) return
+  appearanceGestureHost.transact(
+    'Stroke appearance',
+    (draft) => resetStrokeAppearance(draft, stroke.id),
+    'Appearance reset.',
+  )
+}
+
+watch(
+  () => [appearanceGraphicPath.value?.id, appearanceStroke.value?.id],
+  () => {
+    // Cancel appearance gestures only; never abort physical drags (graphic path / stroke move).
+    if (!edits().isGesturing) return
+    if (hasPhysicalDocumentGesture()) return
+    cancelActiveDocumentGesture()
+  },
+)
+
+function strokeAppearanceApply(strokeId: string) {
+  return {
+    applyColour: (draft: DiagramDocument, colour: string) => setStrokeAppearance(draft, strokeId, { color: colour }),
+    applyOpacity: (draft: DiagramDocument, opacity: number) => setStrokeAppearance(draft, strokeId, { opacity }),
+    applyBrushSize: (draft: DiagramDocument, size: number) => setStrokeAppearance(draft, strokeId, { size }),
+  }
+}
 
 /** UA1a-Fix2-Fix1 — multi-select uniform anchor only when selection is not a formal group. */
 const memberUniformResizeAnchorId = computed(() => {
@@ -2320,38 +2514,44 @@ const graphicPathEditUi = computed(() => {
     .filter((path): path is NonNullable<typeof path> => Boolean(path))
   if (paths.length === 0) return null
   const { min, vertexR, hitR, handleSize } = graphicPathHandleWorld.value
+  const allBounds = collectiveInteractionBounds(paths, min)
+  const unlocked = paths.filter((path) => path.locked !== true)
   if (paths.length === 1) {
     const path = paths[0]!
-    if (path.locked) return null
     const ibox = interactionBoundsBox(path, min)
-    const handles = resizeHandlesForPath(path).map((handle) => {
-      const c = resizeHandleCenter(ibox, handle)
-      return { handle, x: c.x, y: c.y }
-    })
-    const verts = worldVertices(path)
-    const mode = graphicPathEditMode.value
+    const locked = path.locked === true
+    const handles = locked
+      ? []
+      : resizeHandlesForPath(path).map((handle) => {
+          const c = resizeHandleCenter(ibox, handle)
+          return { handle, x: c.x, y: c.y }
+        })
+    const verts = locked ? ([] as Point[]) : worldVertices(path)
+    const mode = locked ? ('object' as const) : graphicPathEditMode.value
     return {
       multi: false as const,
       pathId: path.id,
       mode,
+      locked,
       bounds: ibox,
       verts,
       handles,
       vertexR,
       hitR,
       handleSize,
-      selectedVertex: selectedGraphicVertexIndex.value,
+      selectedVertex: locked ? null : selectedGraphicVertexIndex.value,
     }
   }
-  const unlocked = paths.filter((path) => path.locked !== true)
-  if (unlocked.length === 0) return null
-  const ibox = collectiveInteractionBounds(unlocked, min)
-  const handles = resizeHandlesCenters(ibox, collectiveResizeHandles(unlocked))
+  const handleBounds =
+    unlocked.length > 0 ? collectiveInteractionBounds(unlocked, min) : allBounds
+  const handles =
+    unlocked.length > 0 ? resizeHandlesCenters(handleBounds, collectiveResizeHandles(unlocked)) : []
   return {
     multi: true as const,
-    pathIds: unlocked.map((path) => path.id),
+    pathIds: paths.map((path) => path.id),
     mode: 'object' as const,
-    bounds: ibox,
+    locked: unlocked.length === 0,
+    bounds: allBounds,
     verts: [] as Point[],
     handles,
     vertexR,
@@ -2370,22 +2570,30 @@ const strokeEditUi = computed(() => {
   if (strokes.length === 0) return null
   const { min, hitR, handleSize } = graphicPathHandleWorld.value
   const unlocked = strokes.filter((stroke) => stroke.locked !== true)
-  if (unlocked.length === 0) return null
+  const allBounds =
+    strokes.length === 1
+      ? strokeInteractionBounds(strokes[0]!, min)
+      : collectiveStrokeInteractionBounds(strokes, min)
   const ibox =
-    unlocked.length === 1
-      ? strokeInteractionBounds(unlocked[0]!, min)
-      : collectiveStrokeInteractionBounds(unlocked, min)
+    unlocked.length > 0
+      ? unlocked.length === 1
+        ? strokeInteractionBounds(unlocked[0]!, min)
+        : collectiveStrokeInteractionBounds(unlocked, min)
+      : allBounds
   const handles =
-    unlocked.length === 1
-      ? resizeHandlesForStroke(unlocked[0]!).map((handle) => {
-          const c = resizeHandleCenter(ibox, handle)
-          return { handle, x: c.x, y: c.y }
-        })
-      : resizeHandlesCentersForStrokes(ibox, collectiveResizeHandlesForStrokes(unlocked))
+    unlocked.length === 0
+      ? []
+      : unlocked.length === 1
+        ? resizeHandlesForStroke(unlocked[0]!).map((handle) => {
+            const c = resizeHandleCenter(ibox, handle)
+            return { handle, x: c.x, y: c.y }
+          })
+        : resizeHandlesCentersForStrokes(ibox, collectiveResizeHandlesForStrokes(unlocked))
   return {
-    multi: unlocked.length > 1,
-    strokeIds: unlocked.map((stroke) => stroke.id),
-    bounds: ibox,
+    multi: strokes.length > 1,
+    strokeIds: strokes.map((stroke) => stroke.id),
+    locked: unlocked.length === 0,
+    bounds: allBounds,
     handles,
     hitR,
     handleSize,
@@ -4216,18 +4424,29 @@ function releaseGesture(): void {
 }
 
 /** Sheet-local baseline for block drag, resize, and port drag (OPT-2.1 / OPT-2.2). */
-function beginSheetLocalDocumentGesture(): void {
+function beginSheetLocalDocumentGesture(label: string = 'Gesture'): boolean {
   gestureLatch.reset()
   gestureSnap = { enabled: prefs.value.snapEnabled, spacing: prefs.value.snapSpacing }
   c2eMark('gesture-start')
-  if (project.value) {
-    const adapter = edits() as EditSession & {
-      begin: (opts?: { activeDocumentId: string; previewRestore: 'sheet-local' }) => void
+  const manager = ensureProjectTransactions()
+  if (project.value && manager) {
+    const sheetId = activeSheetId()
+    const sheetLocalOpts = { activeDocumentId: sheetId, previewRestore: 'sheet-local' as const }
+    let result = manager.begin(label, sheetLocalOpts)
+    if (!result.ok && result.message === 'A gesture is already open.') {
+      manager.cancel()
+      rebindAfterProject()
+      result = manager.begin(label, sheetLocalOpts)
     }
-    adapter.begin({ activeDocumentId: activeSheetId(), previewRestore: 'sheet-local' })
-    return
+    if (!result.ok) {
+      manager.cancel()
+      rebindAfterProject()
+      result = manager.begin(label)
+    }
+    return result.ok
   }
-  edits().begin()
+  edits().begin(label)
+  return edits().isGesturing
 }
 
 /** Full-project baseline for gestures that may touch project-level state (wires, labels, etc.). */
@@ -8332,12 +8551,36 @@ function wireSelected(wireId: string): boolean {
   return wireId === selectedSegment.value
 }
 
+function hasPhysicalDocumentGesture(): boolean {
+  return Boolean(
+    resizeDrag ||
+      portDrag ||
+      drag ||
+      bendDrag ||
+      spanDrag ||
+      freeEndDrag ||
+      junctionDrag ||
+      labelDrag ||
+      displayTextDrag ||
+      nameDrag ||
+      graphicPathBodyDrag ||
+      graphicPathVertexDrag ||
+      graphicPathResizeDrag ||
+      strokeBodyDrag ||
+      strokeResizeDrag ||
+      wireDraft.value ||
+      graphicPathDraft.value ||
+      drawing.value,
+  )
+}
+
 function onWindowBlur(): void {
   focusLossToken += 1
   spaceHeld.value = false
   spacePanMoved = false
   viewPan = null
-  if (edits().isGesturing || resizeDrag || portDrag || drag || bendDrag || spanDrag || freeEndDrag || junctionDrag || labelDrag || displayTextDrag || nameDrag) {
+  // Appearance-only gestures (inspector sliders / colour pickers) must survive brief blur while the OS colour dialog is open.
+  if (hasPhysicalDocumentGesture()) {
     cancelActiveDocumentGesture('Gesture cancelled.')
   }
 }
@@ -8408,6 +8651,12 @@ onMounted(() => {
         selectedSegment.value = null
         clearStrokeSelection()
       },
+      setSelectedGraphicPathIds: (ids: readonly string[]) => {
+        focusGraphicPathSelection([...ids], true)
+      },
+      setSelectedStrokeIds: (ids: readonly string[]) => {
+        focusStrokeSelection([...ids], true)
+      },
     })
   }
 })
@@ -8468,6 +8717,12 @@ function benchContext() {
       selectedPort.value = null
       selectedSegment.value = null
       clearStrokeSelection()
+    },
+    setSelectedGraphicPathIds: (ids: readonly string[]) => {
+      focusGraphicPathSelection([...ids], true)
+    },
+    setSelectedStrokeIds: (ids: readonly string[]) => {
+      focusStrokeSelection([...ids], true)
     },
   }
 }
@@ -9232,10 +9487,13 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             :points="pointsAttr(worldVertices(gpath))"
             class="graphic-path"
             :class="{ selected: graphicPathIsSelected(gpath.id) }"
+            :data-graphic-path-id="gpath.id"
             :stroke="graphicPathLinePresentation.get(gpath.id)!.stroke"
             :stroke-width="graphicPathLinePresentation.get(gpath.id)!.strokeWidth"
             :stroke-opacity="graphicPathLinePresentation.get(gpath.id)!.strokeOpacity"
-            fill="none"
+            :stroke-dasharray="graphicPathLinePresentation.get(gpath.id)!.strokeDasharray"
+            :fill="graphicPathLinePresentation.get(gpath.id)!.fill"
+            :fill-opacity="graphicPathLinePresentation.get(gpath.id)!.fillOpacity"
             vector-effect="non-scaling-stroke"
             pointer-events="none"
           />
@@ -9244,10 +9502,13 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             :points="pointsAttr(worldVertices(gpath))"
             class="graphic-path"
             :class="{ selected: graphicPathIsSelected(gpath.id) }"
+            :data-graphic-path-id="gpath.id"
             :stroke="graphicPathLinePresentation.get(gpath.id)!.stroke"
             :stroke-width="graphicPathLinePresentation.get(gpath.id)!.strokeWidth"
             :stroke-opacity="graphicPathLinePresentation.get(gpath.id)!.strokeOpacity"
-            fill="none"
+            :stroke-dasharray="graphicPathLinePresentation.get(gpath.id)!.strokeDasharray"
+            :fill="graphicPathLinePresentation.get(gpath.id)!.fill"
+            :fill-opacity="graphicPathLinePresentation.get(gpath.id)!.fillOpacity"
             vector-effect="non-scaling-stroke"
             pointer-events="none"
           />
@@ -9261,6 +9522,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <template v-if="graphicPathEditUi.mode === 'object'">
             <rect
               class="graphic-path-resize-frame"
+              :class="{ locked: graphicPathEditUi.locked }"
               :x="graphicPathEditUi.bounds.x"
               :y="graphicPathEditUi.bounds.y"
               :width="graphicPathEditUi.bounds.width"
@@ -9333,6 +9595,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <g v-if="strokeEditUi" class="stroke-resize" data-stroke-edit>
           <rect
             class="stroke-resize-frame"
+            :class="{ locked: strokeEditUi.locked }"
             :x="strokeEditUi.bounds.x"
             :y="strokeEditUi.bounds.y"
             :width="strokeEditUi.bounds.width"
@@ -9753,9 +10016,16 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <p v-if="strokeInspector.sampleCount !== null" class="hint" data-stroke-inspector-samples>
           Samples: {{ strokeInspector.sampleCount }}
         </p>
-        <p v-if="strokeInspector.brushSize !== null" class="hint" data-stroke-inspector-brush>
-          Brush size: {{ strokeInspector.brushSize }}
-        </p>
+        <StrokeAppearancePanel
+          v-if="appearanceStroke"
+          :stroke="appearanceStroke"
+          :host="appearanceGestureHost"
+          :colour-gesture="strokeAppearanceGestures.colour"
+          :opacity-gesture="strokeAppearanceGestures.opacity"
+          :brush-gesture="strokeAppearanceGestures.brush"
+          v-bind="strokeAppearanceApply(appearanceStroke.id)"
+          :on-reset="resetStrokeAppearanceUi"
+        />
         <label data-stroke-inspector-locked>
           <input
             data-stroke-inspector-locked-input
@@ -9786,6 +10056,18 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         <p v-if="graphicPathInspector.vertexCount !== null" class="hint" data-graphic-path-vertices>
           Vertices: {{ graphicPathInspector.vertexCount }}
         </p>
+        <GraphicPathAppearancePanel
+          v-if="appearanceGraphicPath"
+          :path="appearanceGraphicPath"
+          :host="appearanceGestureHost"
+          :stroke-colour-gesture="pathAppearanceGestures.strokeColour"
+          :stroke-opacity-gesture="pathAppearanceGestures.strokeOpacity"
+          :stroke-width-gesture="pathAppearanceGestures.strokeWidth"
+          :fill-colour-gesture="pathAppearanceGestures.fillColour"
+          :fill-opacity-gesture="pathAppearanceGestures.fillOpacity"
+          v-bind="graphicPathAppearanceApply(appearanceGraphicPath.id)"
+          :on-reset="resetGraphicPathAppearance"
+        />
         <label data-graphic-path-inspector-locked>
           <input
             data-graphic-path-inspector-locked-input

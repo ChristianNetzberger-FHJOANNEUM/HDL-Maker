@@ -17,7 +17,7 @@ import {
   type GraphicPathStyle,
 } from './document'
 import { clampOpacity } from './blockStylePaint'
-import { DEFAULT_GRAPHIC_PATH_STYLE } from './graphicPathDefaults'
+import { defaultGraphicPathStyleForPath } from './graphicPathDefaults'
 import { DEFAULT_STROKE_COLOR, DEFAULT_STROKE_SIZE } from './strokeInkPaint'
 import { pruneSingletonGroups } from './groups'
 import {
@@ -842,6 +842,9 @@ function mergeGraphicPathStyle(existing: GraphicPathStyle | undefined, patch: Pa
     if (!Number.isFinite(patch.strokeOpacity) || patch.strokeOpacity >= 1) delete merged.strokeOpacity
     else merged.strokeOpacity = clampStyleOpacity(patch.strokeOpacity)
   }
+  if (patch.fillTransparent !== undefined) {
+    merged.fillTransparent = patch.fillTransparent === true
+  }
   if (patch.fill !== undefined) {
     if (patch.fill.length === 0) delete merged.fill
     else merged.fill = patch.fill
@@ -850,10 +853,14 @@ function mergeGraphicPathStyle(existing: GraphicPathStyle | undefined, patch: Pa
     if (!Number.isFinite(patch.fillOpacity) || patch.fillOpacity >= 1) delete merged.fillOpacity
     else merged.fillOpacity = clampStyleOpacity(patch.fillOpacity)
   }
+  if (patch.strokePattern !== undefined) {
+    if (patch.strokePattern === 'solid' || patch.strokePattern.length === 0) delete merged.strokePattern
+    else if (STROKE_PATTERNS.has(patch.strokePattern)) merged.strokePattern = patch.strokePattern
+  }
   return merged
 }
 
-/** Merge instance graphic-path appearance. Pass `null` to reset to UA1b defaults (geometry unchanged). */
+/** Merge instance graphic-path appearance. Pass `null` to reset appearance defaults (geometry unchanged). */
 export function setGraphicPathStyle(
   doc: DiagramDocument,
   pathId: string,
@@ -862,10 +869,17 @@ export function setGraphicPathStyle(
   const path = doc.graphicPaths.find((item) => item.id === pathId)
   if (!path) return
   if (patch === null) {
-    path.style = { ...DEFAULT_GRAPHIC_PATH_STYLE }
+    resetGraphicPathStyle(doc, pathId)
     return
   }
   path.style = mergeGraphicPathStyle(path.style, patch)
+}
+
+/** Reset graphic-path appearance to type defaults; geometry, lock, and layer unchanged. */
+export function resetGraphicPathStyle(doc: DiagramDocument, pathId: string): void {
+  const path = doc.graphicPaths.find((item) => item.id === pathId)
+  if (!path) return
+  path.style = { ...defaultGraphicPathStyleForPath(path.closed) }
 }
 
 export type StrokeAppearancePatch = {
