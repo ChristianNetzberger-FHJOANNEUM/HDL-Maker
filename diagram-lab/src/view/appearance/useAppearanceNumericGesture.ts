@@ -19,6 +19,8 @@ export type NumericGestureFinishArgs = {
   persistMessage: string
   resetDisplayFromModel: () => void
   clearEphemeralPreview?: () => void
+  /** D9 — first absolute commit while inspector shows mixed (no single baseline). */
+  forceCommit?: boolean
 }
 
 export type NumericGestureCancelArgs = {
@@ -92,7 +94,7 @@ export function useAppearanceNumericGesture(deps: AppearanceNumericGestureDeps) 
     gestureBaseline = null
     const baselineValue = baseline ?? value
     const changed = Math.abs(value - baselineValue) > epsilon
-    if (changed || gestureMoved) {
+    if (changed || gestureMoved || args.forceCommit) {
       gestureMoved = false
       deps.gesture.onKeydownEscape()
       const host = deps.host()

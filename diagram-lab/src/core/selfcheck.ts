@@ -241,6 +241,8 @@ import {
   allowMarquee,
   blockDragMode,
   chooseTool,
+  explicitLockedSelectionRequested,
+  includeObjectInMarqueeSelection,
   duplicateDragMoved,
   isDoublePress,
   isTextEditingControl,
@@ -4346,6 +4348,11 @@ if (faceOpened.ok) {
 {
   check(blockDragMode(false) === 'move', 'D5c.6 without Shift is move')
   check(blockDragMode(true) === 'duplicate', 'D5c.6 with Shift is duplicate')
+  check(explicitLockedSelectionRequested(true), '3b.1 Fix1: Alt requests locked eligibility')
+  check(!explicitLockedSelectionRequested(false), '3b.1 Fix1: without Alt no locked eligibility')
+  check(includeObjectInMarqueeSelection(false, false), '3b.1 Fix1: unlocked in normal marquee')
+  check(!includeObjectInMarqueeSelection(true, false), '3b.1 Fix1: locked excluded from normal marquee')
+  check(includeObjectInMarqueeSelection(true, true), '3b.1 Fix1: locked included in Alt marquee')
   check(!duplicateDragMoved(0, 0) && !duplicateDragMoved(2, 2) && duplicateDragMoved(4, 0), 'D5c.6 tiny drags do not place a copy')
   const box = { project: createProject('ShiftDup') }
   const tm = new TransactionManager({
@@ -8612,6 +8619,7 @@ await import('../export/ua1b4StrokeSelfcheck.js').then((m) => m.runUa1b4StrokeSe
 await import('../export/ua1c1AppearanceSelfcheck.js').then((m) => m.runUa1c1AppearanceSelfcheck(check))
 await import('../export/ua1c2AppearanceSelfcheck.js').then((m) => m.runUa1c2AppearanceSelfcheck(check))
 await import('../export/ua1c3aPathMarkerSelfcheck.js').then((m) => m.runUa1c3aPathMarkerSelfcheck(check))
+await import('../export/ua1c3b1GraphicPathLineSelfcheck.js').then((m) => m.runUa1c3b1GraphicPathLineSelfcheck(check))
 
 if (failures.length) {
   throw new Error(failures.join('\n'))

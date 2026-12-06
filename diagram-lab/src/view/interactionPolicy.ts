@@ -36,6 +36,20 @@ export function blockDragMode(shiftKey: boolean): 'move' | 'duplicate' {
   return shiftKey ? 'duplicate' : 'move'
 }
 
+/**
+ * Alt requests conscious inclusion of locked objects in selection gestures (UA1c.3b.1 Fix1).
+ * Selection eligibility is separate from operation permissions (move/delete still filter locked).
+ */
+export function explicitLockedSelectionRequested(altKey: boolean): boolean {
+  return altKey
+}
+
+/** Marquee / replace-style passive inclusion — geometry intersection is tested elsewhere. */
+export function includeObjectInMarqueeSelection(locked: boolean | undefined, includeLocked: boolean): boolean {
+  if (locked === true && !includeLocked) return false
+  return true
+}
+
 /** Ignore tiny Shift+drags so a Shift-click multi-select does not leave a stacked copy. */
 export function duplicateDragMoved(dx: number, dy: number, threshold = 4): boolean {
   return Math.hypot(dx, dy) >= threshold

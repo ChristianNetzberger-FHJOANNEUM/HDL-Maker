@@ -3,15 +3,17 @@ import type { StrokePattern } from '../../core/document'
 
 const props = defineProps<{
   modelValue: StrokePattern
+  mixed?: boolean
   dataAttr?: string
   onChange: (pattern: StrokePattern) => void
 }>()
 
 function onSelect(event: Event): void {
   const value = (event.target as HTMLSelectElement).value
+  if (value === '') return
   const pattern: StrokePattern =
     value === 'dashed' || value === 'dotted' || value === 'none' ? value : 'solid'
-  if (pattern === props.modelValue) return
+  if (!props.mixed && pattern === props.modelValue) return
   props.onChange(pattern)
 }
 </script>
@@ -19,7 +21,8 @@ function onSelect(event: Event): void {
 <template>
   <label>
     Line pattern
-    <select :value="modelValue" :data-appearance-stroke-pattern="dataAttr" @change="onSelect">
+    <select :value="mixed ? '' : modelValue" :data-appearance-stroke-pattern="dataAttr" @change="onSelect">
+      <option v-if="mixed" value="" disabled selected hidden>Mixed</option>
       <option value="solid">Solid</option>
       <option value="dashed">Dashed</option>
       <option value="dotted">Dotted</option>

@@ -16,6 +16,8 @@ const props = defineProps<{
   commitLabel?: string
   host?: AppearanceGestureHost
   livePreview?: AppearanceLiveOpacityTarget
+  livePreviewTargets?: AppearanceLiveOpacityTarget[]
+  mixed?: boolean
   gesture: AppearanceContinuousGesture
   applyOpacity: (draft: DiagramDocument, value: number) => void
 }>()
@@ -45,7 +47,21 @@ function opacityFromPercent(raw: number): number {
 }
 
 function clearLiveOpacityPreview(): void {
-  if (props.host && props.livePreview) props.host.setLiveOpacityPreview(props.livePreview, null)
+  if (!props.host) return
+  if (props.livePreviewTargets) {
+    for (const target of props.livePreviewTargets) props.host.setLiveOpacityPreview(target, null)
+    return
+  }
+  if (props.livePreview) props.host.setLiveOpacityPreview(props.livePreview, null)
+}
+
+function setLiveOpacityPreviewValue(value: number): void {
+  if (!props.host || props.disabled) return
+  if (props.livePreviewTargets) {
+    for (const target of props.livePreviewTargets) props.host.setLiveOpacityPreview(target, value)
+    return
+  }
+  if (props.livePreview) props.host.setLiveOpacityPreview(props.livePreview, value)
 }
 
 function applyFromDisplayPercent(raw: number): void {
@@ -54,13 +70,8 @@ function applyFromDisplayPercent(raw: number): void {
   const value = opacityFromPercent(clamped)
   numeric.notePreviewValue(value, props.opacity)
   const apply = (draft: DiagramDocument) => props.applyOpacity(draft, value)
-  if (
-    props.host &&
-    props.livePreview &&
-    !props.disabled &&
-    (numeric.shouldTrackGesture() || props.host.isGesturing())
-  ) {
-    props.host.setLiveOpacityPreview(props.livePreview, value)
+  if (props.host && !props.disabled && (numeric.shouldTrackGesture() || props.host.isGesturing())) {
+    setLiveOpacityPreviewValue(value)
   }
   numeric.ensureGestureStarted(props.opacity)
   props.gesture.onInput(apply)
@@ -153,9 +164,11 @@ onBeforeUnmount(() => {
 })
 
 const percent = computed(() => displayPercent.value)
+const showMixed = computed(() => Boolean(props.mixed && !numeric.capturing.value))
 </script>
 
 <template>
+  <p v-if="showMixed" class="hint" :data-appearance-opacity-mixed="dataAttr">Mixed</p>
   <label>
     {{ label }}
     <input
@@ -164,7 +177,7 @@ const percent = computed(() => displayPercent.value)
       min="0"
       max="100"
       step="1"
-      :value="percent"
+      :value="showMixed ? undefined : percent"
       :disabled="disabled"
       :data-appearance-opacity-range="dataAttr"
       @pointerdown="onPointerDown"
@@ -182,7 +195,8 @@ const percent = computed(() => displayPercent.value)
       min="0"
       max="100"
       step="1"
-      :value="percent"
+      :value="showMixed ? undefined : percent"
+      :placeholder="showMixed ? '—' : undefined"
       :disabled="disabled"
       :data-appearance-opacity-number="dataAttr"
       @pointerdown="onPointerDown"

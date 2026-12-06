@@ -11,6 +11,7 @@ const props = defineProps<{
   gesture?: AppearanceContinuousGesture
   applyColour?: (draft: DiagramDocument, colour: string) => void
   onDiscrete?: (colour: string) => void
+  mixed?: boolean
 }>()
 
 const displayColour = ref(props.modelValue)
@@ -81,11 +82,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <p v-if="props.mixed && !capturing" class="hint" :data-appearance-color-mixed="dataAttr">Mixed</p>
   <label class="colour">
     {{ label }}
     <input
       type="color"
-      :value="displayColour"
+      :value="props.mixed && !capturing ? '#808080' : displayColour"
       :disabled="disabled"
       :data-appearance-color="dataAttr"
       @pointerdown="onPointerDown"

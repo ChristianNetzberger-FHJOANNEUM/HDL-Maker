@@ -15,6 +15,7 @@ const props = defineProps<{
   host?: AppearanceGestureHost
   gesture: AppearanceContinuousGesture
   applyWidth: (draft: DiagramDocument, value: number) => void
+  mixed?: boolean
 }>()
 
 const min = props.min ?? 0.25
@@ -61,6 +62,10 @@ function syncFromDomInput(): void {
 
 function finishGesture(): void {
   syncFromDomInput()
+  const raw = numberRef.value?.value
+  const forceCommit = Boolean(
+    props.mixed && raw !== undefined && raw.length > 0 && Number.isFinite(Number(raw)),
+  )
   numeric.finishGesture({
     getFinalValue: () => clampWidth(displayWidth.value),
     persist: (draft, value) => props.applyWidth(draft, value),
@@ -68,6 +73,7 @@ function finishGesture(): void {
     resetDisplayFromModel: () => {
       displayWidth.value = props.width
     },
+    forceCommit,
   })
 }
 
@@ -114,9 +120,11 @@ onBeforeUnmount(() => {
 })
 
 const shownWidth = computed(() => displayWidth.value)
+const showMixed = computed(() => Boolean(props.mixed && !numeric.capturing.value))
 </script>
 
 <template>
+  <p v-if="showMixed" class="hint" :data-appearance-width-mixed="dataAttr">Mixed</p>
   <label>
     {{ label }}
     <input
@@ -125,7 +133,8 @@ const shownWidth = computed(() => displayWidth.value)
       :min="min"
       :max="max"
       :step="step"
-      :value="shownWidth"
+      :value="showMixed ? undefined : shownWidth"
+      :placeholder="showMixed ? '—' : undefined"
       :data-appearance-width="dataAttr"
       @pointerdown="onPointerDown"
       @focus="onFocus"

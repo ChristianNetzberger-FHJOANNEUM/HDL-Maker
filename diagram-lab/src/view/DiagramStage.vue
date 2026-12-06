@@ -167,6 +167,12 @@ import {
   type ResizeHandle,
 } from '../core/edit'
 import {
+  applyGraphicPathLineStrokeColour,
+  applyGraphicPathLineStrokeOpacity,
+  applyGraphicPathLineStrokePattern,
+  applyGraphicPathLineStrokeWidth,
+} from '../core/appearance/graphicPathLineAppearance'
+import {
   boundsOfBlocks,
   expandSelectionToCompleteGroups,
   groupMatchingSelection,
@@ -419,6 +425,8 @@ import {
   allowMarquee,
   blockDragMode,
   chooseTool as nextTool,
+  explicitLockedSelectionRequested,
+  includeObjectInMarqueeSelection,
   duplicateDragMoved,
   isDoublePress,
   isTextEditingTarget,
@@ -488,7 +496,7 @@ type ResizeDrag = {
   members: Array<{ id: string; origin: { x: number; y: number; width: number; height: number } }>
   cancelled: boolean
 }
-type Marquee = { x: number; y: number; width: number; height: number; shift: boolean }
+type Marquee = { x: number; y: number; width: number; height: number; shift: boolean; alt: boolean }
 type ContextMenu =
   | { kind: 'block'; blockId: string; x: number; y: number }
   | { kind: 'graphicPath'; pathIds: string[]; x: number; y: number }
@@ -2085,10 +2093,18 @@ const strokeInspector = computed(() => {
   }
 })
 
-const appearanceGraphicPath = computed(() => {
-  if (selected.value.size > 0 || selectedGraphicPathIds.value.size !== 1) return null
-  const id = [...selectedGraphicPathIds.value][0]!
-  return doc.value.graphicPaths.find((item) => item.id === id) ?? null
+const appearanceGraphicPathSelection = computed(() => {
+  if (selected.value.size > 0 || selectedGraphicPathIds.value.size < 1) return null
+  const paths = [...selectedGraphicPathIds.value]
+    .map((id) => doc.value.graphicPaths.find((item) => item.id === id))
+    .filter((path): path is import('../core/document').GraphicPath => Boolean(path))
+  return paths.length > 0 ? paths : null
+})
+
+const pathStrokeLivePreviewTargets = computed(() => {
+  const sel = appearanceGraphicPathSelection.value
+  if (!sel) return []
+  return sel.map((path) => ({ kind: 'path-stroke' as const, id: path.id }))
 })
 
 const appearanceStroke = computed(() => {
@@ -2148,33 +2164,45 @@ const strokeAppearanceGestures = {
   brush: createAppearanceContinuousGesture(appearanceGestureHost, 'Stroke appearance'),
 }
 
-function graphicPathAppearanceApply(pathId: string) {
+function graphicPathAppearanceApply(pathIds: readonly string[]) {
   return {
-    applyStrokeColour: (draft: DiagramDocument, colour: string) => setGraphicPathStyle(draft, pathId, { stroke: colour }),
+    applyStrokeColour: (draft: DiagramDocument, colour: string) =>
+      applyGraphicPathLineStrokeColour(draft, pathIds, colour),
     applyStrokeOpacity: (draft: DiagramDocument, opacity: number) =>
-      setGraphicPathStyle(draft, pathId, { strokeOpacity: opacity }),
-    applyStrokeWidth: (draft: DiagramDocument, width: number) => setGraphicPathStyle(draft, pathId, { strokeWidth: width }),
+      applyGraphicPathLineStrokeOpacity(draft, pathIds, opacity),
+    applyStrokeWidth: (draft: DiagramDocument, width: number) =>
+      applyGraphicPathLineStrokeWidth(draft, pathIds, width),
     applyStrokePattern: (draft: DiagramDocument, pattern: StrokePattern) =>
-      setGraphicPathStyle(draft, pathId, { strokePattern: pattern }),
-    applyFillColour: (draft: DiagramDocument, colour: string) =>
-      setGraphicPathStyle(draft, pathId, { fill: colour, fillTransparent: false }),
-    applyFillTransparent: (draft: DiagramDocument, transparent: boolean) =>
-      setGraphicPathStyle(draft, pathId, { fillTransparent: transparent }),
-    applyFillOpacity: (draft: DiagramDocument, opacity: number) =>
-      setGraphicPathStyle(draft, pathId, { fillOpacity: opacity }),
-    applyMarkerStart: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) =>
-      setGraphicPathStyle(draft, pathId, patch === null ? { markerStart: null } : { markerStart: patch }),
-    applyMarkerEnd: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) =>
-      setGraphicPathStyle(draft, pathId, patch === null ? { markerEnd: null } : { markerEnd: patch }),
+      applyGraphicPathLineStrokePattern(draft, pathIds, pattern),
+    applyFillColour: (draft: DiagramDocument, colour: string) => {
+      if (pathIds.length !== 1) return
+      setGraphicPathStyle(draft, pathIds[0]!, { fill: colour, fillTransparent: false })
+    },
+    applyFillTransparent: (draft: DiagramDocument, transparent: boolean) => {
+      if (pathIds.length !== 1) return
+      setGraphicPathStyle(draft, pathIds[0]!, { fillTransparent: transparent })
+    },
+    applyFillOpacity: (draft: DiagramDocument, opacity: number) => {
+      if (pathIds.length !== 1) return
+      setGraphicPathStyle(draft, pathIds[0]!, { fillOpacity: opacity })
+    },
+    applyMarkerStart: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) => {
+      if (pathIds.length !== 1) return
+      setGraphicPathStyle(draft, pathIds[0]!, patch === null ? { markerStart: null } : { markerStart: patch })
+    },
+    applyMarkerEnd: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) => {
+      if (pathIds.length !== 1) return
+      setGraphicPathStyle(draft, pathIds[0]!, patch === null ? { markerEnd: null } : { markerEnd: patch })
+    },
   }
 }
 
 function resetGraphicPathAppearance(): void {
-  const path = appearanceGraphicPath.value
-  if (!path) return
+  const sel = appearanceGraphicPathSelection.value
+  if (!sel || sel.length !== 1) return
   appearanceGestureHost.transact(
     'Path appearance',
-    (draft) => resetGraphicPathStyle(draft, path.id),
+    (draft) => resetGraphicPathStyle(draft, sel[0]!.id),
     'Appearance reset.',
   )
 }
@@ -2800,28 +2828,38 @@ function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
   event.stopPropagation()
   const path = doc.value.graphicPaths.find((item) => item.id === pathId)
   if (!path) return
-  const alt = event.altKey
+  const includeLocked = explicitLockedSelectionRequested(event.altKey)
   const shift = event.shiftKey || event.getModifierState('Shift')
+  const locked = path.locked === true
   if (typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready') {
     document.body.dataset.gpLastPathPointerDownShift = shift ? '1' : '0'
   }
-  if (path.locked && !alt) {
-    if (!shift || !selectedGraphicPathIds.value.has(pathId)) return
+  if (locked && !includeLocked) {
+    if (shift && graphicPathIsSelected(pathId)) toggleGraphicPathInSelection(pathId)
+    return
   }
   if (edits().isGesturing) cancelActiveDocumentGesture()
   preview.value = null
-  if (blockDragMode(shift) === 'duplicate') {
+  if (locked && includeLocked && shift) {
+    toggleGraphicPathInSelection(pathId)
+    return
+  }
+  if (!locked && shift && includeLocked) {
+    toggleGraphicPathInSelection(pathId)
+    return
+  }
+  if (!locked && blockDragMode(shift) === 'duplicate') {
     beginGraphicPathBodyDrag(pathId, event, 'duplicate')
     return
   }
-  if (!selectedGraphicPathIds.value.has(pathId)) {
+  if (locked && includeLocked) {
+    focusGraphicPathSelection([pathId])
+    return
+  }
+  if (!graphicPathIsSelected(pathId)) {
     focusGraphicPathSelection([pathId])
   } else if (selectedGraphicPathIds.value.size === 1 && graphicPathEditMode.value === 'object') {
     selectedGraphicVertexIndex.value = null
-  }
-  if (path.locked) {
-    if (alt) focusGraphicPathSelection([pathId])
-    return
   }
   const activeIds = unlockedGraphicPathIds(
     selectedGraphicPathIds.value.has(pathId) ? selectedGraphicPathIds.value : [pathId],
@@ -3175,23 +3213,33 @@ function onStrokePointerDown(strokeId: string, event: PointerEvent): void {
   event.stopPropagation()
   const stroke = doc.value.strokes.find((item) => item.id === strokeId)
   if (!stroke) return
-  const alt = event.altKey
+  const includeLocked = explicitLockedSelectionRequested(event.altKey)
   const shift = event.shiftKey || event.getModifierState('Shift')
-  if (stroke.locked && !alt) {
-    if (!shift || !selectedStrokeIds.value.has(strokeId)) return
+  const locked = stroke.locked === true
+  if (locked && !includeLocked) {
+    if (shift && strokeIsSelected(strokeId)) toggleStrokeInSelection(strokeId)
+    return
   }
   if (edits().isGesturing) cancelActiveDocumentGesture()
   preview.value = null
-  if (blockDragMode(shift) === 'duplicate') {
+  if (locked && includeLocked && shift) {
+    toggleStrokeInSelection(strokeId)
+    return
+  }
+  if (!locked && shift && includeLocked) {
+    toggleStrokeInSelection(strokeId)
+    return
+  }
+  if (!locked && blockDragMode(shift) === 'duplicate') {
     beginStrokeBodyDrag(strokeId, event, 'duplicate')
     return
   }
-  if (!selectedStrokeIds.value.has(strokeId)) {
+  if (locked && includeLocked) {
     focusStrokeSelection([strokeId])
-  }
-  if (stroke.locked) {
-    if (alt) focusStrokeSelection([strokeId])
     return
+  }
+  if (!strokeIsSelected(strokeId)) {
+    focusStrokeSelection([strokeId])
   }
   const activeIds = unlockedStrokeIds(
     selectedStrokeIds.value.has(strokeId) ? selectedStrokeIds.value : [strokeId],
@@ -5172,9 +5220,13 @@ function onGraphicPathContext(pathId: string, event: MouseEvent): void {
   event.stopPropagation()
   const path = doc.value.graphicPaths.find((item) => item.id === pathId)
   if (!path) return
-  const alt = event.altKey
-  if (path.locked && !alt && !selectedGraphicPathIds.value.has(pathId)) return
-  if (!selectedGraphicPathIds.value.has(pathId)) {
+  const includeLocked = explicitLockedSelectionRequested(event.altKey)
+  const shift = event.shiftKey
+  const locked = path.locked === true
+  if (locked && !includeLocked && !graphicPathIsSelected(pathId)) return
+  if (locked && includeLocked && shift) {
+    toggleGraphicPathInSelection(pathId)
+  } else if (!graphicPathIsSelected(pathId)) {
     focusGraphicPathSelection([pathId])
   }
   contextMenu.value = {
@@ -7207,7 +7259,7 @@ function onStagePointerDown(event: PointerEvent): void {
   if (!allowMarquee(tool.value, spaceHeld.value, event.button) || marquee.value) return
   focusDiagramSurface()
   const start = clientToWorld(event)
-  if (event.altKey) {
+  if (event.altKey && selectionDomain.value === 'blocks') {
     const lockedId = blockIdAtPoint(doc.value, start, { lockedOnly: true })
     if (lockedId) {
       selected.value = new Set([lockedId])
@@ -7226,7 +7278,14 @@ function onStagePointerDown(event: PointerEvent): void {
     )
   )
     return
-  marquee.value = { x: start.x, y: start.y, width: 0, height: 0, shift: event.shiftKey }
+  marquee.value = {
+    x: start.x,
+    y: start.y,
+    width: 0,
+    height: 0,
+    shift: event.shiftKey,
+    alt: explicitLockedSelectionRequested(event.altKey),
+  }
 }
 
 function onStageAuxMouseDown(event: MouseEvent): void {
@@ -7270,10 +7329,11 @@ function onStagePointerUp(event: PointerEvent): void {
   const y1 = Math.min(box.y, box.y + box.height)
   const x2 = Math.max(box.x, box.x + box.width)
   const y2 = Math.max(box.y, box.y + box.height)
+  const includeLockedMarquee = box.alt
   if (selectionDomain.value === 'strokes') {
     const strokeHits = doc.value.strokes
       .filter((stroke) => {
-        if (stroke.locked === true) return false
+        if (!includeObjectInMarqueeSelection(stroke.locked, includeLockedMarquee)) return false
         const g = strokeGeometryBounds(stroke)
         return g.x < x2 && g.x + g.width > x1 && g.y < y2 && g.y + g.height > y1
       })
@@ -7290,7 +7350,7 @@ function onStagePointerUp(event: PointerEvent): void {
   if (selectionDomain.value === 'graphicPaths') {
     const pathHits = doc.value.graphicPaths
       .filter((path) => {
-        if (path.locked === true) return false
+        if (!includeObjectInMarqueeSelection(path.locked, includeLockedMarquee)) return false
         const g = geometryBounds(path)
         const w = Math.max(g.width, 0)
         const h = Math.max(g.height, 0)
@@ -7309,7 +7369,7 @@ function onStagePointerUp(event: PointerEvent): void {
   const hits = doc.value.blocks
     .filter(
       (block) =>
-        block.locked !== true &&
+        includeObjectInMarqueeSelection(block.locked, includeLockedMarquee) &&
         block.x < x2 &&
         block.x + block.width > x1 &&
         block.y < y2 &&
@@ -10101,8 +10161,9 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           Vertices: {{ graphicPathInspector.vertexCount }}
         </p>
         <GraphicPathAppearancePanel
-          v-if="appearanceGraphicPath"
-          :path="appearanceGraphicPath"
+          v-if="appearanceGraphicPathSelection"
+          :paths="appearanceGraphicPathSelection"
+          :path-stroke-live-preview-targets="pathStrokeLivePreviewTargets"
           :host="appearanceGestureHost"
           :stroke-colour-gesture="pathAppearanceGestures.strokeColour"
           :stroke-opacity-gesture="pathAppearanceGestures.strokeOpacity"
@@ -10111,7 +10172,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           :fill-opacity-gesture="pathAppearanceGestures.fillOpacity"
           :marker-start-size-gesture="pathAppearanceGestures.markerStartSize"
           :marker-end-size-gesture="pathAppearanceGestures.markerEndSize"
-          v-bind="graphicPathAppearanceApply(appearanceGraphicPath.id)"
+          v-bind="graphicPathAppearanceApply(appearanceGraphicPathSelection.map((p) => p.id))"
           :on-reset="resetGraphicPathAppearance"
         />
         <label data-graphic-path-inspector-locked>
