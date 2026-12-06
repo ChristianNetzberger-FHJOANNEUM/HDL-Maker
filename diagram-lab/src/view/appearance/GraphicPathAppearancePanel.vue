@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount } from 'vue'
 import type { GraphicPath, StrokePattern } from '../../core/document'
-import { DEFAULT_GRAPHIC_PATH_FILL_COLOUR, normalizeGraphicPathStyle } from '../../core/graphicPathDefaults'
+import { normalizeGraphicPathStyle } from '../../core/graphicPathDefaults'
+import {
+  buildGraphicPathFillAppearanceView,
+  effectiveGraphicPathFillColour,
+  effectiveGraphicPathFillOpacity,
+  graphicPathFillDisabled,
+} from '../../core/appearance/graphicPathFillAppearance'
 import {
   buildGraphicPathLineAppearanceView,
   scalarUniformValue,
@@ -19,6 +25,7 @@ import type { PathMarkerInstance } from '../../core/document'
 const props = defineProps<{
   paths: GraphicPath[]
   pathStrokeLivePreviewTargets: AppearanceLiveOpacityTarget[]
+  pathFillLivePreviewTargets: AppearanceLiveOpacityTarget[]
   host: AppearanceGestureHost
   strokeColourGesture: AppearanceContinuousGesture
   strokeOpacityGesture: AppearanceContinuousGesture
@@ -41,6 +48,7 @@ const props = defineProps<{
 
 const primaryPath = computed(() => props.paths[0]!)
 const lineView = computed(() => buildGraphicPathLineAppearanceView(props.paths))
+const fillView = computed(() => buildGraphicPathFillAppearanceView(props.paths))
 
 const strokeColour = computed(() =>
   scalarUniformValue(lineView.value.strokeColour, normalizeGraphicPathStyle(primaryPath.value.style).stroke),
@@ -58,12 +66,17 @@ const strokePattern = computed(() =>
   ),
 )
 
-const style = () => normalizeGraphicPathStyle(primaryPath.value.style)
-const fillTransparent = () => style().fillTransparent !== false
-const fillColour = () =>
-  style().fill && style().fill!.length > 0 ? style().fill! : DEFAULT_GRAPHIC_PATH_FILL_COLOUR
+const fillTransparent = computed(() =>
+  scalarUniformValue(fillView.value.noFill, graphicPathFillDisabled(primaryPath.value.style)),
+)
+const fillColour = computed(() =>
+  scalarUniformValue(fillView.value.fillColour, effectiveGraphicPathFillColour(primaryPath.value.style)),
+)
+const fillOpacity = computed(() =>
+  scalarUniformValue(fillView.value.fillOpacity, effectiveGraphicPathFillOpacity(primaryPath.value.style)),
+)
 
-const showFill = computed(() => lineView.value.capabilities.fill && props.paths.length === 1)
+const showFill = computed(() => lineView.value.capabilities.fill)
 const showMarkers = computed(() => lineView.value.capabilities.markers && props.paths.length === 1)
 
 onBeforeUnmount(() => {
@@ -142,17 +155,20 @@ function onResetClick(): void {
     />
     <AppearanceFillSection
       v-if="showFill"
-      :fill-colour="fillColour()"
-      :fill-transparent="fillTransparent()"
-      :fill-opacity="style().fillOpacity ?? 1"
+      :fill-colour="fillColour"
+      :fill-transparent="fillTransparent"
+      :fill-opacity="fillOpacity"
+      :fill-colour-mixed="fillView.fillColour.kind === 'mixed'"
+      :fill-opacity-mixed="fillView.fillOpacity.kind === 'mixed'"
+      :no-fill-mixed="fillView.noFill.kind === 'mixed'"
       data-attr="path-fill"
       :host="host"
       :fill-colour-gesture="fillColourGesture"
       :fill-opacity-gesture="fillOpacityGesture"
+      :fill-live-preview-targets="pathFillLivePreviewTargets"
       :apply-fill-colour="applyFillColour"
       :apply-fill-transparent="applyFillTransparent"
       :apply-fill-opacity="applyFillOpacity"
-      :fill-path-id="primaryPath.id"
     />
     <button
       v-if="paths.length === 1"

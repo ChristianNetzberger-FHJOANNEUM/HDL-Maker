@@ -1,9 +1,10 @@
 import type { DiagramDocument, GraphicPath, StrokePattern } from '../document'
 import { setGraphicPathStyle } from '../edit'
 import { normalizeGraphicPathStyle } from '../graphicPathDefaults'
+import { type AppearanceScalar, scalarUniformValue, uniformScalar } from './appearanceScalar'
 
-/** Scalar aggregated across a homogeneous path selection (D9 — display only until user commits). */
-export type AppearanceScalar<T> = { kind: 'uniform'; value: T } | { kind: 'mixed' }
+export type { AppearanceScalar } from './appearanceScalar'
+export { scalarUniformValue } from './appearanceScalar'
 
 export type GraphicPathLineCapabilities = {
   line: true
@@ -25,15 +26,6 @@ function strokePatternOf(path: GraphicPath): StrokePattern {
   return normalizeGraphicPathStyle(path.style).strokePattern ?? 'solid'
 }
 
-function uniform<T>(values: T[], equals: (a: T, b: T) => boolean): AppearanceScalar<T> {
-  if (values.length === 0) return { kind: 'uniform', value: values[0] as T }
-  const first = values[0]!
-  for (let i = 1; i < values.length; i += 1) {
-    if (!equals(first, values[i]!)) return { kind: 'mixed' }
-  }
-  return { kind: 'uniform', value: first }
-}
-
 export function graphicPathLineCapabilities(paths: readonly GraphicPath[]): GraphicPathLineCapabilities {
   const allClosed = paths.length > 0 && paths.every((path) => path.closed)
   const allOpen = paths.length > 0 && paths.every((path) => !path.closed)
@@ -48,19 +40,19 @@ export function buildGraphicPathLineAppearanceView(paths: readonly GraphicPath[]
   const styles = paths.map((path) => normalizeGraphicPathStyle(path.style))
   return {
     capabilities: graphicPathLineCapabilities(paths),
-    strokeColour: uniform(
+    strokeColour: uniformScalar(
       styles.map((s) => s.stroke),
       (a, b) => a.toLowerCase() === b.toLowerCase(),
     ),
-    strokeWidth: uniform(
+    strokeWidth: uniformScalar(
       styles.map((s) => s.strokeWidth),
       (a, b) => Math.abs(a - b) < 0.0005,
     ),
-    strokeOpacity: uniform(
+    strokeOpacity: uniformScalar(
       styles.map((s) => s.strokeOpacity),
       (a, b) => Math.abs(a - b) < 0.0005,
     ),
-    strokePattern: uniform(
+    strokePattern: uniformScalar(
       paths.map((path) => strokePatternOf(path)),
       (a, b) => a === b,
     ),
@@ -97,8 +89,4 @@ export function applyGraphicPathLineStrokePattern(
   pattern: StrokePattern,
 ): void {
   for (const id of pathIds) setGraphicPathStyle(doc, id, { strokePattern: pattern })
-}
-
-export function scalarUniformValue<T>(field: AppearanceScalar<T>, fallback: T): T {
-  return field.kind === 'uniform' ? field.value : fallback
 }

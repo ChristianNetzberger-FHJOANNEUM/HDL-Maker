@@ -56,7 +56,6 @@ import {
 } from '../core/strokeObjectEdit'
 import {
   geometryBounds,
-  graphicPathAtPoint,
   GRAPHIC_PATH_HIT_SCREEN_PX,
   hitToleranceWorld,
   worldVertices,
@@ -166,6 +165,12 @@ import {
   ungroup,
   type ResizeHandle,
 } from '../core/edit'
+import {
+  applyGraphicPathFillColour,
+  applyGraphicPathFillNoFill,
+  applyGraphicPathFillOpacity,
+  graphicPathFillDisabled,
+} from '../core/appearance/graphicPathFillAppearance'
 import {
   applyGraphicPathLineStrokeColour,
   applyGraphicPathLineStrokeOpacity,
@@ -424,6 +429,7 @@ import { GestureCloseLatch, actionForRedoWhileGesturing } from './gestureGuard'
 import {
   allowMarquee,
   blockDragMode,
+  pointerShiftKey,
   chooseTool as nextTool,
   explicitLockedSelectionRequested,
   includeObjectInMarqueeSelection,
@@ -519,7 +525,6 @@ const selectionDomain = ref<'blocks' | 'graphicPaths' | 'strokes'>('blocks')
 const selectedGraphicVertexIndex = ref<number | null>(null)
 type GraphicPathEditMode = 'object' | 'vertex'
 const graphicPathEditMode = ref<GraphicPathEditMode>('object')
-
 function clearStrokeSelection(resetDomain = false): void {
   selectedStrokeIds.value = new Set()
   if (resetDomain && selectionDomain.value === 'strokes') selectionDomain.value = 'blocks'
@@ -604,6 +609,14 @@ function unlockedGraphicPathIds(ids: Iterable<string>): string[] {
     if (path && !path.locked) out.push(id)
   }
   return out
+}
+
+function adoptSelectionAfterClipboard(adopt: () => void): void {
+  adopt()
+  stopGraphicPathGestures()
+  stopStrokeGestures()
+  gestureLatch.reset()
+  focusDiagramSurface()
 }
 
 function focusGraphicPathSelection(ids: string[], replace = true, preserveEditMode = false): void {
@@ -1957,18 +1970,11 @@ function effectiveGraphicPathLinePaint(path: import('../core/document').GraphicP
   if (strokeLive !== undefined) {
     paint = { ...paint, strokeOpacity: strokeLive, hideStroke: strokeLive <= 0 }
   }
-  if (fillLive !== undefined) {
+  if (fillLive !== undefined && path.closed && !graphicPathFillDisabled(path.style)) {
     let fill = paint.fill
-    if (path.closed && (fill === 'none' || fill.length === 0)) {
+    if (fill === 'none' || fill.length === 0) {
       const fillState = graphicPathFillState(path.style, true)
-      if (fillState.fill !== 'none') fill = fillState.fill
-      else if (normalizeGraphicPathStyle(path.style).fillTransparent === false) {
-        const norm = normalizeGraphicPathStyle(path.style)
-        fill =
-          typeof norm.fill === 'string' && norm.fill.length > 0
-            ? norm.fill
-            : DEFAULT_GRAPHIC_PATH_FILL_COLOUR
-      }
+      fill = fillState.fill !== 'none' ? fillState.fill : DEFAULT_GRAPHIC_PATH_FILL_COLOUR
     }
     paint = { ...paint, fill, fillOpacity: fillLive }
   }
@@ -2107,6 +2113,14 @@ const pathStrokeLivePreviewTargets = computed(() => {
   return sel.map((path) => ({ kind: 'path-stroke' as const, id: path.id }))
 })
 
+const pathFillLivePreviewTargets = computed(() => {
+  const sel = appearanceGraphicPathSelection.value
+  if (!sel) return []
+  return sel
+    .filter((path) => path.closed && !graphicPathFillDisabled(path.style))
+    .map((path) => ({ kind: 'path-fill' as const, id: path.id }))
+})
+
 const appearanceStroke = computed(() => {
   if (selected.value.size > 0 || hasGraphicPathSelection.value || selectedStrokeIds.value.size !== 1) return null
   const id = [...selectedStrokeIds.value][0]!
@@ -2174,18 +2188,12 @@ function graphicPathAppearanceApply(pathIds: readonly string[]) {
       applyGraphicPathLineStrokeWidth(draft, pathIds, width),
     applyStrokePattern: (draft: DiagramDocument, pattern: StrokePattern) =>
       applyGraphicPathLineStrokePattern(draft, pathIds, pattern),
-    applyFillColour: (draft: DiagramDocument, colour: string) => {
-      if (pathIds.length !== 1) return
-      setGraphicPathStyle(draft, pathIds[0]!, { fill: colour, fillTransparent: false })
-    },
-    applyFillTransparent: (draft: DiagramDocument, transparent: boolean) => {
-      if (pathIds.length !== 1) return
-      setGraphicPathStyle(draft, pathIds[0]!, { fillTransparent: transparent })
-    },
-    applyFillOpacity: (draft: DiagramDocument, opacity: number) => {
-      if (pathIds.length !== 1) return
-      setGraphicPathStyle(draft, pathIds[0]!, { fillOpacity: opacity })
-    },
+    applyFillColour: (draft: DiagramDocument, colour: string) =>
+      applyGraphicPathFillColour(draft, pathIds, colour),
+    applyFillTransparent: (draft: DiagramDocument, noFill: boolean) =>
+      applyGraphicPathFillNoFill(draft, pathIds, noFill),
+    applyFillOpacity: (draft: DiagramDocument, opacity: number) =>
+      applyGraphicPathFillOpacity(draft, pathIds, opacity),
     applyMarkerStart: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) => {
       if (pathIds.length !== 1) return
       setGraphicPathStyle(draft, pathIds[0]!, patch === null ? { markerStart: null } : { markerStart: patch })
@@ -2807,13 +2815,6 @@ function graphicPathIdsForDuplicate(ids: Iterable<string>): string[] {
   return [...ids].filter((id) => doc.value.graphicPaths.some((path) => path.id === id))
 }
 
-/** Selected stroke under pointer (body), for Shift+duplicate over collective resize handles. */
-function selectedGraphicPathAtStroke(world: Point): string | null {
-  const hit = graphicPathAtPoint(doc.value, world, viewport.value.zoom)
-  if (!hit || !selectedGraphicPathIds.value.has(hit.id)) return null
-  return hit.id
-}
-
 function graphicPathDragOrigins(pathIds: string[]): Map<string, GraphicPathSnapshot> {
   const origins = new Map<string, GraphicPathSnapshot>()
   for (const id of pathIds) {
@@ -2848,7 +2849,7 @@ function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
     toggleGraphicPathInSelection(pathId)
     return
   }
-  if (!locked && blockDragMode(shift) === 'duplicate') {
+  if (!locked && blockDragMode(pointerShiftKey(event)) === 'duplicate') {
     beginGraphicPathBodyDrag(pathId, event, 'duplicate')
     return
   }
@@ -3079,22 +3080,6 @@ function onGraphicPathResizeStart(handle: ResizeHandle, event: PointerEvent): vo
   if (selectedGraphicPathIds.value.size === 1 && graphicPathEditMode.value !== 'object') return
   const ui = graphicPathEditUi.value
   if (!ui || ui.mode !== 'object') return
-  const shift = event.shiftKey || event.getModifierState('Shift')
-  const cornerResize =
-    handle === 'nw' || handle === 'ne' || handle === 'sw' || handle === 'se'
-  const bodyId =
-    cornerResize && shift ? null : selectedGraphicPathAtStroke(graphicPathPointerWorld(event))
-  if (bodyId) {
-    const mode = blockDragMode(shift)
-    if (mode === 'duplicate' && typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready') {
-      document.body.dataset.gpLastPathPointerDownShift = '1'
-    }
-    event.stopPropagation()
-    if (edits().isGesturing) cancelActiveDocumentGesture()
-    preview.value = null
-    beginGraphicPathBodyDrag(bodyId, event, mode)
-    return
-  }
   event.stopPropagation()
   event.preventDefault()
   if (edits().isGesturing) cancelActiveDocumentGesture()
@@ -3230,7 +3215,7 @@ function onStrokePointerDown(strokeId: string, event: PointerEvent): void {
     toggleStrokeInSelection(strokeId)
     return
   }
-  if (!locked && blockDragMode(shift) === 'duplicate') {
+  if (!locked && blockDragMode(pointerShiftKey(event)) === 'duplicate') {
     beginStrokeBodyDrag(strokeId, event, 'duplicate')
     return
   }
@@ -5624,8 +5609,7 @@ function onDragStart(event: NodeDragEvent): void {
   if (dragged?.locked) return
   const ev = event.event
   if (!isBlockDragInitEvent(ev)) return
-  const shift = ev.shiftKey
-  const mode = blockDragMode(shift)
+  const mode = blockDragMode(pointerShiftKey(ev))
   // Shift+drag on a block duplicates; do not treat as marquee (marquee starts on empty canvas).
   if (!selected.value.has(id)) {
     const alt = ev.altKey
@@ -5835,7 +5819,7 @@ function duplicateSelection(): void {
       created = duplicateStrokes(draft, strokeIds, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
     })
     if (!ok) return
-    focusStrokeSelection(created)
+    adoptSelectionAfterClipboard(() => focusStrokeSelection(created))
     refreshHistory()
     status.value = `Duplicated ${created.length} freehand stroke${created.length === 1 ? '' : 's'}.`
     return
@@ -5847,7 +5831,7 @@ function duplicateSelection(): void {
       created = duplicateGraphicPaths(draft, pathIds, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
     })
     if (!ok) return
-    focusGraphicPathSelection(created)
+    adoptSelectionAfterClipboard(() => focusGraphicPathSelection(created))
     refreshHistory()
     status.value = `Duplicated ${created.length} graphic path${created.length === 1 ? '' : 's'}.`
     return
@@ -5869,9 +5853,14 @@ function duplicateSelection(): void {
     }
   })
   if (!ok) return
-  selected.value = new Set(created)
-  selectedPort.value = null
-  selectedSegment.value = null
+  adoptSelectionAfterClipboard(() => {
+    selected.value = new Set(created)
+    selectedPort.value = null
+    selectedSegment.value = null
+    clearGraphicPathSelection()
+    clearStrokeSelection()
+    selectionDomain.value = 'blocks'
+  })
   refreshHistory()
   status.value = created.length > 0 ? `Duplicated ${created.length} block${created.length === 1 ? '' : 's'}.` : 'Nothing to duplicate.'
 }
@@ -5925,14 +5914,16 @@ function paste(): void {
   const pathIds = created.filter((id) => doc.value.graphicPaths.some((path) => path.id === id))
   const blockIds = created.filter((id) => doc.value.blocks.some((block) => block.id === id))
   if (strokeIds.length > 0 && blockIds.length === 0 && pathIds.length === 0) {
-    focusStrokeSelection(strokeIds)
+    adoptSelectionAfterClipboard(() => focusStrokeSelection(strokeIds))
   } else if (pathIds.length > 0 && blockIds.length === 0) {
-    focusGraphicPathSelection(pathIds)
+    adoptSelectionAfterClipboard(() => focusGraphicPathSelection(pathIds))
   } else {
-    selected.value = new Set(blockIds)
-    clearGraphicPathSelection()
-    clearStrokeSelection()
-    selectionDomain.value = 'blocks'
+    adoptSelectionAfterClipboard(() => {
+      selected.value = new Set(blockIds)
+      clearGraphicPathSelection()
+      clearStrokeSelection()
+      selectionDomain.value = 'blocks'
+    })
   }
   selectedPort.value = null
   selectedSegment.value = null
@@ -10164,6 +10155,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           v-if="appearanceGraphicPathSelection"
           :paths="appearanceGraphicPathSelection"
           :path-stroke-live-preview-targets="pathStrokeLivePreviewTargets"
+          :path-fill-live-preview-targets="pathFillLivePreviewTargets"
           :host="appearanceGestureHost"
           :stroke-colour-gesture="pathAppearanceGestures.strokeColour"
           :stroke-opacity-gesture="pathAppearanceGestures.strokeOpacity"

@@ -36,6 +36,11 @@ export function blockDragMode(shiftKey: boolean): 'move' | 'duplicate' {
   return shiftKey ? 'duplicate' : 'move'
 }
 
+/** DOM modifier state for Shift+body-drag duplicate vs move (no editor-side keyboard shadow state). */
+export function pointerShiftKey(event: { shiftKey: boolean; getModifierState(key: string): boolean }): boolean {
+  return event.shiftKey || event.getModifierState('Shift')
+}
+
 /**
  * Alt requests conscious inclusion of locked objects in selection gestures (UA1c.3b.1 Fix1).
  * Selection eligibility is separate from operation permissions (move/delete still filter locked).

@@ -40,6 +40,59 @@ async function worldClick(page: import('playwright').Page, wx: number, wy: numbe
   await page.mouse.click(c.x, c.y)
 }
 
+/** Topmost element at client point must be a path body hit target, not resize/vertex overlays. */
+async function assertEffectivePathBodyTarget(
+  page: import('playwright').Page,
+  clientX: number,
+  clientY: number,
+  context: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const check = await page.evaluate(([x, y]) => {
+    const el = document.elementFromPoint(x, y)
+    if (!el || !(el instanceof Element)) return { ok: false as const, reason: 'no element at point' }
+    if (el.classList.contains('graphic-path-resize-hit')) {
+      return {
+        ok: false as const,
+        reason: `resize handle "${el.getAttribute('data-resize') ?? '?'}" is top target (use path-body anchor)`,
+      }
+    }
+    if (el.classList.contains('graphic-vertex-hit')) {
+      return { ok: false as const, reason: 'vertex hit is top target' }
+    }
+    if (el.classList.contains('graphic-path-hit')) return { ok: true as const }
+    return { ok: false as const, reason: `top target is not graphic-path-hit (${el.tagName})` }
+  }, [clientX, clientY])
+  if (!check.ok) return { ok: false, reason: `${context}: ${check.reason}` }
+  return { ok: true }
+}
+
+/** Client point on path body where the top hit target is graphic-path-hit (not resize/vertex overlay). */
+async function clientPointOnPathBodyHit(
+  page: import('playwright').Page,
+  hitIndex: number,
+  context: string,
+): Promise<{ ok: true; x: number; y: number } | { ok: false; reason: string }> {
+  const hitLoc = page.locator('.graphic-path-hit').nth(hitIndex)
+  const box = await hitLoc.boundingBox()
+  if (!box) return { ok: false, reason: `${context}: no hit bounding box` }
+  const cy = box.y + box.height / 2
+  const xFractions = [0.22, 0.35, 0.65, 0.78, 0.5]
+  for (const t of xFractions) {
+    const cx = box.x + box.width * t
+    const v = await assertEffectivePathBodyTarget(page, cx, cy, context)
+    if (v.ok) return { ok: true, x: cx, y: cy }
+  }
+  for (const t of [0.3, 0.7]) {
+    for (const dy of [3, -3, 6, -6]) {
+      const cx = box.x + box.width * t
+      const cy2 = cy + dy
+      const v = await assertEffectivePathBodyTarget(page, cx, cy2, context)
+      if (v.ok) return { ok: true, x: cx, y: cy2 }
+    }
+  }
+  return { ok: false, reason: `${context}: no validated path-body pixel on graphic-path-hit[${hitIndex}]` }
+}
+
 /** Shift held before LMB down on path body (real Chromium pointer events). */
 async function shiftDragDuplicateOnPathBody(
   page: import('playwright').Page,
@@ -47,11 +100,10 @@ async function shiftDragDuplicateOnPathBody(
   deltaX: number,
   deltaY: number,
 ): Promise<{ liveCount: number; ok: boolean; reason?: string; phase?: string; shiftOnDown?: string }> {
-  const hitLoc = page.locator('.graphic-path-hit').nth(hitIndex)
-  const box = await hitLoc.boundingBox()
-  if (!box) return { ok: false, reason: 'no-hit-box', liveCount: 0 }
-  const cx = box.x + box.width / 2
-  const cy = box.y + box.height / 2
+  const anchor = await clientPointOnPathBodyHit(page, hitIndex, `shift+drag graphic-path-hit[${hitIndex}]`)
+  if (!anchor.ok) return { ok: false, reason: anchor.reason, liveCount: 0 }
+  const cx = anchor.x
+  const cy = anchor.y
   await page.keyboard.up('Shift')
   await page.keyboard.down('Shift')
   await page.mouse.move(cx, cy)
@@ -152,36 +204,20 @@ async function main(): Promise<void> {
     if (selectedCount !== 2) issues.push(`shift+click multi-select expected 2 selected strokes, got ${selectedCount}`)
     else {
       const beforeMulti = await page.evaluate(() => window.__C2E_DRIVER__!.getDoc().graphicPaths?.length ?? 0)
-      const multiAnchor = await page.evaluate(() => {
-        const p = window.__C2E_DRIVER__!.getDoc().graphicPaths?.[0]
-        if (!p || p.points.length < 2) return null
-        const wx = p.x + (p.points[0]!.x + p.points[1]!.x) / 2
-        const wy = p.y + (p.points[0]!.y + p.points[1]!.y) / 2
-        return window.__C2E_DRIVER__!.worldToClient(wx, wy)
-      })
-      if (!multiAnchor) issues.push('multi shift+drag: anchor client coords missing')
+      const multiShift = await shiftDragDuplicateOnPathBody(page, 0, 130, 85)
+      if (!multiShift.ok) issues.push(`multi shift+drag: ${multiShift.reason ?? 'gesture failed'}`)
       else {
-        await page.keyboard.up('Shift')
-        await page.keyboard.down('Shift')
-        await page.mouse.move(multiAnchor.x, multiAnchor.y)
-        await page.mouse.down({ button: 'left' })
-        const multiShiftOnDown = await page.evaluate(() => document.body.dataset.gpLastPathPointerDownShift ?? '')
-        await page.mouse.move(multiAnchor.x + 130, multiAnchor.y + 85, { steps: 18 })
-        const liveMulti = await page.evaluate(() => window.__C2E_DRIVER__!.getDoc().graphicPaths?.length ?? 0)
-        await page.mouse.up({ button: 'left' })
-        await page.keyboard.up('Shift')
-        const multiPhase = await page.evaluate(() => document.body.dataset.graphicPathShiftPhase ?? '')
-        const multiShift = { ok: true, liveCount: liveMulti, phase: multiPhase, shiftOnDown: multiShiftOnDown }
         if (multiShift.shiftOnDown !== '1') {
-          issues.push(`multi shift+drag: pointer-down did not see Shift (gpLastPathPointerDownShift=${multiShift.shiftOnDown})`)
-        }
-        if (liveMulti <= beforeMulti) {
           issues.push(
-            `multi shift+drag: live preview expected >${beforeMulti} paths during drag, got ${liveMulti}`,
+            `multi shift+drag: pointer-down did not see Shift (gpLastPathPointerDownShift=${multiShift.shiftOnDown})`,
           )
         }
-        if (!multiShift.ok) issues.push(`multi shift+drag: ${multiShift.reason ?? 'gesture failed'}`)
-        else if (multiShift.phase !== 'duplicate' && multiShift.phase !== 'duplicate-drag') {
+        if (multiShift.liveCount <= beforeMulti) {
+          issues.push(
+            `multi shift+drag: live preview expected >${beforeMulti} paths during drag, got ${multiShift.liveCount}`,
+          )
+        }
+        if (multiShift.phase !== 'duplicate' && multiShift.phase !== 'duplicate-drag') {
           issues.push(`multi shift+drag: expected duplicate phase, got ${multiShift.phase || '(none)'}`)
         }
         await settle(page, 2)
@@ -191,6 +227,16 @@ async function main(): Promise<void> {
         }
         await page.keyboard.press('Control+Z')
         await settle(page, 2)
+        const afterUndoMulti = await page.evaluate(() => window.__C2E_DRIVER__!.getDoc().graphicPaths?.length ?? 0)
+        if (afterUndoMulti !== beforeMulti) {
+          issues.push(`multi shift+drag undo expected ${beforeMulti} paths, got ${afterUndoMulti}`)
+        } else {
+          await page.evaluate(() => {
+            const ids = window.__C2E_DRIVER__!.getDoc().graphicPaths.slice(0, 2).map((p) => p.id)
+            window.__C2E_DRIVER__!.selectGraphicPathIds(ids)
+          })
+          await settle(page, 1)
+        }
       }
     }
 
@@ -240,6 +286,7 @@ async function main(): Promise<void> {
       if (moved < 8) issues.push(`collective move did not translate paths (delta=${moved})`)
     }
 
+    await page.locator('.stage').focus()
     await page.keyboard.press('Control+C')
     await settle(page, 1)
     await page.keyboard.press('Control+V')

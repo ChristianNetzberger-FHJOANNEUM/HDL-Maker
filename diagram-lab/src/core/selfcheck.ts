@@ -240,6 +240,7 @@ import { GestureCloseLatch, actionForInterrupt, actionForRedoWhileGesturing } fr
 import {
   allowMarquee,
   blockDragMode,
+  pointerShiftKey,
   chooseTool,
   explicitLockedSelectionRequested,
   includeObjectInMarqueeSelection,
@@ -4348,6 +4349,12 @@ if (faceOpened.ok) {
 {
   check(blockDragMode(false) === 'move', 'D5c.6 without Shift is move')
   check(blockDragMode(true) === 'duplicate', 'D5c.6 with Shift is duplicate')
+  check(
+  !pointerShiftKey({ shiftKey: false, getModifierState: () => false }) &&
+    pointerShiftKey({ shiftKey: true, getModifierState: () => false }) &&
+    pointerShiftKey({ shiftKey: false, getModifierState: (k) => k === 'Shift' }),
+    'pointerShiftKey reads DOM shiftKey / getModifierState only',
+  )
   check(explicitLockedSelectionRequested(true), '3b.1 Fix1: Alt requests locked eligibility')
   check(!explicitLockedSelectionRequested(false), '3b.1 Fix1: without Alt no locked eligibility')
   check(includeObjectInMarqueeSelection(false, false), '3b.1 Fix1: unlocked in normal marquee')
@@ -8620,6 +8627,7 @@ await import('../export/ua1c1AppearanceSelfcheck.js').then((m) => m.runUa1c1Appe
 await import('../export/ua1c2AppearanceSelfcheck.js').then((m) => m.runUa1c2AppearanceSelfcheck(check))
 await import('../export/ua1c3aPathMarkerSelfcheck.js').then((m) => m.runUa1c3aPathMarkerSelfcheck(check))
 await import('../export/ua1c3b1GraphicPathLineSelfcheck.js').then((m) => m.runUa1c3b1GraphicPathLineSelfcheck(check))
+await import('../export/ua1c3b2GraphicPathFillSelfcheck.js').then((m) => m.runUa1c3b2GraphicPathFillSelfcheck(check))
 
 if (failures.length) {
   throw new Error(failures.join('\n'))
