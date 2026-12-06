@@ -3,6 +3,7 @@
  */
 import type { DiagramDocument, Point } from '../core/document'
 import { paintBounds as graphicPathPaintBounds } from '../core/graphicPathGeometry'
+import { linePaintFromGraphicPath } from '../core/graphicPathPaint'
 import { contentBounds } from '../core/navigate'
 import type { LabelPresentation } from '../view/diagramPresentationBuild'
 import type { WirePresentation } from '../view/diagramPresentationBuild'
@@ -88,7 +89,7 @@ export function computeSheetExportBounds(
   }
 
   for (const path of doc.graphicPaths ?? []) {
-    const pb = graphicPathPaintBounds(path)
+    const pb = graphicPathPaintBounds(path, linePaintFromGraphicPath(path))
     includeRect(box, pb.x, pb.y, pb.width, pb.height, pad)
   }
 

@@ -12,7 +12,7 @@
 
 **Parent context:** UA1b.4 **ACCEPTED**; quantitative architecture observation (DiagramStage growth, parallel selection/gesture paths) recorded for **UA1e** — **no** general DiagramStage refactoring in UA1c.
 
-**Vision alignment (documentation only):** [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md), [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) (§5.3 Signal & Event Runtime). UA1c delivers **static semantic appearance** with a paint layer that can later consume computed values — not a property engine, keyframes, or signal runtime.
+**Vision alignment (documentation only):** [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md), [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) (§5.3 Signal & Event Runtime), [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) (programmatic edits / command facade — future). UA1c delivers **static semantic appearance** with a paint layer that can later consume computed values — not a property engine, keyframes, or signal runtime.
 
 ---
 
@@ -477,7 +477,7 @@ UA1c is architecturally feasible without a mega-schema by introducing a **shared
 
 Existing **gesture preview / commit** infrastructure in `EditSession` and project `TransactionManager` is a suitable model for slider-driven appearance edits (one undo step per completed interaction).
 
-**Next step:** UA1c.1, UA1c.2, and **UA1c.3.0** **ACCEPTED** — **UA1c.3a** path markers after architecture freigabe ([diagram-lab-path-marker-architecture.md](diagram-lab-path-marker-architecture.md)). **UA1c.4** remains proposed only.
+**Next step:** UA1c.1–**UA1c.3a** **ACCEPTED** — **UA1c.3b** multi-appearance (preflight TBD). **UA1c.4** remains proposed only.
 
 ---
 
@@ -512,6 +512,21 @@ Existing **gesture preview / commit** infrastructure in `EditSession` and projec
 | --- | --- |
 | Phase | **ACCEPTED** — manual **8/8**, regression **19/19** ([ua1c.3.0-acceptance.md](diagram-lab-ua1c.3.0-acceptance.md), 2026-12-06) |
 | Checkpoint | `c080e9c` (not pushed) |
-| UA1c.3a markers | Architecture — see [path-marker-architecture.md](diagram-lab-path-marker-architecture.md); **not implemented** |
+| UA1c.3a markers | **ACCEPTED** — see [ua1c.3a-acceptance.md](diagram-lab-ua1c.3a-acceptance.md), [path-marker-architecture.md](diagram-lab-path-marker-architecture.md) |
 
-*Preflight originally generated at HEAD `6228ee7`; §12 updated after stakeholder sign-off; §15 after UA1c.1 ACCEPTED; §16 after UA1c.2 ACCEPTED; §17 after UA1c.3.0 ACCEPTED.*
+## 18. UA1c.3a implementation status
+
+| Item | Status |
+| --- | --- |
+| Phase | **ACCEPTED** — manual **M3a 12/12**; Fix2 **7/7**; regression **21/21** ([ua1c.3a-acceptance.md](diagram-lab-ua1c.3a-acceptance.md), 2026-12-06) |
+| Checkpoint | `feat(diagram-lab): UA1c.3a generalized path markers with shared appearance resolution` (parent `7fec7a9`, 2026-12-06) |
+| `core/pathMarkers/*` (catalog, presentation, normalize, bounds, markerPaint) | Done |
+| `AppearancePathMarkersSection.vue` + panel host | Done |
+| D1 locked paths, D2 paint (Fix2), D7 stage/export plan | Done |
+| Fix1 | Gate 20 workflow + dev hygiene — **no** Stage LOC |
+| `DiagramStage.vue` net vs `7fec7a9` | **+34** lines (10 229 physical) |
+| New product LOC (approx.) | **~799** (669 new files + 130 net on touched files) |
+| Line trimming §30 | **Not implemented** — documented future work |
+| UA1c.3b multi-appearance | **Not started** |
+
+*Preflight originally generated at HEAD `6228ee7`; §12 updated after stakeholder sign-off; §15 after UA1c.1 ACCEPTED; §16 after UA1c.2 ACCEPTED; §17 after UA1c.3.0 ACCEPTED; §18 after UA1c.3a ACCEPTED.*

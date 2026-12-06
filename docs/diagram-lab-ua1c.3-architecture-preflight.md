@@ -415,7 +415,7 @@ These extend preflight §11 open items. Parent preflight decisions **D1–D8** (
 | Slice | Scope | Status |
 | --- | --- | --- |
 | **UA1c.3.0** | Variant B — shared numeric control lifecycle; D10 hygiene; no new user features | **ACCEPTED** (`c080e9c`, 2026-12-06) — manual **8/8**, regression **19/19** — [ua1c.3.0-acceptance.md](diagram-lab-ua1c.3.0-acceptance.md) |
-| **UA1c.3a** | **Stage B+C** path markers, semantics-neutral core — architecture complete pending implementierungsfreigabe: [path-marker-architecture.md](diagram-lab-path-marker-architecture.md) | Not started |
+| **UA1c.3a** | **Stage B+C** path markers — catalog, dual ends, size modes, D2/D7, export — [path-marker-architecture.md](diagram-lab-path-marker-architecture.md), [ua1c.3a-acceptance.md](diagram-lab-ua1c.3a-acceptance.md) | **ACCEPTED** (2026-12-06); M3a **12/12**; regression **21/21** |
 | **UA1c.3b** | Multi-object appearance + mixed values (D9) | Not started |
 | UA1c.4 | Drawing appearance presets | Proposed only |
 
@@ -431,7 +431,7 @@ The UA1c.2 architecture **already generalizes** the hard parts for multi-object 
 
 Gaps are **UI and wiring**, not a missing engine: mixed-value inspector, batch apply closures, duplicated numeric control lifecycle, explicit marker schema/export, and tests that assert **per-object** restore.
 
-**Recommended path:** **UA1c.3.0** **ACCEPTED** → **UA1c.3a markers** (after **Implementierungsfreigabe** — [path-marker-architecture.md](diagram-lab-path-marker-architecture.md) §12, §26–§29) → **UA1c.3b multi-appearance** (D9 absolute semantics).
+**Recommended path:** **UA1c.3.0** **ACCEPTED** → **UA1c.3a markers** **ACCEPTED** (2026-12-06) → **UA1c.3b multi-appearance** (D9 absolute semantics) — next architecture preflight separately commissioned.
 
 ---
 

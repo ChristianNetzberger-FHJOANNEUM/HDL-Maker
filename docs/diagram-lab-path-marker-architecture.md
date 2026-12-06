@@ -1,8 +1,8 @@
 # Diagram-Lab — Generalized Path Marker Architecture
 
-**Status:** Architecture planning **finalized** (2026-12-06) — **no implementation**, **no commit** (until separately freigegeben). **Not pushed.**
+**Status:** Architecture **finalized**; **UA1c.3a ACCEPTED** (2026-12-06) — manual **M3a 12/12**, regression **21/21** — see [diagram-lab-ua1c.3a-acceptance.md](diagram-lab-ua1c.3a-acceptance.md). **§30–§31** (marker anchors, line trimming, D2 Fix2). **No** line-trimming implementation. **Not pushed** unless separately approved.
 
-**Baseline:** UA1c.2 **ACCEPTED** (`882064a`); **UA1c.3.0 ACCEPTED** (`c080e9c`, 2026-12-06). **Parent:** [diagram-lab-ua1c-architecture-preflight.md](diagram-lab-ua1c-architecture-preflight.md) (D1–D8, **D2/D7** markers), [diagram-lab-ua1c.3-architecture-preflight.md](diagram-lab-ua1c.3-architecture-preflight.md) (D9–D12), [ua1c.3.0-acceptance.md](diagram-lab-ua1c.3.0-acceptance.md).
+**Baseline:** UA1c.2 **ACCEPTED** (`882064a`); **UA1c.3.0 ACCEPTED** (`c080e9c`); **UA1c.3a ACCEPTED** (product commit on `main`, parent `7fec7a9` docs / `c080e9c` code line). **Parent:** [diagram-lab-ua1c-architecture-preflight.md](diagram-lab-ua1c-architecture-preflight.md) (D1–D8, **D2/D7** markers), [diagram-lab-ua1c.3-architecture-preflight.md](diagram-lab-ua1c.3-architecture-preflight.md) (D9–D12), [ua1c.3.0-acceptance.md](diagram-lab-ua1c.3.0-acceptance.md).
 
 **Stakeholder (2026-12-06):** **PM-6 / Stage B** befürwortet für UA1c.3a-Zielumfang; **finale Implementierungsfreigabe** erst nach Abschluss dieser Architekturklärung.
 
@@ -372,7 +372,7 @@ Split delivery unchanged after 3a: **UA1c.3b** multi-appearance.
 | PM-1 | Persist on `GraphicPath` top-level vs `GraphicPathStyle` | **Style** (appearance with stroke) |
 | PM-2 | Default size constants per shape | Catalog metadata |
 | PM-3 | `markerUnits` default | `strokeWidth` (wire parity) |
-| PM-4 | Open-circle line shorten | `refX` + clip/marker overflow vs short overlay segment (visual only) |
+| PM-4 | Open-circle line shorten | **Lean: Option B** — presentation stroke trim + catalog metadata; ref-only insufficient (§30) |
 | PM-5 | Def dedup key | `(shapeId, markerUnits, sizeQuantized)` + `currentColor` |
 | PM-6 | Stage B in UA1c.3a vs arrow-only MVP | **DECIDED: Stage B** (stakeholder 2026-12-06) |
 | PM-12 | Stage C in same slice as B | **Recommended: yes** (§6.1.1 — low incremental cost) |
@@ -624,11 +624,224 @@ Marginal **+50–90** LOC in UA1c.3a buys **avoided duplicate** marker defs (sta
 | Item | Status |
 | --- | --- |
 | UA1c.3.0 numeric controls | **ACCEPTED** (`c080e9c`) |
-| PM-6 Stage B | **Befürwortet / Zielumfang 3a** |
-| PM-12 Stage C | **Empfohlen in 3a** (§6.1.1) |
-| UA1c.3a implementation | **Awaiting implementierungsfreigabe** after doc sign-off |
-| PM-1, PM-4, PM-9, PM-10 | Still open — see §13, §24 |
+| PM-6 Stage B | **Delivered** (inspector + stage wiring) |
+| PM-12 Stage C | **Delivered** (semantics-neutral `pathMarkers/*` core) |
+| UA1c.3a manual M3a | **ACCEPTED** — 12/12 (2026-12-06) |
+| UA1c.3a Fix1 (missing controls) | **Process** — stale dev + Gate 20 workflow; no product patch |
+| UA1c.3a Fix2 (D2 paint) | **Delivered** — `markerPaint.ts`; Gate 21 |
+| PM-4 line trimming | **Future** — architecture §30; not an acceptance defect |
+| PM-13 marker opacity (D2) | **Closed** — Fix2 §31.4–31.6 |
+| PM-1, PM-9, PM-10 | Still open — see §13, §24 (long-term wire/bus reuse) |
 
 ---
 
-*Planning document — UA1c.3a code only after separate **Implementierungsfreigabe**. P5c migration and HDL bus markers require additional freigaben. No commit of this doc without user approval.*
+## 30. Marker anchors and line trimming (architecture supplement)
+
+### 30.1 User observation (manual M3a)
+
+For **open** markers (e.g. `circle`), the **visible stroke** often runs through the marker interior to the **geometric path vertex**. For many diagrams the **hollow interior** should stay free of centreline paint. This is a **presentation** issue, not a request to move `GraphicPath.points`.
+
+### 30.2 Geometric endpoint vs visible line end
+
+| Concept | Meaning | Persisted? |
+| --- | --- | --- |
+| **Geometric endpoint** | Last/first vertex in `GraphicPath.points` (+ placement) | **Yes** — canonical model |
+| **Marker anchor** | Point in marker local space (`refX`/`refY`) aligned to that vertex by SVG | Catalog metadata |
+| **Visible line end** | Where the **stroke** should stop for WYSIWYG | **Presentation only** (unless user later opts into geometry edit — out of scope) |
+
+Native SVG `<marker>` placement uses the vertex as-is; it does **not** shorten the polyline stroke. **refX/refY** move the **marker symbol** relative to the vertex; they do **not** remove stroke pixels inside the symbol.
+
+```mermaid
+flowchart LR
+  GEO[Canonical polyline vertices]
+  TRIM[Optional presentation trim]
+  STROKE[Visible stroke polyline]
+  MKR[Marker defs at vertices]
+  GEO --> TRIM
+  TRIM --> STROKE
+  GEO --> MKR
+```
+
+### 30.3 Current built-in anchors (repository: `pathMarkers/catalog.ts`)
+
+All catalog entries today share **`refX = 6`, `refY = 3`** in a **`0 0 6 6`** viewBox (arrow-**tip** convention). Example **open circle**: geometry centre `(3, 3)`, radius `2.6`; anchor at `(6, 3)` is the **viewBox +X edge**, not the circle centre.
+
+| Shape class | Anchor intent today | Line through interior? |
+| --- | --- | --- |
+| `arrowFilled` / `arrowOpen` | Tip at path end | Usually acceptable (filled tip hides join) |
+| `circle` / `square` / `diamond` **open** | Tip-aligned ref | **Yes** — stroke crosses hollow interior |
+| **Filled** variants | Tip-aligned ref | Often acceptable (fill covers join) |
+| `bar` / `barDouble` | Tick on path | Stroke may cross bar; often desired |
+
+**Conclusion:** Shared arrow-style **ref** is wrong for **hollow** shapes if the product goal is a clear interior. **Anchor policy should be shape-specific** in the catalog (e.g. open circle: ref on **outer tangential** point along path axis; filled circle: ref at centre or outer edge per art direction).
+
+### 30.4 Option A — Adjust native SVG reference points only
+
+| Aspect | Assessment |
+| --- | --- |
+| Effort | **Low** (~catalog constants, docs, bounds tweak) |
+| Canonical geometry | Unchanged |
+| Open hollow shapes | **Insufficient** — stroke still drawn to vertex through marker |
+| Filled markers | **Often sufficient** with tip/center ref |
+| Stage/export | Same attrs; no new pipeline |
+
+**Use A** for: aligning **filled** arrows/circles; fine-tuning **where** the symbol sits on the vertex.
+
+**Do not rely on A alone** for hollow markers.
+
+### 30.5 Option B — Presentation-only stroke shortening (recommended lean)
+
+| Aspect | Assessment |
+| --- | --- |
+| Idea | Compute `trimStart` / `trimEnd` per end from catalog + instance **size** + **sizeMode** + tangent; emit **shorter** point lists for **stroke** only (stage + `emitGraphicPaths`) |
+| Canonical model | **Unchanged** — hit tests, vertex edit, export **geometry** bounds base unchanged (overflow padding still uses marker extent) |
+| Declarative hook | Catalog field e.g. `lineTrim: { mode: 'none' \| 'toMarkerHull', insetDiagramUnits?: number }` or per-shape **trim radius factor** × resolved marker world radius |
+| Effort | **Medium** — ~**80–120** product LOC shared helper + stage/export call sites; ~**40–80** tests (short segment, both size modes, export parity) |
+| Risk | **Medium** — trim exceeds half segment; colinear degenerate ends; **dash pattern** endpoint shifts; start+end overlap on very short paths |
+
+**Not** a general trimming engine in UA1c.3a supplement sense: a **single shared function** `trimPolylineEndsForMarkers(vertices, markers, paint)` used by both render paths.
+
+### 30.6 Option C — Masking / placement for custom assets (later)
+
+| Mechanism | Role |
+| --- | --- |
+| `clipPath` on marker content | Clips **marker** drawing, not host stroke |
+| Split stroke into gap + segments | Heavy; complicates dash and export |
+| Explicit transformed marker instances (Variant B/C §4) | Full control for user SVG assets |
+| White/matte backing behind open shapes | **Rejected** — breaks transparency and D2 on non-white sheets |
+
+Reserve **C** for **Stage D** assets and mid-path markers; not required for built-in open circles.
+
+### 30.7 Open vs filled markers
+
+| Type | Trim need | Anchor typical |
+| --- | --- | --- |
+| Open outline (`fill="none"`, `stroke="currentColor"`) | **High** | Outer hull along tangent |
+| Filled (`fill="currentColor"`) | **Low–medium** | Tip or centre; optional small trim to avoid halo |
+| Open arrow | **Low** | Tip ref |
+
+Trim metadata should be **per catalog row**, not per instance.
+
+### 30.8 Absolute vs stroke-relative size modes
+
+| Mode | Marker world size | Trim distance |
+| --- | --- | --- |
+| `strokeRelative` | Scales with `strokeWidth` (`markerUnits="strokeWidth"`) | Trim should scale **with same effective radius** used for bounds (`bounds.ts`) |
+| `absolute` | Diagram units (`userSpaceOnUse"`) | Trim in **world units** from resolved `markerWidth`/`markerHeight` |
+
+Trim must use the **same resolved dimensions** as `resolvedMarkerDimensions` in `presentation.ts` to keep stage/export WYSIWYG.
+
+### 30.9 Non-scaling stroke, zoom, dashed lines
+
+| Topic | Behaviour today | Trim / opacity interaction |
+| --- | --- | --- |
+| **`vector-effect: non-scaling-stroke`** | On graphic path centreline (stage + export) | Screen stroke width constant; marker **`userSpaceOnUse`** grows with zoom; **`strokeWidth`** mode markers scale with width value — trim must use **world** radii, not CSS pixels |
+| **Zoom** | Canvas scale | Markers and trim in **document space** — consistent with export |
+| **Dashed stroke** | `stroke-dasharray` on full polyline | Shortening changes arc length → **dash phase** at ends may shift; markers at vertices still **solid** (SVG default) — visual mismatch possible at 50 % opacity + dash (see §31) |
+
+### 30.10 Short paths and overlapping start/end markers
+
+| Case | Policy (to decide at implementation) |
+| --- | --- |
+| Trim start + trim end > segment length | **Suppress trim**, **suppress marker**, or **minimum segment** guard |
+| Both ends same vertex | Degenerate path — suppress markers (existing tangent logic) |
+| Overlapping marker hulls | Allow overlap; trim each end independently; optional **max trim = 45% segment** cap |
+
+`bounds.ts` already pads paint bounds; interaction hit corridor stays on **full** geometry.
+
+### 30.11 Shared presentation (stage + export)
+
+Any trim belongs in **one module** (e.g. `pathMarkers/trim.ts` or extension of `presentation.ts`) consumed by:
+
+- `DiagramStage.vue` polyline `:points` for stroke (not for vertex handles)
+- `sheetSvgExport.ts` `emitGraphicPaths`
+
+Marker **defs** stay centralized in `buildGraphicPathMarkerPlan` (unchanged contract).
+
+### 30.12 Functional wires (later, semantics unchanged)
+
+| Topic | Note |
+| --- | --- |
+| P5c arrows today | **Filled** — trim less critical |
+| Migration to shared catalog | Reuse **trim helper** when open wire decorations appear |
+| Net semantics | Trim is **presentation** on `WirePresentation` polyline only — **no** `Segment.points` mutation |
+| Bus-width / parametric | Explicit backend; separate from endpoint trim |
+
+### 30.13 Effort / risk summary
+
+| Approach | Effort | Risk | Model change |
+| --- | ---: | --- | --- |
+| **A** ref only | S | Low | No |
+| **B** presentation trim | M | Med | No |
+| **C** masks / custom | L–XL | Med–high | Optional later |
+
+**Recommendation:** Implement **shape-specific anchors (A)** together with **presentation trim (B)** for catalog rows marked `openOutline`; **no** background fill workaround.
+
+---
+
+## 31. D2 opacity — investigation (possible M3a acceptance finding)
+
+### 31.1 Reported symptom
+
+**Dashed** open polyline at **50 % line opacity**: markers in a user screenshot appear **noticeably darker** than the centreline.
+
+### 31.2 Intended rule (binding, §27)
+
+Markers inherit **effective** stroke **colour** and **opacity** from resolved path paint (`linePaintFromGraphicPath` / live preview).
+
+### 31.3 Repository implementation (audit)
+
+| Location | What it does |
+| --- | --- |
+| `graphicPathPaint.ts` | Sets `strokeOpacity` on path (e.g. `0.5`) |
+| `linePaintPresentation` | Emits `stroke-opacity` on polyline when `< 1` |
+| `pathMarkers/presentation.ts` | Marker def content: `fill="currentColor"` / `stroke="currentColor"` only — **no** `fill-opacity` / `stroke-opacity` on marker subtree |
+| `defKey(…)` | Includes `stroke` and `strokeOpacity` in dedup key — **does not** bake alpha into def XML |
+| Stage | `:stroke-opacity` on polyline; marker via `url(#…)` |
+| `ua1c3aPathMarkerSelfcheck` | Asserts export `stroke-opacity="0.5"` on **path** only — **no** marker opacity assertion |
+
+### 31.4 Confirmed root cause (UA1c.3a Fix2, 2026-12-06)
+
+| Finding | Evidence |
+| --- | --- |
+| **H1 confirmed** | Marker catalog templates used `fill="currentColor"` / `stroke="currentColor"`. In SVG, **`currentColor` resolves from the CSS `color` property**, not from the referencing polyline’s **`stroke`**. The stage sheet theme therefore painted markers **default text colour** (dark blue), independent of path `stroke="#ff8800"`. |
+| **Opacity** | Polyline carried `stroke-opacity`; marker subtree had **no** matching `fill-opacity` / `stroke-opacity`. Marker paints rendered at **effective 100 %** while the line was faded → **M3a-5 FAIL**. |
+| **Dedup** | `defKey` already included `stroke` + `strokeOpacity`; sharing defs across paths was **not** the colour bug. |
+
+**Fix2:** `paintMarkerCatalogContent()` in `pathMarkers/markerPaint.ts` — at def emission time, substitute explicit `stroke`/`fill` hex + optional opacity attributes (no `rgba` × opacity double apply). Stage and export both use `buildGraphicPathMarkerPlan` → **parity**. Live preview: `effectiveGraphicPathLinePaint` already feeds the plan → markers track opacity gesture without `DiagramStage` changes.
+
+### 31.5 Verification checklist (manual / future gate)
+
+1. Horizontal line, `circleFilled` both ends, opacity **50 %** — compare mid-line vs marker RGBA.  
+2. Same with **solid** stroke — should match within tolerance.  
+3. Repeat **dashed** vs **solid** at 50 %.  
+4. Export SVG → rasterize or open in browser → same comparison.  
+5. Optional: assert marker subtree inherits opacity or carries explicit `fill-opacity` / `stroke-opacity` in export DOM.
+
+### 31.6 Fix2 implementation (UA1c.3a ACCEPTED)
+
+Explicit paint substitution per dedup bucket (see §31.4). Gate **21** (`d5d0-ua1c3a-path-marker-d2-regression.ts`) asserts marker DOM attributes vs path colour/opacity, live preview, Esc, undo, export. Manual **M3a-5** and Fix2 matrix **7/7 PASS**.
+
+**Trim (§30)** remains separate — not part of Fix2.
+
+### 31.7 UA1c.3a Fix1 — inspector visibility (process)
+
+| Item | Detail |
+| --- | --- |
+| Symptom | Path marker section missing in Appearance inspector on stale Vite dev session. |
+| Cause | Panel SFC not in pre-3a commits; hot reload does not replace missing components. |
+| Resolution | Gate **20** draw→select workflow; restart dev before manual M3a. **No** catalog/stage code change. |
+
+---
+
+## 32. Open decisions (supplement)
+
+| ID | Question | Lean |
+| --- | --- | --- |
+| PM-4 | Line trimming delivery | **B** + shape-specific **A** anchors; catalog `openOutline` / trim metadata |
+| PM-13 | D2 marker opacity parity | **Closed (Fix2)** — explicit def paint §31.4 |
+| PM-14 | Trim vs dashed patterns | Document dash phase shift or freeze trim for dashed until patterned markers exist |
+
+---
+
+*Planning + supplement docs — UA1c.3a product checkpoint separate. P5c migration and HDL bus markers require additional freigaben. No commit of this doc without user approval.*

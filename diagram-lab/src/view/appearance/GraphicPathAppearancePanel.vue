@@ -7,8 +7,10 @@ import AppearanceOpacityControl from './AppearanceOpacityControl.vue'
 import AppearanceWidthControl from './AppearanceWidthControl.vue'
 import AppearanceStrokePatternSelect from './AppearanceStrokePatternSelect.vue'
 import AppearanceFillSection from './AppearanceFillSection.vue'
+import AppearancePathMarkersSection from './AppearancePathMarkersSection.vue'
 import type { AppearanceGestureHost, AppearanceContinuousGesture } from './appearanceGesture'
 import { appearanceDiscrete } from './appearanceGesture'
+import type { PathMarkerInstance } from '../../core/document'
 
 const props = defineProps<{
   path: GraphicPath
@@ -25,6 +27,10 @@ const props = defineProps<{
   applyFillColour: (draft: import('../../core/document').DiagramDocument, colour: string) => void
   applyFillTransparent: (draft: import('../../core/document').DiagramDocument, transparent: boolean) => void
   applyFillOpacity: (draft: import('../../core/document').DiagramDocument, opacity: number) => void
+  markerStartSizeGesture: AppearanceContinuousGesture
+  markerEndSizeGesture: AppearanceContinuousGesture
+  applyMarkerStart: (draft: import('../../core/document').DiagramDocument, patch: PathMarkerInstance | null) => void
+  applyMarkerEnd: (draft: import('../../core/document').DiagramDocument, patch: PathMarkerInstance | null) => void
   onReset: () => void
 }>()
 
@@ -42,6 +48,8 @@ onBeforeUnmount(() => {
   props.strokeWidthGesture.onKeydownEscape()
   props.fillColourGesture.onKeydownEscape()
   props.fillOpacityGesture.onKeydownEscape()
+  props.markerStartSizeGesture.onKeydownEscape()
+  props.markerEndSizeGesture.onKeydownEscape()
 })
 
 function onStrokePattern(pattern: StrokePattern): void {
@@ -93,6 +101,15 @@ function onResetClick(): void {
       :model-value="strokePattern()"
       data-attr="path-stroke-pattern"
       :on-change="onStrokePattern"
+    />
+    <AppearancePathMarkersSection
+      v-if="!path.closed"
+      :path="path"
+      :host="host"
+      :marker-start-size-gesture="markerStartSizeGesture"
+      :marker-end-size-gesture="markerEndSizeGesture"
+      :apply-marker-start="applyMarkerStart"
+      :apply-marker-end="applyMarkerEnd"
     />
     <AppearanceFillSection
       v-if="path.closed"

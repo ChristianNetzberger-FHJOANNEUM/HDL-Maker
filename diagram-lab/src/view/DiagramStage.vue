@@ -61,7 +61,8 @@ import {
   hitToleranceWorld,
   worldVertices,
 } from '../core/graphicPathGeometry'
-import { linePaintFromGraphicPath, linePaintPresentation } from '../core/graphicPathPaint'
+import { linePaintFromGraphicPath, linePaintPresentation, type LinePaint } from '../core/graphicPathPaint'
+import { buildGraphicPathMarkerPlan } from '../core/pathMarkers/presentation'
 import type { GraphicPathMode } from '../core/graphicPathValidation'
 import {
   DEFAULT_GRAPHIC_PATH_STYLE,
@@ -1941,36 +1942,47 @@ function clearAppearanceLiveOpacityPreviews(): void {
   syncAppearancePreviewToStage()
 }
 
+function effectiveGraphicPathLinePaint(path: import('../core/document').GraphicPath): LinePaint {
+  let paint = linePaintFromGraphicPath(path)
+  const strokeLive = appearanceLiveOpacityByKey.value.get(liveOpacityKey('path-stroke', path.id))
+  const fillLive = appearanceLiveOpacityByKey.value.get(liveOpacityKey('path-fill', path.id))
+  if (strokeLive !== undefined) {
+    paint = { ...paint, strokeOpacity: strokeLive, hideStroke: strokeLive <= 0 }
+  }
+  if (fillLive !== undefined) {
+    let fill = paint.fill
+    if (path.closed && (fill === 'none' || fill.length === 0)) {
+      const fillState = graphicPathFillState(path.style, true)
+      if (fillState.fill !== 'none') fill = fillState.fill
+      else if (normalizeGraphicPathStyle(path.style).fillTransparent === false) {
+        const norm = normalizeGraphicPathStyle(path.style)
+        fill =
+          typeof norm.fill === 'string' && norm.fill.length > 0
+            ? norm.fill
+            : DEFAULT_GRAPHIC_PATH_FILL_COLOUR
+      }
+    }
+    paint = { ...paint, fill, fillOpacity: fillLive }
+  }
+  return paint
+}
+
 const graphicPathLinePresentation = computed(() => {
   void appearanceLivePaintToken.value
   void appearanceLiveOpacityByKey.value
   const out = new Map<string, ReturnType<typeof linePaintPresentation>>()
   for (const path of doc.value.graphicPaths) {
-    let paint = linePaintFromGraphicPath(path)
-    const strokeLive = appearanceLiveOpacityByKey.value.get(liveOpacityKey('path-stroke', path.id))
-    const fillLive = appearanceLiveOpacityByKey.value.get(liveOpacityKey('path-fill', path.id))
-    if (strokeLive !== undefined) {
-      paint = { ...paint, strokeOpacity: strokeLive, hideStroke: strokeLive <= 0 }
-    }
-    if (fillLive !== undefined) {
-      let fill = paint.fill
-      if (path.closed && (fill === 'none' || fill.length === 0)) {
-        const fillState = graphicPathFillState(path.style, true)
-        if (fillState.fill !== 'none') fill = fillState.fill
-        else if (normalizeGraphicPathStyle(path.style).fillTransparent === false) {
-          const norm = normalizeGraphicPathStyle(path.style)
-          fill =
-            typeof norm.fill === 'string' && norm.fill.length > 0
-              ? norm.fill
-              : DEFAULT_GRAPHIC_PATH_FILL_COLOUR
-        }
-      }
-      paint = { ...paint, fill, fillOpacity: fillLive }
-    }
-    out.set(path.id, linePaintPresentation(paint))
+    out.set(path.id, linePaintPresentation(effectiveGraphicPathLinePaint(path)))
   }
   return out
 })
+
+const graphicPathMarkerPresentation = computed(() => {
+  void appearanceLivePaintToken.value
+  void appearanceLiveOpacityByKey.value
+  return buildGraphicPathMarkerPlan(doc.value.graphicPaths, effectiveGraphicPathLinePaint, 'dl')
+})
+
 
 const strokeInkPresentationById = computed(() => {
   void appearanceLivePaintToken.value
@@ -2126,6 +2138,8 @@ const pathAppearanceGestures = {
   strokeWidth: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
   fillColour: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
   fillOpacity: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
+  markerStartSize: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
+  markerEndSize: createAppearanceContinuousGesture(appearanceGestureHost, 'Path appearance'),
 }
 
 const strokeAppearanceGestures = {
@@ -2148,6 +2162,10 @@ function graphicPathAppearanceApply(pathId: string) {
       setGraphicPathStyle(draft, pathId, { fillTransparent: transparent }),
     applyFillOpacity: (draft: DiagramDocument, opacity: number) =>
       setGraphicPathStyle(draft, pathId, { fillOpacity: opacity }),
+    applyMarkerStart: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) =>
+      setGraphicPathStyle(draft, pathId, patch === null ? { markerStart: null } : { markerStart: patch }),
+    applyMarkerEnd: (draft: DiagramDocument, patch: import('../core/document').PathMarkerInstance | null) =>
+      setGraphicPathStyle(draft, pathId, patch === null ? { markerEnd: null } : { markerEnd: patch }),
   }
 }
 
@@ -9377,6 +9395,21 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           >
             <path d="M0,0 L6,3 L0,6 Z" class="wire-arrow-fill" />
           </marker>
+          <marker
+            v-for="def in graphicPathMarkerPresentation.defs"
+            :key="def.id"
+            :id="def.id"
+            :markerUnits="def.markerUnits"
+            :orient="def.orient"
+            overflow="visible"
+            :refX="def.refX"
+            :refY="def.refY"
+            :markerWidth="def.markerWidth"
+            :markerHeight="def.markerHeight"
+            :viewBox="def.viewBox"
+          >
+            <g v-html="def.content" />
+          </marker>
         </defs>
         <polyline
           v-for="wire in wires"
@@ -9503,6 +9536,8 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
             :stroke-dasharray="graphicPathLinePresentation.get(gpath.id)!.strokeDasharray"
             :fill="graphicPathLinePresentation.get(gpath.id)!.fill"
             :fill-opacity="graphicPathLinePresentation.get(gpath.id)!.fillOpacity"
+            :marker-start="graphicPathMarkerPresentation.urlsByPathId.get(gpath.id)?.markerStart"
+            :marker-end="graphicPathMarkerPresentation.urlsByPathId.get(gpath.id)?.markerEnd"
             vector-effect="non-scaling-stroke"
             pointer-events="none"
           />
@@ -10074,6 +10109,8 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           :stroke-width-gesture="pathAppearanceGestures.strokeWidth"
           :fill-colour-gesture="pathAppearanceGestures.fillColour"
           :fill-opacity-gesture="pathAppearanceGestures.fillOpacity"
+          :marker-start-size-gesture="pathAppearanceGestures.markerStartSize"
+          :marker-end-size-gesture="pathAppearanceGestures.markerEndSize"
           v-bind="graphicPathAppearanceApply(appearanceGraphicPath.id)"
           :on-reset="resetGraphicPathAppearance"
         />

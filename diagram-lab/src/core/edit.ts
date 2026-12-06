@@ -18,6 +18,7 @@ import {
 } from './document'
 import { clampOpacity } from './blockStylePaint'
 import { defaultGraphicPathStyleForPath } from './graphicPathDefaults'
+import { mergePathMarkerInstance } from './pathMarkers/normalize'
 import { DEFAULT_STROKE_COLOR, DEFAULT_STROKE_SIZE } from './strokeInkPaint'
 import { pruneSingletonGroups } from './groups'
 import {
@@ -828,7 +829,7 @@ export function resetBlockStyle(doc: DiagramDocument, blockId: string): void {
   setBlockStyle(doc, blockId, null)
 }
 
-function mergeGraphicPathStyle(existing: GraphicPathStyle | undefined, patch: Partial<GraphicPathStyle>): GraphicPathStyle {
+function mergeGraphicPathStyle(existing: GraphicPathStyle | undefined, patch: GraphicPathStylePatch): GraphicPathStyle {
   const merged: GraphicPathStyle = { ...existing }
   if (patch.stroke !== undefined) {
     if (patch.stroke.length === 0) delete merged.stroke
@@ -857,14 +858,35 @@ function mergeGraphicPathStyle(existing: GraphicPathStyle | undefined, patch: Pa
     if (patch.strokePattern === 'solid' || patch.strokePattern.length === 0) delete merged.strokePattern
     else if (STROKE_PATTERNS.has(patch.strokePattern)) merged.strokePattern = patch.strokePattern
   }
+  if (patch.markerStart !== undefined) {
+    if (patch.markerStart === null) delete merged.markerStart
+    else {
+      const next = mergePathMarkerInstance(merged.markerStart, patch.markerStart)
+      if (next) merged.markerStart = next
+      else delete merged.markerStart
+    }
+  }
+  if (patch.markerEnd !== undefined) {
+    if (patch.markerEnd === null) delete merged.markerEnd
+    else {
+      const next = mergePathMarkerInstance(merged.markerEnd, patch.markerEnd)
+      if (next) merged.markerEnd = next
+      else delete merged.markerEnd
+    }
+  }
   return merged
 }
 
 /** Merge instance graphic-path appearance. Pass `null` to reset appearance defaults (geometry unchanged). */
+export type GraphicPathStylePatch = Omit<Partial<GraphicPathStyle>, 'markerStart' | 'markerEnd'> & {
+  markerStart?: GraphicPathStyle['markerStart'] | null
+  markerEnd?: GraphicPathStyle['markerEnd'] | null
+}
+
 export function setGraphicPathStyle(
   doc: DiagramDocument,
   pathId: string,
-  patch: Partial<GraphicPathStyle> | null,
+  patch: GraphicPathStylePatch | null,
 ): void {
   const path = doc.graphicPaths.find((item) => item.id === pathId)
   if (!path) return

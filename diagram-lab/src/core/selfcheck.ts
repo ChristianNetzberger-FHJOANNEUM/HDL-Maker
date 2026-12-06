@@ -8611,6 +8611,7 @@ await import('../export/ua1b3GraphicPathSelfcheck.js').then((m) => m.runUa1b3Gra
 await import('../export/ua1b4StrokeSelfcheck.js').then((m) => m.runUa1b4StrokeSelfcheck(check))
 await import('../export/ua1c1AppearanceSelfcheck.js').then((m) => m.runUa1c1AppearanceSelfcheck(check))
 await import('../export/ua1c2AppearanceSelfcheck.js').then((m) => m.runUa1c2AppearanceSelfcheck(check))
+await import('../export/ua1c3aPathMarkerSelfcheck.js').then((m) => m.runUa1c3aPathMarkerSelfcheck(check))
 
 if (failures.length) {
   throw new Error(failures.join('\n'))

@@ -14,8 +14,12 @@ import {
 } from '../view/diagramPresentationBuild'
 import { buildExportPresentationCaches, type ExportPresentationCaches } from './exportPresentationCache'
 import { collectSheetExportDiagnostics, type ExportDiagnostic } from './exportDiagnostics'
-import { linePaintFromGraphicPath, linePaintPresentation } from '../core/graphicPathPaint'
+import { linePaintFromGraphicPath, linePaintPresentation, type LinePaint } from '../core/graphicPathPaint'
 import { worldVertices } from '../core/graphicPathGeometry'
+import {
+  buildGraphicPathMarkerPlan,
+  emitPathMarkerDefSvg,
+} from '../core/pathMarkers/presentation'
 import { inkPaintFromStroke } from '../core/strokeInkPaint'
 import { computeSheetExportBounds, pointsAttr } from './exportBounds'
 import { blockHostCenterTranslateY, embedAnchoredHostFragment, embedCenteredHostFragment } from './embedHostSvg'
@@ -49,9 +53,20 @@ function escapeAttr(text: string): string {
   return escapeText(text).replace(/"/g, '&quot;')
 }
 
-function emitGraphicPaths(doc: DiagramDocument): string {
+function paintForGraphicPathExport(path: DiagramDocument['graphicPaths'][number]): LinePaint {
+  return linePaintFromGraphicPath(path)
+}
+
+function emitGraphicPathMarkerDefs(doc: DiagramDocument, idPrefix: string): string {
+  const plan = buildGraphicPathMarkerPlan(doc.graphicPaths ?? [], paintForGraphicPathExport, idPrefix)
+  if (plan.defs.length === 0) return ''
+  return plan.defs.map((def) => emitPathMarkerDefSvg(def)).join('')
+}
+
+function emitGraphicPaths(doc: DiagramDocument, idPrefix: string): string {
   const paths = doc.graphicPaths ?? []
   if (paths.length === 0) return ''
+  const plan = buildGraphicPathMarkerPlan(paths, paintForGraphicPathExport, idPrefix)
   const parts: string[] = []
   for (const path of paths) {
     const verts = worldVertices(path)
@@ -63,7 +78,10 @@ function emitGraphicPaths(doc: DiagramDocument): string {
     const dash = pres.strokeDasharray ? ` stroke-dasharray="${escapeAttr(pres.strokeDasharray)}"` : ''
     const fill = escapeAttr(pres.fill)
     const fillOpacity = pres.fillOpacity !== undefined ? ` fill-opacity="${pres.fillOpacity}"` : ''
-    const attrs = `points="${pts}" fill="${fill}"${fillOpacity} stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke"${strokeOpacity}${dash}`
+    const markers = plan.urlsByPathId.get(path.id)
+    const ms = markers?.markerStart ? ` marker-start="${escapeAttr(markers.markerStart)}"` : ''
+    const me = markers?.markerEnd ? ` marker-end="${escapeAttr(markers.markerEnd)}"` : ''
+    const attrs = `points="${pts}" fill="${fill}"${fillOpacity} stroke="${stroke}" stroke-width="${sw}" vector-effect="non-scaling-stroke"${strokeOpacity}${dash}${ms}${me}`
     if (path.closed) {
       parts.push(
         `<polygon class="graphic-path" data-graphic-path-id="${escapeAttr(path.id)}" ${attrs}/>`,
@@ -237,6 +255,7 @@ export async function exportSheetSvg(
   parts.push(
     `<marker id="${arrowStartId}" markerUnits="strokeWidth" orient="auto-start-reverse" overflow="visible" refX="4" refY="2.5" markerWidth="5" markerHeight="5" viewBox="0 0 6 6"><path d="M0,0 L6,3 L0,6 Z" fill="${PRESENTATION_THEME.arrowFill}"/></marker>`,
   )
+  parts.push(emitGraphicPathMarkerDefs(doc, idPrefix))
   parts.push('</defs>')
 
   if (bg !== 'transparent') {
@@ -362,7 +381,7 @@ export async function exportSheetSvg(
     const body = emitLabelContent(label, caches)
     if (body) parts.push(body)
   }
-  parts.push(emitGraphicPaths(doc))
+  parts.push(emitGraphicPaths(doc, idPrefix))
   parts.push(emitInkStrokes(doc))
   parts.push('</g>')
   parts.push('</svg>')

@@ -387,6 +387,32 @@ export type Stroke = {
   locked?: boolean
 }
 
+/** UA1c.3a — built-in path endpoint marker shapes (open paths only). */
+export type PathMarkerShapeId =
+  | 'arrowFilled'
+  | 'arrowOpen'
+  | 'circle'
+  | 'circleFilled'
+  | 'square'
+  | 'squareFilled'
+  | 'diamond'
+  | 'diamondFilled'
+  | 'bar'
+  | 'barDouble'
+
+export type PathMarkerSizeMode = 'strokeRelative' | 'absolute'
+
+/** Path-bound marker at one endpoint. Omitted parent field ≡ no marker. */
+export type PathMarkerInstance = {
+  shape: PathMarkerShapeId
+  /**
+   * strokeRelative: SVG markerWidth/Height in stroke-width units (default catalog size when omitted).
+   * absolute: markerWidth/Height in diagram/user units (`userSpaceOnUse`).
+   */
+  size?: number
+  sizeMode?: PathMarkerSizeMode
+}
+
 /** UA1b — decorative sheet path (no electrical semantics). */
 export type GraphicPathStyle = {
   stroke?: string
@@ -398,6 +424,9 @@ export type GraphicPathStyle = {
   fillOpacity?: number
   /** Centreline pattern (UA1c.2). Omitted ≡ solid. */
   strokePattern?: StrokePattern
+  /** UA1c.3a — open paths only; independent start/end. */
+  markerStart?: PathMarkerInstance
+  markerEnd?: PathMarkerInstance
 }
 
 export type GraphicPath = {

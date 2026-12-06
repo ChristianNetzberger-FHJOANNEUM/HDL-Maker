@@ -1,5 +1,7 @@
 import type { GraphicPath, Point } from './document'
 import { normalizeGraphicPathStyle } from './graphicPathDefaults'
+import { graphicPathMarkerOverflow } from './pathMarkers/bounds'
+import type { LinePaint } from './graphicPathPaint'
 
 export const GRAPHIC_PATH_HIT_SCREEN_PX = 16
 
@@ -24,14 +26,16 @@ export function geometryBounds(path: GraphicPath): { x: number; y: number; width
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
 }
 
-export function paintBounds(path: GraphicPath): { x: number; y: number; width: number; height: number } {
+export function paintBounds(path: GraphicPath, paint?: LinePaint): { x: number; y: number; width: number; height: number } {
   const box = geometryBounds(path)
   const half = normalizeGraphicPathStyle(path.style).strokeWidth / 2
+  const markerPad = graphicPathMarkerOverflow(path, paint)
+  const pad = half + markerPad
   return {
-    x: box.x - half,
-    y: box.y - half,
-    width: box.width + half * 2,
-    height: box.height + half * 2,
+    x: box.x - pad,
+    y: box.y - pad,
+    width: box.width + pad * 2,
+    height: box.height + pad * 2,
   }
 }
 
