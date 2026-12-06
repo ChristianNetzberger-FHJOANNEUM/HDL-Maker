@@ -162,8 +162,9 @@ Physical lines; `git diff b85815f --numstat` on modified; `Measure-Object -Line`
 | Field | Value |
 | --- | --- |
 | Commit message | `feat(diagram-lab): UA1c.3b.1 multi-path line appearance and locked selection` |
-| Parent | `b85815f` |
-| Commit | *(filled after commit)* |
+| Git parent | `9e2c0a2` |
+| Product LOC baseline | `b85815f` (UA1c.3a) |
+| Commit | `994e49b` |
 
 ---
 
