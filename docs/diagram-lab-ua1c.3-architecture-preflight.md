@@ -414,8 +414,8 @@ These extend preflight §11 open items. Parent preflight decisions **D1–D8** (
 
 | Slice | Scope | Status |
 | --- | --- | --- |
-| **UA1c.3.0** | Variant B — shared numeric control lifecycle; D10 hygiene; no new user features | Implementation — see [ua1c.3.0-acceptance.md](diagram-lab-ua1c.3.0-acceptance.md) |
-| **UA1c.3a** | Generalized **path markers** (built-in shapes); export/stage parity — see [path-marker-architecture.md](diagram-lab-path-marker-architecture.md) | Not started |
+| **UA1c.3.0** | Variant B — shared numeric control lifecycle; D10 hygiene; no new user features | **ACCEPTED** (`c080e9c`, 2026-12-06) — manual **8/8**, regression **19/19** — [ua1c.3.0-acceptance.md](diagram-lab-ua1c.3.0-acceptance.md) |
+| **UA1c.3a** | **Stage B+C** path markers, semantics-neutral core — architecture complete pending implementierungsfreigabe: [path-marker-architecture.md](diagram-lab-path-marker-architecture.md) | Not started |
 | **UA1c.3b** | Multi-object appearance + mixed values (D9) | Not started |
 | UA1c.4 | Drawing appearance presets | Proposed only |
 
@@ -431,8 +431,19 @@ The UA1c.2 architecture **already generalizes** the hard parts for multi-object 
 
 Gaps are **UI and wiring**, not a missing engine: mixed-value inspector, batch apply closures, duplicated numeric control lifecycle, explicit marker schema/export, and tests that assert **per-object** restore.
 
-**Recommended path:** **UA1c.3.0** (Variant B) → **UA1c.3a markers** → **UA1c.3b multi-appearance** (D9 absolute semantics).
+**Recommended path:** **UA1c.3.0** **ACCEPTED** → **UA1c.3a markers** (after **Implementierungsfreigabe** — [path-marker-architecture.md](diagram-lab-path-marker-architecture.md) §12, §26–§29) → **UA1c.3b multi-appearance** (D9 absolute semantics).
 
 ---
 
-*Preflight analysis at HEAD `882064a`; §11–§12 updated 2026-12-06 after stakeholder sign-off on D9–D12 and UA1c.3.0 freigabe.*
+## 14. UA1c.3.0 implementation status
+
+| Item | Status |
+| --- | --- |
+| Phase | **ACCEPTED** — manual **N0 8/8**; regression **19/19** ([ua1c.3.0-acceptance.md](diagram-lab-ua1c.3.0-acceptance.md), 2026-12-06) |
+| Checkpoint | `c080e9c` — `feat(diagram-lab): UA1c.3.0 numeric appearance control consolidation` |
+| `useAppearanceNumericGesture.ts` + opacity/width refactor | Done |
+| D10 live-opacity map hygiene | Done |
+
+---
+
+*Preflight analysis at HEAD `882064a`; §11–§14 updated 2026-12-06 (D9–D12, UA1c.3.0 ACCEPTED).*

@@ -477,7 +477,7 @@ UA1c is architecturally feasible without a mega-schema by introducing a **shared
 
 Existing **gesture preview / commit** infrastructure in `EditSession` and project `TransactionManager` is a suitable model for slider-driven appearance edits (one undo step per completed interaction).
 
-**Next step:** UA1c.1 and UA1c.2 **ACCEPTED** — optional continuous-control pre-review, then **UA1c.3** when separately freigegeben. **UA1c.4** remains proposed only.
+**Next step:** UA1c.1, UA1c.2, and **UA1c.3.0** **ACCEPTED** — **UA1c.3a** path markers after architecture freigabe ([diagram-lab-path-marker-architecture.md](diagram-lab-path-marker-architecture.md)). **UA1c.4** remains proposed only.
 
 ---
 
@@ -506,4 +506,12 @@ Existing **gesture preview / commit** infrastructure in `EditSession` and projec
 | Appearance UI (new) | **~845** lines |
 | UA1c.4 drawing presets | **Not implemented** — proposed in §9 only |
 
-*Preflight originally generated at HEAD `6228ee7`; §12 updated after stakeholder sign-off; §15 after UA1c.1 ACCEPTED; §16 after UA1c.2 ACCEPTED.*
+## 17. UA1c.3.0 implementation status
+
+| Item | Status |
+| --- | --- |
+| Phase | **ACCEPTED** — manual **8/8**, regression **19/19** ([ua1c.3.0-acceptance.md](diagram-lab-ua1c.3.0-acceptance.md), 2026-12-06) |
+| Checkpoint | `c080e9c` (not pushed) |
+| UA1c.3a markers | Architecture — see [path-marker-architecture.md](diagram-lab-path-marker-architecture.md); **not implemented** |
+
+*Preflight originally generated at HEAD `6228ee7`; §12 updated after stakeholder sign-off; §15 after UA1c.1 ACCEPTED; §16 after UA1c.2 ACCEPTED; §17 after UA1c.3.0 ACCEPTED.*

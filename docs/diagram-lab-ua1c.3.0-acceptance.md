@@ -1,6 +1,6 @@
 # Diagram-Lab — UA1c.3.0 Numeric Appearance Control Consolidation
 
-**Status:** **PENDING manual N0 sign-off** — automated **18/19 PASS** on agent closeout; local **git checkpoint prepared** (see §5). **Not pushed.**
+**Status:** **ACCEPTED** (2026-12-06). Manual **N0-1…N0-8: 8/8 PASS**. Automated regression **19/19 PASS** (see §4). Product checkpoint **`c080e9c`** (parent `882064a`). Branch `main`, **8 commits ahead** of `origin/main`. **Not pushed.**
 
 **Parent:** UA1c.2 **ACCEPTED** (`882064a`). **Preflight:** [diagram-lab-ua1c.3-architecture-preflight.md](diagram-lab-ua1c.3-architecture-preflight.md) (D9–D12).
 
@@ -41,38 +41,38 @@ Extract the duplicated **pointer / Esc / discrete-commit** path from `Appearance
 
 ---
 
-## 4. Automated regression (closeout)
+## 4. Automated regression
 
-Fresh `npm run build` before browser gates. Baseline branch `main`, parent commit `882064a`.
+Fresh `npm run build` before browser gates. Checkpoint `c080e9c`.
 
-| # | Gate | Result (agent) |
+| # | Gate | Result |
 | --- | --- | --- |
-| 1–17 | UA1c.2 suite (check through `d5d0-ua1c2-width-commit-regression.ts`) | **PASS** (full run with gate 18 in same session) |
+| 1–17 | UA1c.2 suite (check through `d5d0-ua1c2-width-commit-regression.ts`) | **PASS** |
 | 18 | `d5d0-ua1c2-fix5-regression.ts` (five live opacity scenarios) | **PASS** |
 | **19** | `d5d0-ua1c3.0-appearance-numeric-lifecycle.ts` (selection abort + live map clear) | **PASS** |
 
 ---
 
-## 5. Manual acceptance (compact — user)
+## 5. Manual acceptance (N0)
 
 | ID | Scenario | Result |
 | --- | --- | --- |
-| N0-1 | Line opacity slider live + commit + undo | |
-| N0-2 | Polygon fill opacity live | |
-| N0-3 | Freehand ink opacity live | |
-| N0-4 | Line width spinbox + Enter | |
-| N0-5 | Brush size increment/decrement | |
-| N0-6 | Esc during opacity drag (no spurious commit) | |
-| N0-7 | Change selection mid-drag (cancel, values restored) | |
-| N0-8 | No Fill / 0 % / 100 % opacity spot-check | |
+| N0-1 | Line opacity slider live + commit + undo | **PASS** |
+| N0-2 | Polygon fill opacity live | **PASS** |
+| N0-3 | Freehand ink opacity live | **PASS** |
+| N0-4 | Line width spinbox + Enter | **PASS** |
+| N0-5 | Brush size increment/decrement | **PASS** |
+| N0-6 | Esc during opacity drag (no spurious commit) | **PASS** |
+| N0-7 | Change selection mid-drag (cancel, values restored) | **PASS** |
+| N0-8 | No Fill / 0 % / 100 % opacity spot-check | **PASS** |
 
-**UA1c.3.0 ACCEPTED** only after N0-1…N0-8 **PASS** (or waived with record).
+**Milestone:** **UA1c.3.0 ACCEPTED** — 2026-12-06.
 
 ---
 
 ## 6. LOC (physical lines, `Measure-Object -Line`)
 
-| Artifact | @ `882064a` | After UA1c.3.0 |
+| Artifact | @ `882064a` | After UA1c.3.0 (`c080e9c`) |
 | --- | ---: | ---: |
 | `AppearanceOpacityControl.vue` | 229 | 173 |
 | `AppearanceWidthControl.vue` | 171 | 120 |
@@ -105,10 +105,16 @@ The composable accepts injectable `apply` / `clearEphemeralPreview` hooks and a 
 - Loop targets inside `apply` passed to controls (unchanged host contract).
 - Fan out `setLiveOpacityPreview` per `(kind, id)` (D10 bulk clear already on selection ids).
 
-No further consolidation required before **UA1c.3b** unless manual acceptance finds a gap.
+No further consolidation required before **UA1c.3b**.
 
 ---
 
 ## 9. Abgrenzung
 
 Not in UA1c.3.0: UA1c.3a markers, UA1c.3b multi-appearance, block widget migration (D11), colour control merge, property/transaction engines.
+
+---
+
+## 10. Next step
+
+**UA1c.3a** — generalized built-in path markers (architecture: [diagram-lab-path-marker-architecture.md](diagram-lab-path-marker-architecture.md)); implement only after separate freigabe.
