@@ -424,7 +424,7 @@ For comparison, UA1c.3a productive net (**corrected classification**): **709** p
 | --- | --- |
 | UA1c.4 presets | Optional later — may seed multi-target apply |
 | UA1d text appearance | Reuses numeric gesture + adapter pattern |
-| UA1e universal selection | Cross-type adapter — **not** 3b |
+| UA1e universal selection | Cross-type adapter — **not** 3b; see [ua1e-universal-selection-architecture-review.md](diagram-lab-ua1e-universal-selection-architecture-review.md) |
 | Command API / array copy | Benefits from batch transact pattern; vision docs only |
 | Line trimming §30 | Independent presentation slice |
 | Wire markers | Independent migration |

@@ -431,6 +431,7 @@ Documented example: parametric mechanical part (e.g. polar wedge for a travel tr
 | [Shape library / derived assets](adr-universal-symbol-artwork-and-asset-architecture.md) | CAD/import outputs become assets, then `createObject` |
 | [Multi-project workspace](diagram-lab-unified-authoring-and-workspace-architecture.md) | Commands carry `projectId` + `sheetId` |
 | [Universal selection / groups UA1e](diagram-lab-mixed-selection-architecture.md) | Future commands may address multi-type selections |
+| [UA1e selection & appearance review (2026-12-06)](diagram-lab-ua1e-universal-selection-architecture-review.md) | Selection vs capabilities vs operations; roadmap A/B analysis |
 | [Scientific authoring](diagram-lab-scientific-content-authoring-vision.md) | Publication pipeline consumes same document |
 | [Programmable educational authoring](diagram-lab-programmable-educational-authoring-vision.md) | Generators + templates as Command API consumer |
 | [HDL-Maker / Studio](diagram-editor-roadmap.md) | HDL remains adapter; diagram core first |

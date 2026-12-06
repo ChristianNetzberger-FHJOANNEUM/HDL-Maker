@@ -1,0 +1,315 @@
+# Diagram-Lab — Universal Selection & Appearance (Architecture Review)
+
+**Status:** Analysis and planning only (2026-12-06). **No implementation authorized.** **No roadmap change** without explicit freigabe.  
+**Triggers:** UA1c.3b.1 Fix1 Nachabnahme; user observation „2 strokes selected“ without appearance controls; Architecture First + UA1e direction.
+
+**Related:**
+
+- [diagram-lab-ua1c.3b-architecture-preflight.md](diagram-lab-ua1c.3b-architecture-preflight.md) (Variante B, slices 3b.1–3b.6)
+- [diagram-lab-mixed-selection-architecture.md](diagram-lab-mixed-selection-architecture.md) (S1/S2 investigation; block/wire focus)
+- [diagram-lab-ua1c.3b.1-fix1-locked-selection-ist.md](diagram-lab-ua1c.3b.1-fix1-locked-selection-ist.md)
+- [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) (§2.8 explicit IDs; §3.1.1 trust)
+- [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md) (per-type capabilities)
+- [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md)
+
+---
+
+## 0. UA1e target principles (US-01 … US-12)
+
+Documented target architecture — **not implemented** in UA1c.3b.1. Selection domains remain **temporary** until UA1e.
+
+| ID | Principle |
+| --- | --- |
+| **US-01** | **Universal selection** with typed object references (blocks, graphic paths, strokes, later text/images). |
+| **US-02** | **One modifier semantics** for click, marquee, Shift, Alt across kinds (`explicitLockedSelectionRequested`). |
+| **US-03** | **Selection** (what is highlighted) is independent of **capabilities** (what can be edited in the inspector). |
+| **US-04** | **Operation permissions** per command and kind (move/delete vs appearance/copy) — not implied by selection alone. |
+| **US-05** | **Shared lock eligibility** for selection; Alt lifts **selection** restriction on locked objects, **not** geometry lock. |
+| **US-06** | **Object appearance adapters** per kind; **selection appearance adapter** = capability **intersection** across selected refs. |
+| **US-07** | **No combinatorial inspectors** — one shell + shared controls; hide sections when capability missing. |
+| **US-08** | **Atomic batch transacts** — one history step per committed appearance batch across N objects (3b.1 pattern). |
+| **US-09** | Distinguish **same-named** fields with different semantics (e.g. line width vs brush size) in cross-type UI. |
+| **US-10** | **Selection ≠ object group ≠ functional hierarchy** — graphic group must not silently rewire HDL nets. |
+| **US-11** | Move/copy/duplicate/group respect **transformation closure** on wires and functional links where applicable. |
+| **US-12** | Command API uses **explicit IDs**, not view-local `selectionDomain` (vision §2.8). |
+
+**Roadmap:** Implement **3b.2–3b.6** on current per-kind selection first (**Variant A**); UA1e consolidates selection state and cross-type appearance when freigabe’d.
+
+---
+
+## 1. Repository answers (A–D)
+
+### A. Fehlende Multi-Stroke-Appearance — nur UA1c.3b.4?
+
+**Yes.** By design today, not a Fix1 regression.
+
+Evidence:
+
+```2110:2114:diagram-lab/src/view/DiagramStage.vue
+const appearanceStroke = computed(() => {
+  if (selected.value.size > 0 || hasGraphicPathSelection.value || selectedStrokeIds.value.size !== 1) return null
+  const id = [...selectedStrokeIds.value][0]!
+  return doc.value.strokes.find((item) => item.id === id) ?? null
+})
+```
+
+```10123:10132:diagram-lab/src/view/DiagramStage.vue
+        <StrokeAppearancePanel
+          v-if="appearanceStroke"
+          :stroke="appearanceStroke"
+          ...
+```
+
+- `strokeInspector` is shown for **N≥1** strokes (count + lock).
+- `StrokeAppearancePanel` is gated on **`appearanceStroke`**, which requires **exactly one** stroke and no block/path selection.
+- There is **no** `core/appearance/stroke*` aggregator (unlike `graphicPathLineAppearance.ts` for paths).
+- [UA1c.3b preflight §10](diagram-lab-ua1c.3b-architecture-preflight.md) schedules **slice 3b.4** — multi stroke — parallel to 3b.1.
+
+Multi-stroke **selection** (marquee, lock mixed, Alt+locked after Fix1) is UA1b.4 + Fix1 scope; multi-stroke **appearance** is explicitly **out of scope** for 3b.1 / Fix1.
+
+### B. Keine objektartenübergreifende Selektion — nur Selection Domains?
+
+**Yes** for blocks vs graphic paths vs strokes. **Additional** mutual exclusion exists for HDL/wire sub-selection (ports, segments) — UA1e scope is broader than the mixed-selection doc’s block/wire focus.
+
+Mechanism:
+
+| Action | Clears |
+| --- | --- |
+| `focusGraphicPathSelection` | blocks (`selected`), strokes, port/segment |
+| `focusStrokeSelection` | blocks, graphic paths, port/segment |
+| Block `onNodeClick` / marquee (blocks domain) | strokes, graphic paths, port/segment |
+| `selectionDomain` | `'blocks' \| 'graphicPaths' \| 'strokes'` — marquee branch follows **one** domain |
+
+Cross-type selection is **not** a missing feature in 3b.1; it is deferred to **UA1e** ([3b preflight §13](diagram-lab-ua1c.3b-architecture-preflight.md), [ua1c preflight](diagram-lab-ua1c-architecture-preflight.md)).
+
+### C. Zusätzliche Selektions- oder Inspector-Regressionen?
+
+**None identified** relative to documented scope for Fix1 / 3b.1:
+
+| Observation | Classification |
+| --- | --- |
+| 2 strokes selected, no colour/opacity/brush UI | **Expected** until 3b.4 |
+| Cannot select stroke + path together | **Expected** until UA1e |
+| Multi-path appearance after pointer multi-select | **In scope 3b.1** — covered by Gate 22 + Fix1 |
+| Lock checkbox with mixed lock state on N strokes | **By design** (`strokeLockMixed`) — same pattern as paths |
+
+If manual F1-5 / M3b1-9 (open+closed) remain unconfirmed, that is **acceptance evidence**, not a new code defect class.
+
+### D. Lock-Eligibility konsistent (Blocks / GraphicPaths / Strokes)?
+
+**Mostly yes after Fix1** for **marquee** and **graphic path / stroke pointer** click:
+
+| Mechanism | Blocks | GraphicPaths | Strokes |
+| --- | --- | --- | --- |
+| `explicitLockedSelectionRequested` / `includeObjectInMarqueeSelection` | Marquee | Marquee | Marquee |
+| Alt+marquee includes locked | Yes | Yes | Yes |
+| Normal marquee excludes locked | Yes | Yes | Yes |
+| Alt+Shift+click toggle locked in multi | Paths + strokes | Paths + strokes | Paths + strokes |
+| Alt+click locked (replace selection) | Block context / alt pick on empty canvas (blocks domain) | Yes | Yes |
+
+**Residual asymmetry (documented, not Fix1 defects):**
+
+- Block **click** multi-selection uses group expansion; block **Alt+context** still collapses to one block (`applyBlockContextSelection`).
+- Block **move** skips locked in drag origin map (same idea as `unlockedGraphicPathIds`).
+- Locked **block** Alt+click on pane (blocks domain) still selects single locked block — intentional partial parity with path Alt+click.
+
+Lock **operations** (move/delete/nudge) remain filtered per kind; lock **selection** uses shared policy helpers in `interactionPolicy.ts`.
+
+---
+
+## 2. Drei Konzepte (Selection · Group · Functional hierarchy)
+
+| Concept | Meaning | Persistence | HDL impact |
+| --- | --- | --- | --- |
+| **Selection** | Temporary set of object refs the user is about to operate on | Session/UI | None by itself |
+| **Object group** (`BlockGroup` today) | Persistent graphical/organisational membership | Document | **Must not** silently rewire nets |
+| **Functional hierarchy** | Components, implementations, instances | Project + bindings | VHDL / net semantics |
+
+**Invariants for UA1e:**
+
+- Group move/copy must continue to use **transformation closure** for attached wires ([mixed-selection §2](diagram-lab-mixed-selection-architecture.md)).
+- Decorative path/stroke grouping must not be confused with **block groups** until a unified `DiagramGroup` model is freigabe’d.
+- Selection-driven appearance batch must not call `refreshAll` more than policy allows (3b-D7).
+
+---
+
+## 3. Repository inventory (selection stack)
+
+### 3.1 State & domain
+
+| Artifact | Location | Class |
+| --- | --- | --- |
+| `selected` (blocks) | `DiagramStage.vue` | **B** unify ref |
+| `selectedGraphicPathIds` | same | **B** |
+| `selectedStrokeIds` | same | **C** parallel until UA1e |
+| `selectionDomain` | same (~20 uses) | **C** temporary |
+| `selectedPort`, `selectedSegment` | same | **D** sub-object / tool modes |
+| Wire draft, vertex edit, symbol edit | same | **D** specialised modes |
+
+### 3.2 Gestures & policy
+
+| Artifact | Class | Notes |
+| --- | --- | --- |
+| `onGraphicPathPointerDown`, `onStrokePointerDown` | **B** | Same modifier story after Fix1 |
+| `onStagePointerUp` marquee (3 branches) | **C** | Triple branch → one hit-test dispatcher |
+| `focusGraphicPathSelection` / `focusStrokeSelection` | **C** | Mutual clears |
+| `interactionPolicy.ts` lock helpers | **A** | Reuse in UA1e |
+| `blockDragMode`, group expand on marquee | **D** | Block-specific |
+
+### 3.3 Operations & clipboard
+
+| Area | Class |
+| --- | --- |
+| `unlockedGraphicPathIds` / `unlockedStrokeIds` / block drag origins | **A** pattern — **capabilities** layer |
+| `duplicateSelection`, `captureFragment`, nudge, delete | **B** — dispatch from normalised selection |
+| HDL wire tools | **D** |
+
+### 3.4 Appearance inspector
+
+| Piece | Class |
+| --- | --- |
+| Shared `Appearance*Control.vue` | **A** |
+| `appearanceGestureHost` | **A** |
+| `graphicPathLineAppearance.ts` | **A** object adapter (paths) |
+| `graphicPathSelectionAppearance.ts` (thin re-export) | **A** |
+| `GraphicPathAppearancePanel` `paths[]` | **A** template for 3b.4 / 3b.6 |
+| `StrokeAppearancePanel` single `stroke` | **C** → extend in 3b.4 |
+| Block inline appearance template | **C** → migrate 3b.5 |
+| `appearanceStroke` / `appearanceGraphicPathSelection` computeds | **C** — OR-chain blocks UA1e |
+| Per-kind lock mixed computeds | **A** pattern for scalar aggregation |
+
+---
+
+## 4. UA1e target architecture (documentation)
+
+### 4.1 Layers (aligns with Variante B + user principles)
+
+```mermaid
+flowchart TB
+  subgraph input [Input]
+    Click[Click / Marquee / Modifiers]
+  end
+  subgraph sel [Selection]
+    US[Universal Object Selection refs]
+    LE[Lock eligibility policy]
+  end
+  subgraph cap [Capabilities]
+    OA[Object appearance adapters per kind]
+    SA[Selection appearance view - intersection]
+    OP[Operation permissions per op and kind]
+  end
+  subgraph ui [UI]
+    IN[One inspector shell + shared controls]
+  end
+  subgraph cmd [Commands]
+    TX[Single transact / gesture per batch]
+  end
+  Click --> US
+  LE --> US
+  US --> SA
+  OA --> SA
+  SA --> IN
+  US --> OP
+  IN --> TX
+```
+
+### 4.2 Cross-type appearance (illustrative, not implemented)
+
+| Field | Block | Path line | Stroke | Cross-type rule |
+| --- | --- | --- | --- | --- |
+| Colour | stroke | stroke | color | **Intersection** — one control |
+| Opacity | strokeOpacity | strokeOpacity | opacity | **Intersection** |
+| Width | strokeWidth | strokeWidth | size (brush) | **Similar name, different semantics** — show one row with capability label or split rows when mix includes stroke + path |
+| Pattern | strokePattern | strokePattern | — | Hide if any selected stroke |
+| Fill | fill | closed fill | — | Hide unless all support |
+| Markers | — | open only | — | Hide unless all open paths |
+| Text | style.text | — | — | Block-only section |
+
+**No combinatorial inspectors:** one **selection adapter** computes `capabilities` + `AppearanceScalar` fields; object adapters supply per-kind batch `apply*`.
+
+### 4.3 Reuse of current 3b work for UA1e
+
+| Deliverable | UA1e reuse |
+| --- | --- |
+| `graphicPathLineAppearance` | Object adapter — unchanged |
+| `GraphicPathAppearancePanel` with `paths[]` | Feeds from subset of universal selection |
+| Shared controls + `useAppearanceNumericGesture` | Unchanged |
+| Fix1 lock policy | Shared modifier semantics |
+| `appearanceGestureHost` | Unchanged |
+| `selectionDomain` + triple marquee | **Replace** — main throwaway cost |
+| `appearanceStroke === 1` gate | **Replace** with selection adapter |
+
+**Conclusion:** Finishing **object** adapters per kind (3b.1–3b.6) is **compatible** with UA1e; the expensive consolidation is **selection state + inspector routing**, not redoing path line aggregation.
+
+---
+
+## 5. Implementierungsreihenfolge — Variante A vs B
+
+### Variante A — Roadmap wie freigegeben
+
+**Order:** 3b.2 fill multi → 3b.3 markers → 3b.4 stroke multi → 3b.5 block panel → 3b.6 multi block → **UA1e** universal selection.
+
+| Pros | Cons |
+| --- | --- |
+| Lowest near-term regression risk; 3b.1/Fix1 Abnahme isoliert | `selectionDomain` + mutual `clear*` bleiben bis UA1e |
+| Jeder Slice liefert nutzer sichtbaren Wert innerhalb einer Kategorie | Inspector computeds (`appearanceStroke` size===1) werden 3–4× erweitert dann UA1e ersetzt |
+| Stroke/path/block adapters folgen gleiches Muster (geringe Überraschung) | Cross-type weiter unmöglich — dokumentierte UX-Lücke |
+| Gates 1–22 stabil pro Slice | UA1e berührt ~DiagramStage selection/inspector breit (~geschätzt 200–400 LOC churn später) |
+
+**Temporäre Parallelstruktur (eliminierbar bei UA1e):** `selectionDomain`, drei Marquee-Zweige, `focus*` mutual exclusion, getrennte Inspector-Template-Zweige (`strokeInspector` / `graphicPathInspector` / `oneBlock`).
+
+**Nicht wegwerfbar:** `core/appearance/*`, shared controls, `interactionPolicy` lock helpers, gesture host.
+
+### Variante B — „Universal Selection Foundation“ nach 3b.1
+
+**Order:** 3b.1 abnehmen → schmale UA1e-Foundation (typed multi-set + unified marquee + modifier policy only, **ohne** vollständige Cross-Appearance) → 3b.2–3b.6 auf neuer Selection-Schicht.
+
+| Pros | Cons |
+| --- | --- |
+| Weniger doppelte Arbeit an `focusGraphicPathSelection` / domain | Hoher sofortiger Regressionsdruck (Gates 6–22 + manuell) |
+| 3b.4–3b.6 implementieren `paths[]`/`strokes[]` gegen echte Multi-Kind-Selection vorbereitet | Scope-Creep-Risiko wenn Foundation zu groß wird |
+| Inspector-Routing einmal umbauen | Verzögert sichtbare 3b.2–3b.4 Features bis Foundation steht |
+| Architecture First: weniger „provisorische“ Domains | Geschätzt **+2–4 Wochen** Foundation vor nächstem Appearance-Slice (Größenordnung, nicht kalibriert) |
+
+### Empfehlung (Repository-basiert, Freigabe durch PL)
+
+**Empfehlung: Variante A beibehalten**, mit expliziten Architektur-Leitplanken:
+
+1. **3b.2–3b.4:** Object adapter + `Panel` mit `entities[]` / `paths[]` / `strokes[]` — **kein** zweites Panel pro Objektart.
+2. **Inspector:** `appearanceStroke` nicht weiter verkomplizieren — für 3b.4 parallele Struktur wie `appearanceGraphicPathSelection` (`strokes.length >= 1`).
+3. **UA1e Vorbereitung:** neue Hilfsfunktionen in `core/selection/` oder `view/selection/` (rein, testbar) statt weitere `selectionDomain`-Verzweigungen — nur wenn Slice-Bedarf; **nicht** vor 3b.1-Abnahme.
+4. **UA1e:** ein Milestone für **Selection union** + ein für **cross-type appearance intersection**; Gruppen/HDL-Closure bleiben gekoppelt aber getrennt dokumentiert.
+
+**Variante B** nur erwägen, wenn Product **cross-type move/copy** vor multi-stroke-appearance priorisiert — derzeit ist Appearance-3b der freigegebene Pfad.
+
+**Roadmap:** unverändert bis explizite Freigabe.
+
+---
+
+## 6. Auswirkungen auf Command API & Hosts
+
+- Commands müssen **explizite ObjectRefs** tragen ([vision §2.8](diagram-lab-programmable-drawing-and-command-api-vision.md)), nicht `selectionDomain`.
+- `setAppearance(targets[], patch)` mappt auf per-kind `setGraphicPathStyle` / `setStrokeAppearance` / `setBlockStyle` mit **capability filter** (locked → appearance erlaubt, move nicht).
+- Host-Anwendungen (HDL vs illustrativ) können dieselbe Selection/Capability-Schicht nutzen; **Operationsadapter** filtern HDL-relevante Befehle.
+
+---
+
+## 7. Abgrenzung
+
+| Item | This review |
+| --- | --- |
+| UA1c.3b.4 implementieren | **No** |
+| UA1e implementieren | **No** |
+| Roadmap ändern | **No** |
+| UA1c.3b.1 Abnahme blockieren | **No** — stroke UI gap is explained |
+| Produktcommit | **No** |
+
+---
+
+## 8. Manual acceptance alignment (user 2026-12-06)
+
+Recorded in [diagram-lab-ua1c.3b.1-acceptance.md](diagram-lab-ua1c.3b.1-acceptance.md): F1-1…F1-4 **PASS**; F1-5, F1-6, M3b1-5, M3b1-9 pending confirmation; M3b1-8 **positive** after Fix1; overall **PENDING** until full sign-off.
+
+---
+
+*End of architecture review — implementation requires separate freigabe per slice or UA1e.*
