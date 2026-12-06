@@ -1935,6 +1935,12 @@ function setLiveOpacityPreview(
   syncAppearancePreviewToStage()
 }
 
+function clearAppearanceLiveOpacityPreviews(): void {
+  if (appearanceLiveOpacityByKey.value.size === 0) return
+  appearanceLiveOpacityByKey.value = new Map()
+  syncAppearancePreviewToStage()
+}
+
 const graphicPathLinePresentation = computed(() => {
   void appearanceLivePaintToken.value
   void appearanceLiveOpacityByKey.value
@@ -2111,6 +2117,7 @@ const appearanceGestureHost: AppearanceGestureHost = {
     status.value = message
   },
   setLiveOpacityPreview,
+  clearLiveOpacityPreviews: clearAppearanceLiveOpacityPreviews,
 }
 
 const pathAppearanceGestures = {
@@ -2165,12 +2172,13 @@ function resetStrokeAppearanceUi(): void {
 }
 
 watch(
-  () => [appearanceGraphicPath.value?.id, appearanceStroke.value?.id],
+  () =>
+    `${[...selectedGraphicPathIds.value].sort().join(',')}|${[...selectedStrokeIds.value].sort().join(',')}`,
   () => {
-    // Cancel appearance gestures only; never abort physical drags (graphic path / stroke move).
-    if (!edits().isGesturing) return
-    if (hasPhysicalDocumentGesture()) return
-    cancelActiveDocumentGesture()
+    if (edits().isGesturing && !hasPhysicalDocumentGesture()) {
+      cancelActiveDocumentGesture()
+    }
+    clearAppearanceLiveOpacityPreviews()
   },
 )
 
@@ -4550,6 +4558,7 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
   const prior = navigation.value
   const priorDocumentId = prior?.documentId ?? null
   cancelActiveDocumentGesture()
+  clearAppearanceLiveOpacityPreviews()
   if (remember) rememberView()
   const resolved = resolveLocation(current, next.steps)
   const location = resolved.location

@@ -15,6 +15,8 @@ export type AppearanceGestureHost = {
   cancelGesture: () => boolean
   transact: (label: string, apply: (draft: DiagramDocument) => void, message: string) => void
   setLiveOpacityPreview: (target: AppearanceLiveOpacityTarget, opacity: number | null) => void
+  /** Clears all ephemeral live-opacity presentation entries (D10). */
+  clearLiveOpacityPreviews: () => void
 }
 
 export type AppearanceContinuousGesture = {

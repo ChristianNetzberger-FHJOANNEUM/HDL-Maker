@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import type { AppearanceContinuousGesture, AppearanceGestureHost } from './appearanceGesture'
-import { appearanceDiscrete } from './appearanceGesture'
 import type { DiagramDocument } from '../../core/document'
+import { useAppearanceNumericGesture } from './useAppearanceNumericGesture'
 
 const props = defineProps<{
   label: string
@@ -23,50 +23,35 @@ const step = props.step ?? 0.25
 
 const displayWidth = ref(props.width)
 const numberRef = ref<HTMLInputElement | null>(null)
-const capturing = ref(false)
-let gestureMoved = false
-let gestureBaselineWidth: number | null = null
-let captureTarget: HTMLInputElement | null = null
-let capturePointerId: number | null = null
-let gestureCancelled = false
+
+const numeric = useAppearanceNumericGesture({
+  gesture: props.gesture,
+  host: () => props.host,
+  commitLabel: () => props.commitLabel,
+  keyFor: (value) => value.toFixed(3),
+})
 
 watch(
   () => props.width,
   (w) => {
-    if (!capturing.value) displayWidth.value = w
+    if (!numeric.capturing.value) displayWidth.value = w
   },
 )
 
-function keyFor(value: number): string {
-  return value.toFixed(3)
-}
-
 function clampWidth(raw: number): number {
-  if (!Number.isFinite(raw) || raw <= 0) return gestureBaselineWidth ?? props.width
+  if (!Number.isFinite(raw) || raw <= 0) return numeric.getBaseline(props.width)
   return Math.min(max, Math.max(min, raw))
 }
 
 function applyFromDisplayWidth(raw: number): void {
   const value = clampWidth(raw)
   displayWidth.value = value
-  const baseline = gestureBaselineWidth ?? props.width
-  if (Math.abs(value - baseline) > 0.0005) gestureMoved = true
+  numeric.notePreviewValue(value, props.width)
   props.gesture.onInput((draft) => props.applyWidth(draft, value))
 }
 
 function onNumberInput(event: Event): void {
   applyFromDisplayWidth(Number((event.target as HTMLInputElement).value))
-}
-
-function releaseCapture(el: HTMLInputElement | null): void {
-  if (el && capturePointerId !== null) {
-    try {
-      el.releasePointerCapture(capturePointerId)
-    } catch {
-      /* */
-    }
-  }
-  capturePointerId = null
 }
 
 function syncFromDomInput(): void {
@@ -75,80 +60,38 @@ function syncFromDomInput(): void {
 }
 
 function finishGesture(): void {
-  if (gestureCancelled) {
-    gestureCancelled = false
-    releaseCapture(captureTarget)
-    capturing.value = false
-    captureTarget = null
-    displayWidth.value = props.width
-    return
-  }
   syncFromDomInput()
-  releaseCapture(captureTarget)
-  const hadCapture = capturing.value
-  const value = clampWidth(displayWidth.value)
-  const baselineWidth = gestureBaselineWidth ?? props.width
-  gestureBaselineWidth = null
-  const changed = Math.abs(value - baselineWidth) > 0.0005
-  if (changed || gestureMoved) {
-    gestureMoved = false
-    props.gesture.onKeydownEscape()
-    if (props.host) {
-      appearanceDiscrete(
-        props.host,
-        props.commitLabel ?? 'Appearance',
-        (draft) => props.applyWidth(draft, value),
-        'Width updated.',
-      )
-    } else {
-      props.gesture.onInput((draft) => props.applyWidth(draft, value))
-      props.gesture.onPointerUp(keyFor(value))
-    }
-  } else if (hadCapture) {
-    props.gesture.onKeydownEscape()
-  }
-  capturing.value = false
-  captureTarget = null
+  numeric.finishGesture({
+    getFinalValue: () => clampWidth(displayWidth.value),
+    persist: (draft, value) => props.applyWidth(draft, value),
+    persistMessage: 'Width updated.',
+    resetDisplayFromModel: () => {
+      displayWidth.value = props.width
+    },
+  })
 }
 
 function cancelGestureOnly(): void {
-  releaseCapture(captureTarget)
-  capturing.value = false
-  captureTarget = null
-  gestureMoved = false
-  gestureBaselineWidth = null
-  gestureCancelled = true
-  props.gesture.onKeydownEscape()
-}
-
-function beginLocalGesture(): void {
-  if (capturing.value) return
-  capturing.value = true
-  gestureCancelled = false
-  gestureMoved = false
-  gestureBaselineWidth = props.width
-  displayWidth.value = props.width
-  props.gesture.onPointerDown(keyFor(props.width))
+  numeric.cancelGestureOnly({
+    resetDisplayFromModel: () => {
+      displayWidth.value = props.width
+    },
+  })
 }
 
 function onFocus(): void {
-  beginLocalGesture()
+  if (numeric.capturing.value) return
+  displayWidth.value = props.width
+  numeric.beginLocalGesture(props.width)
 }
 
 function onPointerDown(event: PointerEvent): void {
-  const el = event.currentTarget as HTMLInputElement
-  beginLocalGesture()
-  captureTarget = el
-  capturePointerId = event.pointerId
-  try {
-    el.setPointerCapture(event.pointerId)
-  } catch {
-    /* */
-  }
+  onFocus()
+  numeric.onPointerDown(event, props.width)
 }
 
 function onBlur(): void {
-  if (capturing.value || gestureMoved) finishGesture()
+  if (numeric.shouldTrackGesture()) finishGesture()
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -163,7 +106,11 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 onBeforeUnmount(() => {
-  if (capturing.value || gestureMoved) finishGesture()
+  numeric.abortActiveGesture({
+    resetDisplayFromModel: () => {
+      displayWidth.value = props.width
+    },
+  })
 })
 
 const shownWidth = computed(() => displayWidth.value)
