@@ -328,7 +328,7 @@ At **`25b1c4e`**, `removeSelection()` block branch used `deleteBlocks(draft, ids
 
 | Area | State |
 | --- | --- |
-| Product checkpoint | **`ec03d98`** — `UA1e.1a: canonical selection foundation and Fix 1 interaction repairs.` |
+| Product checkpoint | **`17f3f69`** — `UA1e.1a: canonical selection foundation and Fix 1 interaction repairs.` |
 | Parent | **`d0424a2`** (docs: gates 1–29 PASS) |
 | Diff stat | **13 files**, **+1642 / −43** lines (product + Gate 29 + acceptance + UA1e.1b preflight) |
 | Working tree | Clean for product paths; **not committed:** `fixtures/d5e-fix3/…`, `ua1b3-editing-workcopy`, `.worktrees/`, `.checkpoint-wip-3b3/` |
