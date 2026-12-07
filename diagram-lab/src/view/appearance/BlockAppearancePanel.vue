@@ -94,6 +94,7 @@ function onResetClick(): void {
 
 <template>
   <section class="appearance-panel" data-block-appearance aria-label="Block appearance">
+    <p v-if="blocks.length > 1" class="hint">{{ blocks.length }} blocks selected</p>
     <p class="hint">Block style</p>
     <AppearanceFillSection
       :fill-colour="fillColour"

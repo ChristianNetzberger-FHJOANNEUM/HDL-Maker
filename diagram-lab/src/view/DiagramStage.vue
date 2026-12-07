@@ -2218,19 +2218,20 @@ const strokeAppearanceGestures = {
 }
 
 const appearanceBlockSelection = computed(() => {
-  if (selected.value.size !== 1) return null
+  if (selected.value.size < 1) return null
   if (hasGraphicPathSelection.value || selectedStrokeIds.value.size > 0) return null
-  const id = [...selected.value][0]!
-  const block = doc.value.blocks.find((item) => item.id === id)
-  return block ? [block] : null
+  const blocks = [...selected.value]
+    .map((id) => doc.value.blocks.find((item) => item.id === id))
+    .filter((block): block is import('../core/document').Block => Boolean(block))
+  return blocks.length > 0 ? blocks : null
 })
 
 const blockFillLivePreviewTargets = computed(() => {
   const sel = appearanceBlockSelection.value
   if (!sel) return []
-  const block = sel[0]!
-  if (block.style?.fillTransparent === true) return []
-  return [{ kind: 'block-fill' as const, id: block.id }]
+  return sel
+    .filter((block) => block.style?.fillTransparent !== true)
+    .map((block) => ({ kind: 'block-fill' as const, id: block.id }))
 })
 
 const blockStrokeLivePreviewTargets = computed(() => {
@@ -10165,6 +10166,21 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           Mixed lock state — toggle sets all selected paths.
         </p>
         <p class="hint">Alt+click selects locked paths for unlock, copy, or duplicate.</p>
+      </template>
+      <template v-else-if="appearanceBlockSelection && selected.size > 1">
+        <BlockAppearancePanel
+          :blocks="appearanceBlockSelection"
+          :host="appearanceGestureHost"
+          :fill-colour-gesture="blockAppearanceGestures.fillColour"
+          :fill-opacity-gesture="blockAppearanceGestures.fillOpacity"
+          :stroke-colour-gesture="blockAppearanceGestures.strokeColour"
+          :stroke-opacity-gesture="blockAppearanceGestures.strokeOpacity"
+          :stroke-width-gesture="blockAppearanceGestures.strokeWidth"
+          :block-fill-live-preview-targets="blockFillLivePreviewTargets"
+          :block-stroke-live-preview-targets="blockStrokeLivePreviewTargets"
+          v-bind="blockAppearanceApply(appearanceBlockSelection.map((b) => b.id))"
+          :on-reset="resetBlockAppearanceUi"
+        />
       </template>
       <template v-else-if="oneBlock">
         <section class="block-properties" data-properties-instance aria-label="Instance">

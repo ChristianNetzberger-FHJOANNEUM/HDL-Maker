@@ -773,17 +773,13 @@ function stylePatchNeedsGeometryRefresh(patch: BlockStyle): boolean {
   )
 }
 
-/**
- * Merge instance appearance overrides (P3). Pass `null` to clear all P3 style fields only.
- * Does not touch P1 visibility or P2 display text.
- */
-export function setBlockStyle(doc: DiagramDocument, blockId: string, patch: BlockStyle | null): void {
+/** @returns whether the patch requires a geometry refresh when applied alone. */
+function applyBlockStylePatch(doc: DiagramDocument, blockId: string, patch: BlockStyle | null): boolean {
   const block = doc.blocks.find((item) => item.id === blockId)
-  if (!block) return
+  if (!block) return false
   if (patch === null) {
     delete block.style
-    refreshAll(doc)
-    return
+    return true
   }
   const merged: BlockStyle = { ...block.style }
   if (patch.fill !== undefined) {
@@ -821,7 +817,41 @@ export function setBlockStyle(doc: DiagramDocument, blockId: string, patch: Bloc
   const pruned = pruneBlockStyle(merged)
   if (pruned) block.style = pruned
   else delete block.style
-  if (stylePatchNeedsGeometryRefresh(patch)) refreshAll(doc)
+  return stylePatchNeedsGeometryRefresh(patch)
+}
+
+/**
+ * Merge instance appearance overrides (P3). Pass `null` to clear all P3 style fields only.
+ * Does not touch P1 visibility or P2 display text.
+ */
+export function setBlockStyle(doc: DiagramDocument, blockId: string, patch: BlockStyle | null): void {
+  if (applyBlockStylePatch(doc, blockId, patch)) refreshAll(doc)
+}
+
+/** Same patch on N blocks — at most one `refreshAll` when geometry-affecting fields change. */
+export function setBlockStylesBatch(doc: DiagramDocument, blockIds: readonly string[], patch: BlockStyle): void {
+  if (blockIds.length === 0) return
+  if (blockIds.length === 1) {
+    setBlockStyle(doc, blockIds[0]!, patch)
+    return
+  }
+  const needsRefresh = stylePatchNeedsGeometryRefresh(patch)
+  for (const id of blockIds) applyBlockStylePatch(doc, id, patch)
+  if (needsRefresh) refreshAll(doc)
+}
+
+/** Clear P3 on N blocks — at most one `refreshAll`. */
+export function resetBlockStylesBatch(doc: DiagramDocument, blockIds: readonly string[]): void {
+  if (blockIds.length === 0) return
+  if (blockIds.length === 1) {
+    resetBlockStyle(doc, blockIds[0]!)
+    return
+  }
+  let needsRefresh = false
+  for (const id of blockIds) {
+    if (applyBlockStylePatch(doc, id, null)) needsRefresh = true
+  }
+  if (needsRefresh) refreshAll(doc)
 }
 
 /** Clear P3 colour overrides only (atomic reset appearance). */

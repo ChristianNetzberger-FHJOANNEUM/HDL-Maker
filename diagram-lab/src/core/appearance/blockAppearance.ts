@@ -1,5 +1,5 @@
 import type { Block, BlockStyle, DiagramDocument, StrokePattern } from '../document'
-import { resetBlockStyle, setBlockStyle } from '../edit'
+import { resetBlockStylesBatch, resetBlockStyle, setBlockStylesBatch } from '../edit'
 import { type AppearanceScalar, scalarUniformValue, uniformScalar } from './appearanceScalar'
 
 export const DEFAULT_BLOCK_FILL_PICKER = '#ffffff'
@@ -110,37 +110,38 @@ export function overlayBlockLiveOpacityPreview(
 }
 
 export function applyBlockFillColour(doc: DiagramDocument, blockIds: readonly string[], colour: string): void {
-  for (const id of blockIds) setBlockStyle(doc, id, { fill: colour, fillTransparent: false })
+  setBlockStylesBatch(doc, blockIds, { fill: colour, fillTransparent: false })
 }
 
 export function applyBlockFillTransparent(doc: DiagramDocument, blockIds: readonly string[], transparent: boolean): void {
-  for (const id of blockIds) setBlockStyle(doc, id, { fillTransparent: transparent })
+  setBlockStylesBatch(doc, blockIds, { fillTransparent: transparent })
 }
 
 export function applyBlockFillOpacity(doc: DiagramDocument, blockIds: readonly string[], opacity: number): void {
-  for (const id of blockIds) setBlockStyle(doc, id, { fillOpacity: opacity })
+  setBlockStylesBatch(doc, blockIds, { fillOpacity: opacity })
 }
 
 export function applyBlockStrokeColour(doc: DiagramDocument, blockIds: readonly string[], colour: string): void {
-  for (const id of blockIds) setBlockStyle(doc, id, { stroke: colour })
+  setBlockStylesBatch(doc, blockIds, { stroke: colour })
 }
 
 export function applyBlockStrokeOpacity(doc: DiagramDocument, blockIds: readonly string[], opacity: number): void {
-  for (const id of blockIds) setBlockStyle(doc, id, { strokeOpacity: opacity })
+  setBlockStylesBatch(doc, blockIds, { strokeOpacity: opacity })
 }
 
 export function applyBlockStrokeWidth(doc: DiagramDocument, blockIds: readonly string[], width: number): void {
-  for (const id of blockIds) setBlockStyle(doc, id, { strokeWidth: width })
+  setBlockStylesBatch(doc, blockIds, { strokeWidth: width })
 }
 
 export function applyBlockStrokePattern(doc: DiagramDocument, blockIds: readonly string[], pattern: StrokePattern): void {
-  for (const id of blockIds) setBlockStyle(doc, id, { strokePattern: pattern })
+  setBlockStylesBatch(doc, blockIds, { strokePattern: pattern })
 }
 
 export function applyBlockTextColour(doc: DiagramDocument, blockIds: readonly string[], colour: string): void {
-  for (const id of blockIds) setBlockStyle(doc, id, { text: colour })
+  setBlockStylesBatch(doc, blockIds, { text: colour })
 }
 
 export function applyBlockAppearanceReset(doc: DiagramDocument, blockIds: readonly string[]): void {
-  for (const id of blockIds) resetBlockStyle(doc, id)
+  if (blockIds.length === 1) resetBlockStyle(doc, blockIds[0]!)
+  else resetBlockStylesBatch(doc, blockIds)
 }
