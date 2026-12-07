@@ -17,6 +17,7 @@
 | UA1b.3 acceptance (done) | [diagram-lab-ua1b.3-acceptance.md](diagram-lab-ua1b.3-acceptance.md) |
 | Programmable drawing / command facade | [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) |
 | Application controllers, DSP dataflow, external I/O | [diagram-lab-application-controllers-dataflow-and-external-io-vision.md](diagram-lab-application-controllers-dataflow-and-external-io-vision.md) (extends §5.3) |
+| Parametric visibility, detail levels, representation switching | [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) |
 | Appearance attribute sets, Format Painter, slots (vision) | [diagram-lab-appearance-attribute-sets-style-resources-and-presentation-states-vision.md](diagram-lab-appearance-attribute-sets-style-resources-and-presentation-states-vision.md) |
 | Pre-production architecture freedom | [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) (Architecture First) |
 

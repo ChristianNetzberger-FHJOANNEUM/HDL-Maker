@@ -10,6 +10,7 @@
 | --- | --- |
 | Strategic layers, Architecture First | [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) |
 | Parametric properties vs presentation extensions | [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md) |
+| Parametric visibility, detail levels | [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) |
 | Programmable batch / Command API | [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) |
 | UA1c multi-appearance (Variant B) | [diagram-lab-ua1c.3b-architecture-preflight.md](diagram-lab-ua1c.3b-architecture-preflight.md) |
 | Block appearance migration (ACCEPTED) | [diagram-lab-ua1c.3b.5-acceptance.md](diagram-lab-ua1c.3b.5-acceptance.md) |

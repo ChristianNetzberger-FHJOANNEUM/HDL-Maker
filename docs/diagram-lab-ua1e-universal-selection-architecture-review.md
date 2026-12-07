@@ -10,6 +10,7 @@
 - [diagram-lab-ua1c.3b.1-fix1-locked-selection-ist.md](diagram-lab-ua1c.3b.1-fix1-locked-selection-ist.md)
 - [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) (§2.8 explicit IDs; §3.1.1 trust)
 - [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md) (per-type capabilities)
+- [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) (future design-mode interaction with filtered visibility — no UA1e.1 scope)
 - [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md)
 
 ---

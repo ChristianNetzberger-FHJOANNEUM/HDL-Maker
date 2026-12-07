@@ -16,6 +16,7 @@
 | Multilingual resources | [diagram-lab-multilingual-content-and-presentation-vision.md](diagram-lab-multilingual-content-and-presentation-vision.md) |
 | Multi-project / workspace | [diagram-lab-unified-authoring-and-workspace-architecture.md](diagram-lab-unified-authoring-and-workspace-architecture.md) |
 | Universal selection | [diagram-lab-ua1e-universal-selection-architecture-review.md](diagram-lab-ua1e-universal-selection-architecture-review.md) |
+| Parametric visibility, multi-level abstraction | [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) |
 | Animation ADR | [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md) |
 | Executable Python blocks | [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md) |
 
@@ -157,7 +158,7 @@ Illustrative bindings only — **not** a commitment to expression language:
 | **Enabled** | UI/control enabled (dashboard) |
 | **Locked** | Editor geometry protection (existing UA1b lock) |
 
-**HDL rule:** Hidden block remains in netlist unless host defines **elaboration exclude** — presentation visibility ≠ functional removal.
+**HDL rule:** Hidden block remains in netlist unless host defines **elaboration exclude** — presentation visibility ≠ functional removal. Multi-level **detail** and **representation switching** are vision-only: [parametric visibility and multi-level abstraction](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md).
 
 **Controller rule:** Invisible controller may still supply parameters.
 

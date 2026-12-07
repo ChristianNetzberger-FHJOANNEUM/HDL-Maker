@@ -2,7 +2,7 @@
 
 **Status:** Architecture and documentation only (Dec 2026). **Not** an implementation authorization. **Does not** change the UA1c product path or D-series schedule.
 
-**Related:** [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) (command facade, batch transact), [diagram-lab-scientific-content-authoring-vision.md](diagram-lab-scientific-content-authoring-vision.md), [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md), [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md), [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) (Architecture First), [educational-web-editor-architecture.md](educational-web-editor-architecture.md).
+**Related:** [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) (command facade, batch transact), [diagram-lab-scientific-content-authoring-vision.md](diagram-lab-scientific-content-authoring-vision.md), [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md), [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md), [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md), [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) (Architecture First), [educational-web-editor-architecture.md](educational-web-editor-architecture.md).
 
 ---
 
