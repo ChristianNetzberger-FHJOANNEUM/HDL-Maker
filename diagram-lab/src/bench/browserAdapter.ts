@@ -49,6 +49,14 @@ export type BenchmarkStageContext = {
   setSelectedBlockIds: (ids: readonly string[]) => void
   setSelectedGraphicPathIds?: (ids: readonly string[]) => void
   setSelectedStrokeIds?: (ids: readonly string[]) => void
+  getCanonicalSelectionRefs?: () => readonly { kind: 'block' | 'graphicPath' | 'stroke'; id: string }[]
+  getSelectionInteractionDomain?: () => 'blocks' | 'graphicPaths' | 'strokes'
+  selectionMutationProbe?: () => {
+    assignmentUpdatesCanonical: boolean
+    inPlaceBlockSetAddIgnored: boolean
+    strokeAssignMergeUpdatesCanonical: boolean
+  }
+  editorKeyDown?: (key: string) => void
 }
 
 export type ViewportMeasureDiagnostics = {

@@ -448,6 +448,8 @@ import {
   type SheetTabState,
 } from '../core/sheetTabs'
 import { GestureCloseLatch, actionForRedoWhileGesturing } from './gestureGuard'
+import { createUniversalSelectionOwner } from './universalSelectionOwner'
+import type { ObjectRef } from '../core/universalSelection'
 import {
   allowMarquee,
   blockDragMode,
@@ -535,15 +537,18 @@ const tool = ref<Tool>('select')
 const spaceHeld = ref(false)
 const viewport = ref<ViewportTransform>({ x: 0, y: 0, zoom: 1 })
 const status = ref('New diagram.')
-const selected = ref<Set<string>>(new Set())
 const selectedPort = ref<string | null>(null)
 const portPreview = ref<{ x: number; y: number; side: PortSide; t: number } | null>(null)
 /** S5b.2: port snap target while dragging a free wire end. */
 const freeEndSnapPort = ref<{ portId: string; x: number; y: number; allow: boolean } | null>(null)
-const selectedStrokeIds = ref<Set<string>>(new Set())
-const selectedGraphicPathIds = ref<Set<string>>(new Set())
-/** Marquee / Select All target when paths or strokes were last selected. */
+/** Interaction context only (marquee / Ctrl+A zone); not a second selection owner (UA1e.1a). */
 const selectionDomain = ref<'blocks' | 'graphicPaths' | 'strokes'>('blocks')
+const universalSelection = createUniversalSelectionOwner({ interactionSelectionDomain: selectionDomain })
+/** UA1e.1a canonical selection (view state, not document). */
+const canonicalSelection = universalSelection.canonical
+const selected = universalSelection.selected
+const selectedStrokeIds = universalSelection.selectedStrokeIds
+const selectedGraphicPathIds = universalSelection.selectedGraphicPathIds
 const selectedGraphicVertexIndex = ref<number | null>(null)
 type GraphicPathEditMode = 'object' | 'vertex'
 const graphicPathEditMode = ref<GraphicPathEditMode>('object')
@@ -563,6 +568,15 @@ function unlockedStrokeIds(ids: Iterable<string>): string[] {
   for (const id of ids) {
     const stroke = doc.value.strokes.find((item) => item.id === id)
     if (stroke && !stroke.locked) out.push(id)
+  }
+  return out
+}
+
+function unlockedBlockIds(ids: Iterable<string>): string[] {
+  const out: string[] = []
+  for (const id of ids) {
+    const block = doc.value.blocks.find((item) => item.id === id)
+    if (block && !block.locked) out.push(id)
   }
   return out
 }
@@ -4828,6 +4842,7 @@ function rebindAfterProject(): void {
   selectedSegment.value = selectedSegment.value && sheet?.segments.some((segment) => segment.id === selectedSegment.value) ? selectedSegment.value : null
   normalizeGraphicPathSelection(sheet ?? doc.value)
   normalizeStrokeSelection(sheet ?? doc.value)
+  if (sheet) universalSelection.pruneForSheet(sheet)
   refreshHistory()
   syncNav()
   if (resolved.message) status.value = resolved.message
@@ -5873,11 +5888,13 @@ function nudgeGraphicPaths(dx: number, dy: number): void {
 
 function onNudge(id: string, dx: number, dy: number): void {
   const ids = selected.value.has(id) ? [...selected.value] : [id]
+  const movable = unlockedBlockIds(ids)
+  if (movable.length === 0) return
   edits().execute((draft) => {
     const placements = new Map<string, { x: number; y: number }>()
-    for (const blockId of ids) {
+    for (const blockId of movable) {
       const block = draft.blocks.find((item) => item.id === blockId)
-      if (!block || block.locked) continue
+      if (!block) continue
       placements.set(blockId, {
         x: snapValue(block.x + dx, activeSnapEnabled(), activeSnapSpacing()),
         y: snapValue(block.y + dy, activeSnapEnabled(), activeSnapSpacing()),
@@ -5886,7 +5903,8 @@ function onNudge(id: string, dx: number, dy: number): void {
     if (placements.size > 0) moveBlocksGroup(draft, placements)
   })
   refreshHistory()
-  status.value = 'Block moved. The label stays on its segment.'
+  status.value =
+    movable.length > 1 ? `Nudged ${movable.length} blocks.` : 'Block moved. The label stays on its segment.'
 }
 
 function groupSelection(): void {
@@ -6309,10 +6327,31 @@ function removeSelection(): void {
         : 'Freehand stroke deleted.'
     return
   }
+  if (ids.length > 0) {
+    const deletable = unlockedBlockIds(ids)
+    if (deletable.length === 0) {
+      status.value = 'Locked blocks cannot be deleted.'
+      return
+    }
+    edits().execute((draft) => deleteBlocks(draft, deletable))
+    const remaining = ids.filter((id) => !deletable.includes(id))
+    selected.value = new Set(remaining)
+    clearStrokeSelection()
+    selectedSegment.value = null
+    selectedPort.value = null
+    preview.value = null
+    refreshHistory()
+    status.value =
+      deletable.length > 1
+        ? `Deleted ${deletable.length} blocks.`
+        : remaining.length > 0
+          ? 'Locked blocks in the selection were kept.'
+          : 'Deleted.'
+    return
+  }
   let created: string[] = []
   edits().execute((draft) => {
-    if (ids.length > 0) deleteBlocks(draft, ids)
-    else if (segmentId) created = deleteSegment(draft, segmentId)
+    if (segmentId) created = deleteSegment(draft, segmentId)
   })
   selected.value = new Set()
   clearStrokeSelection()
@@ -8499,6 +8538,25 @@ function onKey(event: KeyboardEvent): void {
       return
     }
   }
+  if (
+    tool.value === 'select' &&
+    selected.value.size > 0 &&
+    selectedStrokeIds.value.size === 0 &&
+    selectedGraphicPathIds.value.size === 0
+  ) {
+    let dx = 0
+    let dy = 0
+    if (event.key === 'ArrowRight') dx = step
+    else if (event.key === 'ArrowLeft') dx = -step
+    else if (event.key === 'ArrowDown') dy = step
+    else if (event.key === 'ArrowUp') dy = -step
+    if (dx !== 0 || dy !== 0) {
+      event.preventDefault()
+      const anchor = [...selected.value][0]
+      if (anchor) onNudge(anchor, dx, dy)
+      return
+    }
+  }
   if (event.key === ' ') {
     // Arm Space-pan; elbow toggles on keyup only if no pan occurred (D5b.5b).
     event.preventDefault()
@@ -8711,6 +8769,7 @@ onMounted(() => {
         selected.value = new Set(ids)
         selectedPort.value = null
         selectedSegment.value = null
+        clearGraphicPathSelection()
         clearStrokeSelection()
       },
       setSelectedGraphicPathIds: (ids: readonly string[]) => {
@@ -8719,6 +8778,10 @@ onMounted(() => {
       setSelectedStrokeIds: (ids: readonly string[]) => {
         focusStrokeSelection([...ids], true)
       },
+      getCanonicalSelectionRefs: () => [...canonicalSelection.value],
+      getSelectionInteractionDomain: () => selectionDomain.value,
+      selectionMutationProbe: () => benchContext().selectionMutationProbe(),
+      editorKeyDown: (key: string) => benchContext().editorKeyDown(key),
     })
   }
 })
@@ -8778,6 +8841,7 @@ function benchContext() {
       selected.value = new Set(ids)
       selectedPort.value = null
       selectedSegment.value = null
+      clearGraphicPathSelection()
       clearStrokeSelection()
     },
     setSelectedGraphicPathIds: (ids: readonly string[]) => {
@@ -8786,6 +8850,48 @@ function benchContext() {
     setSelectedStrokeIds: (ids: readonly string[]) => {
       focusStrokeSelection([...ids], true)
     },
+    getCanonicalSelectionRefs: () => [...canonicalSelection.value] as ObjectRef[],
+    getSelectionInteractionDomain: () => selectionDomain.value,
+    editorKeyDown: (key: string) => {
+      onKey(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+    },
+    selectionMutationProbe: () => {
+      const blockId = doc.value.blocks[0]?.id
+      const strokeA = doc.value.strokes[0]?.id
+      const strokeB = doc.value.strokes[1]?.id
+      if (!blockId) {
+        return {
+          assignmentUpdatesCanonical: false,
+          inPlaceBlockSetAddIgnored: false,
+          strokeAssignMergeUpdatesCanonical: false,
+        }
+      }
+      selected.value = new Set([blockId])
+      const assignmentUpdatesCanonical =
+        canonicalSelection.value.length === 1 &&
+        canonicalSelection.value[0]!.kind === 'block' &&
+        canonicalSelection.value[0]!.id === blockId
+      const snap = selected.value
+      snap.add('__ua1e1_probe_fake__')
+      const inPlaceBlockSetAddIgnored =
+        canonicalSelection.value.length === 1 &&
+        !canonicalSelection.value.some((r) => r.id === '__ua1e1_probe_fake__') &&
+        selected.value.size === 1 &&
+        selected.value.has(blockId)
+      let strokeAssignMergeUpdatesCanonical = !strokeA || !strokeB
+      if (strokeA && strokeB) {
+        focusStrokeSelection([strokeA], true)
+        const merged = new Set(selectedStrokeIds.value)
+        merged.add(strokeB)
+        selectedStrokeIds.value = merged
+        const strokeIds = canonicalSelection.value.filter((r) => r.kind === 'stroke').map((r) => r.id)
+        strokeAssignMergeUpdatesCanonical =
+          strokeIds.length === 2 && strokeIds.includes(strokeA) && strokeIds.includes(strokeB)
+      }
+      selected.value = new Set()
+      clearStrokeSelection()
+      return { assignmentUpdatesCanonical, inPlaceBlockSetAddIgnored, strokeAssignMergeUpdatesCanonical }
+    },
   }
 }
 
@@ -8793,7 +8899,7 @@ function benchCleanup(): void {
   openInstalled(createProject('Benchmark idle', emptyDocument()), 'Benchmark workspace reset.')
 }
 
-defineExpose({ roundTrip, doc, benchContext, benchCleanup })
+defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
 </script>
 
 <template>

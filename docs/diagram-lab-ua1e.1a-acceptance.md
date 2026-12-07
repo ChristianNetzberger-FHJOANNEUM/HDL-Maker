@@ -1,9 +1,10 @@
 # Diagram Lab — UA1e.1a Canonical Selection Foundation
 
-**Status:** **PENDING** — awaiting manual user acceptance (M-e1.1a) and review of this report.  
+**Status:** **ACCEPTED** — 2026-12-07 (M-e1.1a + Fix-1 manual **11/11**; automated Gates **1–29** fresh PASS).  
 **Preflight:** [UA1e.1 architecture preflight](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (OD-1–OD-7 binding).  
-**Baseline product parent:** `6c4231b`. **Docs:** `b0aa8da` (preflight + this report, initial).  
-**Product:** uncommitted UA1e.1a slice (no product commit until acceptance). **No push.**
+**UA1e.1b preflight:** [diagram-lab-ua1e.1b-architecture-preflight.md](diagram-lab-ua1e.1b-architecture-preflight.md).  
+**Baseline product parent:** `6c4231b`. **Docs:** `b0aa8da`, `d0424a2`, this report (final).  
+**Product checkpoint:** see §19 (local commit). **No push.**
 
 ---
 
@@ -36,8 +37,8 @@
 | `src/core/selectionCapabilities.ts` | Capability vs permission (lock policy) | 83 |
 | `src/view/universalSelectionOwner.ts` | Canonical ref + `customRef` legacy id sets | 119 |
 | `src/export/ua1e1UniversalSelectionSelfcheck.ts` | Selfcheck | 85 |
-| `scripts/d5d0-ua1e1-universal-selection-smoke.ts` | Gate 29 | 161 |
-| `DiagramStage.vue` | Wiring, probes, bench hooks | +~60 Δ |
+| `scripts/d5d0-ua1e1-universal-selection-smoke.ts` | Gate 29 foundation + Fix 1 N/D/M-a10 | ~600 |
+| `DiagramStage.vue` | Canonical owner + Fix 1 keyboard/delete | +105 Δ lines vs `6c4231b` |
 | `c2eBenchDriver.ts` / `browserAdapter.ts` | Driver introspection | +~50 Δ |
 
 ---
@@ -103,16 +104,23 @@ Unchanged: `selectedSegment`, `selectedNet` (computed), `selectedPort`, `selecte
 
 ---
 
-## 10–12. LOC balance
+## 10–12. LOC balance (measured vs `6c4231b`)
 
-| Category | Brutto | Removed | Net |
+| Category | Added | Removed | Net |
 | --- | ---: | ---: | ---: |
-| Product core/view | ~396 | 0 | ~396 |
-| Stage + bench | ~110 | 0 | ~110 |
-| **Product total** | **~506** | **0** | **~506** |
-| Test (Gate 29 + selfcheck) | ~246 | 0 | ~246 |
+| `universalSelection.ts` | 109 | 0 | 109 |
+| `selectionCapabilities.ts` | 83 | 0 | 83 |
+| `universalSelectionOwner.ts` | 119 | 0 | 119 |
+| `ua1e1UniversalSelectionSelfcheck.ts` | 85 | 0 | 85 |
+| `DiagramStage.vue` | 116 | 10 | **+105** |
+| `BlockNode.vue` | 0 | 10 | −10 |
+| `browserAdapter.ts` + `c2eBenchDriver.ts` | 56 | 0 | 56 |
+| `selfcheck.ts` hook | 3 | 0 | 3 |
+| **Product total** | **~571** | **~20** | **~551** |
+| **Fix 1 only (Δ on foundation)** | **~45** | **~10** | **~35** (stage `onKey` block nudge, `removeSelection` unlocked blocks, bench `editorKeyDown`) |
+| **Test** (`d5d0-ua1e1…` + selfcheck) | **~685** | 0 | **685** (Gate 29 script **600** LOC; selfcheck **85** LOC) |
 
-**Stage:** `DiagramStage.vue` ≈10 267 lines (+~60 vs `6c4231b` wiring). Net Stage reduction expected after **e1.1g** adapter removal.
+**Stage:** `DiagramStage.vue` **10 322** lines vs **10 217** at `6c4231b` (+105). Net Stage reduction still expected after **e1.1g**.
 
 ---
 
@@ -126,12 +134,64 @@ Unchanged: `selectedSegment`, `selectedNet` (computed), `selectedPort`, `selecte
 
 ---
 
-## 14. Regression Gates 1–29
+## 14. UA1e.1a Fix 1 — user interaction defects (same slice, separate root causes)
+
+**Status:** **ACCEPTED** — manual Fix-1 matrix **11/11 PASS** (2026-12-07). Both defects closed (separate root causes).
+
+### 14.1 M-a11 — block nudge after click-selection (FAIL)
+
+| Item | Finding |
+| --- | --- |
+| **Symptom** | After normal click-select on an unlocked block, arrow keys do not nudge until the same block was moved once by pointer drag; repeats per block after selection switch (not one global focus miss). |
+| **Repro path** | `onNodeClick` → `focusDiagramSurface()` (`.stage` tabindex); block nudge lived on `BlockNode` `@keydown` (`.block` tabindex). Focus leaves the block; window `onKey` had stroke/path nudge only, no homogeneous block branch. After drag, focus/keyboard path differed so nudge appeared to work. |
+| **Not root cause** | Canonical `customRef`, legacy mirror, or empty `selectionDomain` — Gate 29 probes and `selectedBlockCount` / `getCanonicalSelectionRefs` stayed consistent with legacy sets. |
+| **Prior checkpoint** | Same focus + routing split present at product checkpoint **`25b1c4e`** (behavioural regression predates UA1e.1a canonical work). |
+| **Fix (bounded)** | `DiagramStage.vue`: block arrow handling in window `onKey` when Select tool, homogeneous block selection, no stroke/path selection; `onNudge` uses `unlockedBlockIds` only. Removed duplicate `BlockNode` `@keydown` nudge. `typingTarget` guard unchanged. No drag init, no extra selection owner, no new keyboard engine. |
+
+### 14.2 Locked block delete — M-a9 companion (Fix 1)
+
+| Item | Finding |
+| --- | --- |
+| **Symptom** | Delete with a locked block in selection removed locked blocks (unlike paths/strokes). |
+| **Root cause** | `removeSelection()` called `deleteBlocks(draft, ids)` with **all** selected block ids; path/stroke branches already used `unlockedGraphicPathIds` / `unlockedStrokeIds`. **Independent** of M-a11 (keyboard/focus vs delete policy). |
+| **Baseline `25b1c4e`** | **Same defect** — `if (ids.length > 0) deleteBlocks(draft, ids)` with full id list (product regression predating UA1e.1a; not introduced by canonical migration). |
+| **Fix (bounded)** | `removeSelection()` deletes `unlockedBlockIds(ids)` only; locked ids remain selected; status when nothing deletable matches path/stroke semantics. |
+
+### 14.3 Manual Fix-1 acceptance (2026-12-07)
+
+| ID | Result |
+| --- | --- |
+| F1 Block nudge after click | **PASS** |
+| F2 Selection switch A→B→A | **PASS** |
+| F3 Multi-block nudge | **PASS** |
+| F4 Inspector keyboard focus | **PASS** |
+| F5 Nudge undo/redo | **PASS** |
+| F6 Locked block delete + nudge | **PASS** |
+| F7 Locked block with wiring | **PASS** |
+| F8 Locked/unlocked multi-selection | **PASS** |
+| F9 Locked graphic path | **PASS** |
+| F10 Locked freehand stroke | **PASS** |
+| F11 Unlock then delete | **PASS** |
+
+**11/11 PASS, 0 FAIL, 0 N/A.** Original M-e1.1a **eight** manual rows remain valid; consolidated **10/10** prüfbare foundation rows **PASS**; **M-a10** manual **N/A** (automated replacement §19.4).
+
+### 14.4 Gate 29 — Fix 1 automation
+
+Extended `d5d0-ua1e1-universal-selection-smoke.ts`: real pointer block pick (`nodeDragCenter` + mouse down/up), keyboard via bench `editorKeyDown` → product `onKey`; two **non-overlapping** blocks in fixture. **N1–N11** nudge/selection; **D1–D5** delete policy; **M-a10** appearance-gesture cancel (§19.4).
+
+### 14.5 Fix 1 regression
+
+**Command:** `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-gates-1-29-ua1e1a.ps1` (from `diagram-lab/`).  
+**Result (2026-12-07, post–Fix 1 + closure tests):** **29/29 PASS**, **0 FAIL**.
+
+---
+
+## 15. Regression Gates 1–29
 
 ### User verification (2026-12-07)
 
 **Command:** `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-gates-1-29-ua1e1a.ps1` (from `diagram-lab/`).  
-**Result:** **29/29 PASS**, **0 FAIL** — one complete fresh run on uncommitted UA1e.1a product (post-Playwright Chromium install).
+**Result:** **29/29 PASS**, **0 FAIL** — initial foundation run (post-Playwright Chromium install); **repeated after Fix 1** (§14.4).
 
 | Highlight | Result |
 | --- | --- |
@@ -190,9 +250,14 @@ Re-run gates only if UA1e.1a product code changes.
 
 ---
 
-## 15. Manual acceptance matrix M-e1.1a
+## 16. Manual acceptance matrix M-e1.1a
 
-Use local dev or preview build of **uncommitted** UA1e.1a tree. Mark **PASS** / **FAIL** / **N/A**.
+| ID | Result | Notes |
+| --- | --- | --- |
+| **M-a1**–**M-a8** | **PASS** (user, 2026-12-07) | Original eight rows — unchanged |
+| **M-a9** | **PASS** | Fix-1 F6/F8 + Gate 29 D1–D2 |
+| **M-a10** | **N/A** (manual) | **Automated:** Gate 29 `runM10AppearanceGestureCancel` + Gate **27–28** (see §19.4) |
+| **M-a11**–**M-a15** | **PASS** | Fix-1 matrix F1–F11 / N11 |
 
 | ID | Setup | Steps | Pass criteria |
 | --- | --- | --- | --- |
@@ -205,21 +270,73 @@ Use local dev or preview build of **uncommitted** UA1e.1a tree. Mark **PASS** / 
 | **M-a7** | Wired diagram | Select wire segment / port | Segment/port inspectors unchanged; universal path/block selection does not break net semantics |
 | **M-a8** | Block selected | Change selection only (click another block); open History | No new undo step for selection-only changes; move still one undo step |
 | **M-a9** | Locked block | Alt+click locked block | Locked block enters selection per policy; move/delete still blocked |
-| **M-a10** | Block + appearance gesture | Start appearance drag; change selection | Gesture cancels per UA1c rules (no stale preview) |
+| **M-a10** | Block + appearance gesture | Start appearance drag; change selection | Gesture cancels per UA1c rules (no stale preview) — **automated** |
+| **M-a11** | Two unlocked blocks, Select tool | Click-select block **without** prior drag; ArrowRight/Left/Up/Down | Immediate 20 px nudge; geometry rigid; undo one step per nudge |
+| **M-a12** | Locked + unlocked on sheet | Multi-select or Alt+click locked; **Delete** | Locked remain; unlocked removed; no history when only locked would delete |
+| **M-a13** | Two blocks | Click A → nudge; click B → nudge | Only the clicked block moves each time |
+| **M-a14** | Block selected | Focus inspector block name; Arrow keys | Caret moves; block does not nudge |
+| **M-a15** | N11 scenario | A: drag then nudge; B: click only then nudge; A: click only then nudge | Nudge works on every selection change without drag prerequisite on B/A |
 
 ---
 
-## 16. Git status
+## 17. Closure evidence (Fix 1 + UA1e.1a)
+
+### 17.1 Locked delete baseline `25b1c4e`
+
+At **`25b1c4e`**, `removeSelection()` block branch used `deleteBlocks(draft, ids)` for **every** selected block id. Path/stroke branches already filtered locked instances. Classification: **pre-existing product bug**, not caused by UA1e.1a canonical owner.
+
+### 17.2 Automated delete assertions DF1–DF9
+
+| DF | Requirement | Automated coverage |
+| --- | --- | --- |
+| DF1 | Sole locked block — Delete key no-op | Gate 29 **D1** |
+| DF2 | Sole locked block — no history | Gate 29 **D1** |
+| DF3 | Mixed locked+unlocked — delete unlocked only | Gate 29 **D2** |
+| DF4 | Mixed delete — one history step when unlocked removed | Gate 29 **D2** |
+| DF5 | Sole locked graphic path — Delete no-op | Gate 29 **D3** (+ UA1b.3 policy docs) |
+| DF6 | Sole locked stroke — Delete no-op | Gate 29 **D4** (+ UA1b.4 selfcheck) |
+| DF7 | Homogeneous locked path/stroke multi-delete policy | Gates **8–9**, `ua1b3GraphicPathSelfcheck` / `ua1b4StrokeSelfcheck` |
+| DF8 | Unlock then delete block | Gate 29 **D5** |
+| DF9 | Keyboard + toolbar share `removeSelection()` | **D1–D5** use `editorKeyDown('Delete')`; toolbar `@click="removeSelection"` same function (`DiagramStage.vue`) |
+
+### 17.3 Selection-based delete entry points
+
+| Entry | Function | Lock-aware? |
+| --- | --- | --- |
+| Delete / Backspace | `onKey` → `removeSelection()` | **Yes** — `unlockedBlockIds` / `unlockedGraphicPathIds` / `unlockedStrokeIds` |
+| Toolbar Delete | `removeSelection()` | **Yes** |
+| Locked vertex delete | `removeSelection()` path branch | Locked path → early return |
+| Segment delete | `deleteSegment` via `removeSelection` | Functional semantics (not lock) |
+| Port delete | `deleteActivePort` / `deleteFocused` | Port/wire rules (`classifyPortDelete`) |
+| Component tree Delete | `deleteFocused` → `removeComponent` | Project tree (out of universal selection) |
+
+### 17.4 M-a10 automated replacement
+
+| Source | What it proves |
+| --- | --- |
+| Gate 29 `runM10AppearanceGestureCancel` | Open **block fill-opacity** gesture (`history().gesturing`), live preview **without** history commit, **selection change** cancels gesture, **baseline fill opacity** restored, `gesturing` cleared |
+| Gate **27** `d5d0-ua1c3b5-block-appearance-migration.ts` | Selection change during opacity drag — no commit (lines ~539–547) |
+| Gate **28** `d5d0-ua1c3b6-multi-block-appearance.ts` | Esc during multi width preview — baseline restore + no history; selection change during fill drag (lines ~400–451) |
+
+### 17.5 Regression (final)
+
+**2026-12-07:** `run-gates-1-29-ua1e1a.ps1` — **29/29 PASS** after closure test additions.
+
+---
+
+## 18. Git status
 
 | Area | State |
 | --- | --- |
-| Docs | `b0aa8da` + pending update (this regression section) |
-| UA1e.1a product | **Uncommitted** — `universalSelection*.ts`, `selectionCapabilities.ts`, `universalSelectionOwner.ts`, `DiagramStage.vue`, bench driver, Gate 29, selfcheck hook |
-| Do not commit | `fixtures/d5e-fix3/artwork-completeness.diagram.json`, `ua1b3-editing-workcopy`, export artifacts, `.worktrees/` |
+| Product checkpoint | **`ec03d98`** — `UA1e.1a: canonical selection foundation and Fix 1 interaction repairs.` |
+| Parent | **`d0424a2`** (docs: gates 1–29 PASS) |
+| Diff stat | **13 files**, **+1642 / −43** lines (product + Gate 29 + acceptance + UA1e.1b preflight) |
+| Working tree | Clean for product paths; **not committed:** `fixtures/d5e-fix3/…`, `ua1b3-editing-workcopy`, `.worktrees/`, `.checkpoint-wip-3b3/` |
+| Push | **None** (per acceptance) |
 
 ---
 
-## 17. Risks for UA1e.1b
+## 19. Risks for UA1e.1b
 
 | Risk | Mitigation |
 | --- | --- |

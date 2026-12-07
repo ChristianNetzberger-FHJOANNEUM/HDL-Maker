@@ -8634,6 +8634,9 @@ await import('../export/ua1c3b6BlockAppearanceSelfcheck.js').then((m) => m.ua1c3
 await import('../export/ua1c3b4FreehandStrokeAppearanceSelfcheck.js').then((m) =>
   m.runUa1c3b4FreehandStrokeAppearanceSelfcheck(check),
 )
+await import('../export/ua1e1UniversalSelectionSelfcheck.js').then((m) =>
+  m.runUa1e1UniversalSelectionSelfcheck(check),
+)
 
 if (failures.length) {
   throw new Error(failures.join('\n'))

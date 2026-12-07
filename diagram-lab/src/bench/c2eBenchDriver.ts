@@ -148,6 +148,15 @@ export type C2eDriver = {
   setSidePanelsOpen: (open: boolean) => void
   selectGraphicPathIds: (ids: string[]) => Promise<void>
   selectStrokeIds: (ids: string[]) => Promise<void>
+  getCanonicalSelectionRefs: () => { kind: 'block' | 'graphicPath' | 'stroke'; id: string }[]
+  legacySelectionMirrorsCanonical: () => { ok: boolean; message: string }
+  interactionSelectionDomain: () => 'blocks' | 'graphicPaths' | 'strokes'
+  selectionMutationProbe: () => {
+    assignmentUpdatesCanonical: boolean
+    inPlaceBlockSetAddIgnored: boolean
+    strokeAssignMergeUpdatesCanonical: boolean
+  }
+  editorKeyDown: (key: string) => void
   focusSelectAllZone: (zone: 'stage' | 'props-chrome' | 'palette-chrome' | 'inspector-name') => void
   inspectorNameInputSelection: () => { start: number; end: number; valueLength: number } | null
   opt41c1Fingerprint: () => ReturnType<typeof recipeFingerprint>
@@ -604,6 +613,45 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
       ctx.setSelectedStrokeIds?.(ids)
       await nextTick()
       await driver.settle(1)
+    },
+
+    getCanonicalSelectionRefs() {
+      return ctx.getCanonicalSelectionRefs ? [...ctx.getCanonicalSelectionRefs()] : []
+    },
+
+    legacySelectionMirrorsCanonical() {
+      const refs = driver.getCanonicalSelectionRefs()
+      const blocks = new Set(refs.filter((r) => r.kind === 'block').map((r) => r.id))
+      const legacyBlocks = new Set(ctx.getSelectedBlockIds())
+      const sameSize = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((id) => b.has(id))
+      if (!sameSize(blocks, legacyBlocks)) {
+        return { ok: false, message: 'block legacy set differs from canonical' }
+      }
+      const pathIds = new Set(refs.filter((r) => r.kind === 'graphicPath').map((r) => r.id))
+      const strokeIds = new Set(refs.filter((r) => r.kind === 'stroke').map((r) => r.id))
+      if (refs.length !== pathIds.size + strokeIds.size + blocks.size) {
+        return { ok: false, message: 'canonical contains duplicate or unknown kinds' }
+      }
+      return { ok: true, message: `canonical mirrored (${refs.length} refs)` }
+    },
+
+    interactionSelectionDomain() {
+      return ctx.getSelectionInteractionDomain?.() ?? 'blocks'
+    },
+
+    selectionMutationProbe() {
+      if (!ctx.selectionMutationProbe) {
+        return {
+          assignmentUpdatesCanonical: false,
+          inPlaceBlockSetAddIgnored: false,
+          strokeAssignMergeUpdatesCanonical: false,
+        }
+      }
+      return ctx.selectionMutationProbe()
+    },
+
+    editorKeyDown(key: string) {
+      ctx.editorKeyDown?.(key)
     },
 
     focusSelectAllZone(zone) {

@@ -305,15 +305,6 @@ function onDisplayTextDown(event: PointerEvent): void {
   emit('displayTextDown', props.blockId, event)
 }
 
-function onKey(event: KeyboardEvent): void {
-  const step = 20
-  if (event.key === 'ArrowRight') emit('nudge', props.blockId, step, 0)
-  else if (event.key === 'ArrowLeft') emit('nudge', props.blockId, -step, 0)
-  else if (event.key === 'ArrowDown') emit('nudge', props.blockId, 0, step)
-  else if (event.key === 'ArrowUp') emit('nudge', props.blockId, 0, -step)
-  else return
-  event.preventDefault()
-}
 </script>
 
 <template>
@@ -325,7 +316,6 @@ function onKey(event: KeyboardEvent): void {
     :aria-label="name"
     :style="{ width: `${width}px`, height: `${height}px`, '--port-mark': `${markPx * 2}px`, ...plainBoxStyle }"
     @contextmenu="onContext"
-    @keydown="onKey"
   >
     <button
       v-show="showName !== false"
