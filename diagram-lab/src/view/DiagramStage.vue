@@ -184,6 +184,11 @@ import {
   applyGraphicPathMarkerSizeMode,
 } from '../core/appearance/graphicPathMarkerAppearance'
 import {
+  applyFreehandStrokeBrushSize,
+  applyFreehandStrokeColour,
+  applyFreehandStrokeOpacity,
+} from '../core/appearance/freehandStrokeAppearance'
+import {
   boundsOfBlocks,
   expandSelectionToCompleteGroups,
   groupMatchingSelection,
@@ -2127,10 +2132,19 @@ const pathFillLivePreviewTargets = computed(() => {
     .map((path) => ({ kind: 'path-fill' as const, id: path.id }))
 })
 
-const appearanceStroke = computed(() => {
-  if (selected.value.size > 0 || hasGraphicPathSelection.value || selectedStrokeIds.value.size !== 1) return null
-  const id = [...selectedStrokeIds.value][0]!
-  return doc.value.strokes.find((item) => item.id === id) ?? null
+const appearanceStrokeSelection = computed(() => {
+  if (selected.value.size > 0 || hasGraphicPathSelection.value) return null
+  if (selectedStrokeIds.value.size < 1) return null
+  const strokes = [...selectedStrokeIds.value]
+    .map((id) => doc.value.strokes.find((item) => item.id === id))
+    .filter((stroke): stroke is import('../core/document').Stroke => Boolean(stroke))
+  return strokes.length > 0 ? strokes : null
+})
+
+const strokeLivePreviewTargets = computed(() => {
+  const sel = appearanceStrokeSelection.value
+  if (!sel) return []
+  return sel.map((stroke) => ({ kind: 'stroke' as const, id: stroke.id }))
 })
 
 function commitAppearanceGesture(): boolean {
@@ -2238,11 +2252,11 @@ function resetGraphicPathAppearance(): void {
 }
 
 function resetStrokeAppearanceUi(): void {
-  const stroke = appearanceStroke.value
-  if (!stroke) return
+  const sel = appearanceStrokeSelection.value
+  if (!sel || sel.length !== 1) return
   appearanceGestureHost.transact(
     'Stroke appearance',
-    (draft) => resetStrokeAppearance(draft, stroke.id),
+    (draft) => resetStrokeAppearance(draft, sel[0]!.id),
     'Appearance reset.',
   )
 }
@@ -2258,11 +2272,14 @@ watch(
   },
 )
 
-function strokeAppearanceApply(strokeId: string) {
+function strokeAppearanceApply(strokeIds: readonly string[]) {
   return {
-    applyColour: (draft: DiagramDocument, colour: string) => setStrokeAppearance(draft, strokeId, { color: colour }),
-    applyOpacity: (draft: DiagramDocument, opacity: number) => setStrokeAppearance(draft, strokeId, { opacity }),
-    applyBrushSize: (draft: DiagramDocument, size: number) => setStrokeAppearance(draft, strokeId, { size }),
+    applyColour: (draft: DiagramDocument, colour: string) =>
+      applyFreehandStrokeColour(draft, strokeIds, colour),
+    applyOpacity: (draft: DiagramDocument, opacity: number) =>
+      applyFreehandStrokeOpacity(draft, strokeIds, opacity),
+    applyBrushSize: (draft: DiagramDocument, size: number) =>
+      applyFreehandStrokeBrushSize(draft, strokeIds, size),
   }
 }
 
@@ -10134,13 +10151,14 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           Samples: {{ strokeInspector.sampleCount }}
         </p>
         <StrokeAppearancePanel
-          v-if="appearanceStroke"
-          :stroke="appearanceStroke"
+          v-if="appearanceStrokeSelection"
+          :strokes="appearanceStrokeSelection"
           :host="appearanceGestureHost"
           :colour-gesture="strokeAppearanceGestures.colour"
           :opacity-gesture="strokeAppearanceGestures.opacity"
           :brush-gesture="strokeAppearanceGestures.brush"
-          v-bind="strokeAppearanceApply(appearanceStroke.id)"
+          :live-preview-targets="strokeLivePreviewTargets"
+          v-bind="strokeAppearanceApply(appearanceStrokeSelection.map((s) => s.id))"
           :on-reset="resetStrokeAppearanceUi"
         />
         <label data-stroke-inspector-locked>
