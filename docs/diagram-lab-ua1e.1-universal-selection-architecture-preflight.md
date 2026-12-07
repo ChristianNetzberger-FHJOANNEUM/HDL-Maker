@@ -1,6 +1,6 @@
 # Diagram Lab — UA1e.1 Universal Selection Architecture Preflight
 
-**Status:** Architecture preflight (2026-12-07). **Not** an implementation authorization. **No** UA1e.1 product code in this deliverable.
+**Status:** Architecture preflight — **OD-1–OD-7 binding** (2026-12-07). **UA1e.1a** implementation authorized separately; product acceptance **PENDING**.
 
 **Supersedes / extends:** [UA1e universal selection architecture review](diagram-lab-ua1e-universal-selection-architecture-review.md) (US-01–US-12 remain binding targets).
 
@@ -10,26 +10,86 @@
 
 ---
 
+## Phase A — Binding architecture decisions (OD-1–OD-7)
+
+### OD-1 — Selection representation
+
+- Ordered, duplicate-free collection of typed **ObjectRefs**; identity = **kind + id** (not JS object identity).
+- Derived membership indexes allowed; **no second independently mutable selection source**.
+- Selection order is **not** Z-order.
+- Selection owner lives in **editor / session / view** context, not in the persistent diagram document.
+- Framework-independent selection operations and capability resolution live in **core** where practical (not in Stage).
+
+### OD-2 — Functional wires (UA1e.1)
+
+**W-S1 (binding for UA1e.1):** Universal selection covers **block**, **graphic path**, and **stroke** only.
+
+- Port / segment / net / routing selection remain **specialized** edit states.
+- Explicit selection ≠ operation closure; functional wires may participate in closure without being in universal selection.
+- No change to functional HDL semantics; **no** wire appearance in UA1e.1.
+- Future **text** objects integrate via new kinds, not a parallel selection domain.
+
+### OD-3 — Shared operations (UA1e.1 target)
+
+Click selection, additive selection, marquee, select all, move, nudge, copy/paste, duplicate, Shift+drag duplicate, delete, lock/unlock, compatible shared appearance.
+
+- **Mixed-type resize** deferred — requires transform shell, port positions, wire closure, lock semantics.
+- Homogeneous resize paths must remain intact.
+- **No** rotation; **no** persistent object groups in UA1e.1.
+
+### OD-4 — Mixed appearance
+
+- Conservative **semantic capability intersection** only.
+- Block border / path stroke may share channels; block fill / closed path fill may share channels.
+- Freehand brush size **≠** stroke width automatically.
+- Ink colour / opacity aggregate only with explicit semantic mapping.
+- **No** combinatorial mixed-type inspectors; reuse existing appearance modules.
+- **No** property engine; **no** appearance attribute sets.
+
+### OD-5 — Selection view memory
+
+- Selection = view state; sheet-local view memory with typed refs.
+- Restore validates refs and prunes missing objects.
+- Selection changes **do not** create document history entries.
+- Project/sheet switch, delete, undo/redo, document replacement must reconcile selection.
+
+### OD-6 — Capability versus permission
+
+- **Capability:** kind supports an operation.
+- **Permission:** instance may run it (lock policy **unchanged**):
+  - Move / resize / nudge / delete → unlocked only.
+  - Appearance → includes deliberately selected locked objects.
+  - Copy / duplicate → locked sources allowed.
+  - Lock / unlock → existing semantics.
+- Incompatible kinds must not be silently ignored; no regression via blanket capability intersection.
+
+### OD-7 — Architecture variant **B** (binding)
+
+- One authoritative **universal selection**.
+- Time-limited transition adapters; prefer **read-only derived legacy views** over replicated mutable sets.
+- **No** bidirectional sync between multiple owners.
+- Legacy mutation adapters (if any) **write canonical only**; inventarize mutation paths; **no** independent legacy write paths after cutover.
+- **No** second edit engine; **no** second history; **no** wholesale interaction rewrite.
+
+**Cutover:** After **UA1e.1g**, the three general graphic selection owners and `selectionDomain` must **not** exist as independent mutable states. Specialized edit states remain.
+
+---
+
 ## Phase E — Executive summary
 
 | # | Item |
 | ---: | --- |
-| 1 | **Appearance stability** closed with Gate **27** extensions (fill-opacity Esc, opacity redo, SVG 0%/100% export selfcheck); Gates **1–28** fresh PASS (see §Regression). |
-| 2 | Stability checkpoint: **`464b6f9`** — `test(diagram-lab): close UA1c appearance stability coverage` (parent **`2310447`**). |
-| 3 | **Wire appearance:** roadmap variant **B** accepted — instance styles **after** UA1e.1; layered paint model documented in wire investigation §10. |
-| 4 | **Professional text vision** accepted (`2310447`); T4 + shared editor host confirmed. |
-| 5 | **Selection IST** — full inventory §D1 (this document). |
-| 6 | **SOLL:** typed `ObjectRef[]` selection set + capability adapters; remove tri-domain sync §D2. |
-| 7 | **Variants:** recommended **B** (canonical selection + transitional adapters, then delete owners) §D9. |
-| 8 | **Open decisions:** wire selection semantics, mixed-type move closure, appearance intersection rules §Open. |
-| 9 | **Slices:** e1.1a–e1.1f proposed §D10. |
-| 10 | **Effort:** Stage ~+400–800 LOC net after adapter removal; product core ~+150–300; high regression surface. |
-| 11 | **Gates:** extend Gate **25** + new Gate **29** (proposal §D10). |
-| 12 | **Git:** ahead of origin; no push. |
+| 1 | Appearance stability **CLOSED**; baseline Gates **1–28** fresh PASS at `464b6f9` / `6c4231b`. |
+| 2 | Wire appearance **after** UA1e.1 (variant B, wire doc §10). |
+| 3 | Professional text vision accepted (`2310447`). |
+| 4 | **Variant B** + OD-1–OD-7 binding (this document). |
+| 5 | **Gate 24** = interaction stability; **Gate 25** = multi-path marker appearance. |
+| 6 | **Gate 29** = `d5d0-ua1e1-universal-selection-smoke.ts` (grows across UA1e.1 slices). |
+| 7 | Slices **e1.1a–e1.1g** (e1.1g cutover is mandatory). |
 
 ---
 
-## D1 — IST inventory (product `25b1c4e` / Stage)
+## D1 — IST inventory (pre-UA1e.1a)
 
 ### D1.1 Selection owners (parallel)
 
@@ -43,244 +103,123 @@
 | Port | `selectedPort` | Segment/block select | sub-object |
 | Graphic vertex | `selectedGraphicVertexIndex` | Path deselect | path edit sub-mode |
 
-**API clusters:** `selectBlocks*`, `selectGraphicPaths*`, `selectStrokes*`, `selectSegment`, `selectPort` — each clears competing owners (see `DiagramStage.vue` ~540–680, ~6200–6320).
+### D1.2–D1.7
 
-### D1.2 Selection computeds (appearance gating)
-
-| Computed | Rule |
-| --- | --- |
-| `appearanceBlockSelection` | `selected.size ≥ 1`, no path/stroke ids |
-| `appearanceGraphicPathLine` / fill / markers | path ids only, homogeneous capabilities |
-| `appearanceStroke` | **N = 1** stroke, no block/path |
-| `strokeInspector` / `pathInspector` | N ≥ 1 domain objects, count + lock |
-
-### D1.3 Inspector routing (priority)
-
-Rough `v-if` order in Stage inspector column:
-
-1. Diagram / sheet chrome  
-2. **Wire** (`selectedNet && !activePort && !oneBlock`)  
-3. **Port** (`activePort`)  
-4. **Group** (`activeGroup`)  
-5. **Stroke** inspector / **StrokeAppearancePanel** (stroke domain)  
-6. **Graphic path** inspector / appearance panels  
-7. **Multi-block** appearance (`appearanceBlockSelection && selected.size > 1`)  
-8. **Single block** (`oneBlock`) — P1/P2 + appearance  
-9. Fallback hint (`N selected`)
-
-### D1.4 Pointer, marquee, hit test
-
-| Concern | Location / behaviour |
-| --- | --- |
-| Hit priority | Block chrome → port → wire → path → stroke (tool-dependent; see interaction doc) |
-| Marquee | `marquee` ref; collects **one domain per gesture** today |
-| Shift+drag duplicate | Blocks; separate rules for paths/strokes |
-| Alt selection | `explicitLockedSelectionRequested(altKey)` — locked objects selectable, not movable |
-| Resize | Block handles; path vertex mode; not unified |
-
-### D1.5 Operations by domain
-
-| Operation | Blocks | Paths | Strokes | Wire/segment | Mixed |
-| --- | --- | --- | --- | --- | --- |
-| Move | Y | Y | Y (rigid) | Routing tools | Fragment paste |
-| Resize | Y | vertex/subpath | bbox | — | — |
-| Copy/paste | `captureFragment` | paths in fragment | strokes in fragment | segments in fragment | MIME + in-memory |
-| Duplicate | Y | Y | Y | — | — |
-| Delete | `removeSelection` union | Y | Y | segment | — |
-| Nudge | arrow keys | `nudgeGraphicPaths` | `nudgeStrokes` | — | — |
-| Select all | zone-dependent Ctrl+A | strokes/paths/blocks **separate** | same | — | — |
-| Appearance | `blockAppearance*` | `graphicPath*` | `freehandStroke*` | — | **No** mixed-type |
-
-### D1.6 History / transactions
-
-- Sheet edits: `executeSheetTransaction(label, apply)` → single undo step.  
-- Appearance: `appearanceGestureHost` → preview / commit / cancel.  
-- No second document history.
-
-### D1.7 Sheet lifecycle
-
-- Sheet switch: prune selection ids against new sheet (`selectedPort`, `selectedSegment`, path/stroke sets).  
-- Selection not fully persisted across sessions as first-class state (view memory partial).
+Unchanged from prior preflight — appearance gating computeds, inspector routing, pointer/marquee, per-domain operations, single undo stack, partial sheet view memory.
 
 ---
 
-## D2 — SOLL architecture (Architecture First)
-
-### D2.1 Canonical selection
+## D2 — SOLL architecture
 
 ```text
 type ObjectRef =
   | { kind: 'block'; id: string }
   | { kind: 'graphicPath'; id: string }
   | { kind: 'stroke'; id: string }
-  // UA1d adds: | { kind: 'text'; id: string }
+  // UA1d: | { kind: 'text'; id: string }
 
-selection: ObjectRef[]   // ordered or set — TBD in preflight implementation
+canonicalSelection: ObjectRef[]   // ordered, deduped by kind+id
 ```
 
-**Single source of truth.** No permanent `selectionDomain` enum; derived views replace it.
-
-**Non-goals:** mega-union of all edit operations; second edit engine; synchronizing four legacy sets indefinitely.
-
-### D2.2 Sub-selection (orthogonal)
-
-| Class | Examples | Not universal object selection |
-| --- | --- | --- |
-| **B** | Port, path vertex, text caret | Editing mode / sub-handle |
-| **C** | Net, segment, wire route | Functional connectivity |
-| **E** | Sheet hierarchy navigation | HDL structure |
-
-Functional wire **selection for editing** remains specialized; universal selection may **highlight** related segments without conflating with graphic object refs (§D7).
-
-### D2.3 Capability and operation adapters
-
-```text
-interface SelectionCapabilities {
-  canMove: boolean
-  canResize: boolean
-  canAppearance: boolean
-  appearanceSections: AppearanceSectionId[]
-  canDuplicate: ...
-}
-```
-
-Computed by **intersection** over selected refs (US-06).  
-**Operations** dispatch to existing core modules (`edit.ts`, `graphicPath*`, `blockAppearance`, …) with **explicit ID lists** per kind — US-08 atomic transacts.
-
-**Mixed-type move:** only when transformation closure defined (blocks + paths + strokes together) — reuse OPT-4 group translation patterns where applicable.
+Legacy block / path / stroke id sets become **derived views** of canonical during migration; `selectionDomain` derived until **e1.1g** removal.
 
 ---
 
-## D3 — Mode taxonomy (A–F)
+## D6 — Interaction invariants
 
-| ID | Mode | UA1e.1 scope |
-| --- | --- | --- |
-| **A** | Universal object selection | **Implement** |
-| **B** | Sub-object (port, vertex) | Keep; compose with A |
-| **C** | Functional net/segment | Keep; inspector separate |
-| **D** | Object groups | **UA1e.2** only |
-| **E** | HDL hierarchy | Unchanged |
-| **F** | Text cursor / range | **UA1d** editing session; refs via A |
+**Gate 24** — `d5d0-interaction-stability-regression.ts` — mandatory every slice.
+
+Preserve hit priority, Shift+drag duplicate, Alt locked selection, marquee (until e1.1c unification), clipboard adoption, stroke rigid translate, appearance gesture cancel, single undo stack.
 
 ---
 
-## D4 — Capabilities and permissions (sketch)
+## D7 — Functional wires
 
-| Operation | All selected | Compatible subset | Incompatible mix |
-| --- | --- | --- | --- |
-| Delete | each kind handler | — | disable if empty |
-| Move | same transform group | partial move disallowed | **disable** or filter |
-| Appearance | intersection non-empty | apply per-kind batches in **one** transact | hide panel sections |
-| Lock | per-object | batch lock same kind | mixed UI states |
-
-**Inspector:** one shell; sections from `appearanceSections` — no combinatorial templates (US-07).
-
-### D5 — Mixed-type appearance (reuse UA1c)
-
-Semantic compatibility (not name equality):
-
-| Unified concept | Block | Path | Stroke |
-| --- | --- | --- | --- |
-| Closed fill colour | fill | fill | — |
-| Stroke / ink colour | stroke | stroke | colour |
-| Stroke width | strokeWidth | strokeWidth | **brush size** (US-09 rename in UI) |
-| Fill / stroke opacity | channels | channels | opacity |
-
-**Format painter / attribute sets:** future; UA1e.1 only enables **homogeneous multi** across kinds where intersection allows.
-
-### D6 — Interaction invariants (must hold)
-
-Gate **25** (`d5d0-interaction-stability-regression.ts`) remains mandatory. Preserve:
-
-- Hit-target and resize-handle priority  
-- Shift+drag duplicate, Shift proportional resize  
-- Alt / Alt+Shift locked selection policy  
-- Marquee semantics (until unified marquee in slice e1.1c)  
-- Clipboard fragment adoption  
-- Stroke rigid translate + snap  
-- Appearance gesture cancel / selection change / sheet change  
-- Undo/redo single-stack semantics  
-
-**No** modifier suppression workarounds (US-02).
-
-### D7 — Functional wires in universal selection
-
-**IST:** Segments are not `ObjectRef` candidates today.
-
-**Options (preflight — not decided):**
-
-| Approach | Description |
-| --- | --- |
-| **W-S1** | Segment remains **C**; multi-select blocks/paths only in A |
-| **W-S2** | Add `{ kind: 'segment'; id }` to A for **geometric** ops only (move with group) |
-| **W-S3** | Net-level ref `{ kind: 'net'; id }` for logical ops + future appearance |
-
-**Constraints:** graphic selection must not mutate `netId`/port attachment; routing tools stay specialized; wire appearance later uses paint resolver (wire doc §10).
-
-### D8 — UA1d text and UA1e.2 groups
-
-- **Text objects:** `ObjectRef` kind `'text'` in UA1d; professional editor = mode **F**, not new selection domain ([text vision](diagram-lab-professional-text-authoring-and-scientific-text-objects-vision.md)).  
-- **Groups:** persistent `ObjectGroup` membership (e1.2); selection of group ≠ selection of members unless explicitly expanded.
+**W-S1 binding** — segments/nets stay class **C**; not universal ObjectRefs in UA1e.1.
 
 ---
 
 ## D9 — Architecture variants
 
-| Variant | Description | Quality | LOC | Risk |
-| --- | --- | --- | --- | --- |
-| **A — Incremental owner migration** | Pick one domain per slice; bridge to others | Medium | Lowest short-term | **Sync bugs** linger |
-| **B — Canonical + adapters → delete owners** | Introduce `selectionRefs`; adapters feed legacy until cutover | **High** | Medium spike, then **−** Stage LOC | Controlled migration |
-| **C — Interaction rewrite** | New gesture controller | High theoretical | **High** | Regression / schedule |
-
-**Recommendation:** **Variant B.** One canonical set; thin adapters during 2–3 slices; delete `selectionDomain` + triple clears when Gate 29 green.
-
-Pre-production: **no** binding backward-compat for internal selection APIs.
+**Variant B** selected (see OD-7).
 
 ---
 
-## D10 — Proposed UA1e.1 slices (implementation order)
+## D10 — UA1e.1 slices (implementation order)
 
-| Slice | Scope | Exit gate |
+| Slice | Scope | Exit |
 | --- | --- | --- |
-| **e1.1a** | `ObjectRef` model + selection store; block/path/stroke insert/remove; inspector reads caps | Unit + Gate 25 |
-| **e1.1b** | Unified click + Shift/Alt policy; locked selection | Gate 25 + manual matrix M-e1-1 |
-| **e1.1c** | Marquee + select-all zone unification | Gate 25 extended |
-| **e1.1d** | Mixed delete, duplicate, clipboard fragment refs | Gate 29 partial |
-| **e1.1e** | Mixed move (transformation closure subset) | OPT-4 parity tests |
-| **e1.1f** | Appearance capability intersection shell (no new attributes) | Gates 27–28 + 29 |
+| **e1.1a** | ObjectRef model, canonical owner, legacy derived views, capability/permission sketch, transition writers → canonical | Gate **29** foundation + Gate **24** unchanged |
+| **e1.1b** | Universal click selection, including **mixed-type additive** Shift/Alt click per modifier and lock rules (not in e1.1a) | Gate 24 + manual M-e1.1b |
+| **e1.1c** | Marquee, select all, view memory for typed refs | Gate 24 extended |
+| **e1.1d** | Mixed delete, duplicate, clipboard fragment | Gate 29 extended |
+| **e1.1e** | Mixed move (transformation closure subset) | OPT-4 parity |
+| **e1.1f** | Appearance capability intersection shell | Gates 27–28 + 29 |
+| **e1.1g** | **Final cutover** — remove mutable legacy owners + `selectionDomain` | Gates 1–29 green |
 
-**Gate 29 (proposal):** `d5d0-ua1e1-universal-selection-smoke.ts` — cross-kind select, Alt+locked, appearance section visibility, no domain desync.
-
-**Manual matrix M-e1-1 (draft):** Shift+click block+path; Alt locked path; marquee mixed; Esc cancel; undo select+move; wire segment not broken by block move.
-
----
-
-## Regression
-
-**Required before UA1e.1 freigabe:** Gates **1–28** PASS (fresh run at stability close). **Gate 25** extended each slice.
+**Gate 29:** `diagram-lab/scripts/d5d0-ua1e1-universal-selection-smoke.ts`.
 
 ---
 
-## Open architecture decisions
+## Regression gates (binding index)
 
-1. `ObjectRef` ordered list vs `Set` — affects shift+click range (future).  
-2. Wire segment membership in A (W-S1 vs W-S2).  
-3. Mixed-type move: which closures in e1.1e vs defer to e1.2 groups.  
-4. Appearance intersection: minimum viable cross-kind fields for e1.1f.  
-5. Selection persistence in view memory / sheet JSON (if any).
+Gates **1–28** remain mandatory (see [UA1c.3b.6 acceptance](diagram-lab-ua1c.3b.6-acceptance.md) for scripts 1–28).
+
+| Gate | Script | Focus |
+| ---: | --- | --- |
+| 24 | `d5d0-interaction-stability-regression.ts` | Interaction stability |
+| 25 | `d5d0-ua1c3b3-multi-path-marker-appearance.ts` | Multi-path markers |
+| 26 | `d5d0-ua1c3b4-multi-stroke-appearance.ts` | Multi-stroke appearance |
+| 27 | `d5d0-ua1c3b5-block-appearance-migration.ts` | Block appearance + stability close |
+| 28 | `d5d0-ua1c3b6-multi-block-appearance.ts` | Multi-block appearance |
+| **29** | `d5d0-ua1e1-universal-selection-smoke.ts` | Universal selection (incremental) |
 
 ---
 
-## Quantitative estimate (order of magnitude)
+## Quantitative LOC estimates (harmonized)
 
-| Area | Estimate |
-| --- | ---: |
-| New core selection module | 120–200 LOC |
-| Stage adapter + inspector routing | +250–400 LOC net (after deleting domain clears) |
-| Tests Gate 29 | 300–450 LOC |
-| Manual + doc | — |
+Order-of-magnitude; not LOC-minimized.
 
-**Not** minimized-LOC driven; driven by **Architecture First** and Gate 25/29.
+| Area | Brutto added | Removed | Net product | Notes |
+| --- | ---: | ---: | ---: | --- |
+| Core `universalSelection` + capabilities | ~120 | ~0 | ~120 | Framework-independent |
+| View owner + Stage adapter (e1.1a) | ~90 | ~0 | ~90 | Derived legacy sets |
+| Stage cutover (e1.1g) | ~50 | **~200–400** | **negative** | Delete triple-owner clears |
+| **Stage total** | — | — | **~+400–800** pre-cutover spike; **net −** after e1.1g | |
+| Gate 29 tests | ~280 test LOC | — | — | Separately counted |
+| Selfcheck | ~90 test LOC | — | — | `ua1e1UniversalSelectionSelfcheck` |
+
+**Test LOC:** Gate 29 ~280; selfcheck ~90; Gate 24 extensions in later slices TBD.
+
+---
+
+## UA1e.1a transition inventory (C2)
+
+| Legacy surface | Mutable in e1.1a? | Writers | Derived? | Removal |
+| --- | --- | --- | --- | --- |
+| `canonicalSelection` | **Yes (canonical)** | All homogeneous focus/select paths via legacy setters → canonical | — | **Kept** |
+| `selected` (blocks) | **Derived** | `customRef` setter → canonical | **Yes** | e1.1g |
+| `selectedGraphicPathIds` | **Derived** | idem | **Yes** | e1.1g |
+| `selectedStrokeIds` | **Derived** | idem | **Yes** | e1.1g |
+| `selectionDomain` | **Interaction context only** | Stage / explicit Esc & normalize; **not** synced when canonical empty | **N/A** | e1.1g |
+| `selectedSegment` / port / vertex | **Yes** | Interaction engine | No | Specialized (retained) |
+
+**No** bidirectional dual-write; **no** mixed-type click/marquee in e1.1a.
+
+### Interaction domain (empty canonical)
+
+- `selectionDomain` = **interaction context** (marquee zone, Ctrl+A target); **not** selection ownership.
+- Empty canvas click clears canonical selection but **preserves** interaction domain until Esc or explicit normalize.
+- Canonical nonempty → domain derived from refs; canonical empty → domain unchanged (no bidirectional sync).
+- Removed entirely in **e1.1g** when marquee/select-all read canonical only.
+
+---
+
+## Open items (post-OD closure)
+
+1. Mixed-type move closure detail (e1.1e).
+2. Minimum cross-kind appearance fields (e1.1f).
+3. View memory serialization for path/stroke refs (e1.1c).
 
 ---
 
@@ -289,4 +228,4 @@ Pre-production: **no** binding backward-compat for internal selection APIs.
 - [Appearance stability review](diagram-lab-ua1c-appearance-stability-review.md)  
 - [Wire appearance investigation](diagram-lab-wire-appearance-architecture-investigation.md)  
 - [Mixed selection architecture (S1/S2)](diagram-lab-mixed-selection-architecture.md)  
-- [Programmable Command API vision](diagram-lab-programmable-drawing-and-command-api-vision.md) §2.8 explicit IDs
+- [UA1e.1a acceptance (PENDING)](diagram-lab-ua1e.1a-acceptance.md)
