@@ -96,4 +96,4 @@ Gate **27** (extended): core wire-point stability for opacity/width-only `setBlo
 
 | Commit | Parent | Message |
 | --- | --- | --- |
-| `f619a55` | `58bee20` | `feat(diagram-lab): UA1c.3b.5 block appearance migration` |
+| `5afcbc9` | `58bee20` | `feat(diagram-lab): UA1c.3b.5 block appearance migration` |
