@@ -19,6 +19,7 @@
 | Drawing presets (UA1c.4) | Separate preflight when scheduled |
 | Multi-object property editing | [diagram-lab-multi-object-property-editing.md](diagram-lab-multi-object-property-editing.md) |
 | Stability and extensibility roadmap | [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md) |
+| Object / asset / presentation separation | [diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) §A5 |
 
 ---
 

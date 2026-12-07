@@ -4,6 +4,8 @@
 
 **Scope:** Direction for **UA1d** preflight and long-term scientific/didactic text. **No** npm dependencies, **no** editor product code in this document.
 
+**Extended stack:** Professional text as a future **object kind** candidate in [extensible object architecture](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) §A3.
+
 ---
 
 ## Confirmed architecture decisions (2026-12-07)

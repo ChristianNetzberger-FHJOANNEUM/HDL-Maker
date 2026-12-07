@@ -1,7 +1,7 @@
 # Diagram Lab — Hierarchical Content and Presentation Vision
 
 **Status:** Architecture documentation only — no implementation authorized.  
-**Related:** [diagram-lab-viewer-obsidian-ginko-integration-roadmap.md](diagram-lab-viewer-obsidian-ginko-integration-roadmap.md), [parametric visibility and multi-level abstraction](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md), UA1 planned text/artwork.
+**Related:** [diagram-lab-viewer-obsidian-ginko-integration-roadmap.md](diagram-lab-viewer-obsidian-ginko-integration-roadmap.md), [parametric visibility and multi-level abstraction](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md), [spatial computing and XR hosts](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md) (presentation viewports in XR-2), UA1 planned text/artwork.
 
 ---
 

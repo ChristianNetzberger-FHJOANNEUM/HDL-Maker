@@ -1,7 +1,7 @@
 # Diagram-Lab — Strategic Vision and Future Specialisation Roadmap
 
 **Status:** Vision / architectural orientation (26 Nov 2026; **§3.7 / Python Studio addendum accepted 27 Nov 2026**; **§7.1 AI-Resilient Engineering Education accepted 30 Nov 2026**; **ecosystem priority 4 Dec 2026**). **Not** an implementation specification. **Not** an extension of the approved D-series or HDL-Maker Studio roadmaps.  
-**Related:** [adr-diagram-geometry-routing-style.md](adr-diagram-geometry-routing-style.md), [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md), [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md), [adr-symbol-geometry-and-port-guides.md](adr-symbol-geometry-and-port-guides.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [diagram-lab-application-pilots.md](diagram-lab-application-pilots.md), [diagram-lab-pilot-a2-findings.md](diagram-lab-pilot-a2-findings.md), [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md), [diagram-lab-pld-publishing-pilot-1.md](diagram-lab-pld-publishing-pilot-1.md), [diagram-lab-graphic-transform-and-effects-vision.md](diagram-lab-graphic-transform-and-effects-vision.md) (affine/projective transforms, masks, effects — vision only), [diagram-lab-path-and-animation-vision.md](diagram-lab-path-and-animation-vision.md) (graphic paths, motion paths, keyframes — vision only), [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md) (parametric properties, universal ops, presentation vs document — vision only), [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) (detail levels, visibility bindings, multi-level abstraction — vision only), [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) (programmable drawing, command API facade, composable extensions, CAD hooks — vision only).
+**Related:** [adr-diagram-geometry-routing-style.md](adr-diagram-geometry-routing-style.md), [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md), [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md), [adr-symbol-geometry-and-port-guides.md](adr-symbol-geometry-and-port-guides.md), [diagram-editor-roadmap.md](diagram-editor-roadmap.md), [diagram-lab-application-pilots.md](diagram-lab-application-pilots.md), [diagram-lab-pilot-a2-findings.md](diagram-lab-pilot-a2-findings.md), [scientific-content-authoring-architecture.md](scientific-content-authoring-architecture.md), [diagram-lab-pld-publishing-pilot-1.md](diagram-lab-pld-publishing-pilot-1.md), [diagram-lab-graphic-transform-and-effects-vision.md](diagram-lab-graphic-transform-and-effects-vision.md) (affine/projective transforms, masks, effects — vision only), [diagram-lab-path-and-animation-vision.md](diagram-lab-path-and-animation-vision.md) (graphic paths, motion paths, keyframes — vision only), [diagram-lab-parametric-graphics-and-presentation-vision.md](diagram-lab-parametric-graphics-and-presentation-vision.md) (parametric properties, universal ops, presentation vs document — vision only), [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) (detail levels, visibility bindings, multi-level abstraction — vision only), [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) (programmable drawing, command API facade, composable extensions, CAD hooks — vision only), [diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) (uniform object interaction, multimedia — vision only), [diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md) (services, jobs, AI agents — vision only), [diagram-lab-spatial-computing-and-xr-application-hosts-vision.md](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md) (XR hosts, spatial pilots — vision only).
 
 ### Ecosystem priority (Dec 2026)
 
@@ -557,3 +557,105 @@ Its long-term potential should be preserved through sound architectural decision
 
 **Build what is needed today. Preserve the possibilities of tomorrow.**  
 **One diagram core; specialised backends for meaning and execution.**
+
+---
+
+## 13. Shared architecture principles (extended vision stack)
+
+The Dec 2026 extended vision documents ([extensible objects](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md), [backend services](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md), [spatial computing](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md)) consolidate these principles — **orientation only**:
+
+1. One canonical document.  
+2. Multiple representations.  
+3. Multiple applications.  
+4. Multiple interaction environments.  
+5. Uniform object interaction.  
+6. Specialized object semantics.  
+7. Capability-based operations.  
+8. Separation of object, resource, runtime, and presentation state.  
+9. Shared command and transaction architecture.  
+10. Explicit runtime activation.  
+11. Shared service and communication infrastructure.  
+12. Server-owned long-running jobs.  
+13. No parallel selection or history engines.  
+14. No uncontrolled external side effects.  
+15. Host-specific rendering and interaction.  
+16. Architecture First — pre-production freedom ([§1](diagram-lab-strategic-vision.md#architecture-first--pre-production-freedom-dec-2026)).
+
+They **extend** existing visions; they do **not** replace ADRs or supersede binding preflights.
+
+---
+
+## 14. Binding implementation path (unchanged)
+
+The **currently authorised** Diagram Lab editing sequence remains as documented in operational preflights and acceptance records — **not** reordered by §15–§17.
+
+| Step | Milestone | Authority |
+| --- | --- | --- |
+| In progress | **UA1e.1b** mixed-type click selection | [UA1e.1b preflight](diagram-lab-ua1e.1b-architecture-preflight.md) — **PENDING** acceptance |
+| Next slices | **UA1e.1c** universal marquee / select-all / view memory · **UA1e.1d** universal object ops · **UA1e.1e** mixed geometry · **UA1e.1f** mixed appearance · **UA1e.1g** final cutover | [UA1e.1 preflight D10](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) |
+| Parallel track (order per existing freigabe) | **UA1d** professional text · **UA1e.2** object groups | [Text vision](diagram-lab-professional-text-authoring-and-scientific-text-objects-vision.md); UA1e.1 preflight |
+| Publication | **D5e** native SVG export · **DLP1** publication · **DLP2** viewer | [D5e architecture](diagram-lab-d5e-native-svg-export-architecture.md), [PLD pilot](diagram-lab-pld-publishing-pilot-1.md), [DLP2 proposal](diagram-lab-dlp2-viewer-proposal.md) |
+
+§8 **F0–F11** conceptual stages remain **non-binding** and separate from the table above.
+
+---
+
+## 15. Future capability map (non-binding)
+
+Long-term development **candidates** — not milestones, not IMPLEMENTATION AUTHORIZED:
+
+### Object and resource foundation
+
+Extensible object capabilities · shared asset management · image objects · multimedia objects · scientific plot objects · specialized object adapters ([extensible objects vision](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md))
+
+### Programmable and dynamic content
+
+Command API · property bindings · application controllers · appearance states · parametric visibility · presentation runtime · semantic recording and replay
+
+### Backend and distributed execution
+
+Service definitions · bindings · job manager · dataset references · communication gateway · scientific computing · HDL toolchain integration · external device services ([backend vision](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md))
+
+### Intelligent automation
+
+Local AI inference · structured AI proposals · AI-assisted authoring · agent workflows · validated command execution
+
+### Spatial computing
+
+XR virtual screen · spatial workspace · 360° panorama integration · Astro-VR reference pilot · remote laboratory · optional native spatial objects ([spatial vision](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md))
+
+---
+
+## 16. Dependencies and architecture decision gates
+
+No linear schedule for §15. Illustrative **dependencies** and **gates** (prototypes inform decisions; docs alone do not authorize):
+
+| Candidate | Typically requires |
+| --- | --- |
+| Multimedia objects | Resource model, runtime lifecycle, export packaging |
+| Scientific plots | Dataset references, decimation, render path |
+| Backend execution | Service contracts, permissions, job owner |
+| AI agent editing | Validated [command API](diagram-lab-programmable-drawing-and-command-api-vision.md), approval UI |
+| XR host | Viewer/host adapter, interaction mapping, performance budget |
+| Astro-VR integration | Stable device/capture service contracts |
+| Native spatial objects | Spatial transform and coordinate architecture beyond XR-1/2 |
+
+**Gate pattern:** preflight → pilot → acceptance — same as UA slices. Future features appear here as **candidates** only.
+
+---
+
+## 17. Long-term reference pilots (validation, not separate products)
+
+| # | Pilot | Validates |
+| ---: | --- | --- |
+| 1 | Interactive BPSK teaching document | Mixed content, presentation, controllers |
+| 2 | FIR filter design and simulation | Service binding, plots, jobs |
+| 3 | HDL-Maker GHDL/Vivado workflow | Toolchain jobs, result binding |
+| 4 | AI-assisted engineering authoring | Proposal → command → transaction |
+| 5 | Scientific measurement dashboard | Streaming, datasets, dashboards |
+| 6 | Zybo remote laboratory | Device permissions, server-owned sessions |
+| 7 | Astro-VR virtual observatory | Spatial workspace, capture ownership |
+| 8 | CAD projection and technical documentation | Derived assets, regeneration |
+| 9 | Multilingual interactive lecture replay | Recording, language axis, viewports |
+
+Pilots should **reuse** the mechanisms in §13, not fork parallel stacks.

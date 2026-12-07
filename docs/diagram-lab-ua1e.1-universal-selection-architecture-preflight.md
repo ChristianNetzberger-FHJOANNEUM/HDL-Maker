@@ -8,6 +8,8 @@
 
 **Roadmap (unchanged):** **UA1e.1** universal selection → **UA1d** text ([accepted text vision](diagram-lab-professional-text-authoring-and-scientific-text-objects-vision.md)) → **UA1e.2** object groups.
 
+**Long-term context (vision only):** [extensible object architecture](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md), [spatial interaction mapping](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md) §C5.
+
 ---
 
 ## Phase A — Binding architecture decisions (OD-1–OD-7)

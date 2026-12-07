@@ -2,7 +2,7 @@
 
 **Status:** Architecture vision only (Dec 2026). **Not** an implementation authorization. **Does not** require multilingual product code before **UA1d** or block current appearance work.
 
-**Related:** [semantic presentation recording](diagram-lab-semantic-presentation-recording-vision.md), [programmable drawing and Command API](diagram-lab-programmable-drawing-and-command-api-vision.md), [programmable educational authoring](diagram-lab-programmable-educational-authoring-vision.md), [parametric graphics and presentation](diagram-lab-parametric-graphics-and-presentation-vision.md), [parametric visibility and multi-level abstraction](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md), [unified authoring](diagram-lab-unified-authoring-and-workspace-architecture.md).
+**Related:** [semantic presentation recording](diagram-lab-semantic-presentation-recording-vision.md), [programmable drawing and Command API](diagram-lab-programmable-drawing-and-command-api-vision.md), [programmable educational authoring](diagram-lab-programmable-educational-authoring-vision.md), [parametric graphics and presentation](diagram-lab-parametric-graphics-and-presentation-vision.md), [parametric visibility and multi-level abstraction](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md), [unified authoring](diagram-lab-unified-authoring-and-workspace-architecture.md), [extensible objects and multimedia](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) §A6.
 
 ---
 

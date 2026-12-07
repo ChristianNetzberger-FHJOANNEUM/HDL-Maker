@@ -21,6 +21,8 @@
 | Animation-Runtime-Invarianten | [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md) |
 | D5e SVG Export, DLP1/DLP2 | [diagram-lab-d5e-native-svg-export-architecture.md](diagram-lab-d5e-native-svg-export-architecture.md), [diagram-lab-dlp2-viewer-proposal.md](diagram-lab-dlp2-viewer-proposal.md) |
 | Wissenschaftliche Autoren-Effizienz | [diagram-lab-scientific-content-authoring-vision.md](diagram-lab-scientific-content-authoring-vision.md) |
+| Erweiterbare Objekt- und Medienarchitektur | [diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) |
+| XR-Hosts, räumliche Panels | [diagram-lab-spatial-computing-and-xr-application-hosts-vision.md](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md) |
 
 ---
 

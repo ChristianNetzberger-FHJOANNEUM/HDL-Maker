@@ -2,7 +2,7 @@
 
 **Status:** Architecture vision only (Dec 2026). **Not** an implementation authorization. Does **not** change the current appearance or UA1 roadmaps.
 
-**Related:** [strategic vision](diagram-lab-strategic-vision.md), [parametric graphics and presentation](diagram-lab-parametric-graphics-and-presentation-vision.md), [parametric visibility and multi-level abstraction](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md), [programmable educational authoring](diagram-lab-programmable-educational-authoring-vision.md), [programmable drawing and Command API](diagram-lab-programmable-drawing-and-command-api-vision.md), [multilingual content and presentation](diagram-lab-multilingual-content-and-presentation-vision.md).
+**Related:** [strategic vision](diagram-lab-strategic-vision.md), [parametric graphics and presentation](diagram-lab-parametric-graphics-and-presentation-vision.md), [parametric visibility and multi-level abstraction](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md), [programmable educational authoring](diagram-lab-programmable-educational-authoring-vision.md), [programmable drawing and Command API](diagram-lab-programmable-drawing-and-command-api-vision.md), [multilingual content and presentation](diagram-lab-multilingual-content-and-presentation-vision.md), [extensible objects and multimedia](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) §A6–A7.
 
 ---
 

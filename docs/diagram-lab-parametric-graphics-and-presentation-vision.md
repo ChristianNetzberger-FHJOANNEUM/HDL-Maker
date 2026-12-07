@@ -20,6 +20,8 @@
 | Parametric visibility, detail levels, representation switching | [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) |
 | Appearance attribute sets, Format Painter, slots (vision) | [diagram-lab-appearance-attribute-sets-style-resources-and-presentation-states-vision.md](diagram-lab-appearance-attribute-sets-style-resources-and-presentation-states-vision.md) |
 | Pre-production architecture freedom | [diagram-lab-strategic-vision.md](diagram-lab-strategic-vision.md) (Architecture First) |
+| Object / asset / runtime separation | [diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) §A5 |
+| CAD / derived assets (extended) | [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) §9 |
 
 ---
 

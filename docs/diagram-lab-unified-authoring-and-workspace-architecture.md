@@ -6,7 +6,7 @@
 **Last technical checkpoint:** `4c31547` (L2a-T — foundation preserved; sidebar symbol editor **frozen**; L2a UX **not** accepted).  
 **Last user acceptance:** `e0dd741` (L1a).
 
-**Related:** [diagram-lab-l2a-acceptance.md](diagram-lab-l2a-acceptance.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md), [diagram-lab-file-access-audit.md](diagram-lab-file-access-audit.md) (FA1 backlog).
+**Related:** [diagram-lab-l2a-acceptance.md](diagram-lab-l2a-acceptance.md), [diagram-lab-stability-and-safe-extensibility-roadmap.md](diagram-lab-stability-and-safe-extensibility-roadmap.md), [diagram-lab-file-access-audit.md](diagram-lab-file-access-audit.md) (FA1 backlog), [multi-project hosts and runtimes](diagram-lab-strategic-vision.md) §13–§17, [backend services](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md).
 
 ---
 

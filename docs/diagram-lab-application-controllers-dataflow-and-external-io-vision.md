@@ -19,6 +19,9 @@
 | Parametric visibility, multi-level abstraction | [diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) |
 | Animation ADR | [adr-diagram-animation-runtime.md](adr-diagram-animation-runtime.md) |
 | Executable Python blocks | [adr-executable-python-block-diagrams.md](adr-executable-python-block-diagrams.md) |
+| Backend services, jobs, gateways | [diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md) |
+| Extensible object kinds, multimedia | [diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) |
+| XR hosts, spatial panels | [diagram-lab-spatial-computing-and-xr-application-hosts-vision.md](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md) |
 
 ---
 
