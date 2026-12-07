@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import AppearanceColorField from './AppearanceColorField.vue'
 import AppearanceOpacityControl from './AppearanceOpacityControl.vue'
 import type { AppearanceContinuousGesture, AppearanceGestureHost, AppearanceLiveOpacityTarget } from './appearanceGesture'
 import { appearanceDiscrete } from './appearanceGesture'
 import type { DiagramDocument } from '../../core/document'
 
-const FILL_PRESETS = ['#cfe8ff', '#d8f0d8', '#fff4cc', '#f0d4d4', '#c8d4e0'] as const
+const DEFAULT_FILL_PRESETS = ['#cfe8ff', '#d8f0d8', '#fff4cc', '#f0d4d4', '#c8d4e0'] as const
 
 const props = defineProps<{
   fillColour: string
@@ -16,6 +16,12 @@ const props = defineProps<{
   fillOpacityMixed?: boolean
   noFillMixed?: boolean
   dataAttr?: string
+  fillPresets?: readonly string[]
+  appearanceCommitLabel?: string
+  transparentCheckboxLabel?: string
+  transparentOnMessage?: string
+  transparentOffMessage?: string
+  fillOpacityDataAttr?: string
   host: AppearanceGestureHost
   fillColourGesture: AppearanceContinuousGesture
   fillOpacityGesture: AppearanceContinuousGesture
@@ -24,6 +30,9 @@ const props = defineProps<{
   applyFillTransparent: (draft: DiagramDocument, transparent: boolean) => void
   applyFillOpacity: (draft: DiagramDocument, opacity: number) => void
 }>()
+
+const fillPresets = computed(() => props.fillPresets ?? DEFAULT_FILL_PRESETS)
+const commitLabel = computed(() => props.appearanceCommitLabel ?? 'Path appearance')
 
 const noFillInput = ref<HTMLInputElement | null>(null)
 
@@ -47,9 +56,9 @@ function onFillTransparent(event: Event): void {
   const noFill = (event.target as HTMLInputElement).checked
   appearanceDiscrete(
     props.host,
-    'Path appearance',
+    commitLabel.value,
     (draft) => props.applyFillTransparent(draft, noFill),
-    noFill ? 'Fill disabled.' : 'Fill enabled.',
+    noFill ? (props.transparentOnMessage ?? 'Fill disabled.') : (props.transparentOffMessage ?? 'Fill enabled.'),
     () => allMatchNoFill(noFill),
   )
 }
@@ -57,7 +66,7 @@ function onFillTransparent(event: Event): void {
 function onPreset(preset: string): void {
   appearanceDiscrete(
     props.host,
-    'Path appearance',
+    commitLabel.value,
     (draft) => props.applyFillColour(draft, preset),
     'Fill colour updated.',
     () =>
@@ -83,7 +92,7 @@ const controlsDisabled = () => props.fillTransparent && !props.noFillMixed
   />
   <div class="colour-presets" role="group" aria-label="Fill presets">
     <button
-      v-for="preset in FILL_PRESETS"
+      v-for="preset in fillPresets"
       :key="preset"
       type="button"
       class="colour-swatch"
@@ -103,15 +112,15 @@ const controlsDisabled = () => props.fillTransparent && !props.noFillMixed
       :data-appearance-fill-transparent="dataAttr"
       @change="onFillTransparent"
     />
-    No fill
+    {{ transparentCheckboxLabel ?? 'No fill' }}
   </label>
   <AppearanceOpacityControl
     label="Fill opacity"
     :opacity="fillOpacity"
     :mixed="fillOpacityMixed"
     :disabled="controlsDisabled()"
-    data-attr="path-fill-opacity"
-    commit-label="Path appearance"
+    :data-attr="fillOpacityDataAttr ?? 'path-fill-opacity'"
+    :commit-label="commitLabel"
     :host="host"
     :live-preview-targets="fillLivePreviewTargets"
     :gesture="fillOpacityGesture"

@@ -5,6 +5,7 @@ const props = defineProps<{
   modelValue: StrokePattern
   mixed?: boolean
   dataAttr?: string
+  label?: string
   onChange: (pattern: StrokePattern) => void
 }>()
 
@@ -20,7 +21,7 @@ function onSelect(event: Event): void {
 
 <template>
   <label>
-    Line pattern
+    {{ label ?? 'Line pattern' }}
     <select :value="mixed ? '' : modelValue" :data-appearance-stroke-pattern="dataAttr" @change="onSelect">
       <option v-if="mixed" value="" disabled selected hidden>Mixed</option>
       <option value="solid">Solid</option>

@@ -71,6 +71,7 @@ import {
 } from '../core/graphicPathDefaults'
 import GraphicPathAppearancePanel from './appearance/GraphicPathAppearancePanel.vue'
 import StrokeAppearancePanel from './appearance/StrokeAppearancePanel.vue'
+import BlockAppearancePanel from './appearance/BlockAppearancePanel.vue'
 import { createAppearanceContinuousGesture, type AppearanceGestureHost } from './appearance/appearanceGesture'
 import { inkStrokePath } from '../core/inkOutline'
 import { inkPaintFromStroke } from '../core/strokeInkPaint'
@@ -150,7 +151,6 @@ import {
   resetBlockTypography,
   setPortDirection,
   setBlockTextFormat,
-  setBlockStyle,
   resetBlockStyle,
   setGraphicPathStyle,
   resetGraphicPathStyle,
@@ -188,6 +188,17 @@ import {
   applyFreehandStrokeColour,
   applyFreehandStrokeOpacity,
 } from '../core/appearance/freehandStrokeAppearance'
+import {
+  applyBlockFillColour,
+  applyBlockFillOpacity,
+  applyBlockFillTransparent,
+  applyBlockStrokeColour,
+  applyBlockStrokeOpacity,
+  applyBlockStrokePattern,
+  applyBlockStrokeWidth,
+  applyBlockTextColour,
+  overlayBlockLiveOpacityPreview,
+} from '../core/appearance/blockAppearance'
 import {
   boundsOfBlocks,
   expandSelectionToCompleteGroups,
@@ -1094,13 +1105,6 @@ function edits(): EditSession {
   return sheetSession
 }
 
-/** Sheet edit with an explicit project transaction label (Group, Ungroup, Paste, …). */
-function transactBlockAppearance(label: string, apply: (draft: DiagramDocument) => void, message: string): void {
-  executeSheetTransaction(label, apply)
-  refreshHistory()
-  status.value = message
-}
-
 function executeSheetTransaction(label: string, apply: (draft: DiagramDocument) => void): boolean {
   const manager = ensureProjectTransactions()
   const sheetId = activeSheetId()
@@ -1942,7 +1946,7 @@ const appearanceLivePaintToken = ref(0)
 /** Ephemeral opacity while inspector sliders drag (key: `${kind}:${id}`). */
 const appearanceLiveOpacityByKey = ref(new Map<string, number>())
 
-function liveOpacityKey(kind: 'path-stroke' | 'path-fill' | 'stroke', id: string): string {
+function liveOpacityKey(kind: import('./appearance/appearanceGesture').AppearanceLiveOpacityTarget['kind'], id: string): string {
   return `${kind}:${id}`
 }
 
@@ -1958,9 +1962,7 @@ function setLiveOpacityPreview(
   target: import('./appearance/appearanceGesture').AppearanceLiveOpacityTarget,
   opacity: number | null,
 ): void {
-  const kind =
-    target.kind === 'path-stroke' ? 'path-stroke' : target.kind === 'path-fill' ? 'path-fill' : 'stroke'
-  const key = liveOpacityKey(kind, target.id)
+  const key = liveOpacityKey(target.kind, target.id)
   const next = new Map(appearanceLiveOpacityByKey.value)
   if (opacity === null) next.delete(key)
   else next.set(key, opacity)
@@ -2008,6 +2010,23 @@ const graphicPathMarkerPresentation = computed(() => {
   return buildGraphicPathMarkerPlan(doc.value.graphicPaths, effectiveGraphicPathLinePaint, 'dl')
 })
 
+
+const flowNodesForStage = computed(() => {
+  const nodes = flowNodes.value
+  void appearanceLivePaintToken.value
+  const liveMap = appearanceLiveOpacityByKey.value
+  if (liveMap.size === 0) return nodes
+  let touched = false
+  const next = nodes.map((node) => {
+    const fillLive = liveMap.get(liveOpacityKey('block-fill', node.id))
+    const strokeLive = liveMap.get(liveOpacityKey('block-stroke', node.id))
+    if (fillLive === undefined && strokeLive === undefined) return node
+    touched = true
+    const appearance = overlayBlockLiveOpacityPreview(node.data.appearance, fillLive, strokeLive)
+    return { ...node, data: { ...node.data, appearance } }
+  })
+  return touched ? next : nodes
+})
 
 const strokeInkPresentationById = computed(() => {
   void appearanceLivePaintToken.value
@@ -2198,6 +2217,36 @@ const strokeAppearanceGestures = {
   brush: createAppearanceContinuousGesture(appearanceGestureHost, 'Stroke appearance'),
 }
 
+const appearanceBlockSelection = computed(() => {
+  if (selected.value.size !== 1) return null
+  if (hasGraphicPathSelection.value || selectedStrokeIds.value.size > 0) return null
+  const id = [...selected.value][0]!
+  const block = doc.value.blocks.find((item) => item.id === id)
+  return block ? [block] : null
+})
+
+const blockFillLivePreviewTargets = computed(() => {
+  const sel = appearanceBlockSelection.value
+  if (!sel) return []
+  const block = sel[0]!
+  if (block.style?.fillTransparent === true) return []
+  return [{ kind: 'block-fill' as const, id: block.id }]
+})
+
+const blockStrokeLivePreviewTargets = computed(() => {
+  const sel = appearanceBlockSelection.value
+  if (!sel) return []
+  return sel.map((block) => ({ kind: 'block-stroke' as const, id: block.id }))
+})
+
+const blockAppearanceGestures = {
+  fillColour: createAppearanceContinuousGesture(appearanceGestureHost, 'Block appearance'),
+  fillOpacity: createAppearanceContinuousGesture(appearanceGestureHost, 'Block appearance'),
+  strokeColour: createAppearanceContinuousGesture(appearanceGestureHost, 'Block appearance'),
+  strokeOpacity: createAppearanceContinuousGesture(appearanceGestureHost, 'Block appearance'),
+  strokeWidth: createAppearanceContinuousGesture(appearanceGestureHost, 'Block appearance'),
+}
+
 function graphicPathAppearanceApply(pathIds: readonly string[]) {
   return {
     applyStrokeColour: (draft: DiagramDocument, colour: string) =>
@@ -2261,9 +2310,40 @@ function resetStrokeAppearanceUi(): void {
   )
 }
 
+function resetBlockAppearanceUi(): void {
+  const sel = appearanceBlockSelection.value
+  if (!sel || sel.length !== 1 || !sel[0]!.style) return
+  appearanceGestureHost.transact(
+    'Reset block appearance',
+    (draft) => resetBlockStyle(draft, sel[0]!.id),
+    'Appearance reset.',
+  )
+}
+
+function blockAppearanceApply(blockIds: readonly string[]) {
+  return {
+    applyFillColour: (draft: DiagramDocument, colour: string) =>
+      applyBlockFillColour(draft, blockIds, colour),
+    applyFillTransparent: (draft: DiagramDocument, transparent: boolean) =>
+      applyBlockFillTransparent(draft, blockIds, transparent),
+    applyFillOpacity: (draft: DiagramDocument, opacity: number) =>
+      applyBlockFillOpacity(draft, blockIds, opacity),
+    applyStrokeColour: (draft: DiagramDocument, colour: string) =>
+      applyBlockStrokeColour(draft, blockIds, colour),
+    applyStrokeOpacity: (draft: DiagramDocument, opacity: number) =>
+      applyBlockStrokeOpacity(draft, blockIds, opacity),
+    applyStrokeWidth: (draft: DiagramDocument, width: number) =>
+      applyBlockStrokeWidth(draft, blockIds, width),
+    applyStrokePattern: (draft: DiagramDocument, pattern: import('../core/document').StrokePattern) =>
+      applyBlockStrokePattern(draft, blockIds, pattern),
+    applyTextColour: (draft: DiagramDocument, colour: string) =>
+      applyBlockTextColour(draft, blockIds, colour),
+  }
+}
+
 watch(
   () =>
-    `${[...selectedGraphicPathIds.value].sort().join(',')}|${[...selectedStrokeIds.value].sort().join(',')}`,
+    `${[...selected.value].sort().join(',')}|${[...selectedGraphicPathIds.value].sort().join(',')}|${[...selectedStrokeIds.value].sort().join(',')}`,
   () => {
     if (edits().isGesturing && !hasPhysicalDocumentGesture()) {
       cancelActiveDocumentGesture()
@@ -6988,142 +7068,6 @@ function commitBlockTextFormat(event: Event): void {
     format === 'latex' ? 'Display format: LaTeX.' : format === 'markdown' ? 'Display format: Markdown.' : 'Display format: Plain Text.'
 }
 
-const FILL_PRESETS = ['#cfe8ff', '#d8f0d8', '#fff4cc', '#f0d4d4'] as const
-
-function blockFillPickerValue(block: { style?: { fill?: string; fillTransparent?: boolean } }): string {
-  if (block.style?.fillTransparent) return '#ffffff'
-  return block.style?.fill ?? '#ffffff'
-}
-
-function blockStrokePickerValue(block: { style?: { stroke?: string } }): string {
-  return block.style?.stroke ?? '#243140'
-}
-
-function blockTextPickerValue(block: { style?: { text?: string } }): string {
-  return block.style?.text ?? '#1c2430'
-}
-
-function commitBlockFill(event: Event): void {
-  const block = oneBlock.value
-  if (!block) return
-  const input = event.target as HTMLInputElement
-  const colour = input.value
-  const current = block.style?.fillTransparent ? '' : (block.style?.fill ?? '')
-  if (colour.toLowerCase() === current.toLowerCase() && !block.style?.fillTransparent) return
-  transactBlockAppearance('Block fill', (draft) => setBlockStyle(draft, block.id, { fill: colour, fillTransparent: false }), 'Fill colour updated.')
-  input.blur()
-}
-
-function commitBlockFillTransparent(event: Event): void {
-  const block = oneBlock.value
-  if (!block) return
-  const input = event.target as HTMLInputElement
-  const transparent = input.checked
-  const currently = block.style?.fillTransparent === true
-  if (currently === transparent) return
-  transactBlockAppearance(
-    'Block fill',
-    (draft) => setBlockStyle(draft, block.id, { fillTransparent: transparent }),
-    transparent ? 'Fill set to transparent.' : 'Transparent fill cleared.',
-  )
-  input.blur()
-}
-
-function applyFillPreset(colour: string): void {
-  const block = oneBlock.value
-  if (!block) return
-  if (block.style?.fill?.toLowerCase() === colour.toLowerCase() && !block.style.fillTransparent) return
-  transactBlockAppearance('Block fill', (draft) => setBlockStyle(draft, block.id, { fill: colour, fillTransparent: false }), 'Fill colour updated.')
-}
-
-function commitBlockStroke(event: Event): void {
-  const block = oneBlock.value
-  if (!block) return
-  const input = event.target as HTMLInputElement
-  const colour = input.value
-  if ((block.style?.stroke ?? '#243140').toLowerCase() === colour.toLowerCase()) return
-  transactBlockAppearance('Block border', (draft) => setBlockStyle(draft, block.id, { stroke: colour }), 'Border colour updated.')
-  input.blur()
-}
-
-function commitBlockTextColour(event: Event): void {
-  const block = oneBlock.value
-  if (!block) return
-  const input = event.target as HTMLInputElement
-  const colour = input.value
-  if ((block.style?.text ?? '#1c2430').toLowerCase() === colour.toLowerCase()) return
-  transactBlockAppearance('Block text colour', (draft) => setBlockStyle(draft, block.id, { text: colour }), 'Text colour updated.')
-  input.blur()
-}
-
-function resetBlockAppearance(): void {
-  const block = oneBlock.value
-  if (!block || !block.style) return
-  transactBlockAppearance('Reset block appearance', (draft) => resetBlockStyle(draft, block.id), 'Appearance reset.')
-}
-
-function blockFillOpacityPercent(block: { style?: { fillOpacity?: number } }): number {
-  const o = block.style?.fillOpacity
-  return Math.round((typeof o === 'number' ? o : 1) * 100)
-}
-
-function blockStrokeOpacityPercent(block: { style?: { strokeOpacity?: number } }): number {
-  const o = block.style?.strokeOpacity
-  return Math.round((typeof o === 'number' ? o : 1) * 100)
-}
-
-function blockStrokeWidthValue(block: { style?: { strokeWidth?: number } }): number {
-  return typeof block.style?.strokeWidth === 'number' && block.style.strokeWidth > 0 ? block.style.strokeWidth : 1.5
-}
-
-function blockStrokePatternValue(block: { style?: { strokePattern?: string } }): string {
-  return block.style?.strokePattern ?? 'solid'
-}
-
-function commitBlockFillOpacity(event: Event): void {
-  const block = oneBlock.value
-  if (!block) return
-  const raw = Number((event.target as HTMLInputElement).value)
-  const opacity = Math.min(1, Math.max(0, raw / 100))
-  const current = block.style?.fillOpacity ?? 1
-  if (Math.abs(current - opacity) < 0.005) return
-  transactBlockAppearance('Block fill', (draft) => setBlockStyle(draft, block.id, { fillOpacity: opacity }), 'Fill opacity updated.')
-}
-
-function commitBlockStrokeOpacity(event: Event): void {
-  const block = oneBlock.value
-  if (!block) return
-  const raw = Number((event.target as HTMLInputElement).value)
-  const opacity = Math.min(1, Math.max(0, raw / 100))
-  const current = block.style?.strokeOpacity ?? 1
-  if (Math.abs(current - opacity) < 0.005) return
-  transactBlockAppearance('Block border', (draft) => setBlockStyle(draft, block.id, { strokeOpacity: opacity }), 'Border opacity updated.')
-}
-
-function commitBlockStrokeWidth(event: Event): void {
-  const block = oneBlock.value
-  if (!block) return
-  const width = Number((event.target as HTMLInputElement).value)
-  if (!Number.isFinite(width) || width <= 0) return
-  const current = blockStrokeWidthValue(block)
-  if (Math.abs(current - width) < 0.01) return
-  transactBlockAppearance('Block border', (draft) => setBlockStyle(draft, block.id, { strokeWidth: width }), 'Border width updated.')
-}
-
-function commitBlockStrokePattern(event: Event): void {
-  const block = oneBlock.value
-  if (!block) return
-  const value = (event.target as HTMLSelectElement).value
-  const pattern = value === 'dashed' || value === 'dotted' || value === 'none' ? value : 'solid'
-  const current = blockStrokePatternValue(block)
-  if (current === pattern) return
-  transactBlockAppearance(
-    'Block border',
-    (draft) => setBlockStyle(draft, block.id, { strokePattern: pattern as 'solid' | 'dashed' | 'dotted' | 'none' }),
-    'Border pattern updated.',
-  )
-}
-
 function commitSegmentLabelsVisible(event: Event): void {
   const segmentId = selectedSegment.value
   if (!segmentId) return
@@ -9378,7 +9322,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
         </g>
       </svg>
       <VueFlow
-        :nodes="flowNodes"
+        :nodes="flowNodesForStage"
         :edges="[]"
         :nodes-draggable="tool === 'select' && !spaceHeld"
         :pan-on-drag="panDragButtons"
@@ -10452,95 +10396,20 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup })
           <input data-block-show-ports type="checkbox" :checked="oneBlock.showPortNames !== false" @change="commitBlockVisibility('showPortNames', $event)" />
           Show port names
         </label>
-        <p class="hint">Block style</p>
-        <label class="colour">
-          Fill colour
-          <input
-            data-block-fill
-            type="color"
-            :value="blockFillPickerValue(oneBlock)"
-            :disabled="oneBlock.style?.fillTransparent === true"
-            @change="commitBlockFill"
-          />
-        </label>
-        <div class="colour-presets" role="group" aria-label="Fill presets">
-          <button
-            v-for="preset in FILL_PRESETS"
-            :key="preset"
-            type="button"
-            class="colour-swatch"
-            :style="{ background: preset }"
-            :title="preset"
-            :data-fill-preset="preset"
-            @click="applyFillPreset(preset)"
-          />
-        </div>
-        <label class="check">
-          <input
-            data-block-fill-transparent
-            type="checkbox"
-            :checked="oneBlock.style?.fillTransparent === true"
-            @change="commitBlockFillTransparent"
-          />
-          Transparent fill
-        </label>
-        <label class="colour">
-          Border colour
-          <input data-block-stroke type="color" :value="blockStrokePickerValue(oneBlock)" @change="commitBlockStroke" />
-        </label>
-        <label>
-          Fill opacity %
-          <input
-            data-block-fill-opacity
-            type="number"
-            min="0"
-            max="100"
-            step="1"
-            :value="blockFillOpacityPercent(oneBlock)"
-            :disabled="oneBlock.style?.fillTransparent === true"
-            @change="commitBlockFillOpacity"
-          />
-        </label>
-        <label>
-          Border opacity %
-          <input
-            data-block-stroke-opacity
-            type="number"
-            min="0"
-            max="100"
-            step="1"
-            :value="blockStrokeOpacityPercent(oneBlock)"
-            @change="commitBlockStrokeOpacity"
-          />
-        </label>
-        <label>
-          Border width (px)
-          <input
-            data-block-stroke-width
-            type="number"
-            min="0.25"
-            max="24"
-            step="0.25"
-            :value="blockStrokeWidthValue(oneBlock)"
-            @change="commitBlockStrokeWidth"
-          />
-        </label>
-        <label>
-          Border pattern
-          <select data-block-stroke-pattern :value="blockStrokePatternValue(oneBlock)" @change="commitBlockStrokePattern">
-            <option value="solid">Solid</option>
-            <option value="dashed">Dashed</option>
-            <option value="dotted">Dotted</option>
-            <option value="none">None</option>
-          </select>
-        </label>
-        <label class="colour">
-          Text colour
-          <input data-block-text-colour type="color" :value="blockTextPickerValue(oneBlock)" @change="commitBlockTextColour" />
-        </label>
-        <button type="button" data-block-reset-appearance :disabled="!oneBlock.style" @click="resetBlockAppearance">
-          Reset appearance
-        </button>
+        <BlockAppearancePanel
+          v-if="appearanceBlockSelection"
+          :blocks="appearanceBlockSelection"
+          :host="appearanceGestureHost"
+          :fill-colour-gesture="blockAppearanceGestures.fillColour"
+          :fill-opacity-gesture="blockAppearanceGestures.fillOpacity"
+          :stroke-colour-gesture="blockAppearanceGestures.strokeColour"
+          :stroke-opacity-gesture="blockAppearanceGestures.strokeOpacity"
+          :stroke-width-gesture="blockAppearanceGestures.strokeWidth"
+          :block-fill-live-preview-targets="blockFillLivePreviewTargets"
+          :block-stroke-live-preview-targets="blockStrokeLivePreviewTargets"
+          v-bind="blockAppearanceApply(appearanceBlockSelection.map((b) => b.id))"
+          :on-reset="resetBlockAppearanceUi"
+        />
         <label>X <input :value="oneBlock.x" type="number" @change="commitNumber('x', $event)" /></label>
         <label>Y <input :value="oneBlock.y" type="number" @change="commitNumber('y', $event)" /></label>
         <label>Width <input :value="oneBlock.width" type="number" @change="commitNumber('width', $event)" /></label>

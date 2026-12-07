@@ -5,6 +5,8 @@ export type AppearanceLiveOpacityTarget =
   | { kind: 'path-stroke'; id: string }
   | { kind: 'path-fill'; id: string }
   | { kind: 'stroke'; id: string }
+  | { kind: 'block-fill'; id: string }
+  | { kind: 'block-stroke'; id: string }
 
 /** Host hooks supplied by DiagramStage (sheet-local gestures + discrete transacts). */
 export type AppearanceGestureHost = {
