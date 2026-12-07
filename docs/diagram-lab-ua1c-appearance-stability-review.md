@@ -87,6 +87,4 @@ See prior classification **A/B/C/D** — unchanged. Full UA1e preparation: [UA1e
 
 | Commit | Parent | Message |
 | --- | --- | --- |
-| *(stability close)* | `2310447` | `test(diagram-lab): close UA1c appearance stability coverage` |
-
-_Update hash after local commit._
+| `464b6f9` | `2310447` | `test(diagram-lab): close UA1c appearance stability coverage` |

@@ -15,7 +15,7 @@
 | # | Item |
 | ---: | --- |
 | 1 | **Appearance stability** closed with Gate **27** extensions (fill-opacity Esc, opacity redo, SVG 0%/100% export selfcheck); Gates **1–28** fresh PASS (see §Regression). |
-| 2 | Stability checkpoint commit: `test(diagram-lab): close UA1c appearance stability coverage` (parent after docs commits). |
+| 2 | Stability checkpoint: **`464b6f9`** — `test(diagram-lab): close UA1c appearance stability coverage` (parent **`2310447`**). |
 | 3 | **Wire appearance:** roadmap variant **B** accepted — instance styles **after** UA1e.1; layered paint model documented in wire investigation §10. |
 | 4 | **Professional text vision** accepted (`2310447`); T4 + shared editor host confirmed. |
 | 5 | **Selection IST** — full inventory §D1 (this document). |
