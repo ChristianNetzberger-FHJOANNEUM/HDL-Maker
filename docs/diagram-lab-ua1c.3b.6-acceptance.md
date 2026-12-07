@@ -30,13 +30,15 @@
 
 ### M3b6-5 (Gate 28)
 
+- Multi-select with **distinct seed fill baselines** per block.
 - Open border-width preview on **3** blocks (`gesturing === true`, history `past` unchanged).
-- Preview width **~5** on **all** selected blocks.
-- **Esc** before commit: `gesturing === false`, `past` unchanged, **per-block** committed widths restored individually.
+- **Distinct per-block width baselines** (2 / 3 / 4) before preview; model moves to **~5** on all during preview.
+- **Esc** before commit: `gesturing === false`, `past` unchanged, **per-block** committed widths restored individually; no lingering gesture.
 
 ### M3b6-6 (Gate 28 core + browser + Gate 27 lineage)
 
 - Core: batch `strokeWidth` — polyline digest + functional topology unchanged.
+- Core: batch `strokePattern` — polyline digest + topology unchanged (pattern-only).
 - Core: batch fill colour — topology unchanged; polyline note if `refreshAll` normalizes points (expected).
 - Browser: width-only increment — polyline digest stable vs pre-edit baseline on sheet.
 - Browser: functional snapshot (endpoints, net ids) unchanged after full multi appearance session.
@@ -68,7 +70,7 @@
 
 ## Automated regression — gates 1–28
 
-**Verified (agent):** 2026-12-07 — fresh `build`; gates **1–28** (**28/28 PASS**).
+**Verified (agent):** 2026-12-07 — gates **1–28** (**28/28 PASS**), including post-acceptance **stability close** (Gate **27** fill-opacity Esc, opacity redo, export 0%/100% selfcheck). See [appearance stability review](diagram-lab-ua1c-appearance-stability-review.md) (**CLOSED**).
 
 ---
 

@@ -20,6 +20,7 @@ import {
 import { serializeProject } from '../src/core/project'
 import { closedBodyPaintFromStyle } from '../src/core/blockStylePaint'
 import { exportSheetSvg } from '../src/export/sheetSvgExport'
+import { emitPlainBlockRect } from '../src/export/symbolFaceSvg'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const PORT = 41820 + Math.floor(Math.random() * 400)
@@ -41,6 +42,29 @@ async function waitForPreview(proc: ChildProcess): Promise<void> {
 
 async function settle(page: import('playwright').Page, n = 2): Promise<void> {
   await page.evaluate(async (x) => window.__C2E_DRIVER__!.settle(x), n)
+}
+
+function coreBlockOpacityExportSelfcheck(issues: string[]): void {
+  const doc0 = emptyDocument()
+  const id0 = placeTemplate(doc0, BLOCK_TEMPLATES[0]!, false)
+  const b0 = doc0.blocks.find((b) => b.id === id0)!
+  setBlockStyle(doc0, id0, { fill: '#aabbcc', fillOpacity: 0 })
+  const svg0 = emitPlainBlockRect(b0.width, b0.height, b0.style)
+  if (!svg0.includes('rgba(170, 187, 204, 0)')) {
+    issues.push('export: plain block fill-opacity 0% via rgba(…, 0)')
+  }
+  const docFull = emptyDocument()
+  const idFull = placeTemplate(docFull, BLOCK_TEMPLATES[0]!, false)
+  const bFull = docFull.blocks.find((b) => b.id === idFull)!
+  setBlockStyle(docFull, idFull, { fill: '#aabbcc', stroke: '#112233' })
+  const svgFull = emitPlainBlockRect(bFull.width, bFull.height, bFull.style)
+  if (/fill="rgba\(/i.test(svgFull)) issues.push('export: plain block fill 100% must not use rgba fill')
+  const docStroke = emptyDocument()
+  const idStroke = placeTemplate(docStroke, BLOCK_TEMPLATES[0]!, false)
+  const bStroke = docStroke.blocks.find((b) => b.id === idStroke)!
+  setBlockStyle(docStroke, idStroke, { stroke: '#112233', strokeOpacity: 0 })
+  const svgStroke = emitPlainBlockRect(bStroke.width, bStroke.height, bStroke.style)
+  if (!svgStroke.includes('stroke="none"')) issues.push('export: plain block stroke-opacity 0% via stroke=none')
 }
 
 async function dragSliderToPercent(page: import('playwright').Page, dataAttr: string, percent: number): Promise<void> {
@@ -156,6 +180,7 @@ function coreWireGeometrySelfcheck(issues: string[]): void {
 
 async function main(): Promise<void> {
   const issues: string[] = []
+  coreBlockOpacityExportSelfcheck(issues)
   let proc: ChildProcess | null = null
   let browser: Awaited<ReturnType<(typeof import('playwright'))['chromium']['launch']>> | null = null
   try {
@@ -270,6 +295,40 @@ async function main(): Promise<void> {
       issues.push('stroke opacity esc: baseline restore')
     }
 
+    await page.evaluate(() => window.__C2E_DRIVER__!.selectBlocksByIndices([0]))
+    await settle(page, 2)
+    const transparentToggle = page.locator('input[data-appearance-fill-transparent="block-fill"]')
+    if ((await transparentToggle.count()) > 0 && (await transparentToggle.isChecked())) {
+      await transparentToggle.uncheck()
+      await settle(page, 1)
+    }
+    const histFillEsc = await page.evaluate(() => window.__C2E_DRIVER__!.history())
+    const fillOpEscBaseline = await page.evaluate((id) => {
+      return window.__C2E_DRIVER__!.getDoc().blocks.find((b) => b.id === id)!.style?.fillOpacity ?? 1
+    }, ids.TARGET)
+    await dragSliderToPercent(page, 'block-fill-opacity', 65)
+    const midFillEsc = await page.evaluate((id) => ({
+      gesturing: window.__C2E_DRIVER__!.history().gesturing,
+      past: window.__C2E_DRIVER__!.history().past,
+      fillOpacity: window.__C2E_DRIVER__!.getDoc().blocks.find((b) => b.id === id)!.style?.fillOpacity ?? 1,
+    }), ids.TARGET)
+    if (!midFillEsc.gesturing) issues.push('fill opacity esc prep: gesturing during open preview')
+    if (midFillEsc.past !== histFillEsc.past) issues.push('fill opacity esc prep: past unchanged during preview')
+    if (Math.abs(midFillEsc.fillOpacity - 0.65) > 0.08) issues.push('fill opacity esc prep: preview value ~0.65')
+    await page.keyboard.press('Escape')
+    await page.mouse.up().catch(() => {})
+    await settle(page, 2)
+    const afterFillEsc = await page.evaluate((id) => ({
+      past: window.__C2E_DRIVER__!.history().past,
+      gesturing: window.__C2E_DRIVER__!.history().gesturing,
+      fillOpacity: window.__C2E_DRIVER__!.getDoc().blocks.find((b) => b.id === id)!.style?.fillOpacity ?? 1,
+    }), ids.TARGET)
+    if (afterFillEsc.gesturing) issues.push('fill opacity esc: gesture must end')
+    if (afterFillEsc.past !== histFillEsc.past) issues.push('fill opacity esc: no history commit')
+    if (Math.abs(afterFillEsc.fillOpacity - fillOpEscBaseline) > 0.05) {
+      issues.push('fill opacity esc: baseline restore')
+    }
+
     const strokeOpCommitted = await page.evaluate((id) => {
       return window.__C2E_DRIVER__!.getDoc().blocks.find((b) => b.id === id)!.style?.strokeOpacity ?? 1
     }, ids.TARGET)
@@ -281,6 +340,12 @@ async function main(): Promise<void> {
     }, ids.TARGET)
     if (Math.abs(afterUndoBorder - 0.4) < 0.05) issues.push('border opacity undo should change committed value')
     if (afterUndoBorder < 0.95) issues.push('border opacity undo should restore effective default (~1)')
+    await page.keyboard.press('Control+Y')
+    await settle(page, 2)
+    const afterRedoStroke = await page.evaluate((id) => {
+      return window.__C2E_DRIVER__!.getDoc().blocks.find((b) => b.id === id)!.style?.strokeOpacity ?? 1
+    }, ids.TARGET)
+    if (Math.abs(afterRedoStroke - 0.4) > 0.06) issues.push('border opacity redo restore committed ~0.4')
 
     await page.evaluate(() => window.__C2E_DRIVER__!.selectBlocksByIndices([0]))
     await settle(page, 2)
@@ -344,6 +409,14 @@ async function main(): Promise<void> {
       issues.push('fill opacity commit changed border opacity')
     }
 
+    await page.keyboard.press('Control+Z')
+    await settle(page, 2)
+    await page.keyboard.press('Control+Y')
+    await settle(page, 2)
+    const fillOpAfterRedo = await page.evaluate((id) => {
+      return window.__C2E_DRIVER__!.getDoc().blocks.find((b) => b.id === id)!.style?.fillOpacity ?? 1
+    }, ids.TARGET)
+    if (Math.abs(fillOpAfterRedo - 0.55) > 0.06) issues.push('fill opacity redo restore committed ~0.55')
     await page.keyboard.press('Control+Z')
     await settle(page, 2)
 

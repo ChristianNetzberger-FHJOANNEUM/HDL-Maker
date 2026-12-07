@@ -1,6 +1,6 @@
 # Diagram-Lab — Universal Selection & Appearance (Architecture Review)
 
-**Status:** Analysis and planning only (2026-12-06). **Roadmap order updated 2026-12-06** per user freigabe ([UA1c.3b.3 preflight](diagram-lab-ua1c.3b.3-architecture-preflight.md)). **No UA1e implementation** without separate slice freigabe.  
+**Status:** Analysis and planning only (2026-12-06). **Implementation preflight:** [UA1e.1 universal selection architecture preflight](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (2026-12-07) — IST inventory, SOLL, variants, slices. **No UA1e implementation** without slice freigabe.  
 **Triggers:** UA1c.3b.1 Fix1 Nachabnahme; user observation „2 strokes selected“ without appearance controls; Architecture First + UA1e direction.
 
 **Related:**

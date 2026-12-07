@@ -1,10 +1,12 @@
 # Diagram Lab — UA1c Appearance Stability Review
 
-**Status:** Review artifact (2026-12-07). **No** new features; **no** mandatory refactor. Informs **Appearance Stability Review** sign-off and **UA1e.1** planning.
+**Status:** **CLOSED** (2026-12-07). UA1c chapter (3b.1–3b.6) stability sign-off complete.
 
-**Scope:** UA1c.1 through UA1c.3b.6 (blocks, graphic paths, freehand strokes). **Excludes** UA1d text, UA1e universal selection, wire-appearance product work.
+**Scope:** UA1c.1 through UA1c.3b.6 (blocks, graphic paths, freehand strokes). **Excludes** UA1d, UA1e implementation, wire-appearance product work.
 
-**Regression baseline:** Gates **1–28 PASS** (2026-12-07).
+**Regression:** Gates **1–28 PASS** (fresh run at close; see stability test commit).
+
+**Checkpoint:** `test(diagram-lab): close UA1c appearance stability coverage` — see §Git.
 
 ---
 
@@ -22,34 +24,38 @@
 | 24 | `d5d0-ua1c3b3-multi-path-marker-appearance.ts` | Multi path markers | `ua1c3b3GraphicPathMarkerSelfcheck` |
 | 25 | `d5d0-interaction-stability-regression.ts` | Cross-cutting interaction | — |
 | 26 | `d5d0-ua1c3b4-multi-stroke-appearance.ts` | Multi stroke | `ua1c3b4FreehandStrokeAppearanceSelfcheck` |
-| 27 | `d5d0-ua1c3b5-block-appearance-migration.ts` | Block single + wire notes | `ua1c3b5BlockAppearanceSelfcheck` |
-| 28 | `d5d0-ua1c3b6-multi-block-appearance.ts` | Multi block + refresh scale | `ua1c3b6BlockAppearanceSelfcheck` |
+| 27 | `d5d0-ua1c3b5-block-appearance-migration.ts` | Block single + stability close | `ua1c3b5BlockAppearanceSelfcheck` |
+| 28 | `d5d0-ua1c3b6-multi-block-appearance.ts` | Multi block + M3b6 substitutes | `ua1c3b6BlockAppearanceSelfcheck` |
 
 ---
 
-## 2. Coverage matrix (selected topics)
+## 2. Coverage matrix (closeout)
 
-| Topic | Covered by | Gap / note |
-| --- | --- | --- |
-| Stroke opacity Esc (open preview) | Gate 27 | — |
-| **Fill opacity Esc (block, open preview)** | — | **Gap** — path fill Esc via gates 15–18; block fill only selection-abort in 27/28 |
-| Opacity **Redo** | Gates 28, 26, 23 (partial) | Block fill redo in 28; not every channel on every object kind |
-| SVG opacity **0 % / 100 %** explicit | Gates 13, 21, fix5 (paths/strokes) | Block export **loose** in 27/28; exact `fill-opacity="0"` on block body not asserted |
-| Fill vs stroke opacity isolation | Gates 27, 28 | — |
-| Transparent fill vs 0 % opacity | Gate 23 (path); Gate 27 (block transparent) | Semantic distinction not one dedicated gate |
-| Selection change abort | Gates 26, 27, 28, 25 | — |
-| Sheet change / unmount | Gate **19** | Block-multi not duplicated (shared numeric lifecycle) |
-| No-op / duplicate preset | Gates 27, 28, 23 | — |
-| Locked appearance | Gates 26, 27, 28 | — |
-| Per-object undo baselines | Gates 22–28 | — |
-| Clipboard / duplicate / persist | Gates 13, 26–28 | — |
-| Stage / SVG parity | Gates 21, fix5, 27 loose | Block closed-body exact attrs — partial |
-| Marker colour / opacity | Gates 20–21, 24 | — |
-| Freehand pressure samples | Gate 26 | — |
-| **Wire stability when editing adjacent blocks** | Gates **27, 28** (M3b6-6 substitute) | Not wire-appearance editing |
-| Batch `refreshAll` count | Gates **28** selfcheck (N=1,10,50) | — |
+| Topic | Evidence |
+| --- | --- |
+| Stroke opacity Esc (open preview) | Gate **27** |
+| **Fill opacity Esc (block, open preview)** | Gate **27** (stability close) |
+| Opacity **Redo** (block fill + stroke) | Gate **27** |
+| SVG opacity **0 % / 100 %** (plain closed body) | Gate **27** `coreBlockOpacityExportSelfcheck` — fill `rgba(…,0)`, stroke `none`, full fill hex |
+| Fill vs stroke opacity isolation | Gates **27**, **28** |
+| Transparent fill vs 0 % opacity | Gate **27** transparent toggle; path Gate **23** |
+| Selection change abort | Gates **25–28** |
+| Sheet change / unmount | Gate **19** |
+| Locked appearance | Gates **26–28** |
+| Wire stability (block appearance) | Gates **27**, **28** |
+| Batch `refreshAll` | Gate **28** |
 
-**Recommendation:** Address **block fill-opacity Esc** and **exact block SVG opacity 0/100** in a future **non-blocking** gate extension or stability patch — not required for UA1c.3b.6 acceptance.
+### Known limitation (not blocking close)
+
+**Plain template block export:** partial stroke opacity (0 < α < 1) does not emit `stroke-opacity` on `emitPlainBlockRect` (uses full stroke colour) — **symbol face** path does. Symbol instances and graphic paths have stricter export tests. **Fix** deferred to a future export-parity slice (product change requires freigabe).
+
+### Stability close test delta (Gate 27)
+
+- Fill-opacity **Esc** during open preview (gesturing, baseline restore, no history).  
+- Fill- and stroke-opacity **redo** after undo.  
+- Export selfcheck for **0 %** fill/stroke and **100 %** fill on plain blocks.
+
+Gate **28** retains M3b6-5/6 automated substitutes (unchanged from 3b.6 acceptance).
 
 ---
 
@@ -57,48 +63,30 @@
 
 | Invariant | Evidence |
 | --- | --- |
-| ≤1 `refreshAll` per geometry batch | `ua1c3b6BlockAppearanceSelfcheck`, Gate 28 core (N=1,3,10,50) |
+| ≤1 `refreshAll` per geometry batch | Gate **28** selfcheck (N=1,10,50) |
 | 0 refresh for opacity/width/pattern batch | Same |
-| No-op double apply (opacity) | Gate 28 core |
-| Preview uses live-opacity map (no refresh loop) | Architecture + gates 27–28 |
-| Single-block `setBlockStyle` unchanged | Gate 27 regression |
-
-### `resetBlockStylesBatch`
-
-- **Implemented** for API symmetry with `setBlockStylesBatch`.
-- **UI:** multi-block reset **not** exposed (OD-6.1); only `applyBlockAppearanceReset` could call batch reset if N>1.
-- **Verdict:** **Keep** — low cost, avoids N× refresh if multi-reset is authorized later; **no** current user path.
-
-**Performance:** Instrumentation confirms **1** refresh for N=50 fill batch (no linear N refresh). No wall-clock SLA asserted.
+| `resetBlockStylesBatch` | API only; UI multi-reset disabled (OD-6.1) |
 
 ---
 
 ## 4. Architecture inventory (B3)
 
-| Structure | Role | Class |
-| --- | --- | --- |
-| `AppearanceFillSection`, `AppearanceColorField`, `AppearanceOpacityControl`, `AppearanceWidthControl`, `AppearanceStrokePatternSelect` | Shared controls | **A** |
-| `appearanceGesture.ts`, `useAppearanceNumericGesture` | Lifecycle | **A** |
-| `appearanceGestureHost` (Stage) | Preview/commit/transact/live map | **A** |
-| `appearanceScalar.ts` | Mixed/uniform | **A** |
-| `blockAppearance.ts`, `graphicPath*Appearance.ts`, `freehandStrokeAppearance.ts` | Core apply + view | **A** (per kind) |
-| `*SelectionAppearance.ts` adapters | Re-export | **A** |
-| `*AppearancePanel.vue` | Per-kind UI | **A** |
-| `appearanceBlockSelection` / path / stroke computeds | Domain gating (`selected` vs path ids vs stroke ids) | **B** → replace with UA1e selection adapter |
-| Inline block chrome in `DiagramStage.vue` (`oneBlock` template) | P1/P2/instance fields | **D** |
-| Legacy wire inspector (`selectedNet` template) | Net name, labels, arrowheads — **no** stroke/fill appearance | **C** (wire appearance = new slice) |
-| `PRESENTATION_THEME` + `buildAllWires` | Wire paint from theme, not instance style | **D** (until wire style model exists) |
-| `setBlockStyle` / `setGraphicPathStyle` / `setStrokeAppearance` | Canonical mutations | **A** |
-| `closedBodyPaintFromStyle`, path paint normalizers | Export parity | **A** |
-| Parallel removed: inline block `commitBlock*` stack | — | **C** (removed 3b.5) |
-
-**No** universal property engine present or required for UA1e planning.
+See prior classification **A/B/C/D** — unchanged. Full UA1e preparation: [UA1e.1 preflight](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) §D1.
 
 ---
 
 ## 5. Relation to next steps
 
-1. **UA1c.3b.6** — ACCEPTED; appearance chapter slice complete.
-2. Optional **stability patch** — block fill-opacity Esc + SVG 0/100% if desired before UA1e.
-3. **Wire appearance** — see [wire appearance investigation](diagram-lab-wire-appearance-architecture-investigation.md).
-4. **UA1e.1** — unify selection domains (**B** items); keep core apply functions (**A**).
+1. **UA1c** — stability **closed**; proceed **UA1e.1** preflight → implementation freigabe.  
+2. **Wire appearance** — after UA1e.1; layered model in [wire investigation §10](diagram-lab-wire-appearance-architecture-investigation.md).  
+3. **UA1d** — after UA1e.1; [text vision](diagram-lab-professional-text-authoring-and-scientific-text-objects-vision.md) accepted.
+
+---
+
+## §Git
+
+| Commit | Parent | Message |
+| --- | --- | --- |
+| *(stability close)* | `2310447` | `test(diagram-lab): close UA1c appearance stability coverage` |
+
+_Update hash after local commit._

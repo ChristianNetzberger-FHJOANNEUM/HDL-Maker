@@ -20,6 +20,7 @@ import {
 import {
   applyBlockFillColour,
   applyBlockFillOpacity,
+  applyBlockStrokePattern,
   applyBlockStrokeWidth,
 } from '../src/core/appearance/blockAppearance'
 import { resetBenchInstrumentation, setBenchInstrumentation, snapshotBenchInstrumentation } from '../src/core/benchInstrumentation'
@@ -165,6 +166,14 @@ function coreWireBatchSelfcheck(issues: string[]): void {
   if (functionalSnapshot(doc) !== topoBefore) {
     issues.push('core: topology changed after batch strokeWidth-only')
   }
+  const wireBeforePattern = segmentPointsDigest(doc)
+  applyBlockStrokePattern(doc, blocks, 'dashed')
+  if (segmentPointsDigest(doc) !== wireBeforePattern) {
+    issues.push('core: wire points changed after batch strokePattern-only')
+  }
+  if (functionalSnapshot(doc) !== topoBefore) {
+    issues.push('core: topology changed after batch strokePattern-only')
+  }
   const wireBeforeFill = segmentPointsDigest(doc)
   applyBlockFillColour(doc, blocks, '#ddeeff')
   const wireAfterFill = segmentPointsDigest(doc)
@@ -248,6 +257,12 @@ async function main(): Promise<void> {
 
     await page.evaluate((ix) => window.__C2E_DRIVER__!.selectBlocksByIndices(ix), indices)
     await settle(page, 2)
+    const distinctSeedFills = new Set(
+      targets.map((id) => (fillsBefore[id] ?? '').toLowerCase()).filter(Boolean),
+    )
+    if (distinctSeedFills.size < 2) {
+      issues.push('M3b6-5 prep: expected distinct per-block fill baselines at multi-select')
+    }
 
     const histFill = await page.evaluate(() => window.__C2E_DRIVER__!.history())
     await page.locator('[data-fill-preset="#cfe8ff"]').click()
@@ -358,11 +373,28 @@ async function main(): Promise<void> {
     await page.mouse.up()
     await settle(page, 2)
 
+    for (let i = 0; i < indices.length; i += 1) {
+      const want = 2 + i
+      await page.evaluate((ix) => window.__C2E_DRIVER__!.selectBlocksByIndices([ix]), [indices[i]!])
+      await settle(page, 1)
+      await page.locator(BORDER_WIDTH).click()
+      await page.locator(BORDER_WIDTH).press('Control+A')
+      await page.locator(BORDER_WIDTH).pressSequentially(String(want), { delay: 25 })
+      await page.locator(BORDER_WIDTH).press('Enter')
+      await settle(page, 2)
+    }
+    await page.evaluate((ix) => window.__C2E_DRIVER__!.selectBlocksByIndices(ix), indices)
+    await settle(page, 2)
+
     const histEsc = await page.evaluate(() => window.__C2E_DRIVER__!.history())
     const widthsBeforeEscPreview = await page.evaluate((sel) => {
       const d = window.__C2E_DRIVER__!.getDoc()
-      return sel.map((id) => d.blocks.find((b) => b.id === id)!.style?.strokeWidth ?? 3.5)
+      return sel.map((id) => d.blocks.find((b) => b.id === id)!.style?.strokeWidth ?? 1.5)
     }, targets)
+    const distinctEscBaselines = new Set(widthsBeforeEscPreview.map((w) => Math.round(w * 10)))
+    if (distinctEscBaselines.size < 2) {
+      issues.push(`M3b6-5 prep: distinct per-block width baselines expected got ${widthsBeforeEscPreview}`)
+    }
     await page.locator(BORDER_WIDTH).click()
     await page.locator(BORDER_WIDTH).press('Control+A')
     await page.locator(BORDER_WIDTH).pressSequentially('5', { delay: 30 })
@@ -397,6 +429,11 @@ async function main(): Promise<void> {
         issues.push(`multi esc: per-block width baseline restore block ${i}`)
       }
     }
+    const liveGestureClear = await page.evaluate(() => {
+      const hist = window.__C2E_DRIVER__!.history()
+      return !hist.gesturing
+    })
+    if (!liveGestureClear) issues.push('multi esc: live preview gesture must be cleared')
 
     await page.mouse.up().catch(() => {})
     await page.evaluate((ix) => window.__C2E_DRIVER__!.selectBlocksByIndices(ix), indices)
