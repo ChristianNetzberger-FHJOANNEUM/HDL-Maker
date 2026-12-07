@@ -2,7 +2,7 @@
 
 **Status:** Langfristige Architekturvision (Dec 2026). **Nur Dokumentation** — keine Implementierungsfreigabe, **keine** Änderung des aktuellen Datenmodells, **keine** neuen Dependencies, **keine** Änderung der verbindlichen Implementierungsroadmap. Laufende Arbeiten an **UA1e.1** bleiben unverändert.
 
-**Strategisches Prinzip:** **One Canonical Document – Multiple Levels of Abstraction.** Unterstützt Extreme Content Creation Efficiency ([strategic vision](diagram-lab-strategic-vision.md)).
+**Strategisches Prinzip:** **One Canonical Document – Multiple Levels of Abstraction** (Achse „Abstraktionslevel“ in [strategic vision §2.1](diagram-lab-strategic-vision.md)). Unterstützt Extreme Content Creation Efficiency ([strategic vision](diagram-lab-strategic-vision.md)).
 
 **Related (ergänzen, nicht duplizieren):**
 
@@ -47,6 +47,29 @@ Ein einziges kanonisches Diagramm soll beispielsweise folgende Darstellungen erm
 - Vollständige Engineering-Darstellung
 
 Der Benutzer soll zwischen diesen Darstellungen **interaktiv wechseln** können, ohne mehrere Kopien desselben Diagramms erstellen und pflegen zu müssen.
+
+### 2.1 Strategische Einordnung — Dokumentdimensionen
+
+Diese Vision ergänzt die Architektur um die Dimension **Abstraktionslevel** (Sichtbarkeit und alternative Repräsentationen). Sie lässt sich mit den bisherigen Konzepten kombinieren, ohne parallele Dokumentmodelle einzuführen.
+
+Überblick der langfristigen **Steuerachsen** eines kanonischen Diagramms (vollständige Tabelle und North Star: [strategic vision §2.1](diagram-lab-strategic-vision.md)):
+
+| Dimension | Kurzbedeutung |
+| --- | --- |
+| Raum (X, Y) | Position und geometrische Anordnung |
+| Z-Order | Grafische Überlagerung |
+| Hierarchie | Funktionale und organisatorische Struktur |
+| Zeit | Animation und kontinuierliche Veränderungen |
+| Presentation Step | Diskrete didaktische Schritte |
+| **Abstraktionslevel** | **Sichtbarkeit und alternative Repräsentationen (dieses Dokument)** |
+| Sprache | Mehrsprachige Inhalte und Narration |
+| Parameterraum | Controller, Simulation und externe Daten |
+
+**One Canonical Document — Multiple Representations · Multiple Applications.**
+
+Die Achsen sollen weitgehend **unabhängig voneinander steuerbar** sein (z. B. Animation pausieren, Sprache wechseln, Detail-Level erhöhen, Simulationsparameter anpassen — im selben Diagramm). Damit nähert sich Diagram-Lab langfristig einem **interaktiven, mehrdimensionalen technischen Dokument** statt einer statischen Zeichnung oder linearen PowerPoint-Präsentation.
+
+Konsistenz mit Parametric Graphics, Application Controllers, Multilingual Content und Semantic Recording ist beabsichtigt; die **konkrete Implementierbarkeit** einzelner Aspekte ist später am realen Datenmodell und an der Rendering-Architektur zu prüfen. **Kein** Einfluss auf den laufenden Entwicklungspfad (UA1e.1).
 
 ---
 

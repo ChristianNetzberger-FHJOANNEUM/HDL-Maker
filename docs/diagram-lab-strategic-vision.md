@@ -61,6 +61,31 @@ In the longer term, the same engine could provide the foundation for several ind
 
 The objective is not to develop a monolithic application containing every conceivable feature, but to establish a reliable common foundation that can be extended according to concrete application requirements.
 
+### 2.1 One canonical document — multiple independent axes (long-term orientation)
+
+Over time, a single canonical diagram is not only **geometry on a sheet** but an **interactive, multi-axis technical document** — closer to a live engineering publication than a static drawing or a linear slide deck.
+
+**North star:** **One Canonical Document — Multiple Representations · Multiple Applications.**
+
+The vision stack describes several **largely independent control axes**. Runtime changes on one axis should not force document clones or duplicate functional semantics on another:
+
+| Axis | What it controls | Illustrative sources (vision docs) |
+| --- | --- | --- |
+| **Space (X, Y)** | Position and geometric arrangement | Editor geometry, symbols, layout |
+| **Z-order** | Graphical stacking and overlay | Render layer, path/stroke stacking |
+| **Hierarchy** | Functional and organisational structure | Sheets, components, [hierarchical content](diagram-lab-hierarchical-content-and-presentation-vision.md) |
+| **Time** | Animation and continuous change | [Path and animation](diagram-lab-path-and-animation-vision.md), [parametric presentation §5](diagram-lab-parametric-graphics-and-presentation-vision.md), [animation ADR](adr-diagram-animation-runtime.md) |
+| **Presentation step** | Discrete didactic beats | [Educational authoring](diagram-lab-programmable-educational-authoring-vision.md), [semantic recording](diagram-lab-semantic-presentation-recording-vision.md) |
+| **Abstraction level** | Visibility and alternate representations | [Parametric visibility](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) (Dec 2026) |
+| **Language** | Localised content and narration | [Multilingual presentation](diagram-lab-multilingual-content-and-presentation-vision.md) |
+| **Parameter space** | Controllers, simulation, external data | [Application controllers](diagram-lab-application-controllers-dataflow-and-external-io-vision.md) |
+
+**Example (vision only):** A learner pauses playback on the **time** axis, switches **language**, raises **detail level** (abstraction), and adjusts a **simulation parameter** — all within the same canonical diagram, without maintaining parallel copies per view.
+
+These axes **compose** with shared rules already in the vision layer: one document history for **persistent** definitions; **transient** presentation/controller state without per-step undo spam ([parametric graphics §5](diagram-lab-parametric-graphics-and-presentation-vision.md)); presentation visibility ≠ functional removal ([application controllers §4](diagram-lab-application-controllers-dataflow-and-external-io-vision.md)).
+
+**Implementability** of each axis must be judged later against the actual data model and rendering architecture. This subsection is **documentation only** — it does **not** authorise product work or reorder the binding roadmap (UA1e.1, UA1d, UA1e.2, D5e/DLP1, DLP2).
+
 ---
 
 ## 3. Potential future specialisations
