@@ -4,7 +4,7 @@
 
 **Parent principles:** [Strategic vision](diagram-lab-strategic-vision.md) (§2.1 axes, Architecture First); shared principles in [§D below](#d-shared-architecture-principles-cross-cutting).
 
-**Related:** [UA1e.1 universal selection preflight](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md), [selection capabilities in product](diagram-lab-ua1e.1b-architecture-preflight.md) (binding slice only), [parametric graphics](diagram-lab-parametric-graphics-and-presentation-vision.md), [appearance and presentation states](diagram-lab-appearance-attribute-sets-style-resources-and-presentation-states-vision.md), [professional text](diagram-lab-professional-text-authoring-and-scientific-text-objects-vision.md), [semantic presentation recording](diagram-lab-semantic-presentation-recording-vision.md), [multilingual content](diagram-lab-multilingual-content-and-presentation-vision.md), [universal symbol and asset ADR](adr-universal-symbol-artwork-and-asset-architecture.md), [backend services vision](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md), [spatial computing vision](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md).
+**Related:** [Semantic object evolution & progressive design refinement](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md) (evolutionary design, semantic promotion concept—future only), [UA1e.1 universal selection preflight](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md), [selection capabilities in product](diagram-lab-ua1e.1b-architecture-preflight.md) (binding slice only), [parametric graphics](diagram-lab-parametric-graphics-and-presentation-vision.md), [appearance and presentation states](diagram-lab-appearance-attribute-sets-style-resources-and-presentation-states-vision.md), [professional text](diagram-lab-professional-text-authoring-and-scientific-text-objects-vision.md), [semantic presentation recording](diagram-lab-semantic-presentation-recording-vision.md), [multilingual content](diagram-lab-multilingual-content-and-presentation-vision.md), [universal symbol and asset ADR](adr-universal-symbol-artwork-and-asset-architecture.md), [backend services vision](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md), [spatial computing vision](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md).
 
 ---
 
@@ -17,6 +17,8 @@ Universal selection and mixed-type operations are not merely convenience for blo
 **Uniform Object Interaction — Specialized Object Semantics.**
 
 Shared interaction, capability, history, and persistence **mechanisms**; **specialized** per-kind data models, properties, renderers, and domain operations.
+
+**Long-term evolution:** Objects may gain semantics over time (sketch → typed block → implementation) without a new editor per course. That trajectory is developed in [Semantic object evolution and progressive design refinement](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md). **UA1e.1d** delivers universal **object operations** only; it does **not** implement kind transformation or semantic promotion.
 
 **Not a goal:** one monolithic `UniversalObject` record containing every conceivable field.
 

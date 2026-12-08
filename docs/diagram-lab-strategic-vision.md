@@ -67,6 +67,8 @@ Over time, a single canonical diagram is not only **geometry on a sheet** but an
 
 **North star:** **One Canonical Document — Multiple Representations · Multiple Applications.**
 
+Long-term orientation (vision only, roadmap unchanged): designs may evolve through **multiple stages of design maturity** orthogonal to representation—see [Semantic object evolution and progressive design refinement](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md) §16.
+
 The vision stack describes several **largely independent control axes**. Runtime changes on one axis should not force document clones or duplicate functional semantics on another:
 
 | Axis | What it controls | Illustrative sources (vision docs) |
