@@ -1,7 +1,7 @@
 # Diagram Lab — UA1e.1e Universal Geometry Operations
 
 **Status:** **P1–P3 ACCEPTED** · Slice UA1e.1e **PARTIAL** (P4–P5 open).  
-**Checkpoints:** P1 `3362990` · P2 `a0d9c42` · P3 *(P3 commit)*.  
+**Checkpoints:** P1 `3362990` · P2 `a0d9c42` · P3 `74ff0ec`.  
 **P2 closure:** [`diagram-lab-ua1e1e-p2-closure-report.md`](diagram-lab-ua1e1e-p2-closure-report.md)  
 **P3 closure:** [`diagram-lab-ua1e1e-p3-closure-report.md`](diagram-lab-ua1e1e-p3-closure-report.md)  
 **Architecture:** [Preflight §14 closed](diagram-lab-ua1e.1e-architecture-preflight.md). **No push.**

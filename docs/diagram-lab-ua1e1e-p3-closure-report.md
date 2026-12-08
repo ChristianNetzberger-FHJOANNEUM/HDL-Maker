@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08  
 **Slice:** P3 — connectivity hardening (test-first)  
-**P2 baseline:** **`a0d9c42`** · **P3 checkpoint:** *(this commit)* · **No push**
+**P2 baseline:** **`a0d9c42`** · **P3 checkpoint:** **`74ff0ec`** · **No push**
 
 ---
 
@@ -75,8 +75,8 @@ Dual-block rigid Δ and graphic-only non-mutation provide behavioural corroborat
 | Bucket | Δ (net, approximate) |
 | --- | ---: |
 | Product (`diagram-lab/src`) | **0** |
-| Tests/scripts | *see commit stat* |
-| Docs (P3 closure) | *see commit stat* |
+| Tests/scripts | **+~670** (staged vs `a0d9c42`) |
+| Docs (P3 + P4 readiness) | **+~410** (staged vs `a0d9c42`) |
 
 P2 committed bilanz (unchanged): Product **+274**; tests/scripts **+705**; closure docs **+304**; vision **+78/−6** (`873504f`).
 

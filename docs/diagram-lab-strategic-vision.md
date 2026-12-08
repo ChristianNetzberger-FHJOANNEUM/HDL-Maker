@@ -646,6 +646,27 @@ No linear schedule for §15. Illustrative **dependencies** and **gates** (protot
 
 **Gate pattern:** preflight → pilot → acceptance — same as UA slices. Future features appear here as **candidates** only.
 
+### Proposed gate: Diagram-Lab Core — Architecture Baseline 1.0
+
+**Distinct from** a full “Core Product 1.0” release. Decision gate **after** UA1e.1g (not automatic, roadmap unchanged).
+
+| Criterion (proposed) | Intent |
+| --- | --- |
+| UA1e.1e **ACCEPTED** | Universal geometry + connectivity evidence (P1–P3) |
+| UA1e.1f Universal Appearance **ACCEPTED** | Shared appearance infrastructure |
+| UA1e.1g Final Universal Selection Cutover **ACCEPTED** | Single canonical selection owner |
+| Shared spine proven | Object ops, geometry, appearance, transaction/history, connectivity integrity |
+| Regression + checkpoint | Documented risks; git milestone |
+| P5 Consolidation & Stability Review | Generic sheet restore + lifecycle depth + bench modularization — **investigation**, not a mandated Restore Registry or plugin system |
+
+**Principle:** *Education First – Engineering Capable.* Post-baseline, prefer extending the shared spine for didactic/scientific pilots rather than parallel stacks.
+
+**Optional pilot (decision only after baseline):** Passive Audio Components (semantic types, symbol, inspector, ports, persistence — **no** audio runtime, mic, or network). Optional second probe: specialise a generic block to a semantic audio object ([semantic object evolution](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md)). **No** pilot auto-authorization.
+
+Independent editor roadmap unchanged: UA1d, UA1e.2, D5e, DLP1, DLP2 ([§Ecosystem priority](#ecosystem-priority-dec-2026)).
+
+Baseline 1.0 does **not** freeze internal APIs or file formats; binding semantics remain undo/transact, data integrity, HDL semantics ([Architecture First](#architecture-first--pre-production-freedom-dec-2026)).
+
 ---
 
 ## 17. Long-term reference pilots (validation, not separate products)

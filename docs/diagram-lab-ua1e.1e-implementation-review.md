@@ -299,4 +299,4 @@ Sheet-local cancel with `blockPlacementPreviewMovedIds` used `restoreActiveSheet
 
 ## STOP
 
-**P1–P3: ACCEPTED** · **P4: readiness only** · **P5: not started** · **P3 checkpoint** *(P3 commit)* · **No push**
+**P1–P3: ACCEPTED** · **P4: readiness only** · **P5: not started** · **P3 checkpoint** `74ff0ec` · **No push**
