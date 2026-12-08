@@ -183,6 +183,8 @@ Identical to e1.1b: creating mixed selection via marquee/Ctrl+A does **not** ena
 
 **e1.1c may remove** redundant `clearGraphicPathSelection` chains inside marquee when canonical replace subsumes. **Avoid** large refactors; defer legacy ref removal to e1.1g.
 
+**Future hook (not e1.1c scope):** unified candidate aggregation should accept a later **selection-filter** pass and must not block command-level **editing permissions** or **template protection** ([universal selection review §9–§10](diagram-lab-ua1e-universal-selection-architecture-review.md); [extensible object vision §A11](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md)).
+
 ---
 
 ## 9. New state — minimal

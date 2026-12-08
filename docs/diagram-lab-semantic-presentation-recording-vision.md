@@ -130,8 +130,9 @@ Recorded events should be **editable post hoc**: drag on timeline, retime to aud
 | [Educational authoring](diagram-lab-programmable-educational-authoring-vision.md) | Exercise templates, checks |
 | Stable IDs + export | Consistent targets across record/replay/export |
 | Shared editor/viewer renderer | Player reuses presentation pipeline (D7-class rules) |
+| [Interaction policies (future)](diagram-lab-ua1e-universal-selection-architecture-review.md) §10 | Presentation mode: protect base diagram, allow live annotation merge/discard — same selection/transaction spine |
 
-**Universal Selection** and **appearance slices** are not prerequisites; recording can initially scope to single-domain teaching flows and expand.
+**Universal Selection** and **appearance slices** are not prerequisites; recording can initially scope to single-domain teaching flows and expand. Long-term annotation protection aligns with review **§10** (not implemented).
 
 ---
 

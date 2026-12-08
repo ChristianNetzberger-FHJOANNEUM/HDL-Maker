@@ -327,4 +327,120 @@ Recorded in [diagram-lab-ua1c.3b.1-acceptance.md](diagram-lab-ua1c.3b.1-acceptan
 
 ---
 
+## 9. Future consideration — selection filtering (subset of §10)
+
+**Status (2026-12-08):** architecture consideration only. **No** UA1e.1c scope. See **§10** for the full interaction-policy frame. Implementation decided only after **UA1e.1g**.
+
+**Use case (selective editing):** Decorative graphic paths/strokes on a sheet; author wants marquee/Ctrl+A **blocks only** without per-object lock.
+
+| Principle | Detail |
+| --- | --- |
+| Separate from lock | Filter restricts **candidates**; lock still governs eligibility when included |
+| Non-destructive | No geometry, appearance, or domain semantics change |
+| Single owner | Filter runs **before** canonical `setCanonical` / `addCanonical`; no second selection domain or engine |
+| Shared policy | One filter policy for **click**, **marquee**, and **select all** (**US-02**) |
+| Hit tests | Per-kind geometry unchanged; filter drops refs after hit test |
+
+**UA1e.1c hook:** Marquee/select-all **candidate aggregation** → optional `filterSelectionCandidates(refs, policy)` → single canonical write. Avoid triple legacy branches that cannot accept a filter pass. **Not** implemented in e1.1c.
+
+**Cross-ref:** [parametric visibility](diagram-lab-parametric-visibility-and-multi-level-abstraction-vision.md) — visibility ≠ selectability.
+
+---
+
+## 10. Future consideration — configurable interaction policies & protected educational templates
+
+**Status (2026-12-08):** architecture and documentation only. Supports **Education First — Engineering Capable** and **Uniform Object Interaction — Specialized Object Semantics** ([extensible object vision](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md)). **Not** UA1e.1a–g scope; complete universal selection (**e1.1c–g**) on the **unchanged** roadmap before any policy product. **No** filter UI, editor modes, annotation layers, template protection, passwords, roles, new persistent attributes, or new dependencies.
+
+### 10.1 Motivation — use cases
+
+| ID | Scenario | Long-term need |
+| --- | --- | --- |
+| **UC-1** | Selective editing | Pick/edit functional objects only; decorations remain visible but not in selection candidates |
+| **UC-2** | Presentation & live annotation | Base diagram protected during lecture; strokes/annotations added, later saved, discarded, or merged — aligned with [semantic presentation recording](diagram-lab-semantic-presentation-recording-vision.md) (stable ids, structured events, transient vs committed) |
+| **UC-3** | Protected educational templates | Instructor ships partial diagrams; prompts, testbenches, decoration protected; students add blocks/wires; protected **functional** blocks may still expose allowed ports, parameters, runtime UI |
+| **UC-4** | Optional authenticated protection | Changing template protection / edit profile may require password or server authorization — **distinct** from local file tampering; no security guarantee for freely copied `.diagram.json` |
+
+### 10.2 Concepts — keep separate
+
+| Concept | Role |
+| --- | --- |
+| **Visibility** | What is shown (presentation / parametric visibility) |
+| **Selectability** | Whether an instance may enter **canonical selection** (filter/policy) |
+| **Object capabilities** | What operation classes exist for a kind (move, appearance, …) |
+| **Object lock** | Per-instance edit lock (existing; Alt may lift **selection** only) |
+| **Editing permissions** | Whether a **command** may mutate a ref in the current profile (fail closed at operation entry, not only disabled widgets) |
+| **Template protection** | Persistent or packaged rules: which refs/regions are immutable for a given exercise |
+| **Functional enable/disable** | Runtime/sim participation without deleting geometry |
+| **Runtime state** | Non-persistent decoders, sessions, playback |
+| **User authorization** | Who may change protection definitions (UC-4) |
+
+Selection filtering affects **selectability** only. Template protection and editing permissions gate **mutations** after selection. None of these replace the single canonical selection owner.
+
+### 10.3 Interaction profiles (illustrative, not binding schema)
+
+All profiles use the **same** canonical object model, selection owner, geometry, appearance, and transaction spine:
+
+| Profile | Intent |
+| --- | --- |
+| **Authoring** | Full edit; default today |
+| **Presentation & annotation** | Base content protected; annotation kinds selectively editable; commit/merge flows TBD |
+| **Student exercise** | Template-defined protected vs student-owned regions |
+| **Interactive viewer** | Parameter/runtime interaction on allowed refs; structural edit restricted |
+
+**Three responsibility layers (do not conflate):**
+
+1. **Ephemeral editor profile** — session/view state (filter, mode).
+2. **Persistent template protection** — document or package metadata (design TBD; not authorized now).
+3. **Authorization** — who may edit protection metadata (local password vs server — UC-4).
+
+No commitment to final policy schema, layer system, role model, or annotation document model.
+
+### 10.4 Enforcement architecture (directional)
+
+```mermaid
+flowchart TB
+  subgraph pick [Selection path]
+    HT[Per-kind hit test]
+    AG[Aggregate ObjectRefs]
+    SF[Optional selection filter]
+    CAN[setCanonical / addCanonical]
+  end
+  subgraph edit [Edit path]
+    CMD[Command / gesture entry]
+    EP[Editing permission check]
+    CAP[Capability + lock check]
+    TX[Single transaction / history]
+  end
+  HT --> AG --> SF --> CAN
+  CMD --> EP --> CAP --> TX
+```
+
+- **Selection:** filter **before** canonical write (**§9**); shared for click, marquee, select all.
+- **Editing:** permission checks on **canonical operations** (align **US-04**, [command API](diagram-lab-programmable-drawing-and-command-api-vision.md) explicit `ObjectRef[]` targets) so UI hiding is not the only guard.
+- **Presentation recording:** annotation events reference stable ids; merging/discarding annotation sessions is a **document/package** concern, not a second selection engine ([semantic presentation recording](diagram-lab-semantic-presentation-recording-vision.md)).
+
+### 10.5 UA1e.1c compatibility (decision review)
+
+| Item | Position |
+| --- | --- |
+| Candidate aggregation (e1.1c) | Enables future `filterSelectionCandidates` without rework |
+| Editing permissions | **Out of e1.1c** — continue mixed-op blocks from e1.1b |
+| Template / annotation storage | **Out of e1.1c** |
+| Roadmap | **UA1e.1a–g unchanged** |
+
+### 10.6 Cross-references
+
+| Topic | Document |
+| --- | --- |
+| Universal selection spine | This review **US-01–US-12**; [UA1e.1 preflight](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) |
+| Extensible objects & education | [Extensible object vision](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md) |
+| Templates & generators | [Programmable educational authoring](diagram-lab-programmable-educational-authoring-vision.md) |
+| Live presentation | [Semantic presentation recording](diagram-lab-semantic-presentation-recording-vision.md) |
+| Scripted / validated edits | [Command API vision](diagram-lab-programmable-drawing-and-command-api-vision.md) |
+| Strategic north star | [Strategic vision](diagram-lab-strategic-vision.md) § Education First |
+
+**Implementation:** separate freigabe after **UA1e.1g** consolidation (and any ADR for template protection storage).
+
+---
+
 *End of architecture review — implementation requires separate freigabe per slice or UA1e.*

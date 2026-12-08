@@ -234,9 +234,20 @@ Passive audio/TCP objects could later underpin **distributed lab exercises** (e.
 | --- | --- |
 | Universal selection | Complete **UA1e.1c–g** on current roadmap before pilot code |
 | Audio / TCP pilots | Architecture hypotheses only until post-**e1.1g** decision gate |
+| Interaction policies & template protection | Documented in [UA1e universal selection review §10](diagram-lab-ua1e-universal-selection-architecture-review.md) — not implemented |
 | Registry / property engine / plugins | Not authorized |
 | Binding implementation roadmap | **Unchanged** |
 | New dependencies | **None** |
+
+---
+
+## A11 — Interaction policies and protected templates (cross-ref)
+
+Long-term **configurable interaction and editing policies** (selective editing, presentation annotation, protected educational templates, optional authorization) reuse the same object, selection, geometry, appearance, and transaction spine — no parallel engines. Selection **filtering** and command-level **editing permissions** are distinct from lock, visibility, and capabilities.
+
+**Authoritative architecture note:** [Universal selection architecture review §9–§10](diagram-lab-ua1e-universal-selection-architecture-review.md). Links: [educational authoring](diagram-lab-programmable-educational-authoring-vision.md), [semantic presentation recording](diagram-lab-semantic-presentation-recording-vision.md), [command API](diagram-lab-programmable-drawing-and-command-api-vision.md).
+
+**Not authorized:** filter UI, new editor modes, annotation layers, template protection product, passwords, roles, or new persistent fields in this documentation pass.
 
 ---
 
