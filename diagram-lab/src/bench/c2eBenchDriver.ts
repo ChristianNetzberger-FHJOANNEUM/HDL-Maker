@@ -150,6 +150,8 @@ export type C2eDriver = {
   selectStrokeIds: (ids: string[]) => Promise<void>
   getCanonicalSelectionRefs: () => { kind: 'block' | 'graphicPath' | 'stroke'; id: string }[]
   legacySelectionMirrorsCanonical: () => { ok: boolean; message: string }
+  specializedSelection: () => { port: string | null; segment: string | null }
+  inMemoryClipboardDigest: () => string | null
   interactionSelectionDomain: () => 'blocks' | 'graphicPaths' | 'strokes'
   selectionMutationProbe: () => {
     assignmentUpdatesCanonical: boolean
@@ -617,6 +619,14 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
 
     getCanonicalSelectionRefs() {
       return ctx.getCanonicalSelectionRefs ? [...ctx.getCanonicalSelectionRefs()] : []
+    },
+
+    specializedSelection() {
+      return ctx.getSpecializedSelection?.() ?? { port: null, segment: null }
+    },
+
+    inMemoryClipboardDigest() {
+      return ctx.getInMemoryClipboardDigest?.() ?? null
     },
 
     legacySelectionMirrorsCanonical() {

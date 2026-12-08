@@ -75,6 +75,8 @@ export type DiagramPresentationContext = {
   plainByLabel: ReadonlyMap<string, FormattedTextResult>
   selectedPort: string | null
   visiblePortMarksForBlock: (blockId: string) => string[] | undefined
+  /** UA1e.1b — suppress per-block resize handles while canonical selection is mixed-kind. */
+  mixedKindSelectionActive?: boolean
 }
 
 export function buildFlowNodeForBlock(ctx: DiagramPresentationContext, blockId: string): FlowNodeDescriptor | null {
@@ -162,6 +164,7 @@ export function buildFlowNodeForBlock(ctx: DiagramPresentationContext, blockId: 
         tool === 'select' &&
         !resizing &&
         !portDragActive &&
+        !ctx.mixedKindSelectionActive &&
         block.locked !== true &&
         !formalGroupSelectionId &&
         ((selected.size === 1 && selected.has(block.id)) ||

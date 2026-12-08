@@ -1,6 +1,6 @@
 # Diagram Lab — UA1e.1b Mixed-Type Click Selection (Architecture Preflight)
 
-**Status:** Architecture **ACCEPTED** — **Implementation AUTHORIZED** (2026-12-07).  
+**Status:** Architecture **ACCEPTED** — **Implementation AUTHORIZED** (2026-12-07; final authorization checkpoint **`a6b02dd`**).  
 **Parent:** [UA1e.1 architecture preflight](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (OD-1–OD-7, D10 slice **e1.1b**).  
 **Accepted checkpoints:** UA1e.1a product **`17f3f69`** (ACCEPTED); Parametric Visibility **`6708895`**; Strategic axes **`bb523e1`**.  
 **Baseline product:** UA1e.1a canonical owner + Fix 1.  
@@ -271,7 +271,27 @@ Each: **no** doc/history/connectivity mutation; **no** partial op; **no** artifi
 | --- | --- |
 | G30-C4a | Homogeneous appearance gesture open → shift+click adds other kind → **cancel**, baseline restore, history unchanged (extend M-a10 pattern) |
 
-**Regression:** Full **Gates 1–30** fresh after e1.1b implementation.
+### D6.6 C5 — Functional connectivity (binding)
+
+With **mixed selection including at least one functionally wired block**, rejected mixed operations must not change:
+
+- Block positions and identities; ports; wire endpoints; wire geometry; net topology; functional hierarchy.
+
+Specialized port / segment / net / vertex edit states remain exclusive per UA1e.1a.
+
+| ID | Assertion |
+| --- | --- |
+| G30-C5a | Mixed selection on wired sheet → nudge/delete → connectivity fingerprint unchanged |
+
+### D6.7 C6 — Real browser interaction (binding)
+
+Gate 30 **click**, **modifier**, **drag**, and **keyboard** scenarios use **real browser input** (pointer / `editorKeyDown` on focused stage — not injection-only selection APIs).
+
+Fixture objects remain **spatially separated** (Gate 29 layout). **Gate 24** and **Gate 29** including Fix-1 regressions remain in the full run.
+
+### D6.8 Regression (binding)
+
+After e1.1b implementation: **fresh Gates 1–30** via `run-gates-1-30-ua1e1b.ps1` (or successor). Gate 30 extends `d5d0-ua1e1-universal-selection-smoke.ts` (same harness id acceptable).
 
 ### Manual matrix M-e1.1b (compact)
 
@@ -308,10 +328,12 @@ Each: **no** doc/history/connectivity mutation; **no** partial op; **no** artifi
 
 | Item | Authorized |
 | --- | --- |
-| Product changes for e1.1b mixed **click selection** only | **Yes** |
+| Product changes for e1.1b mixed **click selection** only | **Yes** — **ACCEPTED** 2026-12-08 ([acceptance](diagram-lab-ua1e.1b-acceptance.md)) |
 | OD-b1–OD-b8 | **Binding** |
 | Gate 30 C1–C4 + G30-1–15 | **Binding** |
+| Gate 30b user-path mixed smoke | **Binding** (permanent) |
 | Mixed object operations, mixed clipboard, marquee universalization | **No** (later slices) |
+| **Next implementation slice (not authorized by acceptance)** | **UA1e.1c** — universal marquee / Select All / cross-kind workflows |
 | Roadmap order after e1.1b | e1.1c → … → e1.1g; UA1d; UA1e.2; D5e/DLP1; DLP2 |
 
 ---

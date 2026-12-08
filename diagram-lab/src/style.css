@@ -336,6 +336,38 @@ button:disabled {
   pointer-events: none;
 }
 
+.object-selection-frame {
+  fill: none;
+  stroke: #1d6fd6;
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+.object-selection-frame.locked {
+  stroke-dasharray: 6 4;
+  opacity: 0.95;
+}
+
+.graphic-path.selected {
+  filter: drop-shadow(0 0 0.35px #1d6fd6);
+}
+
+path.ink.selected {
+  stroke: #1d6fd6;
+  stroke-width: 2px;
+  stroke-opacity: 0.95;
+  paint-order: stroke fill;
+  vector-effect: non-scaling-stroke;
+}
+
+.toolbar .selection-status {
+  margin-right: 2px;
+  color: #1e3f66;
+  font-weight: 500;
+}
+
 .graphic-path-resize-frame {
   fill: none;
   stroke: #1d6fd6;

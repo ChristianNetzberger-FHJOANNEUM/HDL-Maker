@@ -89,3 +89,19 @@ export function hasIncompatibleKindsForOperation(
   const kinds = [...new Set(refs.map((r) => r.kind))]
   return kinds.length > 1 && !intersectOperationAcrossKinds(kinds, op)
 }
+
+/** UA1e.1b — more than one UniversalObjectKind in canonical selection. */
+export function isMixedKindSelection(refs: readonly ObjectRef[]): boolean {
+  const kinds = new Set(refs.map((r) => r.kind))
+  return kinds.size > 1
+}
+
+/**
+ * UA1e.1b — mixed-type object operations are deferred; homogeneous uses per-kind capability.
+ */
+export function selectionSupportsOperation(refs: readonly ObjectRef[], op: SelectionOperation): boolean {
+  if (refs.length === 0) return false
+  if (isMixedKindSelection(refs)) return false
+  const kinds = [...new Set(refs.map((r) => r.kind))]
+  return intersectOperationAcrossKinds(kinds, op)
+}

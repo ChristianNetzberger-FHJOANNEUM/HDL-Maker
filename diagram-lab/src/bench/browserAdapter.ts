@@ -51,6 +51,8 @@ export type BenchmarkStageContext = {
   setSelectedStrokeIds?: (ids: readonly string[]) => void
   getCanonicalSelectionRefs?: () => readonly { kind: 'block' | 'graphicPath' | 'stroke'; id: string }[]
   getSelectionInteractionDomain?: () => 'blocks' | 'graphicPaths' | 'strokes'
+  getSpecializedSelection?: () => { port: string | null; segment: string | null }
+  getInMemoryClipboardDigest?: () => string | null
   selectionMutationProbe?: () => {
     assignmentUpdatesCanonical: boolean
     inPlaceBlockSetAddIgnored: boolean

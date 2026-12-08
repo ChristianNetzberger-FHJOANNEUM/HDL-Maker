@@ -449,7 +449,14 @@ import {
 } from '../core/sheetTabs'
 import { GestureCloseLatch, actionForRedoWhileGesturing } from './gestureGuard'
 import { createUniversalSelectionOwner } from './universalSelectionOwner'
-import type { ObjectRef } from '../core/universalSelection'
+import { applyCanonicalObjectClick } from './canonicalObjectClick'
+import {
+  idsOfKind,
+  mergeHomogeneousKindIds,
+  removeKind,
+  type ObjectRef,
+} from '../core/universalSelection'
+import { isMixedKindSelection } from '../core/selectionCapabilities'
 import {
   allowMarquee,
   blockDragMode,
@@ -553,14 +560,20 @@ const selectedGraphicVertexIndex = ref<number | null>(null)
 type GraphicPathEditMode = 'object' | 'vertex'
 const graphicPathEditMode = ref<GraphicPathEditMode>('object')
 function clearStrokeSelection(resetDomain = false): void {
-  selectedStrokeIds.value = new Set()
+  if (idsOfKind(canonicalSelection.value, 'stroke').length > 0) {
+    universalSelection.setCanonical(removeKind(canonicalSelection.value, 'stroke'))
+  }
   if (resetDomain && selectionDomain.value === 'strokes') selectionDomain.value = 'blocks'
 }
 
 function normalizeStrokeSelection(sheet: DiagramDocument): void {
-  const kept = [...selectedStrokeIds.value].filter((id) => sheet.strokes.some((stroke) => stroke.id === id))
-  selectedStrokeIds.value = new Set(kept)
-  if (kept.length === 0 && selectionDomain.value === 'strokes') selectionDomain.value = 'blocks'
+  const kept = canonicalSelection.value.filter(
+    (ref) => ref.kind !== 'stroke' || sheet.strokes.some((stroke) => stroke.id === ref.id),
+  )
+  universalSelection.setCanonical(kept)
+  if (idsOfKind(kept, 'stroke').length === 0 && selectionDomain.value === 'strokes') {
+    selectionDomain.value = 'blocks'
+  }
 }
 
 function unlockedStrokeIds(ids: Iterable<string>): string[] {
@@ -587,33 +600,26 @@ function strokeIdsForDuplicate(ids: Iterable<string>): string[] {
 
 function focusStrokeSelection(ids: string[], replace = true): void {
   if (ids.length === 0) {
-    clearStrokeSelection()
+    clearStrokeSelection(true)
     return
   }
   selectionDomain.value = 'strokes'
-  selected.value = new Set()
   selectedPort.value = null
   selectedSegment.value = null
-  clearGraphicPathSelection()
-  if (replace) selectedStrokeIds.value = new Set(ids)
-  else {
-    const next = new Set(selectedStrokeIds.value)
-    for (const id of ids) next.add(id)
-    selectedStrokeIds.value = next
+  if (replace) {
+    universalSelection.setCanonical(ids.map((id) => ({ kind: 'stroke', id }) as ObjectRef))
+  } else {
+    universalSelection.setCanonical(mergeHomogeneousKindIds(canonicalSelection.value, 'stroke', ids))
   }
 }
 
 function toggleStrokeInSelection(strokeId: string): void {
-  const next = new Set(selectedStrokeIds.value)
-  if (next.has(strokeId)) next.delete(strokeId)
-  else next.add(strokeId)
-  selectionDomain.value = 'strokes'
-  selected.value = new Set()
+  universalSelection.toggleCanonical({ kind: 'stroke', id: strokeId })
   selectedPort.value = null
   selectedSegment.value = null
-  clearGraphicPathSelection()
-  selectedStrokeIds.value = next
-  if (next.size === 0) selectionDomain.value = 'blocks'
+  if (selectedStrokeIds.value.size === 0 && !isMixedKindSelection(canonicalSelection.value)) {
+    selectionDomain.value = 'blocks'
+  }
 }
 
 function strokeIsSelected(strokeId: string): boolean {
@@ -625,17 +631,22 @@ function selectAllUnlockedStrokeIds(): void {
 }
 
 function clearGraphicPathSelection(resetDomain = false): void {
-  selectedGraphicPathIds.value = new Set()
+  if (idsOfKind(canonicalSelection.value, 'graphicPath').length > 0) {
+    universalSelection.setCanonical(removeKind(canonicalSelection.value, 'graphicPath'))
+  }
   selectedGraphicVertexIndex.value = null
   graphicPathEditMode.value = 'object'
   if (resetDomain) selectionDomain.value = 'blocks'
 }
 
 function normalizeGraphicPathSelection(sheet: DiagramDocument): void {
-  const kept = [...selectedGraphicPathIds.value].filter((id) => sheet.graphicPaths.some((path) => path.id === id))
-  selectedGraphicPathIds.value = new Set(kept)
-  if (kept.length === 0 && selectionDomain.value === 'graphicPaths') selectionDomain.value = 'blocks'
-  if (kept.length !== 1) setGraphicPathObjectEdit()
+  const kept = canonicalSelection.value.filter(
+    (ref) => ref.kind !== 'graphicPath' || sheet.graphicPaths.some((path) => path.id === ref.id),
+  )
+  universalSelection.setCanonical(kept)
+  const pathCount = idsOfKind(kept, 'graphicPath').length
+  if (pathCount === 0 && selectionDomain.value === 'graphicPaths') selectionDomain.value = 'blocks'
+  if (pathCount !== 1) setGraphicPathObjectEdit()
 }
 
 function unlockedGraphicPathIds(ids: Iterable<string>): string[] {
@@ -657,37 +668,29 @@ function adoptSelectionAfterClipboard(adopt: () => void): void {
 
 function focusGraphicPathSelection(ids: string[], replace = true, preserveEditMode = false): void {
   if (ids.length === 0) {
-    clearGraphicPathSelection()
+    clearGraphicPathSelection(true)
     return
   }
   selectionDomain.value = 'graphicPaths'
-  selected.value = new Set()
   selectedPort.value = null
   selectedSegment.value = null
-  clearStrokeSelection()
   if (replace) {
-    selectedGraphicPathIds.value = new Set(ids)
+    universalSelection.setCanonical(ids.map((id) => ({ kind: 'graphicPath', id }) as ObjectRef))
     if (!preserveEditMode) setGraphicPathObjectEdit()
   } else {
-    const next = new Set(selectedGraphicPathIds.value)
-    for (const id of ids) next.add(id)
-    selectedGraphicPathIds.value = next
+    universalSelection.setCanonical(mergeHomogeneousKindIds(canonicalSelection.value, 'graphicPath', ids))
     if (!preserveEditMode) setGraphicPathObjectEdit()
   }
 }
 
 function toggleGraphicPathInSelection(pathId: string): void {
-  const next = new Set(selectedGraphicPathIds.value)
-  if (next.has(pathId)) next.delete(pathId)
-  else next.add(pathId)
-  selectionDomain.value = 'graphicPaths'
-  selected.value = new Set()
+  universalSelection.toggleCanonical({ kind: 'graphicPath', id: pathId })
   selectedPort.value = null
   selectedSegment.value = null
-  clearStrokeSelection()
-  selectedGraphicPathIds.value = next
   setGraphicPathObjectEdit()
-  if (next.size === 0) selectionDomain.value = 'blocks'
+  if (selectedGraphicPathIds.value.size === 0 && !isMixedKindSelection(canonicalSelection.value)) {
+    selectionDomain.value = 'blocks'
+  }
 }
 
 function graphicPathIsSelected(pathId: string): boolean {
@@ -911,6 +914,15 @@ let strokeBodyDrag: {
   pointerId: number
   captureEl: Element | null
 } | null = null
+/** UA1e.1b — defer normal click replace while mixed (pointerdown must not start drag or replace). */
+let mixedKindClickPending: {
+  ref: ObjectRef
+  clientX: number
+  clientY: number
+  locked: boolean
+} | null = null
+const mixedKindClickWindowCapture = { capture: true }
+
 let strokeResizeDrag: {
   strokeIds: string[]
   members: ReturnType<typeof collectiveMembersFromStrokes>
@@ -1164,6 +1176,7 @@ function presentationContext(): DiagramPresentationContext {
     plainByLabel,
     selectedPort: selectedPort.value,
     visiblePortMarksForBlock: visiblePortMarkIds,
+    mixedKindSelectionActive: mixedKindSelectionActive.value,
   }
 }
 
@@ -1953,7 +1966,10 @@ const gridLines = computed(() => {
   return lines
 })
 
-const oneBlock = computed(() => (selected.value.size === 1 ? doc.value.blocks.find((block) => selected.value.has(block.id)) ?? null : null))
+const oneBlock = computed(() => {
+  if (mixedKindSelectionActive.value) return null
+  return selected.value.size === 1 ? doc.value.blocks.find((block) => selected.value.has(block.id)) ?? null : null
+})
 
 /** Sheet-local appearance preview mutates the live project in place; bump to refresh stage paint (D6). */
 const appearanceLivePaintToken = ref(0)
@@ -2026,18 +2042,29 @@ const graphicPathMarkerPresentation = computed(() => {
 
 
 const flowNodesForStage = computed(() => {
-  const nodes = flowNodes.value
+  let nodes = flowNodes.value
+  void canonicalSelection.value
   void appearanceLivePaintToken.value
   const liveMap = appearanceLiveOpacityByKey.value
-  if (liveMap.size === 0) return nodes
+  const suppressBlockHandles = mixedKindSelectionActive.value
   let touched = false
   const next = nodes.map((node) => {
     const fillLive = liveMap.get(liveOpacityKey('block-fill', node.id))
     const strokeLive = liveMap.get(liveOpacityKey('block-stroke', node.id))
-    if (fillLive === undefined && strokeLive === undefined) return node
+    const handles = suppressBlockHandles ? false : node.data.handles
+    if (
+      fillLive === undefined &&
+      strokeLive === undefined &&
+      handles === node.data.handles
+    ) {
+      return node
+    }
     touched = true
-    const appearance = overlayBlockLiveOpacityPreview(node.data.appearance, fillLive, strokeLive)
-    return { ...node, data: { ...node.data, appearance } }
+    const appearance =
+      fillLive !== undefined || strokeLive !== undefined
+        ? overlayBlockLiveOpacityPreview(node.data.appearance, fillLive, strokeLive)
+        : node.data.appearance
+    return { ...node, data: { ...node.data, appearance, handles } }
   })
   return touched ? next : nodes
 })
@@ -2072,18 +2099,115 @@ const canUngroupSelection = computed(
 )
 
 /** Shared eligibility for Duplicate (toolbar, keyboard, context menu). */
-const canDuplicateSelection = computed(
-  () =>
+const canDuplicateSelection = computed(() => {
+  if (mixedKindSelectionActive.value) return false
+  return (
     selected.value.size > 0 ||
     graphicPathIdsForDuplicate(selectedGraphicPathIds.value).length > 0 ||
-    strokeIdsForDuplicate(selectedStrokeIds.value).length > 0,
-)
+    strokeIdsForDuplicate(selectedStrokeIds.value).length > 0
+  )
+})
 
 const hasGraphicPathSelection = computed(() => selectedGraphicPathIds.value.size > 0)
 const hasStrokeSelection = computed(() => selectedStrokeIds.value.size > 0)
 
+const mixedKindSelectionActive = computed(() => isMixedKindSelection(canonicalSelection.value))
+
+const mixedSelectionInspector = computed(() => {
+  if (!mixedKindSelectionActive.value) return null
+  const refs = canonicalSelection.value
+  return {
+    total: refs.length,
+    blocks: idsOfKind(refs, 'block').length,
+    paths: idsOfKind(refs, 'graphicPath').length,
+    strokes: idsOfKind(refs, 'stroke').length,
+  }
+})
+
+const canonicalSelectionToolbarStatus = computed(() => {
+  const refs = canonicalSelection.value
+  if (refs.length === 0) return null
+  const blocks = idsOfKind(refs, 'block').length
+  const paths = idsOfKind(refs, 'graphicPath').length
+  const strokes = idsOfKind(refs, 'stroke').length
+  const kindCount = [blocks, paths, strokes].filter((n) => n > 0).length
+  const title =
+    kindCount > 1 ? `${blocks} blocks · ${paths} paths · ${strokes} strokes` : undefined
+  return { count: refs.length, title }
+})
+
+function graphicPathCoveredByEditUi(pathId: string): boolean {
+  const ui = graphicPathEditUi.value
+  if (!ui) return false
+  return ui.multi ? ui.pathIds.includes(pathId) : ui.pathId === pathId
+}
+
+function strokeCoveredByEditUi(strokeId: string): boolean {
+  const ui = strokeEditUi.value
+  if (!ui) return false
+  return ui.strokeIds.includes(strokeId)
+}
+
+const graphicPathSelectionChrome = computed(() => {
+  if (tool.value !== 'select' || selectedGraphicPathIds.value.size === 0) return []
+  const { min } = graphicPathHandleWorld.value
+  const out: Array<{ id: string; bounds: ReturnType<typeof interactionBoundsBox>; locked: boolean }> = []
+  for (const id of selectedGraphicPathIds.value) {
+    if (graphicPathCoveredByEditUi(id)) continue
+    const path = doc.value.graphicPaths.find((item) => item.id === id)
+    if (!path) continue
+    out.push({ id, bounds: interactionBoundsBox(path, min), locked: path.locked === true })
+  }
+  return out
+})
+
+const strokeSelectionChrome = computed(() => {
+  if (tool.value !== 'select' || selectedStrokeIds.value.size === 0) return []
+  const { min } = graphicPathHandleWorld.value
+  const out: Array<{ id: string; bounds: ReturnType<typeof strokeInteractionBounds>; locked: boolean }> = []
+  for (const id of selectedStrokeIds.value) {
+    if (strokeCoveredByEditUi(id)) continue
+    const stroke = doc.value.strokes.find((item) => item.id === id)
+    if (!stroke) continue
+    out.push({
+      id,
+      bounds: strokeInteractionBounds(stroke, min),
+      locked: stroke.locked === true,
+    })
+  }
+  return out
+})
+
+function canonicalClickInput(
+  ref: ObjectRef,
+  event: MouseEvent | PointerEvent,
+  locked: boolean,
+): Parameters<typeof applyCanonicalObjectClick>[0] {
+  return {
+    owner: universalSelection,
+    ref,
+    shift: event.shiftKey || event.getModifierState('Shift'),
+    alt: explicitLockedSelectionRequested(event.altKey),
+    locked,
+    expandBlockReplaceIds: (blockId) => {
+      const group = primaryGroupForBlock(doc.value, blockId)
+      return group ? group.blockIds : [blockId]
+    },
+    expandBlockShiftIds: (blockIds) => expandSelectionToCompleteGroups(doc.value, blockIds),
+  }
+}
+
+/** Shift+click on path/stroke: use canonical merge when selection is mixed or the clicked kind is new. */
+function shiftPointerUsesCanonicalKindMerge(ref: ObjectRef): boolean {
+  const refs = canonicalSelection.value
+  if (refs.length === 0) return false
+  const kinds = new Set(refs.map((item) => item.kind))
+  if (kinds.size > 1) return true
+  return !kinds.has(ref.kind)
+}
+
 const graphicPathInspector = computed(() => {
-  if (selected.value.size > 0 || selectedGraphicPathIds.value.size === 0) return null
+  if (mixedKindSelectionActive.value || selected.value.size > 0 || selectedGraphicPathIds.value.size === 0) return null
   const paths = [...selectedGraphicPathIds.value]
     .map((id) => doc.value.graphicPaths.find((item) => item.id === id))
     .filter((path): path is NonNullable<typeof path> => Boolean(path))
@@ -2129,7 +2253,7 @@ const strokeLockMixed = computed(() => {
 })
 
 const strokeInspector = computed(() => {
-  if (selected.value.size > 0 || hasGraphicPathSelection.value) return null
+  if (mixedKindSelectionActive.value || selected.value.size > 0 || hasGraphicPathSelection.value) return null
   if (selectedStrokeIds.value.size === 0) return null
   const strokes = [...selectedStrokeIds.value]
     .map((id) => doc.value.strokes.find((item) => item.id === id))
@@ -2380,7 +2504,7 @@ function strokeAppearanceApply(strokeIds: readonly string[]) {
 
 /** UA1a-Fix2-Fix1 — multi-select uniform anchor only when selection is not a formal group. */
 const memberUniformResizeAnchorId = computed(() => {
-  if (activeGroup.value) return null
+  if (mixedKindSelectionActive.value || activeGroup.value) return null
   return selectionUniformGroupResizeAnchor(doc.value, [...selected.value])
 })
 
@@ -2704,7 +2828,7 @@ const graphicPathHandleWorld = computed(() => {
 
 const graphicPathEditUi = computed(() => {
   const ids = [...selectedGraphicPathIds.value]
-  if (ids.length === 0 || tool.value !== 'select') return null
+  if (ids.length === 0 || tool.value !== 'select' || mixedKindSelectionActive.value) return null
   const paths = ids
     .map((id) => doc.value.graphicPaths.find((item) => item.id === id))
     .filter((path): path is NonNullable<typeof path> => Boolean(path))
@@ -2759,7 +2883,15 @@ const graphicPathEditUi = computed(() => {
 
 const strokeEditUi = computed(() => {
   const ids = [...selectedStrokeIds.value]
-  if (ids.length === 0 || tool.value !== 'select' || selected.value.size > 0 || hasGraphicPathSelection.value) return null
+  if (
+    ids.length === 0 ||
+    tool.value !== 'select' ||
+    selected.value.size > 0 ||
+    hasGraphicPathSelection.value ||
+    mixedKindSelectionActive.value
+  ) {
+    return null
+  }
   const strokes = ids
     .map((id) => doc.value.strokes.find((item) => item.id === id))
     .filter((stroke): stroke is NonNullable<typeof stroke> => Boolean(stroke))
@@ -2938,6 +3070,7 @@ function stopGraphicPathGestures(): void {
   graphicPathVertexDrag = null
   graphicPathResizeDrag = null
   clearGraphicPathEditListeners()
+  clearMixedKindClickPending()
   stopStrokeGestures()
 }
 
@@ -2958,6 +3091,43 @@ function graphicPathDragOrigins(pathIds: string[]): Map<string, GraphicPathSnaps
   return origins
 }
 
+function clearMixedKindClickPending(): void {
+  mixedKindClickPending = null
+  window.removeEventListener('pointerup', onMixedKindClickPointerUp, mixedKindClickWindowCapture)
+  window.removeEventListener('pointercancel', onMixedKindClickPointerCancel, mixedKindClickWindowCapture)
+}
+
+function onMixedKindClickPointerUp(event: PointerEvent): void {
+  const pending = mixedKindClickPending
+  if (!pending) return
+  clearMixedKindClickPending()
+  if (!duplicateDragMoved(event.clientX - pending.clientX, event.clientY - pending.clientY)) {
+    applyCanonicalObjectClick(canonicalClickInput(pending.ref, event, pending.locked))
+  }
+}
+
+function onMixedKindClickPointerCancel(): void {
+  clearMixedKindClickPending()
+}
+
+function handleMixedKindObjectPointerDown(clickRef: ObjectRef, event: PointerEvent, locked: boolean): void {
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  preview.value = null
+  const shift = event.shiftKey || event.getModifierState('Shift')
+  const alt = explicitLockedSelectionRequested(event.altKey)
+  if (shift || alt) {
+    clearMixedKindClickPending()
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
+    event.preventDefault()
+    return
+  }
+  clearMixedKindClickPending()
+  mixedKindClickPending = { ref: clickRef, clientX: event.clientX, clientY: event.clientY, locked }
+  window.addEventListener('pointerup', onMixedKindClickPointerUp, mixedKindClickWindowCapture)
+  window.addEventListener('pointercancel', onMixedKindClickPointerCancel, mixedKindClickWindowCapture)
+  event.preventDefault()
+}
+
 function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
   if (tool.value !== 'select' || event.button !== 0) return
   event.stopPropagation()
@@ -2966,21 +3136,32 @@ function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
   const includeLocked = explicitLockedSelectionRequested(event.altKey)
   const shift = event.shiftKey || event.getModifierState('Shift')
   const locked = path.locked === true
+  const clickRef = { kind: 'graphicPath' as const, id: pathId }
   if (typeof document !== 'undefined' && document.body.dataset.c2eDriver === 'ready') {
     document.body.dataset.gpLastPathPointerDownShift = shift ? '1' : '0'
   }
+  if (mixedKindSelectionActive.value) {
+    handleMixedKindObjectPointerDown(clickRef, event, locked)
+    return
+  }
   if (locked && !includeLocked) {
-    if (shift && graphicPathIsSelected(pathId)) toggleGraphicPathInSelection(pathId)
+    if (shift && graphicPathIsSelected(pathId)) {
+      applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
+    }
     return
   }
   if (edits().isGesturing) cancelActiveDocumentGesture()
   preview.value = null
   if (locked && includeLocked && shift) {
-    toggleGraphicPathInSelection(pathId)
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
     return
   }
   if (!locked && shift && includeLocked) {
-    toggleGraphicPathInSelection(pathId)
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
+    return
+  }
+  if (shift && shiftPointerUsesCanonicalKindMerge(clickRef)) {
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
     return
   }
   if (!locked && blockDragMode(pointerShiftKey(event)) === 'duplicate') {
@@ -2988,11 +3169,11 @@ function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
     return
   }
   if (locked && includeLocked) {
-    focusGraphicPathSelection([pathId])
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
     return
   }
   if (!graphicPathIsSelected(pathId)) {
-    focusGraphicPathSelection([pathId])
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
   } else if (selectedGraphicPathIds.value.size === 1 && graphicPathEditMode.value === 'object') {
     selectedGraphicVertexIndex.value = null
   }
@@ -3335,18 +3516,29 @@ function onStrokePointerDown(strokeId: string, event: PointerEvent): void {
   const includeLocked = explicitLockedSelectionRequested(event.altKey)
   const shift = event.shiftKey || event.getModifierState('Shift')
   const locked = stroke.locked === true
+  const clickRef = { kind: 'stroke' as const, id: strokeId }
+  if (mixedKindSelectionActive.value) {
+    handleMixedKindObjectPointerDown(clickRef, event, locked)
+    return
+  }
   if (locked && !includeLocked) {
-    if (shift && strokeIsSelected(strokeId)) toggleStrokeInSelection(strokeId)
+    if (shift && strokeIsSelected(strokeId)) {
+      applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
+    }
     return
   }
   if (edits().isGesturing) cancelActiveDocumentGesture()
   preview.value = null
   if (locked && includeLocked && shift) {
-    toggleStrokeInSelection(strokeId)
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
     return
   }
   if (!locked && shift && includeLocked) {
-    toggleStrokeInSelection(strokeId)
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
+    return
+  }
+  if (shift && shiftPointerUsesCanonicalKindMerge(clickRef)) {
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
     return
   }
   if (!locked && blockDragMode(pointerShiftKey(event)) === 'duplicate') {
@@ -3354,11 +3546,11 @@ function onStrokePointerDown(strokeId: string, event: PointerEvent): void {
     return
   }
   if (locked && includeLocked) {
-    focusStrokeSelection([strokeId])
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
     return
   }
   if (!strokeIsSelected(strokeId)) {
-    focusStrokeSelection([strokeId])
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
   }
   const activeIds = unlockedStrokeIds(
     selectedStrokeIds.value.has(strokeId) ? selectedStrokeIds.value : [strokeId],
@@ -3589,6 +3781,7 @@ function onStrokeResizeCancel(): void {
 }
 
 function commitStrokesLocked(event: Event): void {
+  if (mixedKindSelectionActive.value) return
   const ids = [...selectedStrokeIds.value]
   if (ids.length === 0) return
   const locked = (event.target as HTMLInputElement).checked
@@ -4063,6 +4256,7 @@ function commitBlockDiagramRole(event: Event): void {
 }
 
 function commitGraphicPathsLocked(event: Event): void {
+  if (mixedKindSelectionActive.value) return
   const ids = [...selectedGraphicPathIds.value]
   if (ids.length === 0) return
   const locked = (event.target as HTMLInputElement).checked
@@ -5545,31 +5739,15 @@ function onNodeDoubleClick(payload: { node: { id: string } }): void {
 
 function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchEvent }): void {
   if (payload.event instanceof MouseEvent && payload.event.button !== 0) return
+  if (!(payload.event instanceof MouseEvent)) return
   focusDiagramSurface()
   selectedPort.value = null
   selectedSegment.value = null
-  clearStrokeSelection()
-  clearGraphicPathSelection()
-  selectionDomain.value = 'blocks'
   const id = payload.node.id
   const block = doc.value.blocks.find((item) => item.id === id)
-  const alt = payload.event instanceof MouseEvent && payload.event.altKey
-  if (block?.locked && !alt) return
-  const shift = payload.event instanceof MouseEvent && payload.event.shiftKey
-  if (shift) {
-    const next = new Set(selected.value)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    selected.value = new Set(expandSelectionToCompleteGroups(doc.value, [...next]))
-    return
-  }
-  if (alt) {
-    selected.value = new Set([id])
-    return
-  }
-  const group = primaryGroupForBlock(doc.value, id)
-  if (group) selected.value = new Set(group.blockIds)
-  else selected.value = new Set([id])
+  applyCanonicalObjectClick(
+    canonicalClickInput({ kind: 'block', id }, payload.event, block?.locked === true),
+  )
 }
 
 function beginResizeGesture(drag: ResizeDrag): void {
@@ -5735,6 +5913,7 @@ function isBlockDragInitEvent(ev: Event): ev is MouseEvent | PointerEvent {
 
 function onDragStart(event: NodeDragEvent): void {
   if (tool.value !== 'select') return
+  if (mixedKindSelectionActive.value) return
   // Vue Flow may emit drag-start more than once during multi-select drag; re-entering
   // would recapture baseline/origin mid-gesture and destabilize preview geometry.
   if (drag) return
@@ -5950,6 +6129,10 @@ function commitActiveGroupName(event: Event): void {
 }
 
 function duplicateSelection(): void {
+  if (mixedKindSelectionActive.value) {
+    status.value = 'Mixed selection — duplicate not supported.'
+    return
+  }
   const strokeIds = strokeIdsForDuplicate(selectedStrokeIds.value)
   if (strokeIds.length > 0 && selected.value.size === 0 && !hasGraphicPathSelection.value) {
     let created: string[] = []
@@ -6004,6 +6187,10 @@ function duplicateSelection(): void {
 }
 
 function copySelection(): void {
+  if (mixedKindSelectionActive.value) {
+    status.value = 'Mixed selection — copy not supported.'
+    return
+  }
   const strokeIds = [...selectedStrokeIds.value]
   if (strokeIds.length > 0 && selected.value.size === 0 && !hasGraphicPathSelection.value) {
     clip = captureStrokeFragment(doc.value, strokeIds)
@@ -6247,14 +6434,20 @@ async function onStageDrop(event: DragEvent): Promise<void> {
 }
 
 function focusPortSelection(portId: string): void {
+  clearMixedKindClickPending()
+  universalSelection.clearCanonical()
   selected.value = new Set()
+  clearGraphicPathSelection()
   clearStrokeSelection()
-  selectedSegment.value = null
   selectedPort.value = portId
+  selectedSegment.value = null
 }
 
 function focusSegmentSelection(segmentId: string): void {
+  clearMixedKindClickPending()
+  universalSelection.clearCanonical()
   selected.value = new Set()
+  clearGraphicPathSelection()
   clearStrokeSelection()
   selectedPort.value = null
   selectedSegment.value = segmentId
@@ -6264,6 +6457,10 @@ function removeSelection(): void {
   const ids = [...selected.value]
   const strokeIds = [...selectedStrokeIds.value]
   const pathIds = [...selectedGraphicPathIds.value]
+  if (mixedKindSelectionActive.value) {
+    status.value = 'Mixed selection — delete not supported.'
+    return
+  }
   const segmentId = ids.length === 0 && pathIds.length === 0 && strokeIds.length === 0 ? selectedSegment.value : null
   const portOnly =
     ids.length === 0 && strokeIds.length === 0 && !segmentId && pathIds.length === 0 && selectedPort.value
@@ -8363,6 +8560,10 @@ function onKeySelectAllCapture(event: KeyboardEvent): void {
 function onKey(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     event.preventDefault()
+    if (mixedKindClickPending) {
+      clearMixedKindClickPending()
+      return
+    }
     // Overlays / symbol polygon draft consume Esc before the Select stack (D5c.2).
     if (preferencesOpen.value) {
       preferencesOpen.value = false
@@ -8459,6 +8660,7 @@ function onKey(event: KeyboardEvent): void {
       return
     }
     if (escape === 'clear-selection') {
+      clearMixedKindClickPending()
       selected.value = new Set()
       selectedPort.value = null
       selectedSegment.value = null
@@ -8494,6 +8696,12 @@ function onKey(event: KeyboardEvent): void {
   }
   if (typingTarget(event.target)) return
   const step = 20
+  if (mixedKindSelectionActive.value) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+      event.preventDefault()
+      return
+    }
+  }
   if (selectedStrokeIds.value.size > 0 && selected.value.size === 0 && !hasGraphicPathSelection.value) {
     if (event.key === 'ArrowRight') {
       event.preventDefault()
@@ -8780,6 +8988,8 @@ onMounted(() => {
       },
       getCanonicalSelectionRefs: () => [...canonicalSelection.value],
       getSelectionInteractionDomain: () => selectionDomain.value,
+      getSpecializedSelection: () => benchContext().getSpecializedSelection(),
+      getInMemoryClipboardDigest: () => benchContext().getInMemoryClipboardDigest(),
       selectionMutationProbe: () => benchContext().selectionMutationProbe(),
       editorKeyDown: (key: string) => benchContext().editorKeyDown(key),
     })
@@ -8852,6 +9062,18 @@ function benchContext() {
     },
     getCanonicalSelectionRefs: () => [...canonicalSelection.value] as ObjectRef[],
     getSelectionInteractionDomain: () => selectionDomain.value,
+    getSpecializedSelection: () => ({
+      port: selectedPort.value,
+      segment: selectedSegment.value,
+    }),
+    getInMemoryClipboardDigest: () => {
+      if (!clip) return null
+      return JSON.stringify({
+        blocks: clip.blocks.map((b) => b.id),
+        graphicPaths: clip.graphicPaths?.map((p) => p.id) ?? [],
+        strokes: clip.strokes?.map((s) => s.id) ?? [],
+      })
+    },
     editorKeyDown: (key: string) => {
       onKey(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
     },
@@ -9099,7 +9321,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
         <button type="button" class="tool-btn" :disabled="selected.size === 0 && !selectedPort && !hasStrokeSelection && !selectedSegment && !hasGraphicPathSelection" title="Delete — Del" aria-label="Delete" @click="removeSelection">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5h10M6 5V3.5h4V5m-.5 0v8h-5V5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
         </button>
-        <template v-if="hasStrokeSelection && tool === 'select' && !hasGraphicPathSelection">
+        <template v-if="hasStrokeSelection && tool === 'select' && !hasGraphicPathSelection && !mixedSelectionInspector">
           <label class="tool-check" data-stroke-locked title="Lock freehand strokes — Alt+click to select when locked">
             <input
               type="checkbox"
@@ -9110,7 +9332,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
             Lock
           </label>
         </template>
-        <template v-if="hasGraphicPathSelection && tool === 'select'">
+        <template v-if="hasGraphicPathSelection && tool === 'select' && !mixedSelectionInspector">
           <button
             v-if="selectedGraphicPathIds.size === 1"
             type="button"
@@ -9268,6 +9490,12 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
         <button type="button" class="tool-btn" data-action="zoom-out" title="Zoom out" aria-label="Zoom out" @click="zoomToken -= 1">
           <svg class="tool-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5 14 14M5 7h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         </button>
+        <span
+          v-if="canonicalSelectionToolbarStatus"
+          class="zoom selection-status"
+          data-universal-selection-toolbar-count
+          :title="canonicalSelectionToolbarStatus.title"
+        >{{ canonicalSelectionToolbarStatus.count }} selected</span>
         <span class="zoom" title="Sheet status">{{ doc.blocks.length }} · {{ viewport.zoom.toFixed(2) }}×</span>
       </div>
       <input ref="fileEl" class="file" type="file" accept="application/json,.json" @change="onFile" />
@@ -9431,7 +9659,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
       <VueFlow
         :nodes="flowNodesForStage"
         :edges="[]"
-        :nodes-draggable="tool === 'select' && !spaceHeld"
+        :nodes-draggable="tool === 'select' && !spaceHeld && !mixedKindSelectionActive"
         :pan-on-drag="panDragButtons"
         :nodes-connectable="false"
         :elements-selectable="false"
@@ -9699,6 +9927,40 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
           />
         </template>
         <g
+          v-for="chrome in graphicPathSelectionChrome"
+          :key="`gph-sel-${chrome.id}`"
+          class="object-selection-chrome"
+          data-graphic-path-selection-chrome
+          :data-graphic-path-id="chrome.id"
+        >
+          <rect
+            class="object-selection-frame"
+            :class="{ locked: chrome.locked }"
+            :x="chrome.bounds.x"
+            :y="chrome.bounds.y"
+            :width="chrome.bounds.width"
+            :height="chrome.bounds.height"
+            pointer-events="none"
+          />
+        </g>
+        <g
+          v-for="chrome in strokeSelectionChrome"
+          :key="`stk-sel-${chrome.id}`"
+          class="object-selection-chrome"
+          data-stroke-selection-chrome
+          :data-stroke-id="chrome.id"
+        >
+          <rect
+            class="object-selection-frame"
+            :class="{ locked: chrome.locked }"
+            :x="chrome.bounds.x"
+            :y="chrome.bounds.y"
+            :width="chrome.bounds.width"
+            :height="chrome.bounds.height"
+            pointer-events="none"
+          />
+        </g>
+        <g
           v-if="graphicPathEditUi"
           class="graphic-path-edit"
           data-graphic-path-edit
@@ -9892,7 +10154,14 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
     </div>
     <aside v-show="!props.benchWorkspace || benchPanelsOpen" class="props" tabindex="-1" @pointerdown="onEditorChromePointerDown">
       <p>Properties</p>
-      <template v-if="activeGroup">
+      <template v-if="mixedSelectionInspector">
+        <p data-universal-mixed-inspector>{{ mixedSelectionInspector.total }} objects selected (mixed)</p>
+        <p class="hint" data-universal-mixed-inspector-detail>
+          {{ mixedSelectionInspector.blocks }} blocks · {{ mixedSelectionInspector.paths }} paths ·
+          {{ mixedSelectionInspector.strokes }} strokes
+        </p>
+      </template>
+      <template v-else-if="activeGroup">
         <p data-group-inspector>Group</p>
         <label>
           Name
@@ -9900,7 +10169,9 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
         </label>
         <p class="hint" data-group-member-count>{{ activeGroup.blockIds.length }} members · Alt+click selects one member</p>
       </template>
-      <template v-if="!activeSymbol && !oneBlock && !activeGroup && !graphicPathInspector && !strokeInspector">
+      <template
+        v-if="!mixedSelectionInspector && !activeSymbol && !oneBlock && !activeGroup && !graphicPathInspector && !strokeInspector"
+      >
         <p class="hint">Arrowheads (whole sheet)</p>
         <label>
           Diagram default
@@ -10537,7 +10808,13 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
         <label>Width <input :value="oneBlock.width" type="number" @change="commitNumber('width', $event)" /></label>
         <label>Height <input :value="oneBlock.height" type="number" @change="commitNumber('height', $event)" /></label>
       </template>
-      <p v-else-if="!selectedNet" class="hint">{{ selected.size }} selected</p>
+      <p
+        v-else-if="!selectedNet && !mixedSelectionInspector && canonicalSelection.length > 0 && selected.size === canonicalSelection.length"
+        class="hint"
+        data-block-only-selection-count
+      >
+        {{ canonicalSelection.length }} block{{ canonicalSelection.length === 1 ? '' : 's' }} selected
+      </p>
       <button
         v-if="oneBlock?.symbolId && !oneBlock.componentId"
         type="button"
