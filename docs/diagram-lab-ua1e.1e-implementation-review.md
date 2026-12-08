@@ -1,6 +1,6 @@
 # Diagram Lab — UA1e.1e Implementation Review
 
-**Status:** **P1 ACCEPTED** (`3362990`) · **P2 ACCEPTED** (incl. Fix 1) — [P2 closure](diagram-lab-ua1e1e-p2-closure-report.md) · **P3 readiness** — [readiness doc](diagram-lab-ua1e1e-p3-architecture-readiness.md).  
+**Status:** **P1 ACCEPTED** (`3362990`) · **P2 ACCEPTED** (`a0d9c42`) · **P3 ACCEPTED** — [P3 closure](diagram-lab-ua1e1e-p3-closure-report.md) · **P4 readiness** — [P4 doc](diagram-lab-ua1e1e-p4-architecture-readiness.md).  
 **Baseline product:** P1 checkpoint **`3362990`**.  
 **P2 checkpoint:** **`a0d9c42`**. **Architecture closure:** **`b9f52c3`**. **Not pushed.**
 
@@ -191,7 +191,7 @@ Siehe [P1-Abschlussbericht §2](diagram-lab-ua1e1e-p1-closure-report.md): Rohsch
 | **Transactions** | Same preview/commit/cancel; gesture-frozen snap |
 | **Connectivity** | Single `moveBlocksGroup` per apply from baselines |
 | **Tests** | Gate 33 bench P2; mixed-move user-path; nudge Fix-B positive move |
-| **LOC (Δ vs `3362990`, working tree)** | Product **+234** (`universalGeometryOperations` +83, `DiagramStage.vue` +145 net, `selectionCapabilities` +0 net); tests **+351** (incl. new `d5d0-ua1e1e-mixed-move-user-path.ts` +195, Gate 30 smoke +56, Gate 33 bench +66); docs **+57** (implementation review + manual matrix) |
+| **LOC (Δ vs `3362990`, commit `a0d9c42`)** | Product **+274** net; tests/scripts **+705** net; closure docs **+304** net; vision docs **+78/−6** (`873504f`) |
 | **DiagramStage** | **`mixedBodyDrag`** gesture ref + pending-click bridge; VF drag suppressed for mixed; no second history stack |
 
 **Separation:** Pointer handlers compute world Δ only; commit-only snap via `effectivePointerMoveDelta`; preview/commit geometry via baseline capture + `applyMixedMoveFromBaselines` + existing `applyGeometryPlan` / `moveBlocksGroup`. P1 `planMixedNudge` / `effectiveNudgeDelta` unchanged.
@@ -264,16 +264,39 @@ Sheet-local cancel with `blockPlacementPreviewMovedIds` used `restoreActiveSheet
 
 ---
 
-## 15. P2 closure LOC (vs `3362990`)
+## 15. P2 closure LOC (vs `3362990`, commit `a0d9c42`)
 
-| Bucket | Δ (closure) |
+| Bucket | Δ (committed, net) |
 | --- | ---: |
-| Product | ~+275 |
-| Tests/scripts | ~+405 |
-| Docs (P2 + Fix 1 + closure) | ~+450 |
+| Product | **+274** |
+| Tests/scripts | **+705** |
+| UA1e.1e closure docs (in `a0d9c42`) | **+304** |
+| Vision docs (separate `873504f`) | **+78 / −6** |
+
+---
+
+## 16. P3 connectivity hardening (ACCEPTED)
+
+| Item | Detail |
+| --- | --- |
+| Product Δ | **0** vs `a0d9c42` |
+| Pack / user-path | P3-c1…c10 + readiness §2; manual **6/6 PASS** |
+| P3-c7 | **Static** single `moveBlocksGroup` site — not runtime call count |
+| Class C | **None** |
+| Gate 33 | **P1+P2+P3 partial** |
+| Full regression | **2026-12-08** — Gates 1–33 + dev user-paths **PASS** ([closure §1](diagram-lab-ua1e1e-p3-closure-report.md)) |
+
+---
+
+## 17. P4 / P5
+
+| Slice | Status |
+| --- | --- |
+| **P4** Shift+drag duplicate | **READINESS** — [P4 architecture](diagram-lab-ua1e1e-p4-architecture-readiness.md) |
+| **P5** | **Consolidation & Stability Review** — generic sheet restore investigation, lifecycle depth, bench modularization; **not** Extended Transforms / preset Restore Registry |
 
 ---
 
 ## STOP
 
-**P1: ACCEPTED** · **P2: ACCEPTED** · **P3: readiness only** · **P4–P5: not authorized** · **Checkpoint committed locally** · **No push**
+**P1–P3: ACCEPTED** · **P4: readiness only** · **P5: not started** · **P3 checkpoint** *(P3 commit)* · **No push**

@@ -417,7 +417,7 @@ async function main(): Promise<void> {
     console.error(issues.join('\n'))
     process.exit(1)
   }
-  console.log('Gate 33 P1+P2 partial bench PASS')
+  console.log('Gate 33 P1+P2+P3 partial bench PASS')
 }
 
 main().catch((error) => {

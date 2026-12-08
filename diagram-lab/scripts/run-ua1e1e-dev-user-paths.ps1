@@ -59,6 +59,12 @@ try {
   npx tsx scripts/d5d0-ua1e1e-p2-fix1-user-path.ts
   if ($LASTEXITCODE -ne 0) { throw "33 P2 Fix1 dev failed exit $LASTEXITCODE" }
 
+  Write-Host "=== Dev user-path: ua1e1e P3 connectivity ===" -ForegroundColor Cyan
+  npx tsx scripts/d5d0-ua1e1e-p3-connectivity-pack.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P3 pack dev failed exit $LASTEXITCODE" }
+  npx tsx scripts/d5d0-ua1e1e-p3-connectivity-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P3 user-path dev failed exit $LASTEXITCODE" }
+
   Write-Host "All UA1e.1e dev user-path gates PASS on $url" -ForegroundColor Green
 } finally {
   Stop-Vite

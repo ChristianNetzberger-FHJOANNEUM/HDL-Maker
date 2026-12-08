@@ -1,6 +1,6 @@
 # UA1e.1e — P3 Architecture Readiness (Connectivity Hardening)
 
-**Status:** **READINESS ONLY** — **not** implementation authorization.  
+**Status:** **P3 ACCEPTED** — [closure report](diagram-lab-ua1e1e-p3-closure-report.md).  
 **P2:** **ACCEPTED** — [P2 closure](diagram-lab-ua1e1e-p2-closure-report.md).  
 **Principle:** P2 **already** moves wires via `moveBlocksGroup`; P3 is **not** first-time connectivity.
 
@@ -77,4 +77,4 @@ Estimated product Δ: **tests only** unless gap **C** found (then minimal fix + 
 
 ## STOP
 
-**P3 READY FOR AUTHORIZATION** (user freigabe required before code).
+**P3 ACCEPTED** · **Product LOC Δ = 0** · **P4 readiness:** [P4 doc](diagram-lab-ua1e1e-p4-architecture-readiness.md).

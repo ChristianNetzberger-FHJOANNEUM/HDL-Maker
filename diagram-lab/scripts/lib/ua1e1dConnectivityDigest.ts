@@ -120,6 +120,44 @@ export function wiredGeometryDigest(doc: DiagramDocument): string {
   return JSON.stringify({ segments, ports, labels, nets: doc.nets.map((n) => n.name).sort() })
 }
 
+/** Segment polyline vertices (geometry-only) for dogleg / bend checks. */
+export function segmentPointsDigest(doc: DiagramDocument, segmentId: string): string {
+  const segment = doc.segments.find((s) => s.id === segmentId)
+  if (!segment) return 'missing'
+  return JSON.stringify(
+    segment.points.map((p) => ({ x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 })),
+  )
+}
+
+/** Name-label anchor offsets (functional placement vs segment). */
+export function wireLabelAnchorDigest(doc: DiagramDocument): string {
+  const rows = doc.labels
+    .map((l) => ({
+      text: l.text?.slice(0, 40) ?? '',
+      anchor: l.anchor,
+    }))
+    .sort((a, b) => a.text.localeCompare(b.text))
+  return JSON.stringify(rows)
+}
+
+export function freeEndpointCoordsDigest(doc: DiagramDocument): string {
+  const frees: string[] = []
+  for (const seg of doc.segments) {
+    if (seg.start.kind === 'free') frees.push(`s:${seg.id}:${seg.start.x.toFixed(2)},${seg.start.y.toFixed(2)}`)
+    if (seg.end.kind === 'free') frees.push(`e:${seg.id}:${seg.end.x.toFixed(2)},${seg.end.y.toFixed(2)}`)
+  }
+  frees.sort()
+  return JSON.stringify(frees)
+}
+
+export function junctionCoordsDigest(doc: DiagramDocument): string {
+  return JSON.stringify(
+    doc.junctions
+      .map((j) => ({ x: Math.round(j.x * 100) / 100, y: Math.round(j.y * 100) / 100, net: netName(doc, j.netId) }))
+      .sort((a, b) => `${a.net}:${a.x}`.localeCompare(`${b.net}:${b.x}`)),
+  )
+}
+
 export function docPortIdSets(doc: DiagramDocument, blockIds: readonly string[]): { portIds: Set<string> } {
   const chosen = new Set(blockIds)
   const portIds = new Set(doc.ports.filter((p) => chosen.has(p.blockId)).map((p) => p.id))
