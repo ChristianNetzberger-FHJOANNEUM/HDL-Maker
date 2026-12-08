@@ -1,6 +1,6 @@
 # Diagram Lab — Extensible Object Architecture and Multimedia Content Vision
 
-**Status:** Architecture vision / documentation only (Dec 2026). **Not** implementation authorization. **Does not** change the canonical document model, introduce new dependencies, or alter the binding implementation roadmap. UA1e.1b review and acceptance remain **PENDING**.
+**Status:** Architecture vision / documentation only (Dec 2026). **Not** implementation authorization. **Does not** change the canonical document model, introduce new dependencies, or alter the binding implementation roadmap. **UA1e.1b** mixed click selection is **ACCEPTED** (product **`780668e`**); universal selection continues through **UA1e.1c–g** before any pilot implementation.
 
 **Parent principles:** [Strategic vision](diagram-lab-strategic-vision.md) (§2.1 axes, Architecture First); shared principles in [§D below](#d-shared-architecture-principles-cross-cutting).
 
@@ -49,9 +49,40 @@ Over time, the same **interaction spine** can apply across object kinds where se
 
 **No kind is required to implement every row.** Unsupported operations fail closed without side effects (see UA1e.1b mixed-op safety pattern as directional precedent).
 
+**Education First — Engineering Capable:** students should reuse the same selection, transform, appearance, and property-editing vocabulary across courses; engineering depth comes from specialized semantics and libraries, not from a different editor per lab.
+
 ---
 
-## A3 — Potential future object kinds (candidates, not registry)
+## A2b — Domain specialization vs geometric object class
+
+Extensions can arrive along **six independent dimensions** (not all require new geometry):
+
+1. New symbols and graphic representations.
+2. New **domain block types** (libraries).
+3. New geometric object classes (paths, strokes, text, media shells, …).
+4. New per-type property schemas.
+5. New runtime adapters.
+6. New functional connection semantics.
+
+**Architecture hypothesis (to validate, not preset):** a domain block type such as Audio Input, TCP Receiver, or Measurement Device can share **block geometry and editor infrastructure** while differing in **property schema, capabilities, ports, and adapters**. Composition of shared instance structure + type definition is preferred over premature class inheritance, global registries, or plugin manifests.
+
+---
+
+## A3 — Conceptual architecture layers
+
+| Layer | Responsibility |
+| --- | --- |
+| **Object type definition** | Stable type id, library category, symbol reference, default geometry/appearance, property schema, capabilities, optional ports, optional runtime adapter id |
+| **Canonical object instance** | Stable instance id, type reference, geometry, appearance, lock, domain parameter values, other persistent fields |
+| **Shared editor infrastructure** | Selection, geometry ops, appearance, transactions, history, persistence (UA1e.1 spine; extensible object pilots reuse — no parallel engines) |
+| **Property inspector** | Universal fields + domain fields; long-term: declarative property descriptions, validation, generic controls, optional specialized inspector widgets — all via existing transactions |
+| **Runtime adapter** | Optional execution; objects must remain editable, storable, and renderable **without** an active runtime |
+
+Inspector and property-engine design remain **open** (declarative schema, enums, units). No authorization to implement a registry or property engine in advance of a pilot decision.
+
+---
+
+## A3c — Potential future object kinds (candidates, not registry)
 
 Illustrative concepts — **not** a binding list of `UniversalObjectKind` values. Some may be realized as **blocks**, **resources**, **viewports**, **controllers**, or **runtime panels** instead of new persistent kinds.
 
@@ -158,6 +189,57 @@ Such an “explanation region” should be reusable as a **heterogeneous unit** 
 
 ---
 
+## A8 — Architecture validation pilot (passive audio objects)
+
+**Decision gate:** only **after UA1e.1g** (universal selection cutover) — **not** authorized by this document. Ordering relative to **UA1d** remains an open program decision.
+
+**Proposed library (illustrative):** *Audio & Signal Processing* with passive configurables only:
+
+| Type | Example domain properties |
+| --- | --- |
+| Audio Input | Input device, sample rate, channels, sample format, buffer size |
+| Audio Processing | Processing type, gain, filter parameters, … |
+| Audio Output | Output device, sample rate, channels, buffer size |
+
+**Scope of first pilot (if authorized):** passive instances, simulated device providers for enums, full edit/persist/copy/duplicate/appearance/selection chrome. **Explicitly out:** capture, playback, DSP, executable dataflow, repurposing HDL wires/nets. Conceptual port definitions may be explored without altering HDL connectivity semantics.
+
+**Hypotheses to test (not claims):**
+
+- New domain block types do **not** require a new selection domain or selection-engine fork.
+- Geometry, appearance, transactions, and clipboard paths reuse for block-shaped instances.
+- Domain parameters persist independently of graphic appearance channels.
+- Selection chrome and toolbar/inspector stay consistent with UA1e.1 principles.
+- HDL semantics and existing connectivity models remain unchanged.
+- No parallel history, geometry, or selection stacks appear.
+
+**Architecture benchmark (when pilot runs):** core churn, new modules, product vs test LOC, reused vs new mechanisms, count of type-specific exceptions, property-definition cost, regression/perf impact, effort for a **second** foreign type (e.g. passive TCP Receiver: host, port, timeout, data format).
+
+LOC alone is insufficient; prefer modularity, data integrity, single ownership, and absence of duplicate infrastructure.
+
+**Second validator:** if TCP Receiver integrates via the same extension axes as audio blocks, that strengthens generality of this vision.
+
+---
+
+## A9 — Long-term didactic libraries and distributed lab
+
+Domain libraries may include: digital logic, DSP, communications, embedded systems, networks, measurement, control systems.
+
+Passive audio/TCP objects could later underpin **distributed lab exercises** (e.g. student A transmitter, B channel, C receiver; optional FPGA/embedded hardware) exchanging signal data through communication adapters — aligned with [application controllers, dataflow, and external I/O](diagram-lab-application-controllers-dataflow-and-external-io-vision.md), [backend services and AI integration](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md), and [strategic vision](diagram-lab-strategic-vision.md). No re-specification of those runtime documents here.
+
+---
+
+## A10 — Documentation scope (this revision)
+
+| Item | Position |
+| --- | --- |
+| Universal selection | Complete **UA1e.1c–g** on current roadmap before pilot code |
+| Audio / TCP pilots | Architecture hypotheses only until post-**e1.1g** decision gate |
+| Registry / property engine / plugins | Not authorized |
+| Binding implementation roadmap | **Unchanged** |
+| New dependencies | **None** |
+
+---
+
 ## D — Shared architecture principles (cross-cutting)
 
 This vision adopts the sixteen principles in [strategic vision §13](diagram-lab-strategic-vision.md#13-shared-architecture-principles-extended-vision-stack) without restating competing alternatives.
@@ -166,4 +248,4 @@ This vision adopts the sixteen principles in [strategic vision §13](diagram-lab
 
 ## Explicit non-goals
 
-No object registry implementation; no new dependencies; no schema change; no plugin loader; no automatic promotion of candidates to canonical kinds without preflight and gates.
+No object registry implementation; no new dependencies; no schema change; no plugin loader; no automatic promotion of candidates to canonical kinds without preflight and gates; **no** audio/TCP/runtime pilot implementation in this documentation pass.

@@ -69,4 +69,4 @@ Executed **2026-12-08** after diagnostic cleanup (no trace hooks; Gate 30 harnes
 
 ## 7. Product checkpoint
 
-Local product commit: see closure report / `git log` (UA1e.1b slice). **No push.**
+Local product commit **`780668e`** (`UA1e.1b: mixed click selection, selection chrome, and Gate 30b user-path`). **No push.**
