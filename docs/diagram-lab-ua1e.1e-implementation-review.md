@@ -1,18 +1,29 @@
 # Diagram Lab — UA1e.1e Implementation Review
 
-**Status:** **P1 ACCEPTED** — P1 + **Fix 1** (selection/drag); manuell **10/10 PASS**; Regression geschlossen ([Abschlussbericht](diagram-lab-ua1e1e-p1-closure-report.md)).  
-**Baseline product:** UA1e.1d **`45049c0`**.  
-**Architecture closure:** **`b9f52c3`**. **No product commit. Not pushed.**
+**Status:** **P1 ACCEPTED** (`3362990`) · **P2 ACCEPTED** (incl. Fix 1) — [P2 closure](diagram-lab-ua1e1e-p2-closure-report.md) · **P3 readiness** — [readiness doc](diagram-lab-ua1e1e-p3-architecture-readiness.md).  
+**Baseline product:** P1 checkpoint **`3362990`**.  
+**Architecture closure:** **`b9f52c3`**. **No product commit after P2. Not pushed.**
 
 ---
 
-## 1. P1 product (uncommitted)
+## 1. P1 product (checkpoint `3362990`)
 
 | Module | Role |
 | --- | --- |
 | `universalGeometryOperations.ts` | Mixed nudge coordinator (20 WU, snap anchor, rigid apply, connectivity via `moveBlocksGroup`) |
 | `DiagramStage.vue` | Mixed arrow nudge wiring; `applyGeometryPlan` |
-| `selectionCapabilities.ts` | Mixed **`nudge`** enabled; **`move`** still P2 |
+| `selectionCapabilities.ts` | Mixed **`nudge`** enabled |
+
+---
+
+## 1b. P2 product (uncommitted, after `3362990`)
+
+| Module | Role |
+| --- | --- |
+| `universalGeometryOperations.ts` | `effectivePointerMoveDelta`, `captureMixedMoveBaselines`, `applyMixedMoveFromBaselines` |
+| `DiagramStage.vue` | Unified **`mixedBodyDrag`** gesture owner (preview + commit-only snap) |
+| `selectionCapabilities.ts` | Mixed **`move`** enabled |
+| Bench / user-paths | Gate 33 P2 probes; `d5d0-ua1e1e-mixed-move-user-path.ts`; Gate 29 capability update |
 
 ---
 
@@ -116,7 +127,7 @@ Full **M-e1…M-e29** remains in [`diagram-lab-ua1e.1e-acceptance.md`](diagram-l
 
 ---
 
-## 7. LOC (approximate)
+## 7. LOC (approximate) — **historischer P1-Stand** (pre-P2 checkpoint `3362990`)
 
 | Bucket | Δ lines |
 | --- | ---: |
@@ -128,7 +139,7 @@ Full **M-e1…M-e29** remains in [`diagram-lab-ua1e.1e-acceptance.md`](diagram-l
 
 ---
 
-## 8. Git status
+## 8. Git status — **historischer P1-Stand**
 
 - **Modified:** smoke, G31, digest, Stage, capabilities, acceptance/review docs, d5e fixture artifact.
 - **Untracked:** `universalGeometryOperations.ts`, Gate 33 scripts/runners, fixture export, logs under `export-artifacts/`.
@@ -158,17 +169,111 @@ Siehe [P1-Abschlussbericht §2](diagram-lab-ua1e1e-p1-closure-report.md): Rohsch
 
 ---
 
-## 11. Offene Risiken (nach P1-Abschluss)
+## 11. Offene Risiken (historisch P1; siehe §13 für P2-Fix-1)
 
 | Risiko | Hinweis |
 | --- | --- |
-| **P2 mixed-move snap** | Preflight §14.1 — Policy live vs commit-only noch für Pointer-Move zu klären; P2-Vorgabe in [geometric supplement §6](diagram-lab-extensible-geometric-authoring-architecture-supplement.md) |
+| **P2 mixed-move snap** | **Erledigt in P2** — commit-only snap + unsnapped preview (Readiness akzeptiert) |
 | **Preview-Infra** | Gate 32 einmalig `preview exited` (Retry PASS) — kein Produktdefekt |
-| **Slice-Gesamt** | M-e1…M-e29 vollständig erst mit P2–P5; Gate **33** weiterhin **P1-Teil** |
-| **Git** | P1+Fix 1 uncommitted; kein Checkpoint `45049c0`→P1 |
+| **Slice-Gesamt** | UA1e.1e M-e1…M-e29 vollständig erst mit P2–P5; Gate **33** = **P1+P2 partial** |
+| **Git** | P2+Fix 1 uncommitted über `3362990`; kein Push |
+
+---
+
+## 12. P2 reuse balance (pre–Fix 1 baseline; Fix 1 Δ in §13)
+
+| Category | Detail |
+| --- | --- |
+| **P1 reused unchanged** | `movableUnionTopLeft`, `refsPermittedForOperation`, `applyRigidTranslation` (nudge path), `moveBlocksGroup`, `applyGeometryPlan` / `executeSheetTransaction`, `beginSheetLocalDocumentGesture`, Fix-1 selection guards |
+| **P1 extended** | `selectionCapabilities` mixed `move`; Gate 29 smoke expectation |
+| **P2 core** | `effectivePointerMoveDelta` (2D commit snap); baseline capture + apply from baselines |
+| **P2 UI** | `mixedBodyDrag` + pending-click threshold bridge; no VF concurrent drag |
+| **Transactions** | Same preview/commit/cancel; gesture-frozen snap |
+| **Connectivity** | Single `moveBlocksGroup` per apply from baselines |
+| **Tests** | Gate 33 bench P2; mixed-move user-path; nudge Fix-B positive move |
+| **LOC (Δ vs `3362990`, working tree)** | Product **+234** (`universalGeometryOperations` +83, `DiagramStage.vue` +145 net, `selectionCapabilities` +0 net); tests **+351** (incl. new `d5d0-ua1e1e-mixed-move-user-path.ts` +195, Gate 30 smoke +56, Gate 33 bench +66); docs **+57** (implementation review + manual matrix) |
+| **DiagramStage** | **`mixedBodyDrag`** gesture ref + pending-click bridge; VF drag suppressed for mixed; no second history stack |
+
+**Separation:** Pointer handlers compute world Δ only; commit-only snap via `effectivePointerMoveDelta`; preview/commit geometry via baseline capture + `applyMixedMoveFromBaselines` + existing `applyGeometryPlan` / `moveBlocksGroup`. P1 `planMixedNudge` / `effectiveNudgeDelta` unchanged.
+
+**Gate 33:** labeled **P1+P2 partial** (bench + user-paths); not full matrix a1–a16 exhaust.
+
+---
+
+## 13. P2 Fix 1 — manual 11/13, RCA, fixes, regression
+
+### Manual
+
+| Result | IDs |
+| --- | --- |
+| PASS | P2-m1…m10, m13 |
+| FAIL | **P2-m11** block body (no grab / no mixed move start), **P2-m12** Escape (blocks only restored) |
+
+### B1 RCA — block body (P2-m11)
+
+Vue Flow sets `pointer-events: none` on nodes when **neither** `draggable` **nor** `selectable` is true (`elements-selectable=false` globally; mixed sets `draggable: false`). Block body never received hits; ports still showed grab via `.port { cursor: grab }`. Pending-click / `bodyDown` path existed but was unreachable.
+
+**Fix:** `selectable: true` + `mixed-body-move` class for selected movable blocks in mixed mode; grab cursor CSS; capture-phase `bodyDown` with `preventDefault` (no VF drag re-enable).
+
+### B2 RCA — atomic cancel (P2-m12)
+
+Sheet-local cancel with `blockPlacementPreviewMovedIds` used `restoreActiveSheetInPlaceFromBaseline`, which restored blocks/ports/wires but **omitted** `graphicPaths`, `strokes`, `groups`, `presentation`, `extensions`, `extra`. Blocks visually reverted via placement preview clear; paths/strokes stayed at preview coordinates → perceived partial cancel.
+
+**Fix:** complete in-place sheet restore in `gestureClosureLocal.ts` (shared cancel path for Escape / pointer cancel / `cancelActiveDocumentGesture`).
+
+### B3 — why automation missed it
+
+| FAIL | Gate / script | Gap |
+| --- | --- | --- |
+| m11 | Gate 33 `mixed-move-user-path` | Drag from **path body only** (`graphicPathHitCenter`); G30 `tryBlockDragOnMixed` uses `nodeDragCenter` (benchmark driver), not `/` block body; **no cursor assertion** |
+| m11 | Gate 33 bench | Node probes did not assert `selectable` / pointer policy |
+| m12 | (none on `/`) | No Escape-during-drag with **document-level** geometry digest for path+stroke; smoke cancel paths did not use sheet-local + `setBlockPlacementPreviewMovedIds` |
+
+**Closed by:** `runP2Fix1Probes` (bench, full doc digest cancel) + `d5d0-ua1e1e-p2-fix1-user-path.ts` (G33-F1-A/B on `/`).
+
+### Fix 1 LOC (approx., cumulativ auf P2)
+
+| Area | Δ |
+| --- | --- |
+| Product | +45 (`gestureClosureLocal`, `diagramPresentationBuild`, `BlockNode`, `DiagramStage`, `style.css`) |
+| Tests | +280 (`p2-fix1-user-path`, bench probes) |
+| Docs | Fix 1 matrix + this § |
+
+### Regression (Fix 1)
+
+`npm run check` · `selfcheck` · `build` · Gates **1–33** (incl. Gate 24, 30b, 31b, 32, 33 + Fix 1) · dev + preview user-paths — **PASS**.
+
+---
+
+## 14. P2 coverage audit (a1–a16 vs tests) — partial Gate 33
+
+| Req | Core/bench | User path `/` | Manual |
+| --- | --- | --- | --- |
+| a1 move capability | G33 P2 bench | mixed-move, Fix1 A1 | m1 |
+| a2 snap off/on commit | bench | partial (path drag) | m3–m4 |
+| a3 zero Δ | bench | sub-threshold mixed-move | m5 |
+| a4 2D commit snap | bench | — | m4 |
+| a5 connectivity | bench digests | Fix1 A4 undo | m6 |
+| a6 locked / partial | G33-5 | — | m7–m8 |
+| a7–a9 preview/commit/cancel | — | Fix1 B1 Escape | m12 |
+| a10–a11 stroke fidelity / chrome | G32/G33 P1 | mixed chrome helpers | m9–m10 |
+| a12–a14 repeat drag / bodies | Fix1 A2/A3 | m1–m2, **m11** |
+| a15–a16 homogeneous / ports | Fix1 A5 bench | m13 | m13 |
+
+**Remaining gaps (explicit):** full G33-F1-B2…B4 matrix (snap on/off-grid cancel, locked mix, per-body cancel) — bench covers B1 document cancel; manual for edge polish. **Gate 33 remains P1+P2 partial** for full UA1e.1e slice.
+
+---
+
+## 15. P2 closure LOC (vs `3362990`)
+
+| Bucket | Δ (closure) |
+| --- | ---: |
+| Product | ~+275 |
+| Tests/scripts | ~+405 |
+| Docs (P2 + Fix 1 + closure) | ~+450 |
 
 ---
 
 ## STOP
 
-**P1: ACCEPTED** · **P2:** nur nach expliziter Freigabe · **No product commit** · **No push**
+**P1: ACCEPTED** · **P2: ACCEPTED** · **P3: readiness only** · **P4–P5: not authorized** · **Checkpoint committed locally** · **No push**

@@ -104,7 +104,7 @@ export function selectionSupportsOperation(refs: readonly ObjectRef[], op: Selec
   if (refs.length === 0) return false
   if (isMixedKindSelection(refs)) {
     if (op === 'copy' || op === 'duplicate' || op === 'delete' || op === 'lock') return true
-    if (op === 'nudge') {
+    if (op === 'nudge' || op === 'move') {
       const kinds = [...new Set(refs.map((r) => r.kind))]
       return intersectOperationAcrossKinds(kinds, op)
     }

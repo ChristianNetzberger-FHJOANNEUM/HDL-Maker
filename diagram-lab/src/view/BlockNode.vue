@@ -298,7 +298,9 @@ function onBodyPointerDown(event: PointerEvent): void {
 }
 
 function onBodyPointerDownCapture(event: PointerEvent): void {
-  if (event.button !== 0 || !props.mixedKindSelectionActive) return
+  if (event.button !== 0 || !props.mixedKindSelectionActive || props.locked === true) return
+  event.stopPropagation()
+  event.preventDefault()
   emit('bodyDown', props.blockId, event)
 }
 
@@ -324,7 +326,12 @@ function onDisplayTextDown(event: PointerEvent): void {
 <template>
   <div
     class="block"
-    :class="{ selected, symbol: drawnShapes !== null, locked: locked === true }"
+    :class="{
+      selected,
+      symbol: drawnShapes !== null,
+      locked: locked === true,
+      'mixed-body-move': mixedKindSelectionActive && selected && locked !== true,
+    }"
     role="group"
     tabindex="0"
     :aria-label="name"

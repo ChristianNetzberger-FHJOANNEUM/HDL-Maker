@@ -457,11 +457,17 @@ import {
   type OperationApplyResult,
   type OperationPlan,
 } from '../core/universalObjectOperations'
-import { selectionSupportsOperation } from '../core/selectionCapabilities'
+import { refsPermittedForOperation, selectionSupportsOperation } from '../core/selectionCapabilities'
 import {
   NUDGE_STEP_WORLD,
+  applyMixedMoveFromBaselines,
+  captureMixedMoveBaselines,
+  effectivePointerMoveDelta,
+  movableUnionTopLeft,
   planMixedNudge,
   type GeometryPlan,
+  type MixedMoveBaselines,
+  type MovableBBox,
 } from '../core/universalGeometryOperations'
 import { createUniversalSelectionOwner } from './universalSelectionOwner'
 import { applyCanonicalObjectClick } from './canonicalObjectClick'
@@ -983,7 +989,19 @@ let mixedKindClickPending: {
 /** After a mixed block pointer gesture exceeds drag threshold, ignore the following Vue Flow node-click. */
 let mixedBlockGestureClickSuppressed = false
 let lastMixedBlockPointerDown: { x: number; y: number } | null = null
+let mixedBodyDrag: {
+  movable: ObjectRef[]
+  baselines: MixedMoveBaselines
+  baselineAnchor: MovableBBox
+  pointerOrigin: Point
+  documentId: string
+  cancelled: boolean
+  lastDx: number
+  lastDy: number
+  pointerId: number
+} | null = null
 const mixedKindClickWindowCapture = { capture: true }
+const mixedBodyWindowCapture = { capture: true }
 
 let strokeResizeDrag: {
   strokeIds: string[]
@@ -3207,24 +3225,156 @@ function clearMixedKindClickPending(): void {
   window.removeEventListener('pointermove', onMixedKindClickPointerMove, mixedKindClickWindowCapture)
 }
 
+function clearMixedBodyDragListeners(): void {
+  window.removeEventListener('pointermove', onMixedBodyMove, mixedBodyWindowCapture)
+  window.removeEventListener('pointerup', onMixedBodyEnd, mixedBodyWindowCapture)
+  window.removeEventListener('pointercancel', onMixedBodyCancel, mixedBodyWindowCapture)
+}
+
+function stopMixedBodyGestures(): void {
+  if (mixedBodyDrag) {
+    try {
+      if (document.body.hasPointerCapture?.(mixedBodyDrag.pointerId)) {
+        document.body.releasePointerCapture(mixedBodyDrag.pointerId)
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  mixedBodyDrag = null
+  clearMixedBodyDragListeners()
+}
+
+function beginMixedBodyDrag(event: PointerEvent): boolean {
+  const refs = normalizeRefs(canonicalSelection.value)
+  if (!selectionSupportsOperation(refs, 'move')) return false
+  const movable = refsPermittedForOperation(doc.value, refs, 'move')
+  if (movable.length === 0) return false
+  const baselines = captureMixedMoveBaselines(doc.value, movable)
+  const baselineAnchor = movableUnionTopLeft(doc.value, movable)
+  if (!baselineAnchor) return false
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  const pointerOrigin = clientToWorld(event)
+  mixedBodyDrag = {
+    movable,
+    baselines,
+    baselineAnchor,
+    pointerOrigin,
+    documentId: doc.value.id,
+    cancelled: false,
+    lastDx: 0,
+    lastDy: 0,
+    pointerId: event.pointerId,
+  }
+  beginSheetLocalDocumentGesture('Move selection')
+  const blockIds = movable.filter((r) => r.kind === 'block').map((r) => r.id)
+  if (blockIds.length > 0) setBlockPlacementPreviewMovedIds(new Set(blockIds))
+  window.addEventListener('pointermove', onMixedBodyMove, mixedBodyWindowCapture)
+  window.addEventListener('pointerup', onMixedBodyEnd, mixedBodyWindowCapture)
+  window.addEventListener('pointercancel', onMixedBodyCancel, mixedBodyWindowCapture)
+  mixedBlockGestureClickSuppressed = true
+  try {
+    document.body.setPointerCapture(event.pointerId)
+  } catch {
+    /* ignore */
+  }
+  return true
+}
+
+function onMixedBodyMove(event: PointerEvent): void {
+  const dragState = mixedBodyDrag
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing || dragState.documentId !== doc.value.id) return
+  const world = clientToWorld(event)
+  const dx = world.x - dragState.pointerOrigin.x
+  const dy = world.y - dragState.pointerOrigin.y
+  dragState.lastDx = dx
+  dragState.lastDy = dy
+  edits().preview((draft) => {
+    applyMixedMoveFromBaselines(draft, dragState.movable, dragState.baselines, dx, dy)
+  })
+}
+
+function finishMixedBodyGesture(commit: boolean): void {
+  const dragState = mixedBodyDrag
+  clearMixedBodyDragListeners()
+  setBlockPlacementPreviewMovedIds(null)
+  if (!dragState || dragState.cancelled || gestureLatch.isClosing) {
+    mixedBodyDrag = null
+    if (edits().isGesturing) cancelActiveDocumentGesture()
+    return
+  }
+  const movable = dragState.movable
+  const baselines = dragState.baselines
+  const baselineAnchor = dragState.baselineAnchor
+  const rawDx = dragState.lastDx
+  const rawDy = dragState.lastDy
+  mixedBodyDrag = null
+  if (!commit) {
+    cancelActiveDocumentGesture('Move cancelled.')
+    return
+  }
+  if (!duplicateDragMoved(rawDx, rawDy)) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  const { dx, dy } = effectivePointerMoveDelta(
+    baselineAnchor,
+    rawDx,
+    rawDy,
+    activeSnapEnabled(),
+    activeSnapSpacing(),
+  )
+  if (dx === 0 && dy === 0) {
+    cancelActiveDocumentGesture()
+    return
+  }
+  const recorded = commitDocumentGesture((draft) => {
+    applyMixedMoveFromBaselines(draft, movable, baselines, dx, dy)
+  })
+  if (recorded) {
+    status.value = movable.length === 1 ? 'Object moved.' : `Moved ${movable.length} objects.`
+  }
+}
+
+function onMixedBodyEnd(): void {
+  finishMixedBodyGesture(true)
+}
+
+function onMixedBodyCancel(): void {
+  if (!mixedBodyDrag || gestureLatch.isClosing) return
+  mixedBodyDrag.cancelled = true
+  finishMixedBodyGesture(false)
+}
+
+function tryBeginMixedBodyDragFromPending(event: PointerEvent): boolean {
+  const pending = mixedKindClickPending
+  if (!pending) return false
+  if (blockDragMode(pointerShiftKey(event)) === 'duplicate') return false
+  const started = beginMixedBodyDrag(event)
+  if (started) clearMixedKindClickPending()
+  else if (duplicateDragMoved(pending.maxMove, 0)) mixedBlockGestureClickSuppressed = true
+  return started
+}
+
 function onMixedKindClickPointerMove(event: PointerEvent): void {
   const pending = mixedKindClickPending
   if (!pending) return
   const move = Math.hypot(event.clientX - pending.clientX, event.clientY - pending.clientY)
   if (move > pending.maxMove) pending.maxMove = move
-  if (pending.ref.kind === 'block' && duplicateDragMoved(pending.maxMove, 0)) {
-    mixedBlockGestureClickSuppressed = true
+  if (duplicateDragMoved(pending.maxMove, 0)) {
+    tryBeginMixedBodyDragFromPending(event)
   }
 }
 
 function onMixedKindClickPointerUp(event: PointerEvent): void {
+  if (mixedBodyDrag) return
   const pending = mixedKindClickPending
   if (!pending) return
   clearMixedKindClickPending()
   const endMove = Math.hypot(event.clientX - pending.clientX, event.clientY - pending.clientY)
   const moved = Math.max(pending.maxMove, endMove)
   if (duplicateDragMoved(moved, 0)) {
-    if (pending.ref.kind === 'block') mixedBlockGestureClickSuppressed = true
+    mixedBlockGestureClickSuppressed = true
     return
   }
   applyCanonicalObjectClick(canonicalClickInput(pending.ref, event, pending.locked))
@@ -3256,7 +3406,7 @@ function handleMixedKindObjectPointerDown(clickRef: ObjectRef, event: PointerEve
   window.addEventListener('pointermove', onMixedKindClickPointerMove, mixedKindClickWindowCapture)
   window.addEventListener('pointerup', onMixedKindClickPointerUp, mixedKindClickWindowCapture)
   window.addEventListener('pointercancel', onMixedKindClickPointerCancel, mixedKindClickWindowCapture)
-  if (clickRef.kind !== 'block') event.preventDefault()
+  event.preventDefault()
 }
 
 function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
@@ -4845,6 +4995,7 @@ function clearUiGestureState(): void {
   symbolEditor.value?.abandonGesture()
   if (wireDraft.value) clearWireDraft()
   if (graphicPathDraft.value) clearGraphicPathDraft()
+  stopMixedBodyGestures()
   stopGraphicPathGestures()
   mergeFrom.value = null
   preview.value = null
@@ -4902,6 +5053,7 @@ function cancelActiveDocumentGesture(message?: string): boolean {
       graphicPathResizeDrag ||
       strokeBodyDrag ||
       strokeResizeDrag ||
+      mixedBodyDrag ||
       drawing.value,
   )
   if (!wasGesturing && !hadUi && !gestureLatch.isClosing) {
@@ -5864,6 +6016,7 @@ function onBlockBodyPointerDown(blockId: string, event: PointerEvent): void {
   const block = doc.value.blocks.find((item) => item.id === blockId)
   if (!block) return
   event.stopPropagation()
+  event.preventDefault()
   lastMixedBlockPointerDown = { x: event.clientX, y: event.clientY }
   const openKind = blockOpenKind(blockId)
   if (openKind === 'diagram' || openKind === 'other') {
@@ -8195,7 +8348,8 @@ function undo(): void {
     graphicPathVertexDrag ||
     graphicPathResizeDrag ||
     strokeBodyDrag ||
-    strokeResizeDrag
+    strokeResizeDrag ||
+    mixedBodyDrag
   ) {
     // First Undo during a gesture only cancels — no history step.
     cancelActiveDocumentGesture('Gesture cancelled.')
@@ -8555,6 +8709,7 @@ function onKey(event: KeyboardEvent): void {
         graphicPathResizeDrag ||
         strokeBodyDrag ||
         strokeResizeDrag ||
+        mixedBodyDrag ||
         drawing.value,
     )
     const hasSelection =
@@ -8856,6 +9011,7 @@ function hasPhysicalDocumentGesture(): boolean {
       graphicPathResizeDrag ||
       strokeBodyDrag ||
       strokeResizeDrag ||
+      mixedBodyDrag ||
       wireDraft.value ||
       graphicPathDraft.value ||
       drawing.value,

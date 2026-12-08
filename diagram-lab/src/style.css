@@ -726,6 +726,17 @@ path.ink.selected {
   overflow: visible;
 }
 
+/* UA1e.1e P2 Fix 1 — mixed body move without Vue Flow drag ownership */
+.vue-flow__node.mixed-body-move,
+.block.mixed-body-move {
+  cursor: grab;
+}
+
+.vue-flow__node.mixed-body-move:active,
+.block.mixed-body-move:active {
+  cursor: grabbing;
+}
+
 .symbol-node {
   display: block;
   overflow: visible;

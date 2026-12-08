@@ -102,6 +102,12 @@ export function restoreActiveSheetInPlaceFromBaseline(liveDoc: DiagramDocument, 
   liveDoc.labels = structuredClone(baselineDoc.labels)
   liveDoc.symbols = structuredClone(baselineDoc.symbols)
   liveDoc.assets = structuredClone(baselineDoc.assets)
+  liveDoc.strokes = structuredClone(baselineDoc.strokes)
+  liveDoc.graphicPaths = structuredClone(baselineDoc.graphicPaths)
+  liveDoc.groups = structuredClone(baselineDoc.groups)
+  liveDoc.presentation = baselineDoc.presentation ? structuredClone(baselineDoc.presentation) : undefined
+  liveDoc.extensions = structuredClone(baselineDoc.extensions)
+  liveDoc.extra = structuredClone(baselineDoc.extra)
 }
 
 export function restoreClosureLocalBlockPlacementPreview(

@@ -172,7 +172,6 @@ async function runFixBMixedBlockDrag(
     return
   }
   const blockBefore = await readFirstSelectedBlockTranslate(page)
-  const undoBefore = await isUndoEnabled(page)
   await dragSelectedBlockBody(page, 48, 16)
   const blockAfter = await readFirstSelectedBlockTranslate(page)
   const sigAfter = await readSelectionSignature(page)
@@ -180,12 +179,12 @@ async function runFixBMixedBlockDrag(
   if (blockBefore && blockAfter) {
     const dx = blockAfter.x - blockBefore.x
     const dy = blockAfter.y - blockBefore.y
-    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
-      issues.push(`G33-FixB: block moved after forbidden mixed drag (${dx}, ${dy})`)
+    if (Math.abs(dx) < 4 && Math.abs(dy) < 4) {
+      issues.push(`G33-FixB: P2 mixed block drag should move selection (${dx}, ${dy})`)
     }
   }
-  const undoAfter = await isUndoEnabled(page)
-  if (undoBefore !== undoAfter) issues.push('G33-FixB: undo availability must not change after forbidden drag')
+  const status = await readStatus(page)
+  if (!/mov/i.test(status)) issues.push(`G33-FixB: expected move status got "${status}"`)
 }
 
 async function main(): Promise<void> {

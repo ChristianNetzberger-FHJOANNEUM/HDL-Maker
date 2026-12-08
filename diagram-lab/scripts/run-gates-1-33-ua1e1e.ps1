@@ -1,4 +1,4 @@
-﻿# Gates 1-33 (UA1e.1e P1). Stop on first failure.
+﻿# Gates 1-33 (UA1e.1e P1+P2 partial). Stop on first failure.
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot\..
 
@@ -14,5 +14,7 @@ function Run-Gate([int]$n, [string]$label, [scriptblock]$block) {
 
 Run-Gate 33 "ua1e1e-gate33-p1-bench" { npx tsx scripts/d5d0-ua1e1e-gate33-p1-bench.ts }
 Run-Gate 33 "ua1e1e-mixed-nudge-user-path preview" { Remove-Item Env:UA1E1_DEV_URL -ErrorAction SilentlyContinue; npx tsx scripts/d5d0-ua1e1e-mixed-nudge-user-path.ts }
+Run-Gate 33 "ua1e1e-mixed-move-user-path preview" { Remove-Item Env:UA1E1_DEV_URL -ErrorAction SilentlyContinue; npx tsx scripts/d5d0-ua1e1e-mixed-move-user-path.ts }
+Run-Gate 33 "ua1e1e-p2-fix1-user-path preview" { Remove-Item Env:UA1E1_DEV_URL -ErrorAction SilentlyContinue; npx tsx scripts/d5d0-ua1e1e-p2-fix1-user-path.ts }
 
-Write-Host "All Gates 1-33 (UA1e.1e P1) PASS — run dev user-path gates with run-ua1e1e-dev-user-paths.ps1" -ForegroundColor Green
+Write-Host "All Gates 1-33 (UA1e.1e P1+P2 partial) PASS — run dev user-path gates with run-ua1e1e-dev-user-paths.ps1" -ForegroundColor Green

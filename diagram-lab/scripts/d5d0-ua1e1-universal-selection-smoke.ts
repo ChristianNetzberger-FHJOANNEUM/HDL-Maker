@@ -885,14 +885,49 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
   )
   if (handleCount > 0) issues.push('G30-C2f resize handles must be inactive for mixed selection')
 
+  const mixedRefsForMove = await page.evaluate(() => window.__C2E_DRIVER__!.getCanonicalSelectionRefs())
+  if (!selectionSupportsOperation(mixedRefsForMove, 'move')) {
+    issues.push('G30-C2 mixed selection must support move (UA1e.1e P2)')
+  }
+  const topoBeforeMixedDrags = await readConnectivityTopology(page)
+  let pastMixedOps = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  let docSnapMixedOps = await snapshotDocAndHistory(page)
+
   await tryBlockDragOnMixed(page, 0)
-  if ((await snapshotDocAndHistory(page)) !== beforeOps) issues.push('G30-C2c block drag on mixed must not mutate')
+  if ((await snapshotDocAndHistory(page)) === docSnapMixedOps) {
+    issues.push('G30-C2c block drag on mixed must mutate document positions')
+  }
+  let pastAfterMixed = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterMixed !== pastMixedOps + 1) {
+    issues.push(`G30-C2c block drag must add one history step (${pastMixedOps} -> ${pastAfterMixed})`)
+  }
+  if ((await readConnectivityTopology(page)) !== topoBeforeMixedDrags) {
+    issues.push('G30-C2c block drag on mixed must preserve wire topology')
+  }
+  pastMixedOps = pastAfterMixed
+  docSnapMixedOps = await snapshotDocAndHistory(page)
+
   await ensureMixedSelectionTriple(page)
   await tryPathDragOnMixed(page)
-  if ((await snapshotDocAndHistory(page)) !== beforeOps) issues.push('G30-C2d path drag on mixed must not mutate')
+  if ((await snapshotDocAndHistory(page)) === docSnapMixedOps) {
+    issues.push('G30-C2d path drag on mixed must mutate document positions')
+  }
+  pastAfterMixed = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterMixed !== pastMixedOps + 1) {
+    issues.push(`G30-C2d path drag must add one history step (${pastMixedOps} -> ${pastAfterMixed})`)
+  }
+  pastMixedOps = pastAfterMixed
+  docSnapMixedOps = await snapshotDocAndHistory(page)
+
   await ensureMixedSelectionTriple(page)
   await tryStrokeDragOnMixed(page)
-  if ((await snapshotDocAndHistory(page)) !== beforeOps) issues.push('G30-C2e stroke drag on mixed must not mutate')
+  if ((await snapshotDocAndHistory(page)) === docSnapMixedOps) {
+    issues.push('G30-C2e stroke drag on mixed must mutate document positions')
+  }
+  pastAfterMixed = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterMixed !== pastMixedOps + 1) {
+    issues.push(`G30-C2e stroke drag must add one history step (${pastMixedOps} -> ${pastAfterMixed})`)
+  }
 
   await ensureMixedSelectionTriple(page)
   await page.evaluate(() => document.querySelector<HTMLElement>('.stage')?.focus({ preventScroll: true }))
@@ -1200,8 +1235,29 @@ async function runGate30C5aWiredConnectivity(page: import('playwright').Page, is
   await page.evaluate(() => window.__C2E_DRIVER__!.undo())
   await settle(page, 3)
   await ensureMixedSelectionTriple(page)
+  const pastBeforeMixedBlockDrag = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  const wireGeoBeforeMixedBlockDrag = await readWiredGeometry(page)
+  const topoBeforeMixedBlockDrag = await readConnectivityTopology(page)
   await tryBlockDragOnMixed(page, 0)
-  if (!(await assertC5aUnchanged(page, issues, fingerprintBefore, pastBefore, 'mixed block drag'))) return
+  const pastAfterMixedBlockDrag = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterMixedBlockDrag !== pastBeforeMixedBlockDrag + 1) {
+    issues.push(
+      `G30-C5a mixed block drag must add one history step (${pastBeforeMixedBlockDrag} -> ${pastAfterMixedBlockDrag})`,
+    )
+  }
+  if ((await readConnectivityTopology(page)) !== topoBeforeMixedBlockDrag) {
+    issues.push('G30-C5a mixed block drag must preserve wire topology')
+  }
+  const wireGeoAfterMixedBlockDrag = await readWiredGeometry(page)
+  if (wireGeoBeforeMixedBlockDrag === wireGeoAfterMixedBlockDrag) {
+    issues.push('G30-C5a mixed block drag must update wired geometry')
+  }
+  await page.evaluate(() => window.__C2E_DRIVER__!.undo())
+  await settle(page, 3)
+  const wireGeoAfterUndoMixedBlockDrag = await readWiredGeometry(page)
+  if (wireGeoAfterUndoMixedBlockDrag !== wireGeoBeforeMixedBlockDrag) {
+    issues.push('G30-C5a undo after mixed block drag must restore wired geometry')
+  }
   await ensureMixedSelectionTriple(page)
   await page.evaluate(() => document.querySelector<HTMLElement>('.stage')?.focus({ preventScroll: true }))
   await page.keyboard.press('Control+c')
@@ -1610,10 +1666,10 @@ function runCoreFoundationAssertions(issues: string[]): void {
     if (!selectionSupportsOperation(mixedOps, op)) issues.push(`mixed ${op} must be supported (UA1e.1d)`)
   }
   if (!selectionSupportsOperation(mixedOps, 'nudge')) issues.push('mixed nudge must be supported (UA1e.1e P1)')
-  for (const op of ['move', 'appearance', 'resize'] as const) {
+  if (!selectionSupportsOperation(mixedOps, 'move')) issues.push('mixed move must be supported (UA1e.1e P2)')
+  for (const op of ['appearance', 'resize'] as const) {
     if (selectionSupportsOperation(mixedOps, op)) issues.push(`mixed ${op} must remain blocked until authorized slice`)
   }
-  if (selectionSupportsOperation(mixedOps, 'move')) issues.push('mixed move must remain blocked (UA1e.1e P2)')
 }
 
 async function runBrowserGate29Foundation(page: import('playwright').Page, issues: string[]): Promise<void> {

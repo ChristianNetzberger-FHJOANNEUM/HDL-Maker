@@ -51,6 +51,14 @@ try {
   npx tsx scripts/d5d0-ua1e1e-mixed-nudge-user-path.ts
   if ($LASTEXITCODE -ne 0) { throw "33 P1 dev failed exit $LASTEXITCODE" }
 
+  Write-Host "=== Dev user-path: ua1e1e mixed move (33 P2) ===" -ForegroundColor Cyan
+  npx tsx scripts/d5d0-ua1e1e-mixed-move-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P2 dev failed exit $LASTEXITCODE" }
+
+  Write-Host "=== Dev user-path: ua1e1e P2 Fix 1 ===" -ForegroundColor Cyan
+  npx tsx scripts/d5d0-ua1e1e-p2-fix1-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P2 Fix1 dev failed exit $LASTEXITCODE" }
+
   Write-Host "All UA1e.1e dev user-path gates PASS on $url" -ForegroundColor Green
 } finally {
   Stop-Vite

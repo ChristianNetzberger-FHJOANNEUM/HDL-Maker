@@ -1,5 +1,5 @@
 /**
- * UA1e.1e Gate 33 P1 — universal geometry coordinator (Node probes + preview smoke).
+ * UA1e.1e Gate 33 — universal geometry coordinator (P1 nudge + P2 mixed move node probes).
  */
 
 import { dirname, join } from 'node:path'
@@ -11,11 +11,15 @@ import { selectionSupportsOperation } from '../src/core/selectionCapabilities'
 import { normalizeRefs } from '../src/core/universalSelection'
 import {
   NUDGE_STEP_WORLD,
+  applyMixedMoveFromBaselines,
+  captureMixedMoveBaselines,
   effectiveNudgeDelta,
+  effectivePointerMoveDelta,
   movableUnionTopLeft,
   planMixedNudge,
 } from '../src/core/universalGeometryOperations'
-import { buildFlowNodeForBlock } from '../src/view/diagramPresentationBuild'
+import { setBlockPlacementPreviewMovedIds } from '../src/core/gestureGeometryContext'
+import { buildFlowNodeForBlock, type DiagramPresentationContext } from '../src/view/diagramPresentationBuild'
 import { buildUa1e1dConnectivityFoundation } from './lib/ua1e1dConnectivityFoundation'
 import {
   connectivityTopologyDigest,
@@ -247,6 +251,154 @@ function runNodeProbes(issues: string[]): void {
   void connBefore
 }
 
+function runP2MoveProbes(issues: string[]): void {
+  const foundation = buildUa1e1dConnectivityFoundation()
+  const project = parseProject(foundation.json)
+  const root = documentById(project, project.rootDocumentId)!
+  const refs = normalizeRefs([
+    { kind: 'block', id: foundation.w1BlockId },
+    { kind: 'graphicPath', id: foundation.graphicPathId },
+    { kind: 'stroke', id: foundation.strokeId },
+  ])
+
+  if (!selectionSupportsOperation(refs, 'move')) {
+    issues.push('P2-a1: mixed selection must support move')
+  }
+
+  const movable = normalizeRefs(refs).filter((r) => permissionUnlocked(root, r))
+  const anchor = movableUnionTopLeft(root, movable)
+  if (!anchor) {
+    issues.push('P2-a2: movable union anchor missing')
+    return
+  }
+
+  const rawDx = 37
+  const rawDy = 11
+  const off = effectivePointerMoveDelta(anchor, rawDx, rawDy, false, 20)
+  if (off.dx !== rawDx || off.dy !== rawDy) issues.push('P2-a2: snap off must pass raw pointer Δ')
+
+  const nudgeOrth = effectiveNudgeDelta(anchor, 0, NUDGE_STEP_WORLD, true, 20)
+  if (nudgeOrth.dx !== 0) issues.push('P2-B4: keyboard nudge must not correct orthogonal axis')
+
+  const topoBefore = connectivityTopologyDigest(root)
+  const baselines = captureMixedMoveBaselines(root, movable)
+  const moved = parseProject(foundation.json)
+  const sheetMoved = documentById(moved, moved.rootDocumentId)!
+  applyMixedMoveFromBaselines(sheetMoved, movable, baselines, rawDx, rawDy)
+  if (connectivityTopologyDigest(sheetMoved) !== topoBefore) {
+    issues.push('P2-a5: topology changed after mixed move apply')
+  }
+  const w1 = sheetMoved.blocks.find((b) => b.id === foundation.w1BlockId)!
+  const w1Root = root.blocks.find((b) => b.id === foundation.w1BlockId)!
+  if (Math.abs(w1.x - w1Root.x - rawDx) > 0.01 || Math.abs(w1.y - w1Root.y - rawDy) > 0.01) {
+    issues.push('P2-a5: block Δ mismatch after mixed move')
+  }
+  const geoBefore = wiredGeometryDigest(root)
+  const geoAfter = wiredGeometryDigest(sheetMoved)
+  if (geoBefore === geoAfter) issues.push('P2-a5: wired geometry must change after move')
+
+  const mgr = TransactionManager.holding(parseProject(foundation.json))
+  const sheet = documentById(mgr.project, mgr.project.rootDocumentId)!
+  const snapAnchor = movableUnionTopLeft(sheet, movable)!
+  const { dx, dy } = effectivePointerMoveDelta(snapAnchor, rawDx, rawDy, true, 20)
+  const snapBaselines = captureMixedMoveBaselines(sheet, movable)
+  const tx = mgr.transact('Move selection', (proj) => {
+    const draft = documentById(proj, proj.rootDocumentId)!
+    applyMixedMoveFromBaselines(draft, movable, snapBaselines, dx, dy)
+    return proj
+  })
+  if (!tx.ok) issues.push('P2-a4: mixed move transact failed')
+
+  const zeroEff = effectivePointerMoveDelta(snapAnchor, 0, 0, true, 20)
+  if (zeroEff.dx !== 0 || zeroEff.dy !== 0) issues.push('P2-a3: zero pointer Δ must stay zero after snap')
+}
+
+function presentationCtx(
+  doc: import('../src/core/document').DiagramDocument,
+  mixed: boolean,
+  selectedIds: readonly string[],
+): DiagramPresentationContext {
+  const selected = new Set(selectedIds)
+  return {
+    doc,
+    project: null,
+    selected,
+    tool: 'select',
+    resizing: false,
+    uniformAspectResizeAnchorId: null,
+    formalGroupSelectionId: null,
+    portDragActive: false,
+    mathByBlock: new Map(),
+    formattedByBlock: new Map(),
+    plainByBlock: new Map(),
+    mathByLabel: new Map(),
+    formattedByLabel: new Map(),
+    plainByLabel: new Map(),
+    selectedPort: null,
+    visiblePortMarksForBlock: () => undefined,
+    mixedKindSelectionActive: mixed,
+  }
+}
+
+function runP2Fix1Probes(issues: string[]): void {
+  const foundation = buildUa1e1dConnectivityFoundation()
+  const project = parseProject(foundation.json)
+  const root = documentById(project, project.rootDocumentId)!
+  const selectedIds = [foundation.w1BlockId, foundation.w2BlockId]
+
+  const hom = buildFlowNodeForBlock(presentationCtx(root, false, [foundation.w1BlockId]), foundation.w1BlockId)
+  if (!hom?.draggable) issues.push('G33-F1-A5: homogeneous block must stay Vue-Flow draggable')
+  if (hom?.selectable) issues.push('G33-F1-A5: homogeneous block must not set mixed-only selectable')
+
+  const mixed = buildFlowNodeForBlock(presentationCtx(root, true, selectedIds), foundation.w1BlockId)
+  if (mixed?.draggable) issues.push('G33-F1-A1: mixed block must not be Vue-Flow draggable')
+  if (!mixed?.selectable) issues.push('G33-F1-A1: mixed selected block must be selectable (pointer events)')
+  if (mixed?.class !== 'mixed-body-move') issues.push('G33-F1-A1: mixed block missing mixed-body-move class')
+
+  const movable = normalizeRefs([
+    { kind: 'block', id: foundation.w1BlockId },
+    { kind: 'graphicPath', id: foundation.graphicPathId },
+    { kind: 'stroke', id: foundation.strokeId },
+  ])
+  const digestBefore = JSON.stringify({
+    blocks: root.blocks.map((b) => ({ id: b.id, x: b.x, y: b.y })),
+    paths: root.graphicPaths.map((p) => ({ id: p.id, x: p.x, y: p.y, points: p.points })),
+    strokes: root.strokes.map((s) => ({ id: s.id, points: s.points, pressures: s.pressures })),
+    wired: wiredGeometryDigest(root),
+  })
+  const mgr = TransactionManager.holding(parseProject(foundation.json))
+  const sheetId = mgr.project.rootDocumentId
+  const begin = mgr.begin('Move selection', { activeDocumentId: sheetId, previewRestore: 'sheet-local' })
+  if (!begin.ok) {
+    issues.push('G33-F1-B1: sheet-local gesture begin failed')
+    return
+  }
+  const baselines = captureMixedMoveBaselines(documentById(mgr.project, sheetId)!, movable)
+  setBlockPlacementPreviewMovedIds(new Set([foundation.w1BlockId]))
+  const preview = mgr.preview((proj) => {
+    const draft = documentById(proj, sheetId)!
+    applyMixedMoveFromBaselines(draft, movable, baselines, 44, 18)
+  })
+  if (!preview.ok) issues.push('G33-F1-B1: mixed move preview failed')
+  const afterPreview = documentById(mgr.project, sheetId)!
+  const digestMid = JSON.stringify({
+    blocks: afterPreview.blocks.map((b) => ({ id: b.id, x: b.x, y: b.y })),
+    paths: afterPreview.graphicPaths.map((p) => ({ id: p.id, x: p.x, y: p.y, points: p.points })),
+    strokes: afterPreview.strokes.map((s) => ({ id: s.id, points: s.points, pressures: s.pressures })),
+    wired: wiredGeometryDigest(afterPreview),
+  })
+  if (digestMid === digestBefore) issues.push('G33-F1-B1: preview must move mixed geometry')
+  mgr.cancel()
+  const afterCancel = documentById(mgr.project, sheetId)!
+  const digestAfter = JSON.stringify({
+    blocks: afterCancel.blocks.map((b) => ({ id: b.id, x: b.x, y: b.y })),
+    paths: afterCancel.graphicPaths.map((p) => ({ id: p.id, x: p.x, y: p.y, points: p.points })),
+    strokes: afterCancel.strokes.map((s) => ({ id: s.id, points: s.points, pressures: s.pressures })),
+    wired: wiredGeometryDigest(afterCancel),
+  })
+  if (digestAfter !== digestBefore) issues.push('G33-F1-B1: cancel must restore full mixed gesture baseline')
+}
+
 function permissionUnlocked(
   doc: import('../src/core/document').DiagramDocument,
   ref: import('../src/core/universalSelection').ObjectRef,
@@ -259,11 +411,13 @@ function permissionUnlocked(
 async function main(): Promise<void> {
   const issues: string[] = []
   runNodeProbes(issues)
+  runP2MoveProbes(issues)
+  runP2Fix1Probes(issues)
   if (issues.length > 0) {
     console.error(issues.join('\n'))
     process.exit(1)
   }
-  console.log('Gate 33 P1 bench PASS')
+  console.log('Gate 33 P1+P2 partial bench PASS')
 }
 
 main().catch((error) => {

@@ -73,6 +73,23 @@ export function movableUnionTopLeft(doc: DiagramDocument, movable: readonly Obje
 }
 
 /**
+ * Pointer-move snap correction (P2): both axes at movable union top-left.
+ * Preview uses raw Δ; commit applies this when snap is enabled.
+ */
+export function effectivePointerMoveDelta(
+  anchor: MovableBBox,
+  rawDx: number,
+  rawDy: number,
+  snapEnabled: boolean,
+  snapSpacing: number,
+): { dx: number; dy: number } {
+  if (!snapEnabled) return { dx: rawDx, dy: rawDy }
+  const targetX = snapValue(anchor.minX + rawDx, true, snapSpacing)
+  const targetY = snapValue(anchor.minY + rawDy, true, snapSpacing)
+  return { dx: targetX - anchor.minX, dy: targetY - anchor.minY }
+}
+
+/**
  * Snap correction on the active axis only (§14.1).
  * Horizontal nudge: snap corrected Δx only; vertical: Δy only.
  */
@@ -93,6 +110,72 @@ export function effectiveNudgeDelta(
     return { dx: 0, dy: target - anchor.minY }
   }
   return { dx: rawDx, dy: rawDy }
+}
+
+export type MixedMoveBaselines = {
+  blocks: Map<string, { x: number; y: number }>
+  paths: Map<string, GraphicPathSnapshot>
+  strokes: Map<string, StrokeSnapshot>
+}
+
+/** Immutable gesture baseline snapshots for mixed pointer move (preview + commit). */
+export function captureMixedMoveBaselines(
+  doc: DiagramDocument,
+  movable: readonly ObjectRef[],
+): MixedMoveBaselines {
+  const blocks = new Map<string, { x: number; y: number }>()
+  const paths = new Map<string, GraphicPathSnapshot>()
+  const strokes = new Map<string, StrokeSnapshot>()
+  for (const ref of normalizeRefs(movable)) {
+    if (ref.kind === 'block') {
+      const block = doc.blocks.find((b) => b.id === ref.id)
+      if (block && !block.locked) blocks.set(ref.id, { x: block.x, y: block.y })
+    } else if (ref.kind === 'graphicPath') {
+      const path = doc.graphicPaths.find((p) => p.id === ref.id)
+      if (path && !path.locked) paths.set(ref.id, snapshotGraphicPath(path))
+    } else {
+      const stroke = doc.strokes.find((s) => s.id === ref.id)
+      if (stroke && !stroke.locked) strokes.set(ref.id, snapshotStroke(stroke))
+    }
+  }
+  return { blocks, paths, strokes }
+}
+
+/** Apply rigid Δ from captured baselines (not from current draft positions). */
+export function applyMixedMoveFromBaselines(
+  draft: DiagramDocument,
+  movable: readonly ObjectRef[],
+  baselines: MixedMoveBaselines,
+  dx: number,
+  dy: number,
+): void {
+  if (dx === 0 && dy === 0) return
+  const refs = normalizeRefs(movable)
+  const blockIds = idsOfKind(refs, 'block')
+  if (blockIds.length > 0) {
+    const placements = new Map<string, { x: number; y: number }>()
+    for (const id of blockIds) {
+      const origin = baselines.blocks.get(id)
+      if (!origin) continue
+      placements.set(id, { x: origin.x + dx, y: origin.y + dy })
+    }
+    if (placements.size > 0) moveBlocksGroup(draft, placements)
+  }
+  const pathIds = idsOfKind(refs, 'graphicPath').filter((id) => baselines.paths.has(id))
+  if (pathIds.length > 0) {
+    const origins = new Map<string, GraphicPathSnapshot>()
+    for (const id of pathIds) {
+      const snap = baselines.paths.get(id)
+      if (snap) origins.set(id, snap)
+    }
+    const moved = collectiveTranslateSnapshots(origins, dx, dy)
+    for (const [id, snap] of moved) applyGraphicPathSnapshot(draft, id, snap)
+  }
+  for (const id of idsOfKind(refs, 'stroke')) {
+    const origin = baselines.strokes.get(id)
+    if (!origin) continue
+    applyStrokeSnapshot(draft, id, translateStrokeSnapshot(origin, dx, dy))
+  }
 }
 
 export function applyRigidTranslation(

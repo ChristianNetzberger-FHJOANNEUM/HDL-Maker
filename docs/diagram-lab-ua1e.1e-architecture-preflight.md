@@ -1,6 +1,6 @@
 # Diagram Lab — UA1e.1e Universal Geometry Operations (Architecture Preflight)
 
-**Status:** Architecture decisions **CLOSED** — **P1 ACCEPTED** ([closure](diagram-lab-ua1e1e-p1-closure-report.md)); **P2–P5** offen. **No product checkpoint yet.** **No push.**  
+**Status:** Architecture decisions **CLOSED** — **P1 ACCEPTED** (`3362990`); **P2 ACCEPTED** ([closure](diagram-lab-ua1e1e-p2-closure-report.md)); **P3 readiness** ([doc](diagram-lab-ua1e1e-p3-architecture-readiness.md)); **P4–P5** offen. **No push.**  
 **Parent:** [UA1e.1 universal selection architecture](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (slice **e1.1e**).  
 **Baseline product:** UA1e.1d **ACCEPTED** — **`45049c0`**. Affine supplement docs: **`5352b9a`**.  
 **Deliverables:** [acceptance](diagram-lab-ua1e.1e-acceptance.md) · [implementation review](diagram-lab-ua1e.1e-implementation-review.md) (created at closure).  

@@ -89,10 +89,19 @@ export function buildFlowNodeForBlock(ctx: DiagramPresentationContext, blockId: 
   }
   const symbol = block.symbolId ? doc.symbols.find((item) => item.id === block.symbolId) : undefined
   const zIndex = paintZIndex(doc, block.id)
+  const mixedBodyMove =
+    ctx.mixedKindSelectionActive === true &&
+    selected.has(block.id) &&
+    block.locked !== true &&
+    tool === 'select' &&
+    !resizing &&
+    !portDragActive
   return {
     id: block.id,
     type: 'block',
     position: { x: block.x, y: block.y },
+    class: mixedBodyMove ? 'mixed-body-move' : undefined,
+    selectable: mixedBodyMove,
     data: {
       name: block.name,
       width: block.width,
@@ -209,6 +218,8 @@ export function patchFlowNodeInPlace(target: FlowNodeDescriptor, next: FlowNodeD
     Object.assign(target.style as object, next.style as object)
   }
   target.draggable = next.draggable
+  target.selectable = next.selectable
+  target.class = next.class
   const td = target.data as Record<string, unknown>
   const nd = next.data
   for (const key of Object.keys(nd)) {
