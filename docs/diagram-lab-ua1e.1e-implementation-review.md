@@ -2,7 +2,7 @@
 
 **Status:** **P1 ACCEPTED** (`3362990`) · **P2 ACCEPTED** (incl. Fix 1) — [P2 closure](diagram-lab-ua1e1e-p2-closure-report.md) · **P3 readiness** — [readiness doc](diagram-lab-ua1e1e-p3-architecture-readiness.md).  
 **Baseline product:** P1 checkpoint **`3362990`**.  
-**Architecture closure:** **`b9f52c3`**. **No product commit after P2. Not pushed.**
+**P2 checkpoint:** **`a0d9c42`**. **Architecture closure:** **`b9f52c3`**. **Not pushed.**
 
 ---
 
@@ -16,7 +16,7 @@
 
 ---
 
-## 1b. P2 product (uncommitted, after `3362990`)
+## 1b. P2 product (checkpoint `a0d9c42`, after `3362990`)
 
 | Module | Role |
 | --- | --- |
@@ -176,7 +176,7 @@ Siehe [P1-Abschlussbericht §2](diagram-lab-ua1e1e-p1-closure-report.md): Rohsch
 | **P2 mixed-move snap** | **Erledigt in P2** — commit-only snap + unsnapped preview (Readiness akzeptiert) |
 | **Preview-Infra** | Gate 32 einmalig `preview exited` (Retry PASS) — kein Produktdefekt |
 | **Slice-Gesamt** | UA1e.1e M-e1…M-e29 vollständig erst mit P2–P5; Gate **33** = **P1+P2 partial** |
-| **Git** | P2+Fix 1 uncommitted über `3362990`; kein Push |
+| **Git** | P2+Fix 1 committed **`a0d9c42`** über `3362990`; kein Push |
 
 ---
 

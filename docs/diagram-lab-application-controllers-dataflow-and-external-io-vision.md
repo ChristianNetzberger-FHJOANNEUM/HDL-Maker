@@ -254,6 +254,8 @@ Existing **Vue + FastAPI** pattern fits: browser uses HTTP/WebSocket; **Python g
 
 Review existing backend abstractions when implementing gateways — **out of scope** for this doc task.
 
+**SSH (vision):** optional shell/forwarding transport for CLI, scripted jobs, and tunneling to local services — see [backend service architecture §E](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md). SSH is **not** the Command API and does not replace transaction ownership.
+
 ---
 
 ## 10. Trust, permissions, runtime lifecycle (A11)

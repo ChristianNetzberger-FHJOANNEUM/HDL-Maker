@@ -443,4 +443,39 @@ flowchart TB
 
 ---
 
+## 11. Selection recovery, selection history, and reusable selection sets (vision)
+
+**Status:** Documentation only (Dec 2026). **No implementation** in UA1e.1e P2/P3. Optional decision gate after **UA1e.1g**.
+
+### 11.1 Restore previous selection
+
+Users should be able to recover a **recent, user-meaningful** canonical selection after an accidental empty-canvas click — conceptually similar to *Previous Selection* / *Reselect* in CAD tools.
+
+- Store **one** (or a small bounded stack of) previous **canonical** `ObjectRef[]` snapshots in the **selection owner** view/session layer — not every internal mutation.
+- Restore via a future shortcut after **shortcut conflict analysis** — not specified here.
+- Repeated empty clicks must not erase the last recoverable snapshot unintentionally.
+
+### 11.2 Selection history (optional later)
+
+Navigate among several prior selections **independently** of document undo/redo. Selection history must not write document geometry, dirty flags, or transaction history.
+
+### 11.3 Selection clipboard (not object clipboard)
+
+Explicit **save / recall selection** of canonical refs — optional named slots, reusable snapshots, named sets in **project resources** (persistent sets would use normal project transactions; ephemeral recall would not).
+
+### 11.4 Boundaries
+
+| Rule | Detail |
+| --- | --- |
+| References, not copies | Snapshots hold `ObjectRef[]`; they do not duplicate geometry |
+| Scope | Project + sheet validity; prune missing ids on restore |
+| Owner | Single canonical selection owner — **no** second active collection |
+| Locks / filters | Restore respects lock policy and future selection filters |
+| Cross-project | No silent cross-project restore |
+| Distinction | Selection sets ≠ object groups ≠ functional hierarchy |
+
+Cross-ref: [UA1e.1c preflight](diagram-lab-ua1e.1c-architecture-preflight.md) view memory; [command API](diagram-lab-programmable-drawing-and-command-api-vision.md) explicit targets.
+
+---
+
 *End of architecture review — implementation requires separate freigabe per slice or UA1e.*

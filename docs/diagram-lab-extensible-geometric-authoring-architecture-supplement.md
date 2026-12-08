@@ -235,9 +235,24 @@ A future **spatial layout extension** must **not** establish a parallel diagram 
 
 ---
 
-## 14. Explicit non-goals (this supplement)
+## 14. P5 investigation — atomic sheet restoration and new object kinds
 
-- Plugin framework · **new canonical object types** · spatial coordinates in the **current** document model  
+**Context:** UA1e.1e P2 Fix 1 closed a gap where sheet-local gesture cancel restored blocks/wires but omitted `graphicPaths`, `strokes`, and other sheet fields (`restoreActiveSheetInPlaceFromBaseline`).
+
+| Question | P5 direction (no P2 refactor) |
+| --- | --- |
+| Is current fix generic? | **Partially** — explicit field enumeration on `DiagramDocument`; new top-level arrays require manual inclusion until automated |
+| Object identity | In-place restore preserves live `DiagramDocument` identity for the active sheet (reactive refs); full-project cancel uses `restoreProjectForSheetLocalPreview` clone |
+| Long-term principle | **New canonical object kinds should participate in shared document infrastructure** (transactions, rollback, undo, persistence, selection prune, copy/paste) without duplicated lifecycle handlers |
+| Candidates | Central `restoreSheetFromBaseline(live, frozen)` driven by schema registry or `KNOWN_KEYS` + array fields; property tests round-trip baseline ≡ cancel |
+
+Relates: `gestureBaseline.ts`, `transaction.ts`, [canonical architecture policy](diagram-lab-canonical-architecture-policy.md). **Not** authorization to refactor in P3.
+
+---
+
+## 15. Explicit non-goals (this supplement)
+
+- Plugin framework · **new canonical object types** (in current slices) · spatial coordinates in the **current** document model  
 - Projection engine · 3D renderer · CAD kernel · constraint solver  
 - New dependencies · modifier remapping · preemptive refactoring  
 - Implementing §2, §7, or §8 examples  

@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08  
 **Slice:** P2 — universal **mixed pointer move** + Fix 1 (block body entry, atomic cancel)  
-**Product baseline:** P1 checkpoint **`3362990`** · **P2 checkpoint:** *(this closure commit)* · **No push**
+**Product baseline:** P1 checkpoint **`3362990`** · **P2 checkpoint:** **`a0d9c42`** · **No push**
 
 ---
 

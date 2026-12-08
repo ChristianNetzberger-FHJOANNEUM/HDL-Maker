@@ -192,6 +192,26 @@ See [strategic vision §13](diagram-lab-strategic-vision.md#13-shared-architectu
 
 ---
 
+## E — SSH remote access and remote execution (vision)
+
+**Status:** Documentation only. **No implementation**, no new dependencies, no config changes in this task.
+
+SSH is an **optional standardized access and execution transport** — not a second geometry engine, transaction manager, or command API.
+
+| Area | Direction |
+| --- | --- |
+| **Remote access** | Diagram-Lab CLI over SSH; remote Python scripts; SSH port forwarding to locally bound backend services; future validated Command API over SSH tunnel |
+| **Remote execution service** | HDL toolchains (GHDL, Vivado batch), embedded Linux labs (e.g. Zybo Z7), measurement hosts, distributed compute — integrated into the **shared job/service layer**, not one adapter per protocol |
+| **Execution object (conceptual)** | Host, port, user, credential reference (never private keys in `.diagram.json`), command/service definition, timeout, cancellation, stdout/stderr/exit/progress/result resource |
+| **SSHFS** | Optional read/write of remote project trees and assets — **not** a substitute for session ownership, transactions, or controlled save; concurrent writers require explicit policy |
+| **Distributed labs** | Outbound SSH generally viable through NAT; **inbound** TCP/UDP/multicast may need bridged/mirrored networking (WSL2, VirtualBox, physical LAN) — document per deployment, no topology mandate |
+
+Cross-ref: [application controllers & external I/O](diagram-lab-application-controllers-dataflow-and-external-io-vision.md) §9 gateway; [command API](diagram-lab-programmable-drawing-and-command-api-vision.md) trust tiers.
+
+**Safety:** explicit arm, host-key verification, allowlisted commands, timeouts, human approval for material external actions. Opening a diagram alone must not run remote jobs.
+
+---
+
 ## Explicit non-goals
 
 No backend redesign in this documentation task; no new Python dependencies declared; no AI agent product; no automatic toolchain install.
