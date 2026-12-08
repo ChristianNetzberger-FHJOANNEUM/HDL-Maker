@@ -458,6 +458,11 @@ import {
   type OperationPlan,
 } from '../core/universalObjectOperations'
 import { selectionSupportsOperation } from '../core/selectionCapabilities'
+import {
+  NUDGE_STEP_WORLD,
+  planMixedNudge,
+  type GeometryPlan,
+} from '../core/universalGeometryOperations'
 import { createUniversalSelectionOwner } from './universalSelectionOwner'
 import { applyCanonicalObjectClick } from './canonicalObjectClick'
 import {
@@ -973,7 +978,11 @@ let mixedKindClickPending: {
   clientX: number
   clientY: number
   locked: boolean
+  maxMove: number
 } | null = null
+/** After a mixed block pointer gesture exceeds drag threshold, ignore the following Vue Flow node-click. */
+let mixedBlockGestureClickSuppressed = false
+let lastMixedBlockPointerDown: { x: number; y: number } | null = null
 const mixedKindClickWindowCapture = { capture: true }
 
 let strokeResizeDrag: {
@@ -1209,6 +1218,28 @@ function executeSheetTransaction(label: string, apply: (draft: DiagramDocument) 
   }
   status.value = result.message
   return false
+}
+
+function applyGeometryPlan(plan: GeometryPlan): boolean {
+  if (plan.kind === 'noop') {
+    if (plan.status) status.value = plan.status
+    else if (plan.reason) status.value = plan.reason
+    return false
+  }
+  const ok = executeSheetTransaction(plan.label, plan.apply)
+  if (ok) {
+    refreshHistory()
+    status.value = plan.status
+  }
+  return ok
+}
+
+function nudgeMixedSelection(rawDx: number, rawDy: number): void {
+  const refs = normalizeRefs(canonicalSelection.value)
+  if (!selectionSupportsOperation(refs, 'nudge')) return
+  applyGeometryPlan(
+    planMixedNudge(doc.value, refs, rawDx, rawDy, activeSnapEnabled(), activeSnapSpacing()),
+  )
 }
 
 function applyObjectOperationPlan(plan: OperationPlan): OperationApplyResult | null {
@@ -3173,15 +3204,30 @@ function clearMixedKindClickPending(): void {
   mixedKindClickPending = null
   window.removeEventListener('pointerup', onMixedKindClickPointerUp, mixedKindClickWindowCapture)
   window.removeEventListener('pointercancel', onMixedKindClickPointerCancel, mixedKindClickWindowCapture)
+  window.removeEventListener('pointermove', onMixedKindClickPointerMove, mixedKindClickWindowCapture)
+}
+
+function onMixedKindClickPointerMove(event: PointerEvent): void {
+  const pending = mixedKindClickPending
+  if (!pending) return
+  const move = Math.hypot(event.clientX - pending.clientX, event.clientY - pending.clientY)
+  if (move > pending.maxMove) pending.maxMove = move
+  if (pending.ref.kind === 'block' && duplicateDragMoved(pending.maxMove, 0)) {
+    mixedBlockGestureClickSuppressed = true
+  }
 }
 
 function onMixedKindClickPointerUp(event: PointerEvent): void {
   const pending = mixedKindClickPending
   if (!pending) return
   clearMixedKindClickPending()
-  if (!duplicateDragMoved(event.clientX - pending.clientX, event.clientY - pending.clientY)) {
-    applyCanonicalObjectClick(canonicalClickInput(pending.ref, event, pending.locked))
+  const endMove = Math.hypot(event.clientX - pending.clientX, event.clientY - pending.clientY)
+  const moved = Math.max(pending.maxMove, endMove)
+  if (duplicateDragMoved(moved, 0)) {
+    if (pending.ref.kind === 'block') mixedBlockGestureClickSuppressed = true
+    return
   }
+  applyCanonicalObjectClick(canonicalClickInput(pending.ref, event, pending.locked))
 }
 
 function onMixedKindClickPointerCancel(): void {
@@ -3200,10 +3246,17 @@ function handleMixedKindObjectPointerDown(clickRef: ObjectRef, event: PointerEve
     return
   }
   clearMixedKindClickPending()
-  mixedKindClickPending = { ref: clickRef, clientX: event.clientX, clientY: event.clientY, locked }
+  mixedKindClickPending = {
+    ref: clickRef,
+    clientX: event.clientX,
+    clientY: event.clientY,
+    locked,
+    maxMove: 0,
+  }
+  window.addEventListener('pointermove', onMixedKindClickPointerMove, mixedKindClickWindowCapture)
   window.addEventListener('pointerup', onMixedKindClickPointerUp, mixedKindClickWindowCapture)
   window.addEventListener('pointercancel', onMixedKindClickPointerCancel, mixedKindClickWindowCapture)
-  event.preventDefault()
+  if (clickRef.kind !== 'block') event.preventDefault()
 }
 
 function onGraphicPathPointerDown(pathId: string, event: PointerEvent): void {
@@ -5097,7 +5150,6 @@ function rebindAfterProject(): void {
     documentById(current, current.rootDocumentId)
   if (sheet) doc.value = sheet
   if (interfaceFocus.value && !current.components.some((item) => item.id === interfaceFocus.value)) interfaceFocus.value = null
-  selected.value = new Set([...selected.value].filter((id) => sheet?.blocks.some((block) => block.id === id)))
   selectedPort.value = selectedPort.value && sheet?.ports.some((port) => port.id === selectedPort.value) ? selectedPort.value : null
   selectedSegment.value = selectedSegment.value && sheet?.segments.some((segment) => segment.id === selectedSegment.value) ? selectedSegment.value : null
   normalizeGraphicPathSelection(sheet ?? doc.value)
@@ -5234,7 +5286,9 @@ function openInstalled(created: DiagramProject, message: string): void {
   expandPlan.value = null
   closeOpenAs()
   navigation.value = rootLocation(created)
-  selected.value = new Set()
+  universalSelection.clearCanonical()
+  selectedPort.value = null
+  selectedSegment.value = null
   editingSymbol.value = null
   resetInteractionMode()
   rebindAfterProject()
@@ -5799,12 +5853,56 @@ function onNodeDoubleClick(payload: { node: { id: string } }): void {
     showOpenAs(payload.node.id)
     return
   }
+  if ((kind === 'diagram' || kind === 'other') && mixedKindSelectionActive.value) {
+    hierarchyOpenSelectionSnapshot = normalizeRefs(canonicalSelection.value)
+  }
   if (kind === 'diagram' || kind === 'other') openInstance(payload.node.id)
+}
+
+function onBlockBodyPointerDown(blockId: string, event: PointerEvent): void {
+  if (tool.value !== 'select' || event.button !== 0 || !mixedKindSelectionActive.value) return
+  const block = doc.value.blocks.find((item) => item.id === blockId)
+  if (!block) return
+  event.stopPropagation()
+  lastMixedBlockPointerDown = { x: event.clientX, y: event.clientY }
+  const openKind = blockOpenKind(blockId)
+  if (openKind === 'diagram' || openKind === 'other') {
+    hierarchyOpenSelectionSnapshot = normalizeRefs(canonicalSelection.value)
+    return
+  }
+  handleMixedKindObjectPointerDown({ kind: 'block', id: blockId }, event, block.locked === true)
 }
 
 function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchEvent }): void {
   if (payload.event instanceof MouseEvent && payload.event.button !== 0) return
   if (!(payload.event instanceof MouseEvent)) return
+  if (mixedKindSelectionActive.value) {
+    const id = payload.node.id
+    if (payload.event.detail === 1) {
+      const openKind = blockOpenKind(id)
+      if (openKind === 'diagram' || openKind === 'other') {
+        hierarchyOpenSelectionSnapshot = normalizeRefs(canonicalSelection.value)
+      } else hierarchyOpenSelectionSnapshot = null
+    }
+    if (mixedBlockGestureClickSuppressed) {
+      mixedBlockGestureClickSuppressed = false
+      lastMixedBlockPointerDown = null
+      return
+    }
+    if (
+      lastMixedBlockPointerDown &&
+      duplicateDragMoved(
+        payload.event.clientX - lastMixedBlockPointerDown.x,
+        payload.event.clientY - lastMixedBlockPointerDown.y,
+      )
+    ) {
+      lastMixedBlockPointerDown = null
+      return
+    }
+    lastMixedBlockPointerDown = null
+    if (!(payload.event instanceof MouseEvent) || payload.event.shiftKey || payload.event.altKey) return
+    return
+  }
   focusDiagramSurface()
   selectedPort.value = null
   selectedSegment.value = null
@@ -5984,7 +6082,10 @@ function isBlockDragInitEvent(ev: Event): ev is MouseEvent | PointerEvent {
 
 function onDragStart(event: NodeDragEvent): void {
   if (tool.value !== 'select') return
-  if (mixedKindSelectionActive.value) return
+  if (mixedKindSelectionActive.value) {
+    mixedBlockGestureClickSuppressed = true
+    return
+  }
   // Vue Flow may emit drag-start more than once during multi-select drag; re-entering
   // would recapture baseline/origin mid-gesture and destabilize preview geometry.
   if (drag) return
@@ -6039,6 +6140,7 @@ function applyGroupBlockDragPreview(dx: number, dy: number): void {
 }
 
 function onDrag(event: NodeDragEvent): void {
+  if (mixedKindSelectionActive.value) return
   if (!drag || drag.cancelled || gestureLatch.isClosing) return
   const ev = event.event
   if (!isBlockDragInitEvent(ev)) return
@@ -6072,6 +6174,11 @@ function onDrag(event: NodeDragEvent): void {
 }
 
 function onDragStop(): void {
+  if (mixedKindSelectionActive.value) {
+    drag = null
+    if (typeof document !== 'undefined') delete document.body.dataset.groupDragOrigin
+    return
+  }
   const current = drag
   if (!current || current.cancelled || gestureLatch.isClosing) {
     drag = null
@@ -8274,6 +8381,9 @@ async function onFile(event: Event): Promise<void> {
       resetSheetTabsForLocation(navigation.value)
       editingSymbol.value = null
       resetInteractionMode()
+      universalSelection.clearCanonical()
+      selectedPort.value = null
+      selectedSegment.value = null
       rebindAfterProject()
       refreshHistory()
       const bounds = contentBounds(doc.value)
@@ -8531,8 +8641,22 @@ function onKey(event: KeyboardEvent): void {
     }
   }
   if (typingTarget(event.target)) return
-  const step = 20
+  const step = NUDGE_STEP_WORLD
   if (mixedKindSelectionActive.value) {
+    const mixedRefs = normalizeRefs(canonicalSelection.value)
+    if (selectionSupportsOperation(mixedRefs, 'nudge')) {
+      let mdx = 0
+      let mdy = 0
+      if (event.key === 'ArrowRight') mdx = step
+      else if (event.key === 'ArrowLeft') mdx = -step
+      else if (event.key === 'ArrowDown') mdy = step
+      else if (event.key === 'ArrowUp') mdy = -step
+      if (mdx !== 0 || mdy !== 0) {
+        event.preventDefault()
+        nudgeMixedSelection(mdx, mdy)
+        return
+      }
+    }
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
       event.preventDefault()
       return
@@ -9706,6 +9830,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
             :appearance="nodeProps.data.appearance"
             :locked="nodeProps.data.locked"
             :visible-port-marks="nodeProps.data.visiblePortMarks"
+            :mixed-kind-selection-active="nodeProps.data.mixedKindSelectionActive"
             @nudge="onNudge"
             @port-hover="hoveredPortId = $event"
             @port-hover-end="(id) => { if (hoveredPortId === id) hoveredPortId = null }"
@@ -9716,6 +9841,7 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
             @port-down="onPortDown"
             @display-text-down="onDisplayTextDown"
             @name-down="onNameDown"
+            @body-down="onBlockBodyPointerDown"
           />
         </template>
         <FlowBridge ref="flowBridge" :port-count="doc.ports.length" :ids="doc.blocks.map((block) => block.id)" :fit-token="fitToken" :pin-key="pinKey" :zoom-token="zoomToken" :frame="frame" @viewport="onViewport" />

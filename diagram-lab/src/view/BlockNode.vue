@@ -56,6 +56,8 @@ const props = defineProps<{
   locked?: boolean
   /** A2-P7a — port ids with visible markers; undefined = all. */
   visiblePortMarks?: string[]
+  /** UA1e.1e — mixed canonical selection (block pointer policy). */
+  mixedKindSelectionActive?: boolean
 }>()
 
 function portMarkShown(portId: string): boolean {
@@ -75,6 +77,7 @@ const emit = defineEmits<{
   portHoverEnd: [portId: string]
   displayTextDown: [blockId: string, event: PointerEvent]
   nameDown: [blockId: string, event: PointerEvent]
+  bodyDown: [blockId: string, event: PointerEvent]
 }>()
 
 const handleLayout: Record<ResizeHandle, { x: string; y: string; cursor: string }> = {
@@ -288,6 +291,17 @@ function onPortDown(portId: string, event: PointerEvent): void {
   emit('portDown', props.blockId, portId, event)
 }
 
+function onBodyPointerDown(event: PointerEvent): void {
+  if (event.button !== 0 || props.mixedKindSelectionActive) return
+  if (!props.selected) return
+  emit('bodyDown', props.blockId, event)
+}
+
+function onBodyPointerDownCapture(event: PointerEvent): void {
+  if (event.button !== 0 || !props.mixedKindSelectionActive) return
+  emit('bodyDown', props.blockId, event)
+}
+
 function onPortHover(portId: string): void {
   emit('portHover', portId)
 }
@@ -316,6 +330,8 @@ function onDisplayTextDown(event: PointerEvent): void {
     :aria-label="name"
     :style="{ width: `${width}px`, height: `${height}px`, '--port-mark': `${markPx * 2}px`, ...plainBoxStyle }"
     @contextmenu="onContext"
+    @pointerdown="onBodyPointerDown"
+    @pointerdown.capture="onBodyPointerDownCapture"
   >
     <button
       v-show="showName !== false"

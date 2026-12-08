@@ -245,7 +245,9 @@ async function runGate31(page: import('playwright').Page, issues: string[]): Pro
     await page.evaluate(() => window.__C2E_DRIVER__!.editorKeyDown('ArrowRight'))
     await settle(page, 8)
     const nudgePast2 = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
-    if (nudgePast2 !== nudgePast) issues.push('G31-15 mixed nudge must not commit history')
+    if (nudgePast2 !== nudgePast + 1) {
+      issues.push(`G31-15 mixed nudge must commit one history step (UA1e.1e P1) (${nudgePast} -> ${nudgePast2})`)
+    }
   }
 }
 

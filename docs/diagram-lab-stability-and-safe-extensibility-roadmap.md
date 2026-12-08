@@ -14,7 +14,7 @@ Legend: **Fact** = measured or code-backed; **Hypothesis** = plausible, needs fi
 | --- | --- | --- |
 | **1** | Architectural stability | Canonical model operations, consistent interaction states, bounded regression gates |
 | **2** | Core editing maturity | Professional wire editing on the full visible canvas |
-| **3** | Safe composable extensibility | New features as composed model transactions, not ad-hoc view patches — orientation [diagram-lab-programmable-drawing-and-command-api-vision.md](diagram-lab-programmable-drawing-and-command-api-vision.md) |
+| **3** | Safe composable extensibility | New features as composed model transactions, not ad-hoc view patches — [Command API vision](diagram-lab-programmable-drawing-and-command-api-vision.md); future geometric tools [supplement](diagram-lab-extensible-geometric-authoring-architecture-supplement.md) |
 | **4** | Sufficient performance | Fluent editing at **~50 blocks** per active sheet / hierarchy level |
 
 **Recommendation:** Suspend further **very large diagram** optimisation (C200-scale campaigns). Keep performance knowledge in docs; do not trade stability for marginal drag-path gains.

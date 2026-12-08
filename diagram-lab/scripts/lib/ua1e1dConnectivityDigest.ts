@@ -51,7 +51,9 @@ export function structuralConnectivityDigest(doc: DiagramDocument): string {
     .sort((a, b) => a.name.localeCompare(b.name))
 
   return JSON.stringify({
-    blocks: doc.blocks.map((b) => ({ name: b.name, x: Math.round(b.x), y: Math.round(b.y) })).sort((a, b) => a.name.localeCompare(b.name)),
+    blocks: doc.blocks
+      .map((b) => ({ name: b.name, x: Math.round(b.x), y: Math.round(b.y) }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
     segments,
     nets: doc.nets.map((n) => n.name).sort(),
     junctions: doc.junctions.length,
@@ -60,6 +62,62 @@ export function structuralConnectivityDigest(doc: DiagramDocument): string {
     graphicPaths: doc.graphicPaths.length,
     strokes: doc.strokes.length,
   })
+}
+
+function endpointTopologyKey(doc: DiagramDocument, end: Endpoint): string {
+  if (end.kind === 'port') return `port:${portKey(doc, end.portId)}`
+  if (end.kind === 'junction') return `jnc-net:${junctionNetName(doc, end.junctionId)}`
+  return 'free'
+}
+
+/** Port/junction-level segment topology — ignores block motion and free-pin coordinates (UA1e.1e nudge). */
+export function connectivityTopologyDigest(doc: DiagramDocument): string {
+  const segments = doc.segments
+    .map((s) => ({
+      net: netName(doc, s.netId),
+      start: endpointTopologyKey(doc, s.start),
+      end: endpointTopologyKey(doc, s.end),
+    }))
+    .sort((a, b) => `${a.net}:${a.start}:${a.end}`.localeCompare(`${b.net}:${b.start}:${b.end}`))
+
+  return JSON.stringify({
+    segments,
+    nets: doc.nets.map((n) => n.name).sort(),
+    junctions: doc.junctions.length,
+    labels: doc.labels.length,
+  })
+}
+
+/** Full wire geometry (segment polyline points, port coords, labels) for rigid-move / undo checks. */
+export function wiredGeometryDigest(doc: DiagramDocument): string {
+  const segments = doc.segments
+    .map((s) => ({
+      net: netName(doc, s.netId),
+      start: endpointKey(doc, s.start),
+      end: endpointKey(doc, s.end),
+      points: s.points.map((p) => ({ x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100 })),
+    }))
+    .sort((a, b) => `${a.net}:${a.start}:${a.end}`.localeCompare(`${b.net}:${a.start}:${b.end}`))
+
+  const ports = doc.ports
+    .map((p) => ({
+      key: portKey(doc, p.id),
+      x: Math.round((p.x ?? 0) * 100) / 100,
+      y: Math.round((p.y ?? 0) * 100) / 100,
+      placed: p.placed,
+    }))
+    .sort((a, b) => a.key.localeCompare(b.key))
+
+  const labels = doc.labels
+    .map((l) => ({
+      text: l.text?.slice(0, 40) ?? '',
+      x: Math.round(l.x * 100) / 100,
+      y: Math.round(l.y * 100) / 100,
+      anchor: l.anchor,
+    }))
+    .sort((a, b) => `${a.x}:${a.y}`.localeCompare(`${b.x}:${b.y}`))
+
+  return JSON.stringify({ segments, ports, labels, nets: doc.nets.map((n) => n.name).sort() })
 }
 
 export function docPortIdSets(doc: DiagramDocument, blockIds: readonly string[]): { portIds: Set<string> } {

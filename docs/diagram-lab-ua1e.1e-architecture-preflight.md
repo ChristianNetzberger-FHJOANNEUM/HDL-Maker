@@ -1,6 +1,6 @@
 # Diagram Lab — UA1e.1e Universal Geometry Operations (Architecture Preflight)
 
-**Status:** Architecture decisions **CLOSED** — **implementation authorized**; slice **PENDING** manual acceptance. **No product checkpoint yet.** **No push.**  
+**Status:** Architecture decisions **CLOSED** — **P1 ACCEPTED** ([closure](diagram-lab-ua1e1e-p1-closure-report.md)); **P2–P5** offen. **No product checkpoint yet.** **No push.**  
 **Parent:** [UA1e.1 universal selection architecture](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (slice **e1.1e**).  
 **Baseline product:** UA1e.1d **ACCEPTED** — **`45049c0`**. Affine supplement docs: **`5352b9a`**.  
 **Deliverables:** [acceptance](diagram-lab-ua1e.1e-acceptance.md) · [implementation review](diagram-lab-ua1e.1e-implementation-review.md) (created at closure).  
@@ -374,6 +374,16 @@ Immutable baseline for gesture duration. Secure: pointer down/up/cancel, capture
 | **P4** | **Mixed shift+drag duplicate** (§14.6) | Remap + no crosswire | 32f patterns + Gate 33 |
 | **P5** | Scope-limited consolidation + stability review | — | Full 1–33 dev+preview |
 
+### 15.1 P2 and extensible authoring (architecture supplement only)
+
+P2 implements **translation-only** mixed pointer move per §14.7 — **no** axis lock, polar snap, or affine tools in P2 scope.
+
+Preserve separable responsibilities so a later **motion constraint** can sit between pointer delta and snap/plan without reopening connectivity or transaction design:
+
+**Pointer intent → movement vector → snap resolution → rigid translation → connectivity (`moveBlocksGroup`) → preview / transact.**
+
+Details and future extension examples: [Extensible geometric authoring supplement](diagram-lab-extensible-geometric-authoring-architecture-supplement.md) §3, §6. **No additional P2 deliverables** from that document.
+
 After **each** slice: `check`, relevant selfchecks, relevant gates, short notes in [implementation review](diagram-lab-ua1e.1e-implementation-review.md). **No** slice closed with known connectivity or gesture inconsistency.
 
 **LOC (estimate):** product coordinator +250–400; Stage net variable; Gate 33 scripts +800–1200. Not a refactor goal.
@@ -589,7 +599,7 @@ Cross-reference: **UA1e.1e** delivers **uniform rigid translation** across kinds
 | --- | --- | --- |
 | **OD-eS1** | Capability preservation on promotion | Transformation plans must **Preserve** geometric ops unless **Reject** with user-visible reason |
 | **OD-eS2** | Wire vs path | Never route decorative path ops through segment affine |
-| **OD-eS3** | e1.1e scope | Translation only; design coordinator for extensibility |
+| **OD-eS3** | e1.1e scope | Translation only; design coordinator for extensibility — [geometric authoring supplement](diagram-lab-extensible-geometric-authoring-architecture-supplement.md) |
 | **OD-eS4** | Affine engine | Defer until after e1.1g stability review + parametric/appearance axes |
 
 ---
@@ -609,4 +619,4 @@ Cross-reference: **UA1e.1e** delivers **uniform rigid translation** across kinds
 
 ## STOP
 
-UA1e.1e **PENDING** manual acceptance after implementation. **No product commit** before sign-off. Implement translation-only mixed geometry per §14–§16. **No push.**
+**P1:** **ACCEPTED** (mixed nudge + Fix 1). **P2–P5:** authorized by architecture but **not** started without slice freigabe. Implement weiterer Scope per §14–§16. **No product commit** für P1/P2 ohne explizite Freigabe. **No push.**

@@ -564,7 +564,7 @@ Its long-term potential should be preserved through sound architectural decision
 
 ## 13. Shared architecture principles (extended vision stack)
 
-The Dec 2026 extended vision documents ([extensible objects](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md), [backend services](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md), [spatial computing](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md)) consolidate these principles — **orientation only**:
+The Dec 2026 extended vision documents ([extensible objects](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md), [backend services](diagram-lab-backend-service-architecture-and-ai-agent-integration-vision.md), [spatial computing](diagram-lab-spatial-computing-and-xr-application-hosts-vision.md), [extensible geometric authoring](diagram-lab-extensible-geometric-authoring-architecture-supplement.md)) consolidate these principles — **orientation only**:
 
 1. One canonical document.  
 2. Multiple representations.  

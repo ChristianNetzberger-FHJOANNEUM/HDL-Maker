@@ -15,6 +15,12 @@ import {
   type ObjectRef,
 } from '../src/core/universalSelection'
 import { isMixedKindSelection, permissionForRef, selectionSupportsOperation } from '../src/core/selectionCapabilities'
+import type { DiagramDocument } from '../src/core/document'
+import {
+  connectivityTopologyDigest,
+  structuralConnectivityDigest,
+  wiredGeometryDigest,
+} from './lib/ua1e1dConnectivityDigest'
 import {
   addPortAt,
   emptyDocument,
@@ -132,51 +138,86 @@ function gateLabel(): string {
   return 'Gates 29–30'
 }
 
-/** Bench sheet tabs sit above the stage; fitViewport can leave path artwork under non-stage chrome. */
+/** Bench sheet tabs sit above the stage; align world centers of artwork into the stage client rect. */
 async function ensureArtworkHitsOnStage(page: import('playwright').Page): Promise<void> {
   const adjusted = await page.evaluate(() => {
+    const driver = window.__C2E_DRIVER__!
     const stageEl = document.querySelector('.stage')
     if (!stageEl) return false
     const stageRect = stageEl.getBoundingClientRect()
-    const hit = document.querySelector<SVGGeometryElement>('.graphic-path-hit, .ink[data-stroke-id]')
-    if (!hit) return false
-    const r = hit.getBoundingClientRect()
-    const yInStage = r.top >= stageRect.top + 4 && r.bottom <= stageRect.bottom - 4
-    if (yInStage) return false
-    const vp = window.__C2E_DRIVER__!.getViewport()
-    const delta = stageRect.top + 28 - r.top
-    window.__C2E_DRIVER__!.setViewport({ ...vp, y: vp.y + delta })
+    const doc = driver.getDoc()
+    let wx = 0
+    let wy = 0
+    let count = 0
+    for (const art of [doc.graphicPaths[0], doc.strokes[0]]) {
+      if (!art || art.points.length === 0) continue
+      let minX = art.points[0]!.x
+      let maxX = minX
+      let minY = art.points[0]!.y
+      let maxY = minY
+      for (const p of art.points) {
+        minX = Math.min(minX, p.x)
+        maxX = Math.max(maxX, p.x)
+        minY = Math.min(minY, p.y)
+        maxY = Math.max(maxY, p.y)
+      }
+      wx += (minX + maxX) / 2
+      wy += (minY + maxY) / 2
+      count += 1
+    }
+    if (count === 0) return false
+    wx /= count
+    wy /= count
+    const client = driver.worldToClient(wx, wy)
+    if (!client) return false
+    const margin = 36
+    const inside =
+      client.y >= stageRect.top + margin &&
+      client.y <= stageRect.bottom - margin &&
+      client.x >= stageRect.left + margin &&
+      client.x <= stageRect.right - margin
+    if (inside) return false
+    const vp = driver.getViewport()
+    const targetClientY = stageRect.top + stageRect.height * 0.35
+    const targetClientX = stageRect.left + stageRect.width * 0.35
+    driver.setViewport({
+      ...vp,
+      y: vp.y + (targetClientY - client.y) / vp.zoom,
+      x: vp.x + (targetClientX - client.x) / vp.zoom,
+    })
     return true
   })
   if (adjusted) await settle(page, 2)
 }
 
-async function graphicPathHitClientPoint(
-  page: import('playwright').Page,
-  index: number,
-): Promise<{ x: number; y: number }> {
-  const point = await page.evaluate((i) => {
-    const stageEl = document.querySelector('.stage')
-    if (!stageEl) return null
-    const stageRect = stageEl.getBoundingClientRect()
-    const hits = [...document.querySelectorAll<SVGGeometryElement>('polyline.graphic-path-hit, polygon.graphic-path-hit')]
-    const el = hits[i]
-    if (!el) return null
-    const r = el.getBoundingClientRect()
-    const xs = [r.x + r.width / 2, r.x + r.width * 0.25, r.x + r.width * 0.75]
-    const ys = [r.y + r.height / 2, r.y + r.height * 0.85, r.y + r.height * 0.15].map((y) =>
-      Math.min(Math.max(y, stageRect.top + 6), stageRect.bottom - 6),
-    )
-    for (const y of ys) {
-      for (const x of xs) {
-        const top = document.elementFromPoint(x, y)
-        if (top === el || (top instanceof Node && el.contains(top))) return { x, y }
+/** Pan until path hit[p] maps to a client point on the stage that reaches the path body (not sheet chrome). */
+async function ensureGraphicPathBodyAimable(page: import('playwright').Page, index: number): Promise<void> {
+  for (let step = 0; step < 8; step += 1) {
+    const ready = await page.evaluate((i) => {
+      const driver = window.__C2E_DRIVER__!
+      const stageEl = document.querySelector('.stage')
+      const stageRect = stageEl?.getBoundingClientRect()
+      const hits = [...document.querySelectorAll('polyline.graphic-path-hit, polygon.graphic-path-hit')]
+      const el = hits[i]
+      if (!el || !stageRect || !el.getBBox || !el.getScreenCTM) return false
+      const box = el.getBBox()
+      const ctm = el.getScreenCTM()!
+      const fractions = [0.25, 0.5, 0.75]
+      for (let fi = 0; fi < fractions.length; fi += 1) {
+        const pt = new DOMPoint(box.x + box.width * fractions[fi]!, box.y + box.height / 2).matrixTransform(ctm)
+        if (pt.y < stageRect.top + 12 || pt.y > stageRect.bottom - 12) continue
+        if (pt.x < stageRect.left + 8 || pt.x > stageRect.right - 8) continue
+        const top = document.elementFromPoint(pt.x, pt.y)
+        if (top === el || (top instanceof Node && el.contains(top))) return true
       }
-    }
-    return { x: r.x + r.width / 2, y: Math.min(Math.max(r.y + r.height / 2, stageRect.top + 8), stageRect.bottom - 8) }
-  }, index)
-  if (!point) throw new Error(`graphic path hit target ${index} missing`)
-  return point
+      const vp = driver.getViewport()
+      driver.setViewport({ ...vp, y: vp.y + 36 / vp.zoom })
+      return false
+    }, index)
+    await settle(page, 2)
+    if (ready) return
+  }
+  throw new Error(`graphic-path-hit[${index}] not aimable on stage (viewport/chrome collision)`)
 }
 
 async function worldClick(page: import('playwright').Page, wx: number, wy: number): Promise<void> {
@@ -195,15 +236,78 @@ async function shiftWorldClick(page: import('playwright').Page, wx: number, wy: 
   await settle(page, 2)
 }
 
+async function assertEffectivePathBodyTarget(
+  page: import('playwright').Page,
+  clientX: number,
+  clientY: number,
+): Promise<boolean> {
+  return page.evaluate(
+    ([x, y]) => {
+      const el = document.elementFromPoint(x, y)
+      if (!el) return false
+      if (el.classList.contains('graphic-resize-hit') || el.getAttribute('data-resize')) return false
+      if (el.classList.contains('graphic-vertex-hit')) return false
+      return el.classList.contains('graphic-path-hit')
+    },
+    [clientX, clientY],
+  )
+}
+
+async function graphicPathHitCenter(
+  page: import('playwright').Page,
+  index: number,
+): Promise<{ x: number; y: number }> {
+  const center = await page.evaluate((i) => {
+    const hits = [...document.querySelectorAll('polyline.graphic-path-hit, polygon.graphic-path-hit')]
+    const el = hits[i]
+    if (!el) return null
+    const ctm = el.getScreenCTM()
+    if (!el.getBBox || !ctm) {
+      const r = el.getBoundingClientRect()
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
+    }
+    const box = el.getBBox()
+    const pt = new DOMPoint(box.x + box.width / 2, box.y + box.height / 2).matrixTransform(ctm)
+    return { x: pt.x, y: pt.y }
+  }, index)
+  if (!center) throw new Error(`graphic path hit center ${index} missing`)
+  return center
+}
+
+async function clientPointOnPathBodyHit(
+  page: import('playwright').Page,
+  hitIndex: number,
+): Promise<{ x: number; y: number }> {
+  const hitLoc = page.locator('.graphic-path-hit').nth(hitIndex)
+  const box = await hitLoc.boundingBox()
+  if (!box) throw new Error(`graphic-path-hit[${hitIndex}] bbox missing`)
+  const cy = box.y + box.height / 2
+  const xFractions = [0.22, 0.35, 0.5, 0.65, 0.78]
+  for (const t of xFractions) {
+    const cx = box.x + box.width * t
+    if (await assertEffectivePathBodyTarget(page, cx, cy)) return { x: cx, y: cy }
+  }
+  for (const t of [0.3, 0.7]) {
+    for (const dy of [3, -3, 6, -6, 10, -10]) {
+      const cx = box.x + box.width * t
+      const cy2 = cy + dy
+      if (await assertEffectivePathBodyTarget(page, cx, cy2)) return { x: cx, y: cy2 }
+    }
+  }
+  return graphicPathHitCenter(page, hitIndex)
+}
+
 async function clickGraphicPathIndex(
   page: import('playwright').Page,
   index: number,
   options?: { shift?: boolean },
 ): Promise<void> {
-  const center = await graphicPathHitClientPoint(page, index)
+  const pathExists = await page.evaluate((i) => window.__C2E_DRIVER__!.getDoc().graphicPaths[i] != null, index)
+  if (!pathExists) throw new Error(`graphic path ${index} missing in document`)
+  const { x, y } = await clientPointOnPathBodyHit(page, index)
   if (options?.shift) await page.keyboard.down('Shift')
   try {
-    await page.mouse.click(center.x, center.y)
+    await page.mouse.click(x, y)
   } finally {
     if (options?.shift) await page.keyboard.up('Shift')
   }
@@ -334,6 +438,7 @@ async function waitForMixedTripleCanonical(page: import('playwright').Page, time
 
 /** One user click sequence; polls canonical after each step (no click retries). */
 async function ensureMixedSelectionTriple(page: import('playwright').Page): Promise<void> {
+  await ensureGraphicPathBodyAimable(page, 0)
   await clickBlock(page, 0)
   await waitForCanonicalIncludesKind(page, 'block')
   await clickGraphicPathIndex(page, 0, { shift: true })
@@ -573,6 +678,11 @@ async function runM10AppearanceGestureCancel(page: import('playwright').Page, is
 
 async function runGate30MixedSelectionTests(page: import('playwright').Page, issues: string[]): Promise<void> {
   await ensureArtworkHitsOnStage(page)
+  try {
+    await ensureGraphicPathBodyAimable(page, 0)
+  } catch (error) {
+    issues.push(`G30 viewport/path aim: ${error instanceof Error ? error.message : String(error)}`)
+  }
   await page.evaluate(() => window.__C2E_DRIVER__!.setSelectTool())
   await page.evaluate(() => window.__C2E_DRIVER__!.setSidePanelsOpen(false))
   await settle(page, 2)
@@ -620,14 +730,20 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
     }),
   )
   const connBefore = await readConnectivityDigest(page)
+  const topoBefore = await readConnectivityTopology(page)
+  const wireGeoBefore = await readWiredGeometry(page)
 
   await clickBlock(page, 0)
   await clickGraphicPathIndex(page, 0, { shift: true })
   await clickStrokeIndex(page, 0, { shift: true })
   refs = await page.evaluate(() => window.__C2E_DRIVER__!.getCanonicalSelectionRefs())
   if (refs.length < 3) issues.push('mixed setup for C2 failed')
+  if (!selectionSupportsOperation(refs, 'nudge')) issues.push('G30-C2 mixed selection must support nudge (UA1e.1e)')
 
   const pastC2 = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  const positionsBefore = await page.evaluate(() =>
+    window.__C2E_DRIVER__!.getDoc().blocks.map((b) => ({ id: b.id, x: b.x, y: b.y })),
+  )
   await nudgeKey(page, 'ArrowRight')
   const docAfterNudge = await page.evaluate(() =>
     JSON.stringify({
@@ -635,10 +751,36 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
       past: window.__C2E_DRIVER__!.history().past,
     }),
   )
-  const connAfterNudge = await readConnectivityDigest(page)
-  if (docBefore !== docAfterNudge) issues.push('G30-C2 mixed nudge must not mutate document')
-  if (connBefore !== connAfterNudge) issues.push('G30-C2 mixed nudge must not change connectivity')
+  const parsedAfter = JSON.parse(docAfterNudge) as { past: number; blocks: { id: string; x: number; y: number }[] }
+  if (docBefore === docAfterNudge) issues.push('G30-C2 mixed nudge must mutate document positions')
+  if (parsedAfter.past !== pastC2 + 1) {
+    issues.push(`G30-C2 mixed nudge must add one history step (${pastC2} -> ${parsedAfter.past})`)
+  }
+  const topoAfterNudge = await readConnectivityTopology(page)
+  if (topoBefore !== topoAfterNudge) issues.push('G30-C2 mixed nudge must preserve wire topology')
+  const wireGeoAfterNudge = await readWiredGeometry(page)
+  if (wireGeoBefore === wireGeoAfterNudge) {
+    issues.push('G30-C2 mixed nudge must update wired segment/port geometry')
+  }
+  const movedBlock = parsedAfter.blocks.find((b) => {
+    const before = positionsBefore.find((p) => p.id === b.id)
+    return before && Math.abs(b.x - before.x) >= NUDGE_STEP - 0.5
+  })
+  if (!movedBlock) issues.push('G30-C2 mixed nudge must move at least one block by nudge step')
 
+  await page.evaluate(() => window.__C2E_DRIVER__!.undo())
+  await settle(page, 3)
+  const docAfterUndoNudge = await page.evaluate(() =>
+    JSON.stringify({
+      blocks: window.__C2E_DRIVER__!.getDoc().blocks.map((b) => ({ id: b.id, x: b.x, y: b.y })),
+      past: window.__C2E_DRIVER__!.history().past,
+    }),
+  )
+  if (docAfterUndoNudge !== docBefore) issues.push('G30-C2 undo after mixed nudge must restore document')
+  const wireGeoAfterUndo = await readWiredGeometry(page)
+  if (wireGeoAfterUndo !== wireGeoBefore) issues.push('G30-C2 undo must restore full wired geometry')
+
+  await ensureMixedSelectionTriple(page)
   await editorDelete(page)
   const pastAfterDelete = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
   if (pastAfterDelete !== pastC2 + 1) issues.push('G30-C2 mixed delete must add one history step (UA1e.1d)')
@@ -861,6 +1003,22 @@ async function runGate30C2iShiftDragOnMixed(page: import('playwright').Page, iss
   if (blockCountAfter !== blockCountBefore) issues.push('G30-C2i mixed Shift+drag must not duplicate blocks')
 }
 
+async function readDocSnapshot(page: import('playwright').Page): Promise<DiagramDocument> {
+  return page.evaluate(() => JSON.parse(JSON.stringify(window.__C2E_DRIVER__!.getDoc())) as DiagramDocument)
+}
+
+async function readConnectivityTopology(page: import('playwright').Page): Promise<string> {
+  return connectivityTopologyDigest(await readDocSnapshot(page))
+}
+
+async function readWiredGeometry(page: import('playwright').Page): Promise<string> {
+  return wiredGeometryDigest(await readDocSnapshot(page))
+}
+
+async function readStructuralConnectivity(page: import('playwright').Page): Promise<string> {
+  return structuralConnectivityDigest(await readDocSnapshot(page))
+}
+
 async function readConnectivityDigest(page: import('playwright').Page): Promise<string> {
   return page.evaluate(() => {
     const doc = window.__C2E_DRIVER__!.getDoc()
@@ -996,6 +1154,7 @@ async function runGate30C5aWiredConnectivity(page: import('playwright').Page, is
     return
   }
   const fingerprintBefore = await readConnectivityDigest(page)
+  const topoBefore = await readConnectivityTopology(page)
   const pastBefore = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
 
   try {
@@ -1005,8 +1164,34 @@ async function runGate30C5aWiredConnectivity(page: import('playwright').Page, is
     return
   }
 
+  const mixedBlockId = await page.evaluate(() => {
+    const ref = window.__C2E_DRIVER__!.getCanonicalSelectionRefs().find((r) => r.kind === 'block')
+    return ref?.id ?? null
+  })
+  if (!mixedBlockId) {
+    issues.push('G30-C5a mixed selection needs a block')
+    return
+  }
+  const blockBefore = await blockPositionById(page, mixedBlockId)
+  const wireGeoBefore = await readWiredGeometry(page)
   await nudgeKey(page, 'ArrowRight')
-  if (!(await assertC5aUnchanged(page, issues, fingerprintBefore, pastBefore, 'mixed nudge'))) return
+  const pastAfterNudge = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterNudge !== pastBefore + 1) {
+    issues.push(`G30-C5a mixed nudge must add one history step (${pastBefore} -> ${pastAfterNudge})`)
+  }
+  const topoAfterNudge = await readConnectivityTopology(page)
+  if (topoBefore !== topoAfterNudge) issues.push('G30-C5a mixed nudge must preserve wire topology')
+  const blockAfter = await blockPositionById(page, mixedBlockId)
+  assertDelta(blockAfter.x - blockBefore.x, NUDGE_STEP, 'G30-C5a wired block mixed nudge', issues)
+  const wireGeoAfterNudge = await readWiredGeometry(page)
+  if (wireGeoBefore === wireGeoAfterNudge) {
+    issues.push('G30-C5a mixed nudge must update wired geometry')
+  }
+  await page.evaluate(() => window.__C2E_DRIVER__!.undo())
+  await settle(page, 3)
+  const wireGeoAfterUndo = await readWiredGeometry(page)
+  if (wireGeoAfterUndo !== wireGeoBefore) issues.push('G30-C5a undo must restore wired geometry')
+  await ensureMixedSelectionTriple(page)
   await editorDelete(page)
   const pastAfterDelete = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
   if (pastAfterDelete !== pastBefore + 1) {
@@ -1424,9 +1609,11 @@ function runCoreFoundationAssertions(issues: string[]): void {
   for (const op of ['copy', 'duplicate', 'delete', 'lock'] as const) {
     if (!selectionSupportsOperation(mixedOps, op)) issues.push(`mixed ${op} must be supported (UA1e.1d)`)
   }
-  for (const op of ['move', 'nudge', 'appearance', 'resize'] as const) {
-    if (selectionSupportsOperation(mixedOps, op)) issues.push(`mixed ${op} must remain blocked (UA1e.1e/f)`)
+  if (!selectionSupportsOperation(mixedOps, 'nudge')) issues.push('mixed nudge must be supported (UA1e.1e P1)')
+  for (const op of ['move', 'appearance', 'resize'] as const) {
+    if (selectionSupportsOperation(mixedOps, op)) issues.push(`mixed ${op} must remain blocked until authorized slice`)
   }
+  if (selectionSupportsOperation(mixedOps, 'move')) issues.push('mixed move must remain blocked (UA1e.1e P2)')
 }
 
 async function runBrowserGate29Foundation(page: import('playwright').Page, issues: string[]): Promise<void> {

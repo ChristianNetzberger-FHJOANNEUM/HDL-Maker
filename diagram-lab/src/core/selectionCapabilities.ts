@@ -97,13 +97,18 @@ export function isMixedKindSelection(refs: readonly ObjectRef[]): boolean {
 }
 
 /**
- * Selection-level capability (UA1e.1d): mixed allows copy/duplicate/delete/lock only.
- * Geometry/appearance stay homogeneous-only until e1.1e/f.
+ * Selection-level capability: mixed geometry (UA1e.1e P1+) vs appearance (e1.1f).
+ * Lock state is enforced via permission + participant resolution, not here.
  */
 export function selectionSupportsOperation(refs: readonly ObjectRef[], op: SelectionOperation): boolean {
   if (refs.length === 0) return false
   if (isMixedKindSelection(refs)) {
-    return op === 'copy' || op === 'duplicate' || op === 'delete' || op === 'lock'
+    if (op === 'copy' || op === 'duplicate' || op === 'delete' || op === 'lock') return true
+    if (op === 'nudge') {
+      const kinds = [...new Set(refs.map((r) => r.kind))]
+      return intersectOperationAcrossKinds(kinds, op)
+    }
+    return false
   }
   const kinds = [...new Set(refs.map((r) => r.kind))]
   return intersectOperationAcrossKinds(kinds, op)

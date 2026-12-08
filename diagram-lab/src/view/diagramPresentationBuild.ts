@@ -173,8 +173,14 @@ export function buildFlowNodeForBlock(ctx: DiagramPresentationContext, blockId: 
       portsLive: tool === 'select',
       selectedPort,
       visiblePortMarks: ctx.visiblePortMarksForBlock(block.id),
+      mixedKindSelectionActive: ctx.mixedKindSelectionActive === true,
     },
-    draggable: tool === 'select' && !resizing && !portDragActive && block.locked !== true,
+    draggable:
+      tool === 'select' &&
+      !resizing &&
+      !portDragActive &&
+      !ctx.mixedKindSelectionActive &&
+      block.locked !== true,
     connectable: false,
     style: {
       width: `${block.width}px`,

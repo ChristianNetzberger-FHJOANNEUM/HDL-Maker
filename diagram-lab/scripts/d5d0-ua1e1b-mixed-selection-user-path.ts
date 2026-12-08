@@ -84,8 +84,9 @@ async function openPropsPanel(page: import('playwright').Page): Promise<void> {
 async function clickBlockUser(page: import('playwright').Page, index: number): Promise<void> {
   const node = page.locator('.vue-flow__node').nth(index)
   await node.scrollIntoViewIfNeeded()
-  await node.click({ button: 'left' })
-  await settle(page, 150)
+  const box = await node.boundingBox()
+  if (!box) throw new Error('block bbox for click')
+  await pointerClickClient(page, box.x + box.width / 2, box.y + box.height / 2)
 }
 
 async function pointerClickClient(
