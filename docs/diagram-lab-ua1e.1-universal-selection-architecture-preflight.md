@@ -154,8 +154,8 @@ Preserve hit priority, Shift+drag duplicate, Alt locked selection, marquee (unti
 | **e1.1a** | ObjectRef model, canonical owner, legacy derived views, capability/permission sketch, transition writers → canonical | Gate **29** foundation + Gate **24** unchanged |
 | **e1.1b** | Universal click selection, including **mixed-type additive** Shift/Alt click per modifier and lock rules (not in e1.1a) | Gate 24 + manual M-e1.1b |
 | **e1.1c** | Marquee, select all, view memory for typed refs | Gate 24 extended |
-| **e1.1d** | Mixed delete, duplicate, clipboard fragment | **ACCEPTED** — Gates 1–32 + [acceptance](diagram-lab-ua1e.1d-acceptance.md) |
-| **e1.1e** | Mixed move (transformation closure subset) | OPT-4 parity |
+| **e1.1d** | Mixed delete, duplicate, clipboard fragment | **ACCEPTED** — **`45049c0`** + [acceptance](diagram-lab-ua1e.1d-acceptance.md) |
+| **e1.1e** | Mixed move (transformation closure subset) | Preflight — [UA1e.1e architecture preflight](diagram-lab-ua1e.1e-architecture-preflight.md) (no implementation) |
 | **e1.1f** | Appearance capability intersection shell | Gates 27–28 + 29 |
 | **e1.1g** | **Final cutover** — remove mutable legacy owners + `selectionDomain` | Gates 1–29 green |
 
