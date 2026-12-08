@@ -591,8 +591,9 @@ The **currently authorised** Diagram Lab editing sequence remains as documented 
 
 | Step | Milestone | Authority |
 | --- | --- | --- |
-| In progress | **UA1e.1b** mixed-type click selection | [UA1e.1b preflight](diagram-lab-ua1e.1b-architecture-preflight.md) — **PENDING** acceptance |
-| Next slices | **UA1e.1c** universal marquee / select-all / view memory · **UA1e.1d** universal object ops · **UA1e.1e** mixed geometry · **UA1e.1f** mixed appearance · **UA1e.1g** final cutover | [UA1e.1 preflight D10](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) |
+| Completed | **UA1e.1b** mixed-type click selection | [UA1e.1b acceptance](diagram-lab-ua1e.1b-acceptance.md) — **ACCEPTED** (`780668e`) |
+| Completed | **UA1e.1c** universal marquee / select-all / view memory | [UA1e.1c acceptance](diagram-lab-ua1e.1c-acceptance.md) — **ACCEPTED** |
+| Next slices | **UA1e.1d** universal object ops · **UA1e.1e** mixed geometry · **UA1e.1f** mixed appearance · **UA1e.1g** final cutover | [UA1e.1 preflight D10](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) |
 | Parallel track (order per existing freigabe) | **UA1d** professional text · **UA1e.2** object groups | [Text vision](diagram-lab-professional-text-authoring-and-scientific-text-objects-vision.md); UA1e.1 preflight |
 | Publication | **D5e** native SVG export · **DLP1** publication · **DLP2** viewer | [D5e architecture](diagram-lab-d5e-native-svg-export-architecture.md), [PLD pilot](diagram-lab-pld-publishing-pilot-1.md), [DLP2 proposal](diagram-lab-dlp2-viewer-proposal.md) |
 

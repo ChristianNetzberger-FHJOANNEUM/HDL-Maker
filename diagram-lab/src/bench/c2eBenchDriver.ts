@@ -159,6 +159,16 @@ export type C2eDriver = {
     strokeAssignMergeUpdatesCanonical: boolean
   }
   editorKeyDown: (key: string) => void
+  applyMarqueeWorldBox: (
+    box: { x1: number; y1: number; x2: number; y2: number },
+    options?: { shift?: boolean; alt?: boolean },
+  ) => Promise<void>
+  applyUniversalSelectAll: () => Promise<void>
+  viewMemoryRoundTripProbe: () => { ok: boolean; reason?: string; before?: string; after?: string }
+  viewMemoryHierarchyRoundTripProbe: (blockId: string) => { ok: boolean; reason?: string; before?: string; after?: string }
+  navigateOpenInstance: (blockId: string) => void
+  navigateGoRoot: () => void
+  hierarchySnapshotProbe: () => { hasPending: boolean; pendingLength: number }
   focusSelectAllZone: (zone: 'stage' | 'props-chrome' | 'palette-chrome' | 'inspector-name') => void
   inspectorNameInputSelection: () => { start: number; end: number; valueLength: number } | null
   opt41c1Fingerprint: () => ReturnType<typeof recipeFingerprint>
@@ -662,6 +672,34 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
 
     editorKeyDown(key: string) {
       ctx.editorKeyDown?.(key)
+    },
+
+    async applyMarqueeWorldBox(box, options) {
+      ctx.applyMarqueeWorldBox?.(box, options)
+      await nextTick()
+      await driver.settle(2)
+    },
+
+    async applyUniversalSelectAll() {
+      ctx.applyUniversalSelectAll?.()
+      await nextTick()
+      await driver.settle(2)
+    },
+
+    viewMemoryRoundTripProbe() {
+      return ctx.viewMemoryRoundTripProbe?.() ?? { ok: false, reason: 'missing probe' }
+    },
+    viewMemoryHierarchyRoundTripProbe(blockId: string) {
+      return ctx.viewMemoryHierarchyRoundTripProbe?.(blockId) ?? { ok: false, reason: 'missing probe' }
+    },
+    navigateOpenInstance(blockId: string) {
+      ctx.navigateOpenInstance?.(blockId)
+    },
+    navigateGoRoot() {
+      ctx.navigateGoRoot?.()
+    },
+    hierarchySnapshotProbe() {
+      return ctx.hierarchySnapshotProbe?.() ?? { hasPending: false, pendingLength: 0 }
     },
 
     focusSelectAllZone(zone) {

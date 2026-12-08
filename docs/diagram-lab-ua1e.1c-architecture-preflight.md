@@ -1,6 +1,6 @@
 # Diagram Lab — UA1e.1c Universal Marquee and Select All (Architecture Preflight)
 
-**Status:** Architecture preflight — **implementation NOT authorized** (2026-12-08).  
+**Status:** Architecture **ACCEPTED** — **implementation authorized** 2026-12-08; product **PENDING** manual M-c sign-off ([acceptance](diagram-lab-ua1e.1c-acceptance.md)).  
 **Parent:** [UA1e.1 universal selection architecture](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (slice **e1.1c**).  
 **Baseline product:** UA1e.1b **ACCEPTED** — commit **`780668e`** ([acceptance](diagram-lab-ua1e.1b-acceptance.md), [implementation review](diagram-lab-ua1e.1b-implementation-review.md)).  
 **Out of scope:** mixed object operations (e1.1d–f), final legacy cutover (e1.1g), audio/TCP pilots, new dependencies, roadmap reorder.  
@@ -296,10 +296,10 @@ Identical to e1.1b: creating mixed selection via marquee/Ctrl+A does **not** ena
 
 ## 16. Authorization
 
-| Item | Authorized |
+| Item | Status |
 | --- | --- |
-| UA1e.1c product implementation | **No** — await user authorization after this preflight |
-| Gate 31 implementation | **No** |
+| UA1e.1c product implementation | **ACCEPTED** (see [acceptance](diagram-lab-ua1e.1c-acceptance.md)) |
+| Gate 31 / 31b / hierarchy VM / snapshot bench | **Done** (automated PASS) |
 | Strategic vision updates | **Yes** (documentation) |
 | Push | **No** |
 

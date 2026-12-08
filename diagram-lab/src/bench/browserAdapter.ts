@@ -59,6 +59,16 @@ export type BenchmarkStageContext = {
     strokeAssignMergeUpdatesCanonical: boolean
   }
   editorKeyDown?: (key: string) => void
+  applyMarqueeWorldBox?: (
+    box: { x1: number; y1: number; x2: number; y2: number },
+    options?: { shift?: boolean; alt?: boolean },
+  ) => void
+  applyUniversalSelectAll?: () => void
+  viewMemoryRoundTripProbe?: () => { ok: boolean; reason?: string; before?: string; after?: string }
+  viewMemoryHierarchyRoundTripProbe?: (blockId: string) => { ok: boolean; reason?: string; before?: string; after?: string }
+  navigateOpenInstance?: (blockId: string) => void
+  navigateGoRoot?: () => void
+  hierarchySnapshotProbe?: () => { hasPending: boolean; pendingLength: number }
 }
 
 export type ViewportMeasureDiagnostics = {

@@ -451,8 +451,14 @@ import { GestureCloseLatch, actionForRedoWhileGesturing } from './gestureGuard'
 import { createUniversalSelectionOwner } from './universalSelectionOwner'
 import { applyCanonicalObjectClick } from './canonicalObjectClick'
 import {
+  applyBlockGroupExpansion,
+  marqueeCandidateRefs,
+  selectAllUnlockedObjectRefs,
+} from '../core/selectionCandidates'
+import {
   idsOfKind,
   mergeHomogeneousKindIds,
+  normalizeRefs,
   removeKind,
   type ObjectRef,
 } from '../core/universalSelection'
@@ -701,6 +707,43 @@ function selectAllUnlockedGraphicPathIds(): void {
   focusGraphicPathSelection(
     doc.value.graphicPaths.filter((path) => path.locked !== true).map((path) => path.id),
   )
+}
+
+function applyCanonicalObjectRefs(refs: ObjectRef[]): void {
+  universalSelection.setCanonical(refs)
+  selectedPort.value = null
+  selectedSegment.value = null
+  if (idsOfKind(refs, 'graphicPath').length !== 1) setGraphicPathObjectEdit()
+}
+
+function expandMarqueeBlockGroups(refs: readonly ObjectRef[]): ObjectRef[] {
+  return applyBlockGroupExpansion(doc.value, refs, (ids) => expandSelectionToCompleteGroups(doc.value, ids))
+}
+
+/** UA1e.1c — general object select context (D3: not vertex/symbol edit). */
+function generalDiagramObjectSelectAllActive(): boolean {
+  if (editingSymbol.value) return false
+  if (graphicPathEditMode.value !== 'object') return false
+  return true
+}
+
+function commitUniversalMarquee(box: Marquee): void {
+  const x1 = Math.min(box.x, box.x + box.width)
+  const y1 = Math.min(box.y, box.y + box.height)
+  const x2 = Math.max(box.x, box.x + box.width)
+  const y2 = Math.max(box.y, box.y + box.height)
+  const hits = marqueeCandidateRefs(doc.value, { x1, y1, x2, y2 }, box.alt)
+  const withGroups = expandMarqueeBlockGroups(hits)
+  if (box.shift) {
+    applyCanonicalObjectRefs(expandMarqueeBlockGroups(normalizeRefs([...canonicalSelection.value, ...withGroups])))
+  } else {
+    applyCanonicalObjectRefs(withGroups)
+  }
+}
+
+function applyUniversalSelectAll(): void {
+  const refs = selectAllUnlockedObjectRefs(doc.value)
+  applyCanonicalObjectRefs(expandMarqueeBlockGroups(refs))
 }
 
 function setGraphicPathObjectEdit(): void {
@@ -1271,7 +1314,9 @@ watch(benchPanelsOpen, async () => {
 })
 const expanded = ref<string[]>([])
 const frame = ref<{ mode: 'fit' | 'set'; x: number; y: number; width: number; height: number; zoom: number; token: number } | null>(null)
-const viewMemory = new Map<string, { viewport: { x: number; y: number; zoom: number }; selection: string[] }>()
+const viewMemory = new Map<string, { viewport: { x: number; y: number; zoom: number }; selection: ObjectRef[] }>()
+/** Pre–click selection preserved when opening a child diagram via double-click (clicks run before navigation). */
+let hierarchyOpenSelectionSnapshot: ObjectRef[] | null = null
 const navPast: HierarchyLocation[] = []
 const navFuture: HierarchyLocation[] = []
 const rebindChoice = ref<Record<string, string>>({})
@@ -3982,6 +4027,7 @@ function openDocument(next: DiagramDocument, message: string): void {
   navPast.length = 0
   navFuture.length = 0
   viewMemory.clear()
+  hierarchyOpenSelectionSnapshot = null
   sheetTabs.value = []
   expanded.value = []
   sheetSession.load(next)
@@ -4863,8 +4909,20 @@ function rememberView(): void {
   if (!project.value || !location) return
   viewMemory.set(viewMemoryKeyForLocation(location), {
     viewport: { x: viewport.value.x, y: viewport.value.y, zoom: viewport.value.zoom },
-    selection: [...selected.value],
+    selection: normalizeRefs(canonicalSelection.value),
   })
+}
+
+function stashViewMemoryForHierarchyOpen(location: HierarchyLocation): void {
+  if (!hierarchyOpenSelectionSnapshot?.length) {
+    hierarchyOpenSelectionSnapshot = null
+    return
+  }
+  viewMemory.set(viewMemoryKeyForLocation(location), {
+    viewport: { x: viewport.value.x, y: viewport.value.y, zoom: viewport.value.zoom },
+    selection: hierarchyOpenSelectionSnapshot,
+  })
+  hierarchyOpenSelectionSnapshot = null
 }
 
 /** Frame the viewport to diagram content (blocks, wires, artwork, graphic paths, ink). */
@@ -4935,7 +4993,6 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
   const current = project.value
   if (!current) return
   const prior = navigation.value
-  const priorDocumentId = prior?.documentId ?? null
   cancelActiveDocumentGesture()
   clearAppearanceLiveOpacityPreviews()
   if (remember) rememberView()
@@ -4954,19 +5011,16 @@ function showLocation(next: HierarchyLocation, record: boolean, remember = true)
   reveal(location)
   clearScopedDiagramPresentation()
   doc.value = sheet
-  const sameDocument = priorDocumentId === location.documentId
   const memory = viewMemory.get(viewMemoryKeyForLocation(location))
-  if (sameDocument && memory) {
-    const kept = memory.selection.filter((id) => sheet.blocks.some((block) => block.id === id))
-    selected.value = new Set(kept)
+  if (memory) {
+    universalSelection.setCanonical(memory.selection)
+    universalSelection.pruneForSheet(sheet)
   } else {
-    selected.value = new Set()
+    universalSelection.clearCanonical()
   }
   selectedPort.value = null
   portPreview.value = null
-  clearStrokeSelection()
   selectedSegment.value = null
-  clearGraphicPathSelection()
   normalizeGraphicPathSelection(sheet)
   normalizeStrokeSelection(sheet)
   editingSymbol.value = null
@@ -5161,6 +5215,7 @@ function openInstalled(created: DiagramProject, message: string): void {
   navPast.length = 0
   navFuture.length = 0
   viewMemory.clear()
+  hierarchyOpenSelectionSnapshot = null
   expanded.value = []
   interfaceFocus.value = null
   extractPlan.value = null
@@ -5452,6 +5507,7 @@ function loadProject(): void {
   navPast.length = 0
   navFuture.length = 0
   viewMemory.clear()
+  hierarchyOpenSelectionSnapshot = null
   expanded.value = []
   navigation.value = rootLocation(sample)
   selected.value = new Set()
@@ -5476,7 +5532,9 @@ function openInstance(blockId: string): void {
     status.value = move.message
     return
   }
-  showLocation(move.location, true)
+  const stashed = hierarchyOpenSelectionSnapshot !== null
+  if (stashed) stashViewMemoryForHierarchyOpen(location)
+  showLocation(move.location, true, !stashed)
   status.value = sharedDefinitionLabel(current, navigation.value ?? move.location) ?? 'Opened the shared diagram.'
 }
 
@@ -5745,9 +5803,15 @@ function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchE
   selectedSegment.value = null
   const id = payload.node.id
   const block = doc.value.blocks.find((item) => item.id === id)
+  const preClickSelection = normalizeRefs([...canonicalSelection.value])
   applyCanonicalObjectClick(
     canonicalClickInput({ kind: 'block', id }, payload.event, block?.locked === true),
   )
+  if (payload.event.detail === 1) {
+    const openKind = blockOpenKind(id)
+    if (openKind === 'diagram' || openKind === 'other') hierarchyOpenSelectionSnapshot = preClickSelection
+    else hierarchyOpenSelectionSnapshot = null
+  }
 }
 
 function beginResizeGesture(drag: ResizeDrag): void {
@@ -7528,73 +7592,14 @@ function onStagePointerUp(event: PointerEvent): void {
   marquee.value = null
   if (Math.abs(box.width) < 4 && Math.abs(box.height) < 4) {
     if (!box.shift) {
-      selected.value = new Set()
+      universalSelection.clearCanonical()
       selectedPort.value = null
       selectedSegment.value = null
-      clearStrokeSelection()
-      clearGraphicPathSelection()
+      setGraphicPathObjectEdit()
     }
     return
   }
-  const x1 = Math.min(box.x, box.x + box.width)
-  const y1 = Math.min(box.y, box.y + box.height)
-  const x2 = Math.max(box.x, box.x + box.width)
-  const y2 = Math.max(box.y, box.y + box.height)
-  const includeLockedMarquee = box.alt
-  if (selectionDomain.value === 'strokes') {
-    const strokeHits = doc.value.strokes
-      .filter((stroke) => {
-        if (!includeObjectInMarqueeSelection(stroke.locked, includeLockedMarquee)) return false
-        const g = strokeGeometryBounds(stroke)
-        return g.x < x2 && g.x + g.width > x1 && g.y < y2 && g.y + g.height > y1
-      })
-      .map((stroke) => stroke.id)
-    const baseStrokes = box.shift ? new Set([...selectedStrokeIds.value, ...strokeHits]) : new Set(strokeHits)
-    focusStrokeSelection([...baseStrokes])
-    if (strokeHits.length > 0 || !box.shift) {
-      selectedPort.value = null
-      selectedSegment.value = null
-      clearGraphicPathSelection()
-    }
-    return
-  }
-  if (selectionDomain.value === 'graphicPaths') {
-    const pathHits = doc.value.graphicPaths
-      .filter((path) => {
-        if (!includeObjectInMarqueeSelection(path.locked, includeLockedMarquee)) return false
-        const g = geometryBounds(path)
-        const w = Math.max(g.width, 0)
-        const h = Math.max(g.height, 0)
-        return g.x < x2 && g.x + w > x1 && g.y < y2 && g.y + h > y1
-      })
-      .map((path) => path.id)
-    const basePaths = box.shift ? new Set([...selectedGraphicPathIds.value, ...pathHits]) : new Set(pathHits)
-    focusGraphicPathSelection([...basePaths])
-    if (pathHits.length > 0 || !box.shift) {
-      selectedPort.value = null
-      selectedSegment.value = null
-      clearStrokeSelection()
-    }
-    return
-  }
-  const hits = doc.value.blocks
-    .filter(
-      (block) =>
-        includeObjectInMarqueeSelection(block.locked, includeLockedMarquee) &&
-        block.x < x2 &&
-        block.x + block.width > x1 &&
-        block.y < y2 &&
-        block.y + block.height > y1,
-    )
-    .map((block) => block.id)
-  const base = box.shift ? new Set([...selected.value, ...hits]) : new Set(hits)
-  selected.value = new Set(expandSelectionToCompleteGroups(doc.value, [...base]))
-  if (hits.length > 0 || !box.shift) {
-    selectedPort.value = null
-    selectedSegment.value = null
-    clearStrokeSelection()
-    clearGraphicPathSelection()
-  }
+  commitUniversalMarquee(box)
 }
 
 function clearWireDraft(): void {
@@ -8399,11 +8404,13 @@ async function onFile(event: Event): Promise<void> {
       navPast.length = 0
       navFuture.length = 0
       viewMemory.clear()
+      hierarchyOpenSelectionSnapshot = null
       expanded.value = []
       extractPlan.value = null
       expandPlan.value = null
       closeOpenAs()
       navigation.value = rootLocation(nextProject)
+      resetSheetTabsForLocation(navigation.value)
       editingSymbol.value = null
       resetInteractionMode()
       rebindAfterProject()
@@ -8484,74 +8491,42 @@ function onKeySelectAllCapture(event: KeyboardEvent): void {
   event.preventDefault()
   event.stopPropagation()
   if (action !== 'diagram-blocks') return
+  const gestureBlocked = blockSelectAllBlockedByGesture(
+    edits().isGesturing,
+    Boolean(
+      resizeDrag ||
+        portDrag ||
+        drag ||
+        bendDrag ||
+        spanDrag ||
+        freeEndDrag ||
+        junctionDrag ||
+        labelDrag ||
+        displayTextDrag ||
+        nameDrag ||
+        strokeBodyDrag ||
+        strokeResizeDrag ||
+        graphicPathBodyDrag ||
+        graphicPathVertexDrag ||
+        graphicPathResizeDrag,
+    ),
+  )
+  if (generalDiagramObjectSelectAllActive()) {
+    if (gestureBlocked) return
+    applyUniversalSelectAll()
+    return
+  }
+  if (gestureBlocked) return
+  if (graphicPathEditMode.value === 'vertex') {
+    selectAllUnlockedGraphicPathIds()
+    return
+  }
   if (selectionDomain.value === 'strokes') {
-    if (
-      blockSelectAllBlockedByGesture(
-        edits().isGesturing,
-        Boolean(
-          resizeDrag ||
-            portDrag ||
-            drag ||
-            bendDrag ||
-            spanDrag ||
-            freeEndDrag ||
-            junctionDrag ||
-            labelDrag ||
-            displayTextDrag ||
-            nameDrag ||
-            strokeBodyDrag ||
-            strokeResizeDrag,
-        ),
-      )
-    ) {
-      return
-    }
     selectAllUnlockedStrokeIds()
     return
   }
   if (selectionDomain.value === 'graphicPaths') {
-    if (
-      blockSelectAllBlockedByGesture(
-        edits().isGesturing,
-        Boolean(
-          resizeDrag ||
-            portDrag ||
-            drag ||
-            bendDrag ||
-            spanDrag ||
-            freeEndDrag ||
-            junctionDrag ||
-            labelDrag ||
-            displayTextDrag ||
-            nameDrag ||
-            graphicPathBodyDrag ||
-            graphicPathVertexDrag ||
-            graphicPathResizeDrag,
-        ),
-      )
-    ) {
-      return
-    }
     selectAllUnlockedGraphicPathIds()
-    return
-  }
-  if (
-    blockSelectAllBlockedByGesture(
-      edits().isGesturing,
-      Boolean(
-        resizeDrag ||
-          portDrag ||
-          drag ||
-          bendDrag ||
-          spanDrag ||
-          freeEndDrag ||
-          junctionDrag ||
-          labelDrag ||
-          displayTextDrag ||
-          nameDrag,
-      ),
-    )
-  ) {
     return
   }
   applySelectAllBlocks()
@@ -9077,6 +9052,61 @@ function benchContext() {
     editorKeyDown: (key: string) => {
       onKey(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
     },
+    applyMarqueeWorldBox: (
+      box: { x1: number; y1: number; x2: number; y2: number },
+      options?: { shift?: boolean; alt?: boolean },
+    ) => {
+      commitUniversalMarquee({
+        x: box.x1,
+        y: box.y1,
+        width: box.x2 - box.x1,
+        height: box.y2 - box.y1,
+        shift: options?.shift ?? false,
+        alt: options?.alt ?? false,
+      })
+    },
+    applyUniversalSelectAll: () => {
+      if (generalDiagramObjectSelectAllActive()) applyUniversalSelectAll()
+    },
+    viewMemoryRoundTripProbe: () => {
+      const location = navigation.value
+      if (!location) return { ok: false, reason: 'no navigation' }
+      rememberView()
+      const key = viewMemoryKeyForLocation(location)
+      const stored = viewMemory.get(key)
+      if (!stored || stored.selection.length === 0) return { ok: false, reason: 'memory empty' }
+      const before = canonicalSelection.value.map((r) => `${r.kind}:${r.id}`).sort().join(',')
+      universalSelection.clearCanonical()
+      universalSelection.setCanonical(stored.selection)
+      universalSelection.pruneForSheet(doc.value)
+      const after = canonicalSelection.value.map((r) => `${r.kind}:${r.id}`).sort().join(',')
+      return { ok: before === after, before, after }
+    },
+    /** UA1e.1c Fix 1 — parent sheet selection survives descend into child document and back. */
+    viewMemoryHierarchyRoundTripProbe: (blockId: string) => {
+      const current = project.value
+      const location = navigation.value
+      if (!current || !location) return { ok: false, reason: 'no project' }
+      const sig = (refs: readonly ObjectRef[]) => refs.map((r) => `${r.kind}:${r.id}`).sort().join(',')
+      const before = sig(canonicalSelection.value)
+      if (!before) return { ok: false, reason: 'empty selection' }
+      const down = descend(current, location, blockId)
+      if (down.kind !== 'ok') return { ok: false, reason: down.message ?? 'descend failed' }
+      showLocation(down.location, true)
+      goParent()
+      const after = sig(canonicalSelection.value)
+      return { ok: before === after, before, after }
+    },
+    navigateOpenInstance: (blockId: string) => {
+      openInstance(blockId)
+    },
+    navigateGoRoot: () => {
+      goRoot()
+    },
+    hierarchySnapshotProbe: () => ({
+      hasPending: hierarchyOpenSelectionSnapshot !== null,
+      pendingLength: hierarchyOpenSelectionSnapshot?.length ?? 0,
+    }),
     selectionMutationProbe: () => {
       const blockId = doc.value.blocks[0]?.id
       const strokeA = doc.value.strokes[0]?.id
