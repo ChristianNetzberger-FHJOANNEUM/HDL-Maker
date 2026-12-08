@@ -1,9 +1,9 @@
 # Diagram Lab — UA1e.1e Universal Geometry Operations (Architecture Preflight)
 
-**Status:** Architecture investigation and documentation **authorized** 2026-12-08. **No product implementation.** **No push.**  
+**Status:** Architecture decisions **CLOSED** — **implementation authorized**; slice **PENDING** manual acceptance. **No product checkpoint yet.** **No push.**  
 **Parent:** [UA1e.1 universal selection architecture](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (slice **e1.1e**).  
-**Baseline product:** UA1e.1d **ACCEPTED** — **`45049c0`** ([acceptance](diagram-lab-ua1e.1d-acceptance.md), [implementation review](diagram-lab-ua1e.1d-implementation-review.md)).  
-**Docs HEAD (reference):** **`e7f5570`**. Semantic evolution vision: **`bd9cbc6`** (out of scope).  
+**Baseline product:** UA1e.1d **ACCEPTED** — **`45049c0`**. Affine supplement docs: **`5352b9a`**.  
+**Deliverables:** [acceptance](diagram-lab-ua1e.1e-acceptance.md) · [implementation review](diagram-lab-ua1e.1e-implementation-review.md) (created at closure).  
 **Principles:** [Universal selection architecture review](diagram-lab-ua1e-universal-selection-architecture-review.md); [UA1e.1d preflight](diagram-lab-ua1e.1d-architecture-preflight.md); [Semantic object evolution](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md) (future kinds — no implementation).
 
 ---
@@ -16,9 +16,9 @@
 | Manual UA1e.1d | **20/20 PASS** (incl. OS clipboard, UA1e.1c remainder) |
 | Gates 1–32 + dev/preview user-paths | **PASS** |
 | Mixed object **operations** (copy/paste/duplicate/delete/lock) | **Delivered** (e1.1d) |
-| Mixed **geometry** (move/nudge/resize/shift-dup) | **Blocked** — this slice |
+| Mixed **geometry** (move/nudge/shift-dup) | **Authorized for implementation** (resize/appearance remain blocked) |
 
-UA1e.1e authorizes **preflight only**. No change to geometry, selection, clipboard, history, or HDL semantics in this assignment.
+**Closure:** Preflight §14 (binding OD-e), supplement §19 (OD-eS), and user architecture decision review **2026-12-08** — accepted with §14.1–14.5 precisions. **STOP** if implementation discovers conflict with a proven existing invariant → RCA and user query before proceeding.
 
 ---
 
@@ -48,7 +48,7 @@ Reuse without duplication:
 - **Explicit gesture intent** — Gate 24 policy (`interactionPolicy.ts`): click vs drag threshold, Shift duplicate vs marquee.  
 - **Atomic transactions** — `executeSheetTransaction` / `edits().execute` per committed gesture; preview via `edits().preview` + gesture baseline.  
 - **No** second geometry engine, **no** new `selectionDomain`, **no** parallel history.  
-- Reuse [universal object operations coordinator](diagram-lab/src/core/universalObjectOperations.ts) patterns; **do not** overload copy/paste coordinator with live gesture state — investigate a **geometry coordinator** sibling.  
+- **`universalGeometryOperations`** (geometry coordinator) **authorized** — shared permissions/transactions; **do not** overload `universalObjectOperations.ts` with gesture state (OD-e9).  
 - Decorative graphic paths / strokes **never** create or alter HDL `Segment` / net semantics.  
 - Bench modularisation remains a **UA1e.1g** review item ([UA1e.1d implementation review §10](diagram-lab-ua1e.1d-implementation-review.md)).
 
@@ -266,88 +266,157 @@ Future kinds (text, image, plot, audio/TCP blocks, controllers) should attach **
 
 ---
 
-## 14. Architecture decisions (OD-e)
+## 14. Architecture decisions — binding (OD-e / OD-eS)
 
-| ID | Topic | IST | Recommendation | Notes |
-| --- | --- | --- | --- | --- |
-| **OD-e1** | Common rigid translation | Per-kind Δ loops homog. | **Single Δ** from gesture baseline for all movable refs | Preserves stroke/path invariants |
-| **OD-e2** | Stroke snap / deformation | Object-level snap in `nudgeStrokeSnapshotsWithObjectSnap` | **Mandatory** for mixed; never per-sample grid snap on pointer move | Gate 26 + ua1b4 selfcheck |
-| **OD-e3** | Mixed nudge snap | Per-path/block snap in separate functions | **One snap correction** applied to Δ after computing raw nudge | OD-e4 picks anchor |
-| **OD-e4** | Snap anchor | Stroke: sorted id first point; blocks: nudge per block | **Selection-level anchor**: e.g. union bbox min corner or primary hit kind | Document modifier behaviour |
-| **OD-e5** | Locked in bbox / snap | Locked excluded from move origins | **Locked included in selection chrome**; **excluded from movable**; snap bounds TBD | No selection mutation |
-| **OD-e6** | Block wire closure | `applyBlockPlacements` | Run for **movable block ids** whenever mixed gesture moves blocks | No path/stroke wire side effects |
-| **OD-e7** | Shift-dup atomicity | Per-kind duplicate drag | **One undo step** for duplicate+translate; preview cancel removes instances | Reuse fragment paste |
-| **OD-e8** | Mixed resize scope | Suppressed when mixed | **Defer** — not in first implementation freigabe | See §12 |
-| **OD-e9** | Coordinator placement | `universalObjectOperations.ts` | New **`universalGeometryOperations`** (name TBD) + Stage gesture wiring | Shared permissions/transaction |
-| **OD-e10** | Selection after move | Canonical preserved in e1.1d ops | **Keep mixed canonical** on same ids (no kind homogenize) | Align OD-d2 |
-| **OD-e11** | `selectionSupportsOperation` | Mixed blocks geom | Extend: `move`, `nudge`, shift-dup when **any** movable member | Still false for `appearance` (e1.1f) |
-| **OD-e12** | Block drag integration | Vue Flow node drag | **Investigate** hybrid: VF for block-only; unified pointer for mixed | Risk: hit order |
-| **OD-e13** | Preview vs persist | `edits().preview` | No persistent mutation until commit; cancel restores baseline | Existing pattern |
-| **OD-e14** | All-locked no-op | Partial | If movable empty → **status + no history** | Match e1.1d delete no-op |
-| **OD-e15** | Legacy paths | `mixedKindSelectionActive` guards | Remove **only** mixed blocks; keep homogeneous paths until e1.1g | Incremental P5 |
+**Status:** **CLOSED** for implementation. Alternatives rejected unless a **STOP** conflict with proven product invariant is reported.
 
-Each OD-e requires full alternativen/risks/regression columns at **implementation** freigabe; table above is preflight **empfehlung**.
-
----
-
-## 15. Implementierungsslices (proposal — not binding)
-
-Connectivity must stay correct whenever block motion ships.
-
-| Slice | Scope | Reuse | Remove / risks | Regression |
-| --- | --- | --- | --- | --- |
-| **P1** | Mixed **nudge** + foundation: capability, movable partition, common Δ, coordinator skeleton | `permissionForRef`, stroke rigid nudge, `collectiveTranslateSnapshots`, `moveBlocksGroup` | Replace mixed arrow-key no-op | Gate 33 nudge + homog. 29–32 |
-| **P2** | Mixed **pointer move** + lifecycle | Gesture shell, path/stroke body drag pattern, block `moveBlocksGroup` preview | `mixedKindSelectionActive` drag blocks; **OD-e12** | Gate 33 move, cancel, Esc |
-| **P3** | **Connectivity** hardening for mixed block moves | `applyBlockPlacements` unchanged semantics | Partial multi-block + external wires | 32e + G1/G2 + spatial probe |
-| **P4** | Mixed **Shift+drag duplicate** | `captureSelectionFragment`, duplicate drag thresholds | Per-kind duplicate-only paths for mixed | 32f fidelity + gate 33 |
-| **P5** | Consolidation + stability | — | Redundant guards; bench hooks | Full 1–33 + user-paths |
-
-**LOC (rough):** coordinator **+250–400**; `DiagramStage` **net −100..+200** depending on extraction; tests **+800–1200** (Gate 33 suite). **Not** a target for refactor alone.
-
----
-
-## 16. Gate 33 — regression strategy (proposal)
-
-Permanent scripts (preview + dev `/`):
-
-| Area | Intent |
+| ID | Binding decision |
 | --- | --- |
-| Homogeneous geometry | Gates 1–32 unchanged — blocks/paths/strokes move/nudge/resize/shift-dup |
-| Mixed move / nudge | Relative positions preserved cross-kind |
-| Stroke pressure / opacity / markers | After mixed move (fidelity patterns) |
-| Snap | Grid on nudge — **no stroke deformation** |
-| Locked / unlocked | Movable subset; all-locked no-op |
-| Wires | Internal rigid; external attached; locked endpoint |
-| Shift+drag dup | Fragment parity with 32f; clip unchanged |
-| Undo/redo | Single step per gesture |
-| Cancel / Esc / pointer cancel | No document mutation |
-| Sheet/project switch | Gesture cleared |
-| Chrome | No resize handles when mixed (until OD-e8) |
-| View memory | Tab/hierarchy unchanged |
-| Modifiers / hit priority | Gate 24 parity |
+| **OD-e1** | **Single** effective \((Δ_x, Δ_y)\) from **immutable gesture baseline** for all **movable** participants; preserve relative geometry, stroke pressure, markers, appearance. |
+| **OD-e2** | **Never** quantize individual stroke samples or path control points during pointer move; mixed nudge uses object-level snap policy (§14.1). |
+| **OD-e3** | Mixed nudge: one snap correction on raw Δ; homogeneous per-kind nudge snap **unchanged**. |
+| **OD-e4** | **Mixed nudge snap anchor:** union bounding box of **movable** participants, **top-left** corner; **deterministic** (no selection order / id / last-kind dependence). **§14.1** |
+| **OD-e5** | Locked members: **in** canonical selection and chrome; **out of** movable set and **out of** snap union bbox. |
+| **OD-e6** | Block motion: **one** `moveBlocksGroup` / `applyBlockPlacements` pass for **all movable blocks together** (§14.4); paths/strokes non-HDL. |
+| **OD-e7** | Mixed shift+drag duplicate + translation = **one** atomic user operation, **one** undo step (§14.6). |
+| **OD-e8** | **Mixed resize not in scope** — remain blocked. |
+| **OD-e9** | **`universalGeometryOperations`** coordinator authorized (§14.3). |
+| **OD-e10** | After move/nudge/dup-gesture: **same** canonical ids where applicable; shift-dup selects **new** instances. |
+| **OD-e11** | **Capability vs permission** (§14.2): `selectionSupportsOperation` = kind/configuration support; locks via **permission** + **participant resolution**. |
+| **OD-e12** | **Single gesture owner** for mixed (§14.3); Vue Flow **homogeneous block-only**. |
+| **OD-e13** | Preview via existing `edits().preview`; commit/cancel restores or persists per §14.7. |
+| **OD-e14** | Move/nudge with **empty movable** set → **no-op, no history**; return to baseline without net Δ → **no history**. |
+| **OD-e15** | Remove redundant mixed **blocks** only in P5; homogeneous pipelines until e1.1g. |
+| **OD-eS1…S4** | Capability preservation; no wire-as-path affine; translation-only e1.1e; defer affine engine — **accepted** (§19). |
 
-**Runner:** extend `run-gates-1-32-ua1e1d.ps1` → `run-gates-1-33-ua1e1e.ps1` (name TBD) + dev script mirroring e1.1d.
+### 14.1 Snap semantics (OD-e4 / OD-e5 / OD-e3)
 
-**No** driver-only shortcuts replacing pointer paths for Gate 33 acceptance.
+**Mixed nudge** (keyboard, default **step = 20** world units — same as homogeneous today):
 
-### 16.1 Manual matrix (draft M-e)
+| Snap | Behaviour |
+| --- | --- |
+| **Off** | Raw Δ = (±step, 0) etc. applied uniformly to all movable members. |
+| **On** | Compute raw Δ, then **one** correction: snap the **movable union bbox top-left** after Δ; effective Δ = correction − baseline top-left; apply **same** effective Δ to every movable block/path/stroke sample set. |
 
-| ID | Scenario | Pass criterion |
-| --- | --- | --- |
-| **M-e1** | Mixed block+path+stroke | Drag unlocked body → common offset; undo one step |
-| **M-e2** | Mixed nudge | Arrow key → all movable shift 20px; locked unmoved |
-| **M-e3** | All locked mixed | Nudge/drag → no-op, no undo entry |
-| **M-e4** | Locked in selection | Copy still works; move skips locked |
-| **M-e5** | Wired G1/G2 + decorative path | Move internal pair; external `seg_ext` stable |
-| **M-e6** | Stroke pressure | Visible ink unchanged shape after mixed move |
-| **M-e7** | Grid snap nudge mixed | No sample-wise stroke kinks |
-| **M-e8** | Shift+drag mixed dup | New instances offset; originals fixed; one undo |
-| **M-e9** | Esc during shift-dup | No leftover ghosts |
-| **M-e10** | Clipboard | After mixed dup drag: paste count / OS clip unchanged |
-| **M-e11** | Selection chrome | Mixed inspector; no block resize handles |
-| **M-e12** | View memory | Tab switch after mixed move restores selection |
-| **M-e13** | Homogeneous regression spot | Single-kind move/nudge unchanged |
-| **M-e14** | Pointer cancel | Full baseline restore |
+**Mixed pointer move:**
+
+- **Inventory** existing pointer/grid snap on homogeneous paths (block drag largely unsnapped during move; wire tool uses `gridSnapPoint`; path drag uses unsnapped `clientToWorld`).  
+- **Preserve** homogeneous behaviour.  
+- **No** new general object-snap engine.  
+- If snap is applied on commit or during move, **at most one** common correction derived from **gesture baseline** — **no** jumps at gesture start.  
+
+**Risks / open (document during P1/P2):** whether mixed pointer move is unsnapped live + snap-on-commit only vs any grid alignment; must not regress Gate 24 click/drag thresholds.
+
+### 14.2 Capability versus permission (OD-e11 / OD-e14)
+
+| Operation | `selectionSupportsOperation` (mixed) | Participants | All-locked selection |
+| --- | --- | --- | --- |
+| **move / nudge** | **true** when all kinds support op | **Unlocked** only | **No-op**, no history |
+| **copy / duplicate** (non-gesture) | true (e1.1d) | All deliberately selected refs, **including locked** | Duplicate **allowed** |
+| **shift+drag duplicate** | true when kinds support duplicate | Sources = **full** canonical selection (**incl. locked**); gesture moves **new** unlocked instances | **Allowed** — dup then move copies |
+| **delete / lock** | per e1.1d | per e1.1d | per e1.1d |
+| **appearance / resize** | **false** (e1.1f / OD-e8) | — | — |
+
+**No** global rule “≥1 unlocked source” for duplicate or shift+drag duplicate.
+
+**Drag on locked member:** normal drag → **no** move gesture; shift+drag → duplicate policy per Gate 24 / `blockDragMode`; **no** unintended canonical selection mutation.
+
+### 14.3 Geometry coordinator & gesture ownership (OD-e9 / OD-e12)
+
+**Module:** `universalGeometryOperations` (name fixed unless STOP) — responsibilities:
+
+1. Operation intent · 2. Participant resolution · 3. Operation closure · 4. Immutable baseline · 5. Common translation · 6. Common snap correction · 7. Per-kind apply hooks.
+
+**Gesture owner rules:**
+
+- **Homogeneous blocks:** Vue Flow drag **may** remain primary path.  
+- **Mixed:** **exactly one** owner (custom unified pointer pipeline) — **must not** run VF block drag concurrently.  
+- **Forbidden:** double translation, double wire refresh, nested history transactions, divergent baselines, stale pointer capture/preview.
+
+### 14.4 Functional connectivity (OD-e6) — from P1
+
+**P1 and P2 must already be connectivity-correct** for any shipped block motion. **P3** = hardening + extended regression, not first correctness.
+
+- Pass **all movable block ids** in **one** `moveBlocksGroup` / `applyBlockPlacements` call.  
+- **Do not** invoke full closure per block in isolation if that **re-processes** shared internal segments.  
+- Reuse rigid internal / branched / stub / refresh rules unchanged.  
+- Regression: 32e digest, G1/G2, spatial wire probe, Gate 33 matrix.
+
+### 14.5 Mixed resize & appearance
+
+**Blocked:** mixed resize (OD-e8), mixed appearance (UA1e.1f). Negative tests remain until freigabe of later slices.
+
+### 14.6 Mixed shift+drag duplicate (OD-e7)
+
+Reuse e1.1d `captureSelectionFragment` / `pasteFragment` / `unlockFreshInstances`; **no** clip / OS clipboard / `clipPasteCount` changes.
+
+- Preview: investigate stable preview ids vs rebuild-each-move; **no** ghost instances; originals untouched during preview.  
+- **Cancel:** full restore document + selection + connectivity.  
+- **Commit:** heterogeneous fidelity; internal connectivity remapped; **no** original↔copy crosswires.
+
+### 14.7 Gesture lifecycle (OD-e13 / OD-e14)
+
+Immutable baseline for gesture duration. Secure: pointer down/up/cancel, capture loss, Esc, sheet/project change, selection change, unmount, **pending hierarchy click / snapshot** (e1.1c).
+
+- No-op / cancel → **no** history.  
+- Move duplicate below threshold → existing `duplicateDragMoved` / click policy.  
+- Intent must not flip mid-gesture.
+
+---
+
+## 15. Implementierungsslices — binding
+
+| Slice | Scope | Connectivity | Regression gate |
+| --- | --- | --- | --- |
+| **P1** | Geometry coordinator + **mixed nudge** + snap (§14.1) | **Full** via `moveBlocksGroup` when blocks move | Gate 33 nudge + 1–32 |
+| **P2** | **Mixed pointer move** + lifecycle (§14.7) + single owner (§14.3) | **Full** (same as P1) | Gate 33 move/cancel + 1–32 |
+| **P3** | **Connectivity hardening** + extended closure tests | Extra scenarios (fan-out, hierarchy, locked endpoints) | 32e + G1/G2 + probe + 33 |
+| **P4** | **Mixed shift+drag duplicate** (§14.6) | Remap + no crosswire | 32f patterns + Gate 33 |
+| **P5** | Scope-limited consolidation + stability review | — | Full 1–33 dev+preview |
+
+After **each** slice: `check`, relevant selfchecks, relevant gates, short notes in [implementation review](diagram-lab-ua1e.1e-implementation-review.md). **No** slice closed with known connectivity or gesture inconsistency.
+
+**LOC (estimate):** product coordinator +250–400; Stage net variable; Gate 33 scripts +800–1200. Not a refactor goal.
+
+---
+
+## 16. Gate 33 — mandatory regression strategy
+
+**Runner (to implement):** `run-gates-1-33-ua1e1e.ps1` + `run-ua1e1e-dev-user-paths.ps1` (extend e1.1d runners).
+
+| # | Coverage |
+| --- | --- |
+| G33-1 | Homogeneous geometry unchanged (Gates 1–32) |
+| G33-2 | Mixed move + mixed nudge; relative geometry preserved |
+| G33-3 | Mixed nudge **snap on/off**; step **20**; anchor §14.1 |
+| G33-4 | Off-grid starts; permutation of selection order → **identical** translation |
+| G33-5 | Locked outside movable bbox; locked in selection chrome |
+| G33-6 | Drag start on locked vs unlocked hit targets |
+| G33-7 | All-locked move/nudge **no-op** |
+| G33-8 | All-locked **shift+drag duplicate** succeeds; new copies unlocked |
+| G33-9 | Mixed shift+drag with locked+unlocked sources |
+| G33-10 | Gesture start — **no** position jump |
+| G33-11 | Return to baseline without commit — **no** history |
+| G33-12 | No double Vue Flow + pointer translation |
+| G33-13 | Geometry / appearance / pressure / marker fidelity |
+| G33-14 | Internal + external connectivity; junctions, stubs, labels, nets, fan-out, groups |
+| G33-15 | Cancel after duplicate preview visible |
+| G33-16 | Pointer cancel + lost capture |
+| G33-17 | Sheet / project switch mid-gesture |
+| G33-18 | Hierarchy snapshot lifecycle (e1.1c) |
+| G33-19 | Clipboard + `clipPasteCount` preservation |
+| G33-20 | Undo/redo incl. connectivity + new ids |
+| G33-21 | Mixed **resize blocked** |
+| G33-22 | Mixed **appearance blocked** |
+| G33-23 | Gate 24 modifier / hit priority (real `/` user-path) |
+
+**Bench probes:** supplementary only — **not** a substitute for Gate 33 user-paths. **No** action-retries masking interaction failures.
+
+**Final regression before acceptance:** check, selfcheck, build, Gates **1–33**, permanent 30b/31b/hierarchy/32/33 user-paths **dev + preview**.
+
+Replace former **negative-only** mixed geometry tests with **equal or stronger positive** assertions; do not weaken other accepted gates.
+
+Manual matrix: [acceptance](diagram-lab-ua1e.1e-acceptance.md) §3.
 
 ---
 
@@ -527,16 +596,17 @@ Cross-reference: **UA1e.1e** delivers **uniform rigid translation** across kinds
 
 ## 20. Authorization
 
-| Item | Authorized |
+| Item | Status |
 | --- | --- |
-| UA1e.1e **architecture preflight** (this document, incl. §19 supplement) | **Yes** |
-| UA1e.1e **product implementation** | **No** |
-| Gate 33 implementation | **No** |
-| Affine / transform engine | **No** |
+| Architecture preflight + supplement + **decision closure** (§14) | **Closed** |
+| **Product implementation** P1–P5 | **Authorized** |
+| **Product checkpoint / commit** | **Not until** manual acceptance ([acceptance](diagram-lab-ua1e.1e-acceptance.md)) |
+| Gate 33 scripts | **Authorized** with implementation |
+| Mixed resize, rotation, affine engine, semantic promotion, UA1e.1f/g, groups, pilots | **Not authorized** |
 | Push | **No** |
 
 ---
 
 ## STOP
 
-End of UA1e.1e preflight (incl. supplement §19). **No product code.** **No Gate 33.** **Translation-only** scope for future implementation freigabe. **No push.** Await shared review of **OD-e1…OD-e15** and supplement **OD-eS1…OD-eS4** before implementation freigabe.
+UA1e.1e **PENDING** manual acceptance after implementation. **No product commit** before sign-off. Implement translation-only mixed geometry per §14–§16. **No push.**
