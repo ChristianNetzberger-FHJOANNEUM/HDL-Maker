@@ -375,17 +375,168 @@ Permanent scripts (preview + dev `/`):
 
 ---
 
-## 19. Authorization
+## 19. Supplement — Affine geometry, functional semantics, capability preservation
+
+**Scope of this supplement:** architecture investigation and documentation only. **Does not** extend UA1e.1e implementation freigabe beyond **rigid translation** (§2, §6, OD-e8). **Does not** authorize rotation, shear, reflection, general affine mixed resize, or a transform engine.
+
+**Related vision:** [Semantic object evolution](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md) §2.1 (capability preservation), [parametric graphics](diagram-lab-parametric-graphics-and-presentation-vision.md), [extensible object architecture](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md), [programmable drawing / command API](diagram-lab-programmable-drawing-and-command-api-vision.md), [presentation animation](diagram-lab-semantic-presentation-recording-vision.md).
+
+Labels used below:
+
+| Label | Meaning |
+| --- | --- |
+| **IST (product today)** | Verified at baseline **`45049c0`** |
+| **Long-term vision** | Future architecture orientation only |
+| **Open** | No decision in preflight or vision |
+
+---
+
+### 19.1 Capability preservation during semantic evolution (vision)
+
+**Long-term vision:** When a graphic instance undergoes **semantic promotion** (e.g. generic rectangle → functional / typed block), it should **retain** prior **geometric capabilities** unless a **documented semantic or geometric invariant** requires a narrower rule.
+
+Distinguish three layers (do not conflate):
+
+| Layer | Examples | Typical owner |
+| --- | --- | --- |
+| **Geometric capability** | Translate, rotate, scale, edit path vertices, change appearance | Editor geometry / uniform object interaction |
+| **Semantic constraint** | Port count, data types, net rules, HDL elaboration, parameter validity | Type definition / domain schema |
+| **Editing permission** | Lock, template protection, role policy (future) | `permissionForRef`, protected templates |
+
+**Rule (vision):** Adding functional semantics must **not automatically downgrade** graphic capabilities. Restrictions need an explicit invariant (e.g. “guided port cannot leave symbol outline” is geometric + semantic; “input port cannot flip to output on mirror” is semantic, not automatic).
+
+**IST:** Semantic promotion is **not implemented**. Blocks, paths, and strokes already share **selection** and **object operations** (e1.1d); geometry remains **per-kind** pipelines. No regression of capabilities on promotion yet — design for preservation is forward-looking.
+
+---
+
+### 19.2 Visual representation versus functional definition (vision)
+
+**Long-term vision:** A block’s **visual representation** (symbol artwork, custom path, image, text layout) may be described **independently** of its **functional type definition** (ports, parameters, behavior bindings, implementation refs).
+
+**Graphic capabilities (investigation set):** translation; rotation; uniform / non-uniform scale; reflection; shear; general affine transform; intrinsic geometry editing; appearance; parametric geometry; presentation animation.
+
+**Functional properties (separate):** semantic type; port identity; interface definition; parameters; connectivity; constraints; implementation; runtime binding.
+
+**Open:** Component model, type registry, persistence shape for “representation vs definition” — see semantic evolution vision §10. **No** decision here.
+
+---
+
+### 19.3 Local geometry and affine transform — IST and long-term candidate
+
+**IST (product `45049c0`):**
+
+| Kind | Storage model | Transform in practice |
+| --- | --- | --- |
+| **Block** | `x`, `y`, `width`, `height`; symbol-local shapes; ports with `side` + normalised position / guides | **Translation** via placement; **axis-aligned resize** on box; **no** persisted rotation matrix |
+| **Graphic path** | Origin `(x, y)` + **local** `points[]`; `worldVertices()` = local + origin | **Translation**; **resize** via interaction box / collective resize; intrinsic vertex edit |
+| **Stroke** | World-space sample points (`x`, `y`, `pressure`) | **Rigid translate** of all samples; resize gestures; object-level snap on nudge |
+| **Segment / wire** | Polyline geometry in sheet space | **Routing geometry** updated by `applyBlockPlacements` / refresh — **not** free affine path edit |
+| **Hierarchy** | Child sheet / `openAsDiagram` | Separate document spaces; no generic parent 2×3 matrix on instances |
+
+**Long-term candidate (vision only):**  
+`WorldGeometry = ObjectTransform × LocalGeometry` with invertible transform for hit-testing, bounds, handles, snap, export, and optional hierarchical multiply.
+
+**Open investigation topics:** symbol contours, port anchors, text anchors, images, SVG export fidelity, animation paths, degenerate/non-invertible transforms.
+
+**Distinctions to preserve:** intrinsic geometry edit vs resize vs affine transform vs parametric parameter change — different undo semantics and connectivity side effects.
+
+**No** general transform engine in UA1e.1e scope.
+
+---
+
+### 19.4 Functional ports under affine transformations (open)
+
+**IST:** Ports carry **functional** identity (`id`, name, `side`, `symbolPortId`, data binding). World position is **derived** from block placement + symbol geometry + side/u/guide — not a free-floating affine child with its own matrix.
+
+**Vision:** Under a future object transform **T**, port **anchor geometry** in local space maps by **T** to world; **port identity, direction in the functional sense, datatype, and net membership** remain unchanged unless the user runs an explicit semantic remap.
+
+**Explicit invariant (vision):** Reflection must **not** silently turn a functional **input** into an **output**; orientation semantics are domain-defined, not inferred from mirrored graphics alone.
+
+**Open questions:** port orientation vs `PortSide`; routing constraints after rotation; text/symbol orientation rules; handling singular or non-invertible **T**; compatibility with guided pins and ellipse catalogs.
+
+---
+
+### 19.5 Functional wires versus graphic paths
+
+**IST:** HDL **segments** are functional connectivity + routing geometry. **Graphic paths** are decorative. Mixed selection move (e1.1e) must **not** treat segments as stroke-like affine shapes.
+
+| Concept | Role |
+| --- | --- |
+| **Functional connectivity** | Nets, endpoints, port references — unchanged by pure graphic transform |
+| **Wire routing geometry** | Polyline points — updated via placement / refresh rules |
+| **Wire appearance** | Stroke width, colour, arrows — appearance layer |
+| **Graphic path geometry** | Independent decoration |
+
+**IST closure:** Moving blocks runs `applyBlockPlacements` (stubs, rigid internal wires when uniform Δ, refresh closure). **No** assumption that entire nets undergo arbitrary affine transform.
+
+**Vision:** Internal wires may **translate rigidly** with a qualified block group; external attachments stay valid; logical connectivity invariant.
+
+**No** change to HDL net semantics in this supplement.
+
+---
+
+### 19.6 Independent presentation rules (vision)
+
+Long-term per-object or per-style **presentation policies** (examples only — no UI/schema):
+
+| Policy area | Options |
+| --- | --- |
+| Text | Rotate with block · stay horizontal · stay readable under mirror |
+| Markers | Scale with geometry · constant screen/world size |
+| Stroke width | Scale with transform · constant width |
+| Ports | Follow object transform |
+| Wires | Re-route after object transform, separate from path affine edit |
+
+**Open:** Binding to appearance attribute sets / presentation states ([appearance vision](diagram-lab-appearance-attribute-sets-style-resources-and-presentation-states-vision.md)).
+
+---
+
+### 19.7 Relationship to semantic object evolution
+
+Semantic promotion should **enrich** function while **preserving** geometric capabilities where compatible. Avoid exploding combined subclasses for every graphic+functional pairing — align with composition / semantic component enrichment (semantic evolution §3.3).
+
+Cross-reference: **UA1e.1e** delivers **uniform rigid translation** across kinds as a foundation for “uniform object interaction”; future affine work should extend the same **capability / permission / closure** spine, not parallel gesture systems.
+
+---
+
+### 19.8 Impact on UA1e.1e translation architecture
+
+**Preflight assessment:**
+
+| e1.1e choice | Affine future risk if done wrong | Mitigation (recommended) |
+| --- | --- | --- |
+| Single Δ from immutable baseline | Hard-coding Δ only in Stage | Coordinator API accepts **translation** now; later generalise to transform object without new history |
+| Per-kind apply (block/path/stroke) | One-off merge into block-only | Keep **apply** hooks per kind behind common intent |
+| `moveBlocksGroup` for wire closure | Coupling translation-only | Wire updates stay in **block placement** path; future rotation calls dedicated validation + reroute |
+| Mixed resize deferred (OD-e8) | Premature bbox scale | Do not encode resize assumptions into mixed **move** coordinator |
+
+**Conclusion:** e1.1e **translation-only** implementation is **compatible** with later affine investigation **if** geometry intents are modeled as **operation + baseline + apply adapters**, not scattered `mixedKind` branches only in `DiagramStage.vue`.
+
+**No** obligation to implement rotation, mixed resize, shear, or reflection in UA1e.1e.
+
+**Supplement decisions (preflight, non-binding):**
+
+| ID | Topic | Recommendation |
+| --- | --- | --- |
+| **OD-eS1** | Capability preservation on promotion | Transformation plans must **Preserve** geometric ops unless **Reject** with user-visible reason |
+| **OD-eS2** | Wire vs path | Never route decorative path ops through segment affine |
+| **OD-eS3** | e1.1e scope | Translation only; design coordinator for extensibility |
+| **OD-eS4** | Affine engine | Defer until after e1.1g stability review + parametric/appearance axes |
+
+---
+
+## 20. Authorization
 
 | Item | Authorized |
 | --- | --- |
-| UA1e.1e **architecture preflight** (this document) | **Yes** |
+| UA1e.1e **architecture preflight** (this document, incl. §19 supplement) | **Yes** |
 | UA1e.1e **product implementation** | **No** |
 | Gate 33 implementation | **No** |
+| Affine / transform engine | **No** |
 | Push | **No** |
 
 ---
 
 ## STOP
 
-End of UA1e.1e preflight. **No product code.** **No Gate 33.** **No mixed resize implementation.** **No push.** Await shared review of **OD-e1…OD-e15** before implementation freigabe.
+End of UA1e.1e preflight (incl. supplement §19). **No product code.** **No Gate 33.** **Translation-only** scope for future implementation freigabe. **No push.** Await shared review of **OD-e1…OD-e15** and supplement **OD-eS1…OD-eS4** before implementation freigabe.

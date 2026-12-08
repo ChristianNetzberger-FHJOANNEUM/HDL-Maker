@@ -18,7 +18,7 @@ Universal selection and mixed-type operations are not merely convenience for blo
 
 Shared interaction, capability, history, and persistence **mechanisms**; **specialized** per-kind data models, properties, renderers, and domain operations.
 
-**Long-term evolution:** Objects may gain semantics over time (sketch → typed block → implementation) without a new editor per course. That trajectory is developed in [Semantic object evolution and progressive design refinement](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md). **UA1e.1d** delivers universal **object operations** only; it does **not** implement kind transformation or semantic promotion.
+**Long-term evolution:** Objects may gain semantics over time (sketch → typed block → implementation) without a new editor per course. That trajectory is developed in [Semantic object evolution and progressive design refinement](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md) (including **capability preservation** §2.1). **UA1e.1d** delivers universal **object operations**; **UA1e.1e** preflight covers universal **translation** — neither implements kind transformation or semantic promotion.
 
 **Not a goal:** one monolithic `UniversalObject` record containing every conceivable field.
 

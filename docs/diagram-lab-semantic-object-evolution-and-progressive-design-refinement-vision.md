@@ -9,7 +9,7 @@
 - Overarching methodology: **Evolutionary Design**
 - Example editor operation (future): **Semantic Promotion**
 
-**Related:** [Extensible object architecture](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md), [Strategic vision](diagram-lab-strategic-vision.md), [Parametric graphics](diagram-lab-parametric-graphics-and-presentation-vision.md), [Programmable drawing / command API](diagram-lab-programmable-drawing-and-command-api-vision.md), [Educational authoring](diagram-lab-programmable-educational-authoring-vision.md), [UA1e.1 universal selection](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md), [UA1e.1d object operations](diagram-lab-ua1e.1d-architecture-preflight.md) (current product scope only).
+**Related:** [Extensible object architecture](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md), [Strategic vision](diagram-lab-strategic-vision.md), [Parametric graphics](diagram-lab-parametric-graphics-and-presentation-vision.md), [Programmable drawing / command API](diagram-lab-programmable-drawing-and-command-api-vision.md), [Educational authoring](diagram-lab-programmable-educational-authoring-vision.md), [Presentation animation / recording](diagram-lab-semantic-presentation-recording-vision.md), [UA1e.1 universal selection](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md), [UA1e.1d object operations](diagram-lab-ua1e.1d-architecture-preflight.md) (delivered), [UA1e.1e geometry preflight](diagram-lab-ua1e.1e-architecture-preflight.md) §19 supplement (affine / capability — preflight only).
 
 ---
 
@@ -33,6 +33,20 @@ A rectangle with a label may begin as **pure presentation**. Later it may become
 6. **Validated and reversible transformation** — preview, confirm, atomic commit, single undo step.
 7. **Uniform object interaction — specialized object semantics** (same spine as extensible object vision).
 8. **One canonical document** — one authoritative project/diagram; representations and applications are projections.
+
+### 2.1 Capability preservation (geometric vs semantic)
+
+**Semantic promotion** should **add** functional semantics without **automatically removing** graphic capabilities the instance already had (move, edit contour, appearance, parametric visibility, etc.). Any reduction of geometric freedom requires an **explicit semantic or geometric invariant**, not an implicit side effect of assigning a type.
+
+| Layer | Role |
+| --- | --- |
+| **Geometric capability** | What uniform object interaction allows (translation today; future rotation/scale where designed) |
+| **Semantic constraint** | What the domain type requires (ports, types, nets, parameters) |
+| **Editing permission** | What the user may do on this instance (lock, template protection, policy) |
+
+Functional specialization must **not** spawn a new editor object class for every combination of graphic and functional traits — use **composition** and **semantic component enrichment** (§3.3). Graphic representation and functional type definition remain **separably evolvable** where possible ([§5](#5-independent-dimensions), [§10](#10-presentation-vs-functional-definition)).
+
+**Current product:** no promotion pipeline; blocks, paths, and strokes already share selection and object operations (UA1e.1d). Mixed **geometry** is preflight only ([UA1e.1e §19](diagram-lab-ua1e.1e-architecture-preflight.md)). Affine transforms and presentation binding rules are **vision**, not shipped behavior.
 
 ---
 
@@ -90,6 +104,8 @@ Candidates to preserve: logical identity, placement, compatible geometry, appear
 `Source → Target type definition → Transformation plan → Validation → Preview → Explicit approval → Atomic transaction → Evolved object`
 
 Plan operations: **Preserve · Add · Convert · Remap · Remove · Reject**. Data loss visible before commit. Failed transform rolls back fully. Success = one undo/redo step. Reuse **existing** command/transaction/history infrastructure—no second engine.
+
+**Capability preservation in plans:** **Preserve** must include compatible **geometric capabilities** and appearance unless a **Reject** or explicit **Remove** is shown in preview with user confirmation (§2.1). Functional ports and nets follow **Remap/Convert** rules; decorative geometry follows **Preserve** where structurally compatible.
 
 ---
 
