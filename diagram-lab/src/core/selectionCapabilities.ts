@@ -97,11 +97,14 @@ export function isMixedKindSelection(refs: readonly ObjectRef[]): boolean {
 }
 
 /**
- * UA1e.1b — mixed-type object operations are deferred; homogeneous uses per-kind capability.
+ * Selection-level capability (UA1e.1d): mixed allows copy/duplicate/delete/lock only.
+ * Geometry/appearance stay homogeneous-only until e1.1e/f.
  */
 export function selectionSupportsOperation(refs: readonly ObjectRef[], op: SelectionOperation): boolean {
   if (refs.length === 0) return false
-  if (isMixedKindSelection(refs)) return false
+  if (isMixedKindSelection(refs)) {
+    return op === 'copy' || op === 'duplicate' || op === 'delete' || op === 'lock'
+  }
   const kinds = [...new Set(refs.map((r) => r.kind))]
   return intersectOperationAcrossKinds(kinds, op)
 }

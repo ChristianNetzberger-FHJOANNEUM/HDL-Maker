@@ -1,6 +1,6 @@
 # Diagram Lab — UA1e.1d Universal Object Operations (Architecture Preflight)
 
-**Status:** Architecture investigation and documentation **authorized** 2026-12-08. **No product implementation.** **No push.**  
+**Status:** **ACCEPTED** — product delivered; see [acceptance](diagram-lab-ua1e.1d-acceptance.md) and [implementation review](diagram-lab-ua1e.1d-implementation-review.md). **Not pushed.**  
 **Parent:** [UA1e.1 universal selection architecture](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (slice **e1.1d**).  
 **Baseline product:** UA1e.1c **ACCEPTED** — **`9d9f1a9`** ([acceptance](diagram-lab-ua1e.1c-acceptance.md), [implementation review](diagram-lab-ua1e.1c-implementation-review.md)).  
 **Principles:** [Universal selection architecture review](diagram-lab-ua1e-universal-selection-architecture-review.md) (US-01 … US-12); UA1e.1c invariants (single owner, view memory ≠ owner).
@@ -14,7 +14,7 @@
 | UA1e.1c product | **`9d9f1a9`** |
 | Manual M-c + F1 | **10/10**, **8/8 PASS** |
 | Gates 1–31 + 30b/31b/hierarchy user paths | **PASS** (dev + preview) |
-| Mixed object **operations** | Still **blocked** — this slice |
+| Mixed object **operations** | **Delivered** in UA1e.1d (copy/paste/duplicate/delete/lock on mixed canonical selection) |
 
 UA1e.1d is the **next binding roadmap slice** after e1.1c. This document authorizes **preflight only**.
 
@@ -337,7 +337,7 @@ Extend `run-gates-1-31-ua1e1c.ps1` successor — **Gates 1–31 remain mandatory
 | M-d11 | Hierarchy open/return after mixed copy | No regression vs e1.1c |
 | M-d12 | Arrow nudge on mixed | Still blocked (e1.1e) |
 
-**M-c6-FixC** (e1.1c): tab visible after File → Open — run before e1.1d sign-off if not already recorded.
+**M-c6-FixC** / **SC-1…SC-3:** **PASS** with UA1e.1d manual acceptance (20/20).
 
 ---
 
@@ -346,7 +346,7 @@ Extend `run-gates-1-31-ua1e1c.ps1` successor — **Gates 1–31 remain mandatory
 | Item | Authorized |
 | --- | --- |
 | UA1e.1d **architecture preflight** (this document) | **Yes** |
-| UA1e.1d **product implementation** | **No** — awaits explicit freigabe after OD review |
+| UA1e.1d **product implementation** | **ACCEPTED** ([acceptance](diagram-lab-ua1e.1d-acceptance.md)) |
 | Gate 32 implementation | **No** — with product slice |
 | Push | **No** |
 
@@ -364,4 +364,4 @@ Extend `run-gates-1-31-ua1e1c.ps1` successor — **Gates 1–31 remain mandatory
 
 ## STOP
 
-End of UA1e.1d preflight. **No UA1e.1d code.** **No UA1e.1e/f/g.** **No push.**
+UA1e.1d **ACCEPTED**. Next roadmap slice: **UA1e.1e** (not started). **No push.**

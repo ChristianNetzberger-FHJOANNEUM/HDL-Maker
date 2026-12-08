@@ -134,6 +134,7 @@ export type C2eDriver = {
     dy: number,
   ) => { ok: boolean; message: string }
   setSelectTool: () => void
+  setSelectedBlockIds: (ids: readonly string[]) => void
   selectedBlockCount: () => number
   geometryDigest: () => string
   groupDragOriginSize: () => number
@@ -169,6 +170,17 @@ export type C2eDriver = {
   navigateOpenInstance: (blockId: string) => void
   navigateGoRoot: () => void
   hierarchySnapshotProbe: () => { hasPending: boolean; pendingLength: number }
+  clipPasteCount: () => number
+  benchCopySelection: () => Promise<void>
+  benchDuplicateSelection: () => Promise<void>
+  benchPasteSelection: () => Promise<void>
+  benchDeleteSelection: () => Promise<void>
+  benchRedo: () => Promise<void>
+  benchLockAll: () => Promise<void>
+  benchUnlockAll: () => Promise<void>
+  historyPast: () => number
+  atomicMixedOpRollbackProbe: () => { ok: boolean; reason?: string; message?: string; aborted?: boolean }
+  structuralConnectivityDigest: () => string
   focusSelectAllZone: (zone: 'stage' | 'props-chrome' | 'palette-chrome' | 'inspector-name') => void
   inspectorNameInputSelection: () => { start: number; end: number; valueLength: number } | null
   opt41c1Fingerprint: () => ReturnType<typeof recipeFingerprint>
@@ -568,6 +580,10 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
       btn?.click()
     },
 
+    setSelectedBlockIds(ids: readonly string[]) {
+      ctx.setSelectedBlockIds(ids)
+    },
+
     selectedBlockCount() {
       return ctx.getSelectedBlockIds().length
     },
@@ -700,6 +716,64 @@ export function installC2eDriver(ctx: BenchmarkStageContext): C2eDriver {
     },
     hierarchySnapshotProbe() {
       return ctx.hierarchySnapshotProbe?.() ?? { hasPending: false, pendingLength: 0 }
+    },
+
+    clipPasteCount() {
+      return ctx.getClipPasteCount?.() ?? 0
+    },
+
+    async benchCopySelection() {
+      ctx.benchCopySelection?.()
+      await nextTick()
+      await driver.settle(1)
+    },
+
+    async benchDuplicateSelection() {
+      ctx.benchDuplicateSelection?.()
+      await nextTick()
+      await driver.settle(2)
+    },
+
+    async benchPasteSelection() {
+      ctx.benchPasteSelection?.()
+      await nextTick()
+      await driver.settle(2)
+    },
+
+    async benchDeleteSelection() {
+      ctx.benchDeleteSelection?.()
+      await nextTick()
+      await driver.settle(2)
+    },
+
+    async benchLockAll() {
+      ctx.benchLockAll?.()
+      await nextTick()
+      await driver.settle(1)
+    },
+
+    async benchRedo() {
+      ctx.benchRedo?.()
+      await nextTick()
+      await driver.settle(2)
+    },
+
+    async benchUnlockAll() {
+      ctx.benchUnlockAll?.()
+      await nextTick()
+      await driver.settle(1)
+    },
+
+    atomicMixedOpRollbackProbe() {
+      return ctx.atomicMixedOpRollbackProbe?.() ?? { ok: false, reason: 'missing probe' }
+    },
+
+    structuralConnectivityDigest() {
+      return ctx.structuralConnectivityDigest?.() ?? ''
+    },
+
+    historyPast() {
+      return ctx.historyPast?.() ?? 0
     },
 
     focusSelectAllZone(zone) {

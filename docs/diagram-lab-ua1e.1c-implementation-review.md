@@ -220,7 +220,7 @@ Earlier short hashes in draft notes (`9981655`, `d482ad4`, …) are **obsolete a
 | **After** | `resetSheetTabsForLocation(navigation.value)` immediately after `navigation.value = rootLocation(nextProject)` (same pattern as new-project / sample load at ~5233, ~5521). |
 | **Semantics** | Aligns project open with other project-entry paths: always one tab for the active location; `ensureOpenSheetTab` / hierarchy open unchanged; view-memory keys remain document-id tabs (`sheetTabs.ts`). No HDL or selection-owner change. |
 | **Automated proof** | `d5d0-ua1e1c-hierarchy-view-memory-user-path.ts` — **VM10** requires `>=2` tabs, clicks tab, asserts selection restore (preview + dev). Gates 1–31 include this script. |
-| **Manual follow-up** | Compact check recommended: **M-c6-FixC** — File → Open foundation project on `/`, confirm ≥1 visible sheet tab before hierarchy; switch tabs with mixed selection (same as M-c6 sheet-tab path). **Not** yet classified as user-signed manual PASS. |
+| **Manual follow-up** | **M-c6-FixC** **PASS** — recorded under [UA1e.1d acceptance](diagram-lab-ua1e.1d-acceptance.md) (2026-12-08). SC-1…SC-3 closed in the same sign-off. |
 
 ---
 
@@ -246,4 +246,4 @@ Gap: **Esc / cancelled hierarchy gesture** — manual F1-8 only; no permanent be
 
 ## STOP
 
-UA1e.1c **ACCEPTED** (`9d9f1a9`). UA1e.1d = preflight only until freigabe.
+UA1e.1c **ACCEPTED** (`9d9f1a9`). UA1e.1d **ACCEPTED** — see [UA1e.1d acceptance](diagram-lab-ua1e.1d-acceptance.md).

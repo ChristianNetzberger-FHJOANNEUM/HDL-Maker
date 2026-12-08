@@ -1,0 +1,54 @@
+﻿# UA1e.1d — mandatory dev user-path gates (Vite dev, not preview build).
+$ErrorActionPreference = "Stop"
+Set-Location $PSScriptRoot\..
+
+$port = 5176
+$viteJs = Join-Path (Get-Location) "node_modules\vite\bin\vite.js"
+$vite = Start-Process -PassThru -WindowStyle Hidden -FilePath "node" -ArgumentList @(
+  $viteJs, "--port", "$port", "--strictPort", "--host", "127.0.0.1"
+) -WorkingDirectory (Get-Location)
+
+function Stop-Vite {
+  if ($vite -and -not $vite.HasExited) {
+    Stop-Process -Id $vite.Id -Force -ErrorAction SilentlyContinue
+  }
+}
+
+try {
+  $url = "http://127.0.0.1:$port/"
+  $ready = $false
+  for ($i = 0; $i -lt 60; $i += 1) {
+    if ($vite.HasExited) { throw "Vite dev exited early (code $($vite.ExitCode))" }
+    try {
+      if ((Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 2).StatusCode -eq 200) {
+        $ready = $true
+        break
+      }
+    } catch {
+      Start-Sleep -Milliseconds 500
+    }
+  }
+  if (-not $ready) { throw "Vite dev not ready on $url" }
+
+  $env:UA1E1_DEV_URL = $url
+  Write-Host "=== Dev user-path: ua1e1b mixed (30b) ===" -ForegroundColor Cyan
+  npx tsx scripts/d5d0-ua1e1b-mixed-selection-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "30b dev failed exit $LASTEXITCODE" }
+
+  Write-Host "=== Dev user-path: ua1e1c marquee (31b) ===" -ForegroundColor Cyan
+  npx tsx scripts/d5d0-ua1e1c-marquee-selectall-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "31b dev failed exit $LASTEXITCODE" }
+
+  Write-Host "=== Dev user-path: hierarchy view memory ===" -ForegroundColor Cyan
+  npx tsx scripts/d5d0-ua1e1c-hierarchy-view-memory-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "hierarchy dev failed exit $LASTEXITCODE" }
+
+  Write-Host "=== Dev user-path: ua1e1d mixed ops (32) ===" -ForegroundColor Cyan
+  npx tsx scripts/d5d0-ua1e1d-mixed-ops-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "32 dev failed exit $LASTEXITCODE" }
+
+  Write-Host "All UA1e.1d dev user-path gates PASS on $url" -ForegroundColor Green
+} finally {
+  Stop-Vite
+  Remove-Item Env:UA1E1_DEV_URL -ErrorAction SilentlyContinue
+}

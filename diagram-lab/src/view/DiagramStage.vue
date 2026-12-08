@@ -448,6 +448,16 @@ import {
   type SheetTabState,
 } from '../core/sheetTabs'
 import { GestureCloseLatch, actionForRedoWhileGesturing } from './gestureGuard'
+import {
+  captureSelectionForCopy,
+  planDelete,
+  planDuplicate,
+  planLockUnlock,
+  planPaste,
+  type OperationApplyResult,
+  type OperationPlan,
+} from '../core/universalObjectOperations'
+import { selectionSupportsOperation } from '../core/selectionCapabilities'
 import { createUniversalSelectionOwner } from './universalSelectionOwner'
 import { applyCanonicalObjectClick } from './canonicalObjectClick'
 import {
@@ -1199,6 +1209,33 @@ function executeSheetTransaction(label: string, apply: (draft: DiagramDocument) 
   }
   status.value = result.message
   return false
+}
+
+function applyObjectOperationPlan(plan: OperationPlan): OperationApplyResult | null {
+  if (plan.kind === 'noop') {
+    if (plan.reason) status.value = plan.reason
+    return null
+  }
+  const result: { value: OperationApplyResult | null } = { value: null }
+  const ok = executeSheetTransaction(plan.label, (draft) => {
+    result.value = plan.apply(draft)
+  })
+  const applied = result.value
+  if (!ok || !applied) return null
+  refreshHistory()
+  status.value = applied.status
+  universalSelection.setCanonical(applied.selectionRefs)
+  selectedPort.value = null
+  selectedSegment.value = null
+  selectedGraphicVertexIndex.value = null
+  preview.value = null
+  return applied
+}
+
+function runUniversalLockUnlock(locked: boolean): void {
+  const refs = normalizeRefs(canonicalSelection.value)
+  if (refs.length === 0) return
+  applyObjectOperationPlan(planLockUnlock(doc.value, refs, locked))
 }
 
 function presentationContext(): DiagramPresentationContext {
@@ -2145,12 +2182,8 @@ const canUngroupSelection = computed(
 
 /** Shared eligibility for Duplicate (toolbar, keyboard, context menu). */
 const canDuplicateSelection = computed(() => {
-  if (mixedKindSelectionActive.value) return false
-  return (
-    selected.value.size > 0 ||
-    graphicPathIdsForDuplicate(selectedGraphicPathIds.value).length > 0 ||
-    strokeIdsForDuplicate(selectedStrokeIds.value).length > 0
-  )
+  const refs = canonicalSelection.value
+  return selectionSupportsOperation(refs, 'duplicate') && refs.length > 0
 })
 
 const hasGraphicPathSelection = computed(() => selectedGraphicPathIds.value.size > 0)
@@ -3826,16 +3859,8 @@ function onStrokeResizeCancel(): void {
 }
 
 function commitStrokesLocked(event: Event): void {
-  if (mixedKindSelectionActive.value) return
-  const ids = [...selectedStrokeIds.value]
-  if (ids.length === 0) return
   const locked = (event.target as HTMLInputElement).checked
-  const label = locked ? 'Lock strokes' : 'Unlock strokes'
-  executeSheetTransaction(label, (draft) => {
-    setStrokesLocked(draft, ids, locked)
-  })
-  refreshHistory()
-  status.value = locked ? 'Freehand stroke(s) locked.' : 'Freehand stroke(s) unlocked.'
+  runUniversalLockUnlock(locked)
 }
 
 function nudgeStrokes(dx: number, dy: number): void {
@@ -4302,16 +4327,8 @@ function commitBlockDiagramRole(event: Event): void {
 }
 
 function commitGraphicPathsLocked(event: Event): void {
-  if (mixedKindSelectionActive.value) return
-  const ids = [...selectedGraphicPathIds.value]
-  if (ids.length === 0) return
   const locked = (event.target as HTMLInputElement).checked
-  const label = locked ? 'Lock graphic paths' : 'Unlock graphic paths'
-  executeSheetTransaction(label, (draft) => {
-    setGraphicPathsLocked(draft, ids, locked)
-  })
-  refreshHistory()
-  status.value = locked ? 'Graphic path(s) locked.' : 'Graphic path(s) unlocked.'
+  runUniversalLockUnlock(locked)
 }
 
 function commitBlockLocked(event: Event): void {
@@ -4319,12 +4336,7 @@ function commitBlockLocked(event: Event): void {
   if (!block) return
   const locked = (event.target as HTMLInputElement).checked
   if (Boolean(block.locked) === locked) return
-  const label = locked ? 'Lock block' : 'Unlock block'
-  executeSheetTransaction(label, (draft) => {
-    setBlockLocked(draft, block.id, locked)
-  })
-  refreshHistory()
-  status.value = locked ? 'Block locked.' : 'Block unlocked.'
+  runUniversalLockUnlock(locked)
 }
 
 function editFromPalette(symbol: SymbolDefinition): void {
@@ -5615,13 +5627,8 @@ function runGraphicPathContextLock(locked: boolean): void {
   const ids = menu.pathIds
   contextMenu.value = null
   if (ids.length === 0) return
-  selectedGraphicPathIds.value = new Set(ids)
-  selectionDomain.value = 'graphicPaths'
-  executeSheetTransaction(locked ? 'Lock graphic paths' : 'Unlock graphic paths', (draft) => {
-    setGraphicPathsLocked(draft, ids, locked)
-  })
-  refreshHistory()
-  status.value = locked ? 'Graphic path(s) locked.' : 'Graphic path(s) unlocked.'
+  focusGraphicPathSelection(ids)
+  runUniversalLockUnlock(locked)
 }
 
 function runGraphicPathContextDuplicate(): void {
@@ -6193,89 +6200,32 @@ function commitActiveGroupName(event: Event): void {
 }
 
 function duplicateSelection(): void {
-  if (mixedKindSelectionActive.value) {
-    status.value = 'Mixed selection — duplicate not supported.'
+  const refs = normalizeRefs(canonicalSelection.value)
+  if (!selectionSupportsOperation(refs, 'duplicate')) {
+    status.value = 'Nothing to duplicate.'
     return
   }
-  const strokeIds = strokeIdsForDuplicate(selectedStrokeIds.value)
-  if (strokeIds.length > 0 && selected.value.size === 0 && !hasGraphicPathSelection.value) {
-    let created: string[] = []
-    const ok = executeSheetTransaction('Duplicate strokes', (draft) => {
-      created = duplicateStrokes(draft, strokeIds, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
-    })
-    if (!ok) return
-    adoptSelectionAfterClipboard(() => focusStrokeSelection(created))
-    refreshHistory()
-    status.value = `Duplicated ${created.length} freehand stroke${created.length === 1 ? '' : 's'}.`
-    return
-  }
-  const pathIds = graphicPathIdsForDuplicate(selectedGraphicPathIds.value)
-  if (pathIds.length > 0 && selected.value.size === 0) {
-    let created: string[] = []
-    const ok = executeSheetTransaction('Duplicate graphic paths', (draft) => {
-      created = duplicateGraphicPaths(draft, pathIds, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
-    })
-    if (!ok) return
-    adoptSelectionAfterClipboard(() => focusGraphicPathSelection(created))
-    refreshHistory()
-    status.value = `Duplicated ${created.length} graphic path${created.length === 1 ? '' : 's'}.`
-    return
-  }
-  const ids = [...selected.value]
-  if (ids.length === 0) {
-    status.value = 'Select a block or graphic path to duplicate.'
-    return
-  }
-  const group = groupMatchingSelection(doc.value, selected.value)
-  let created: string[] = []
-  const label = group ? 'Duplicate group' : 'Duplicate'
-  const ok = executeSheetTransaction(label, (draft) => {
-    if (group) {
-      const id = duplicateGroup(draft, group.id, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
-      created = draft.groups.find((item) => item.id === id)?.blockIds ?? []
-    } else {
-      created = [...duplicateBlocks(draft, ids, DUPLICATE_OFFSET, DUPLICATE_OFFSET).values()]
-    }
-  })
-  if (!ok) return
-  adoptSelectionAfterClipboard(() => {
-    selected.value = new Set(created)
-    selectedPort.value = null
-    selectedSegment.value = null
-    clearGraphicPathSelection()
-    clearStrokeSelection()
-    selectionDomain.value = 'blocks'
-  })
-  refreshHistory()
-  status.value = created.length > 0 ? `Duplicated ${created.length} block${created.length === 1 ? '' : 's'}.` : 'Nothing to duplicate.'
+  const plan = planDuplicate(doc.value, refs)
+  const applied = applyObjectOperationPlan(plan)
+  if (applied) adoptSelectionAfterClipboard(() => {})
 }
 
 function copySelection(): void {
-  if (mixedKindSelectionActive.value) {
-    status.value = 'Mixed selection — copy not supported.'
-    return
-  }
-  const strokeIds = [...selectedStrokeIds.value]
-  if (strokeIds.length > 0 && selected.value.size === 0 && !hasGraphicPathSelection.value) {
-    clip = captureStrokeFragment(doc.value, strokeIds)
-    clipPasteCount = 0
-    status.value = `Copied ${strokeIds.length} freehand stroke${strokeIds.length === 1 ? '' : 's'}.`
-    return
-  }
-  const pathIds = [...selectedGraphicPathIds.value]
-  if (pathIds.length > 0 && selected.value.size === 0) {
-    clip = captureGraphicPathFragment(doc.value, pathIds)
-    clipPasteCount = 0
-    status.value = `Copied ${pathIds.length} graphic path${pathIds.length === 1 ? '' : 's'}.`
-    return
-  }
-  if (selected.value.size === 0) {
+  const refs = normalizeRefs(canonicalSelection.value)
+  if (!selectionSupportsOperation(refs, 'copy')) {
     status.value = 'Select a block, graphic path, or freehand stroke to copy.'
     return
   }
-  clip = captureFragment(doc.value, [...selected.value])
+  const fragment = captureSelectionForCopy(doc.value, refs)
+  if (!fragment || !fragmentHasPasteableContent(fragment)) {
+    status.value = 'Select a block, graphic path, or freehand stroke to copy.'
+    return
+  }
+  clip = fragment
   clipPasteCount = 0
-  status.value = `Copied ${clip.blocks.length} block${clip.blocks.length === 1 ? '' : 's'}.`
+  const total =
+    fragment.blocks.length + (fragment.graphicPaths?.length ?? 0) + (fragment.strokes?.length ?? 0)
+  status.value = total === 1 ? 'Copied 1 object.' : `Copied ${total} objects.`
 }
 
 function adoptClipboardFragment(fragment: Fragment): void {
@@ -6293,43 +6243,9 @@ function paste(): void {
   clipPasteCount += 1
   const dx = DUPLICATE_OFFSET * clipPasteCount
   const dy = DUPLICATE_OFFSET * clipPasteCount
-  let created: string[] = []
-  const fragment = clip
-  const ok = executeSheetTransaction('Paste', (draft) => {
-    created = pasteFragment(draft, fragment, dx, dy)
-  })
-  if (!ok) return
-  const strokeIds = created.filter((id) => doc.value.strokes.some((stroke) => stroke.id === id))
-  const pathIds = created.filter((id) => doc.value.graphicPaths.some((path) => path.id === id))
-  const blockIds = created.filter((id) => doc.value.blocks.some((block) => block.id === id))
-  if (strokeIds.length > 0 && blockIds.length === 0 && pathIds.length === 0) {
-    adoptSelectionAfterClipboard(() => focusStrokeSelection(strokeIds))
-  } else if (pathIds.length > 0 && blockIds.length === 0) {
-    adoptSelectionAfterClipboard(() => focusGraphicPathSelection(pathIds))
-  } else {
-    adoptSelectionAfterClipboard(() => {
-      selected.value = new Set(blockIds)
-      clearGraphicPathSelection()
-      clearStrokeSelection()
-      selectionDomain.value = 'blocks'
-    })
-  }
-  selectedPort.value = null
-  selectedSegment.value = null
-  refreshHistory()
-  const noun =
-    strokeIds.length > 0 && blockIds.length === 0 && pathIds.length === 0
-      ? `freehand stroke${strokeIds.length === 1 ? '' : 's'}`
-      : pathIds.length > 0 && blockIds.length === 0
-        ? `graphic path${pathIds.length === 1 ? '' : 's'}`
-        : `block${blockIds.length === 1 ? '' : 's'}`
-  const count =
-    strokeIds.length > 0 && blockIds.length === 0 && pathIds.length === 0
-      ? strokeIds.length
-      : pathIds.length > 0 && blockIds.length === 0
-        ? pathIds.length
-        : blockIds.length
-  status.value = count > 0 ? `Pasted ${count} ${noun}.` : 'Paste failed.'
+  const plan = planPaste(doc.value, clip, dx, dy)
+  const applied = applyObjectOperationPlan(plan)
+  if (applied) adoptSelectionAfterClipboard(() => {})
 }
 
 function isNativeClipboardTarget(target: EventTarget | null): boolean {
@@ -6518,96 +6434,41 @@ function focusSegmentSelection(segmentId: string): void {
 }
 
 function removeSelection(): void {
-  const ids = [...selected.value]
-  const strokeIds = [...selectedStrokeIds.value]
-  const pathIds = [...selectedGraphicPathIds.value]
-  if (mixedKindSelectionActive.value) {
-    status.value = 'Mixed selection — delete not supported.'
-    return
-  }
-  const segmentId = ids.length === 0 && pathIds.length === 0 && strokeIds.length === 0 ? selectedSegment.value : null
-  const portOnly =
-    ids.length === 0 && strokeIds.length === 0 && !segmentId && pathIds.length === 0 && selectedPort.value
-  if (ids.length === 0 && strokeIds.length === 0 && !segmentId && pathIds.length === 0 && !portOnly) return
+  const refs = normalizeRefs(canonicalSelection.value)
+  const segmentId = refs.length === 0 && !selectedPort.value ? selectedSegment.value : null
+  const portOnly = refs.length === 0 && !segmentId && selectedPort.value
+  if (refs.length === 0 && !segmentId && !portOnly) return
   if (portOnly) {
     deleteActivePort()
     return
   }
-  if (pathIds.length > 0) {
-    if (pathIds.length === 1 && selectedGraphicVertexIndex.value !== null) {
-      const graphicPathId = pathIds[0]!
-      const path = doc.value.graphicPaths.find((item) => item.id === graphicPathId)
-      if (!path || path.locked) return
-      const vertexIndex = selectedGraphicVertexIndex.value
-      const snap = snapshotGraphicPath(path)
-      const deleted = deleteVertexAt(snap, vertexIndex)
-      if ('reason' in deleted) {
-        status.value = deleted.reason
-        return
-      }
-      const ok = executeSheetTransaction('Delete graphic vertex', (draft) => {
-        applyGraphicPathSnapshot(draft, graphicPathId, deleted)
-      })
-      if (!ok) return
-      selectedGraphicVertexIndex.value = null
-      refreshHistory()
-      status.value = 'Vertex removed.'
+  if (
+    refs.length === 1 &&
+    refs[0]!.kind === 'graphicPath' &&
+    selectedGraphicVertexIndex.value !== null
+  ) {
+    const graphicPathId = refs[0]!.id
+    const path = doc.value.graphicPaths.find((item) => item.id === graphicPathId)
+    if (!path || path.locked) return
+    const vertexIndex = selectedGraphicVertexIndex.value
+    const snap = snapshotGraphicPath(path)
+    const deleted = deleteVertexAt(snap, vertexIndex)
+    if ('reason' in deleted) {
+      status.value = deleted.reason
       return
     }
-    const deletable = unlockedGraphicPathIds(pathIds)
-    if (deletable.length === 0) {
-      status.value = 'Locked graphic paths cannot be deleted.'
-      return
-    }
-    executeSheetTransaction('Delete graphic paths', (draft) => {
-      removeGraphicPaths(draft, deletable)
+    const ok = executeSheetTransaction('Delete graphic vertex', (draft) => {
+      applyGraphicPathSnapshot(draft, graphicPathId, deleted)
     })
-    clearGraphicPathSelection()
+    if (!ok) return
+    selectedGraphicVertexIndex.value = null
     refreshHistory()
-    status.value =
-      deletable.length > 1
-        ? `Deleted ${deletable.length} graphic paths.`
-        : 'Graphic path deleted.'
+    status.value = 'Vertex removed.'
     return
   }
-  if (strokeIds.length > 0) {
-    const deletable = unlockedStrokeIds(strokeIds)
-    if (deletable.length === 0) {
-      status.value = 'Locked freehand strokes cannot be deleted.'
-      return
-    }
-    executeSheetTransaction('Delete strokes', (draft) => {
-      removeStrokes(draft, deletable)
-    })
-    clearStrokeSelection(true)
-    preview.value = null
-    refreshHistory()
-    status.value =
-      deletable.length > 1
-        ? `Deleted ${deletable.length} freehand strokes.`
-        : 'Freehand stroke deleted.'
-    return
-  }
-  if (ids.length > 0) {
-    const deletable = unlockedBlockIds(ids)
-    if (deletable.length === 0) {
-      status.value = 'Locked blocks cannot be deleted.'
-      return
-    }
-    edits().execute((draft) => deleteBlocks(draft, deletable))
-    const remaining = ids.filter((id) => !deletable.includes(id))
-    selected.value = new Set(remaining)
-    clearStrokeSelection()
-    selectedSegment.value = null
-    selectedPort.value = null
-    preview.value = null
-    refreshHistory()
-    status.value =
-      deletable.length > 1
-        ? `Deleted ${deletable.length} blocks.`
-        : remaining.length > 0
-          ? 'Locked blocks in the selection were kept.'
-          : 'Deleted.'
+  if (refs.length > 0) {
+    const plan = planDelete(doc.value, refs)
+    applyObjectOperationPlan(plan)
     return
   }
   let created: string[] = []
@@ -9049,6 +8910,109 @@ function benchContext() {
         strokes: clip.strokes?.map((s) => s.id) ?? [],
       })
     },
+    getClipPasteCount: () => clipPasteCount,
+    benchCopySelection: () => copySelection(),
+    benchDuplicateSelection: () => duplicateSelection(),
+    benchPasteSelection: () => paste(),
+    benchDeleteSelection: () => removeSelection(),
+    benchRedo: () => {
+      edits().redo()
+      refreshHistory()
+    },
+    benchLockAll: () => runUniversalLockUnlock(true),
+    benchUnlockAll: () => runUniversalLockUnlock(false),
+    historyPast: () => edits().historyCounts().past,
+    structuralConnectivityDigest: () => {
+      const sheet = doc.value
+      const blockName = (blockId: string) => sheet.blocks.find((b) => b.id === blockId)?.name ?? blockId
+      const portKey = (portId: string) => {
+        const port = sheet.ports.find((p) => p.id === portId)
+        if (!port) return portId
+        const sym = port.symbolPortId ?? port.name ?? '?'
+        return `${blockName(port.blockId)}:${sym}:${port.side ?? '?'}:${port.t ?? '?'}`
+      }
+      const netName = (netId: string) => sheet.nets.find((n) => n.id === netId)?.name ?? netId
+      const endpointKey = (end: import('../core/document').Endpoint) => {
+        if (end.kind === 'port') return `port:${portKey(end.portId)}`
+        if (end.kind === 'junction') {
+          const junction = sheet.junctions.find((j) => j.id === end.junctionId)
+          return `jnc-net:${junction ? netName(junction.netId) : end.junctionId}`
+        }
+        if (end.kind === 'free') return `free:${end.x.toFixed(2)},${end.y.toFixed(2)}`
+        return 'unknown'
+      }
+      const segments = sheet.segments
+        .map((s) => ({
+          net: netName(s.netId),
+          start: endpointKey(s.start),
+          end: endpointKey(s.end),
+          points: s.points.length,
+        }))
+        .sort((a, b) => `${a.net}:${a.start}:${a.end}`.localeCompare(`${b.net}:${b.start}:${b.end}`))
+      return JSON.stringify({
+        blocks: sheet.blocks
+          .map((b) => ({ name: b.name, x: Math.round(b.x), y: Math.round(b.y) }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+        segments,
+        nets: sheet.nets.map((n) => n.name).sort(),
+        junctions: sheet.junctions.length,
+        labels: sheet.labels.length,
+        groups: sheet.groups
+          .map((g) => ({ name: g.name, members: g.blockIds.map((id) => blockName(id)).sort() }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+        graphicPaths: sheet.graphicPaths.length,
+        strokes: sheet.strokes.length,
+      })
+    },
+    atomicMixedOpRollbackProbe: () => {
+      const proj = project.value
+      const manager = ensureProjectTransactions()
+      const sheetId = activeSheetId()
+      if (!proj || !manager || !sheetId) return { ok: false, reason: 'no project' }
+      const beforeProject = serializeProject(proj)
+      const beforePast = edits().historyCounts().past
+      const beforeSel = canonicalSelection.value
+        .map((r) => `${r.kind}:${r.id}`)
+        .sort()
+        .join(',')
+      const beforeClip = clip
+        ? JSON.stringify({
+            blocks: clip.blocks.map((b) => b.id),
+            graphicPaths: clip.graphicPaths?.map((p) => p.id) ?? [],
+            strokes: clip.strokes?.map((s) => s.id) ?? [],
+          })
+        : null
+      const beforePasteCount = clipPasteCount
+      const fragment = captureSelectionForCopy(doc.value, canonicalSelection.value)
+      if (!fragment) return { ok: false, reason: 'empty fragment' }
+      const result = manager.transact('UA1e.1d rollback probe', (p) => {
+        const sheet = documentById(p, sheetId)
+        if (!sheet) return { ok: false as const, message: 'missing sheet' }
+        pasteFragment(sheet, fragment, DUPLICATE_OFFSET, DUPLICATE_OFFSET)
+        return { ok: false as const, message: 'UA1e.1d probe abort' }
+      })
+      const afterProject = serializeProject(proj)
+      const afterPast = edits().historyCounts().past
+      const afterSel = canonicalSelection.value
+        .map((r) => `${r.kind}:${r.id}`)
+        .sort()
+        .join(',')
+      const afterClip = clip
+        ? JSON.stringify({
+            blocks: clip.blocks.map((b) => b.id),
+            graphicPaths: clip.graphicPaths?.map((p) => p.id) ?? [],
+            strokes: clip.strokes?.map((s) => s.id) ?? [],
+          })
+        : null
+      const ok =
+        !result.ok &&
+        beforeProject === afterProject &&
+        beforePast === afterPast &&
+        beforeSel === afterSel &&
+        beforeClip === afterClip &&
+        beforePasteCount === clipPasteCount
+      return { ok, aborted: !result.ok, message: result.ok ? 'expected refused commit' : result.message }
+    },
     editorKeyDown: (key: string) => {
       onKey(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
     },
@@ -10190,6 +10154,10 @@ defineExpose({ roundTrip, doc, benchContext, benchCleanup, canonicalSelection })
           {{ mixedSelectionInspector.blocks }} blocks · {{ mixedSelectionInspector.paths }} paths ·
           {{ mixedSelectionInspector.strokes }} strokes
         </p>
+        <div class="mixed-lock-actions" data-universal-mixed-lock-actions>
+          <button type="button" data-universal-lock-all @click="runUniversalLockUnlock(true)">Lock all</button>
+          <button type="button" data-universal-unlock-all @click="runUniversalLockUnlock(false)">Unlock all</button>
+        </div>
       </template>
       <template v-else-if="activeGroup">
         <p data-group-inspector>Group</p>

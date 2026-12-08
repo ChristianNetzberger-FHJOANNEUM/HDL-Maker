@@ -561,7 +561,7 @@ async function main(): Promise<void> {
       issues.push(`F1-3: ${err instanceof Error ? err.message : String(err)}`)
     }
 
-    // F1-4: locked + unlocked copy — only unlocked pasted copy may translate (seed doc A + locked B)
+    // F1-4: locked source + unlocked source → paste yields unlocked copies (UA1e.1d OD-d3); sources unchanged on sheet
     const { doc: lockDoc, ids: lockSeedIds } = seedDoc()
     await page.evaluate(
       (j) => window.__C2E_DRIVER__!.openProjectJson(j),
@@ -587,14 +587,14 @@ async function main(): Promise<void> {
     }, mixedPasted)
     const unlockedPasted = lockedFlags.filter((r) => !r.locked).map((r) => r.id)
     const lockedPasted = lockedFlags.filter((r) => r.locked).map((r) => r.id)
-    if (lockedPasted.length < 1) issues.push('F1-4: expected a locked pasted copy (source B was locked)')
-    if (unlockedPasted.length < 1) issues.push('F1-4: expected an unlocked pasted copy')
+    if (lockedPasted.length > 0) issues.push('F1-4: pasted copies must be unlocked (UA1e.1d OD-d3)')
+    if (unlockedPasted.length < 2) issues.push('F1-4: expected two unlocked pasted copies')
     try {
       const moveMixed = await bodyDragOnSelectedPaths(page, mixedPasted, false)
       assertClipboardMove(issues, 'F1-4 locked mix', mixedPasted, moveMixed, {
         minSelected: 2,
         minMovedIds: unlockedPasted,
-        maxMovedIds: lockedPasted,
+        maxMovedIds: [],
       })
     } catch (err) {
       issues.push(`F1-4: ${err instanceof Error ? err.message : String(err)}`)

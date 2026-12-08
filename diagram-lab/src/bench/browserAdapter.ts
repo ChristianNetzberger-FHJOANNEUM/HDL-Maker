@@ -69,6 +69,17 @@ export type BenchmarkStageContext = {
   navigateOpenInstance?: (blockId: string) => void
   navigateGoRoot?: () => void
   hierarchySnapshotProbe?: () => { hasPending: boolean; pendingLength: number }
+  getClipPasteCount?: () => number
+  benchCopySelection?: () => void
+  benchDuplicateSelection?: () => void
+  benchPasteSelection?: () => void
+  benchDeleteSelection?: () => void
+  benchRedo?: () => void
+  benchLockAll?: () => void
+  benchUnlockAll?: () => void
+  historyPast?: () => number
+  atomicMixedOpRollbackProbe?: () => { ok: boolean; reason?: string; message?: string; aborted?: boolean }
+  structuralConnectivityDigest?: () => string
 }
 
 export type ViewportMeasureDiagnostics = {

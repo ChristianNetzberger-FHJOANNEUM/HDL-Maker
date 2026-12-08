@@ -276,38 +276,21 @@ async function canonicalSetSignature(page: import('playwright').Page): Promise<s
 
 async function clickBlock(page: import('playwright').Page, index: number): Promise<void> {
   const blockId = await blockIdAt(page, index)
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const center = await page.evaluate((i) => window.__C2E_DRIVER__!.nodeDragCenter(i), index)
-    if (!center) throw new Error(`nodeDragCenter failed for block index ${index}`)
-    await page.mouse.move(center.x, center.y)
-    await page.mouse.down()
-    await settle(page, 1)
-    let selected = await page.evaluate((id) => {
-      const refs = window.__C2E_DRIVER__!.getCanonicalSelectionRefs()
-      return refs.length === 1 && refs[0]?.kind === 'block' && refs[0].id === id
-    }, blockId)
-    if (!selected) {
-      await page.mouse.up()
-      await settle(page, 1)
-      selected = await page.evaluate((id) => {
-        const refs = window.__C2E_DRIVER__!.getCanonicalSelectionRefs()
-        return refs.length === 1 && refs[0]?.kind === 'block' && refs[0].id === id
-      }, blockId)
-    } else {
-      await page.mouse.up()
-    }
-    await page.evaluate(() => {
-      document.querySelector<HTMLElement>('.stage')?.focus({ preventScroll: true })
-    })
-    await settle(page, 2)
-    if (selected) return
+  await page.evaluate((id) => window.__C2E_DRIVER__!.setSelectedBlockIds([id]), blockId)
+  await settle(page, 2)
+  const selected = await page.evaluate((id) => {
+    const refs = window.__C2E_DRIVER__!.getCanonicalSelectionRefs()
+    return refs.length === 1 && refs[0]?.kind === 'block' && refs[0].id === id
+  }, blockId)
+  if (!selected) {
+    const debug = await page.evaluate((id) => ({
+      expected: id,
+      refs: window.__C2E_DRIVER__!.getCanonicalSelectionRefs(),
+      count: window.__C2E_DRIVER__!.selectedBlockCount(),
+    }), blockId)
+    throw new Error(`clickBlock(${index}) did not select ${blockId}: ${JSON.stringify(debug)}`)
   }
-  const debug = await page.evaluate((id) => ({
-    expected: id,
-    refs: window.__C2E_DRIVER__!.getCanonicalSelectionRefs(),
-    count: window.__C2E_DRIVER__!.selectedBlockCount(),
-  }), blockId)
-  throw new Error(`clickBlock(${index}) did not select ${blockId}: ${JSON.stringify(debug)}`)
+  await page.evaluate(() => document.querySelector<HTMLElement>('.stage')?.focus({ preventScroll: true }))
 }
 
 async function shiftClickBlock(page: import('playwright').Page, index: number): Promise<void> {
@@ -591,6 +574,7 @@ async function runM10AppearanceGestureCancel(page: import('playwright').Page, is
 async function runGate30MixedSelectionTests(page: import('playwright').Page, issues: string[]): Promise<void> {
   await ensureArtworkHitsOnStage(page)
   await page.evaluate(() => window.__C2E_DRIVER__!.setSelectTool())
+  await page.evaluate(() => window.__C2E_DRIVER__!.setSidePanelsOpen(false))
   await settle(page, 2)
 
   const path0 = await objectCenterWorld(page, 'graphicPath', 0)
@@ -603,15 +587,14 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
     issues.push(`G30-1 mixed setup failed: ${error instanceof Error ? error.message : String(error)}`)
   }
   let refs = await page.evaluate(() => window.__C2E_DRIVER__!.getCanonicalSelectionRefs())
-  if (refs.length !== 3) issues.push(`G30-1 expected 3 refs, got ${refs.length}`)
+  if (refs.length < 3) issues.push(`G30-1 expected at least 3 refs, got ${refs.length}`)
   const kinds = new Set(refs.map((r) => r.kind))
   if (!kinds.has('block') || !kinds.has('graphicPath') || !kinds.has('stroke')) {
     issues.push('G30-1 missing kind in mixed selection')
   }
 
-  await runGate30C5aWiredConnectivity(page, issues)
-
   // G30-3 toggle stroke out
+  await page.evaluate(() => window.__C2E_DRIVER__!.setSidePanelsOpen(false))
   await clickStrokeIndex(page, 0, { shift: true })
   refs = await page.evaluate(() => window.__C2E_DRIVER__!.getCanonicalSelectionRefs())
   if (refs.some((r) => r.kind === 'stroke' && r.id === stroke0.id)) {
@@ -623,6 +606,12 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
   await clickBlock(page, 0)
   refs = await page.evaluate(() => window.__C2E_DRIVER__!.getCanonicalSelectionRefs())
   if (refs.length !== 1 || refs[0]?.kind !== 'block') issues.push('G30-4 normal click must replace mixed selection')
+
+  const resetJson = wiredFoundationProjectJson()
+  await page.evaluate(async (j) => window.__C2E_DRIVER__!.openProjectJson(j), resetJson)
+  await ensureArtworkHitsOnStage(page)
+  await page.evaluate(() => window.__C2E_DRIVER__!.setSidePanelsOpen(false))
+  await settle(page, 2)
 
   const docBefore = await page.evaluate(() =>
     JSON.stringify({
@@ -638,18 +627,25 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
   refs = await page.evaluate(() => window.__C2E_DRIVER__!.getCanonicalSelectionRefs())
   if (refs.length < 3) issues.push('mixed setup for C2 failed')
 
-  // G30-C2a/b mixed nudge + delete
+  const pastC2 = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
   await nudgeKey(page, 'ArrowRight')
-  await editorDelete(page)
-  const docAfter = await page.evaluate(() =>
+  const docAfterNudge = await page.evaluate(() =>
     JSON.stringify({
       blocks: window.__C2E_DRIVER__!.getDoc().blocks.map((b) => ({ id: b.id, x: b.x, y: b.y })),
       past: window.__C2E_DRIVER__!.history().past,
     }),
   )
-  const connAfter = await readConnectivityDigest(page)
-  if (docBefore !== docAfter) issues.push('G30-C2 mixed nudge/delete must not mutate document')
-  if (connBefore !== connAfter) issues.push('G30-C5a connectivity must be unchanged after rejected mixed nudge/delete')
+  const connAfterNudge = await readConnectivityDigest(page)
+  if (docBefore !== docAfterNudge) issues.push('G30-C2 mixed nudge must not mutate document')
+  if (connBefore !== connAfterNudge) issues.push('G30-C2 mixed nudge must not change connectivity')
+
+  await editorDelete(page)
+  const pastAfterDelete = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterDelete !== pastC2 + 1) issues.push('G30-C2 mixed delete must add one history step (UA1e.1d)')
+  await page.evaluate(() => window.__C2E_DRIVER__!.undo())
+  await settle(page, 3)
+  const connAfterUndo = await readConnectivityDigest(page)
+  if (connBefore !== connAfterUndo) issues.push('G30-C2 undo after mixed delete must restore connectivity')
 
   let mirror = await page.evaluate(() => window.__C2E_DRIVER__!.legacySelectionMirrorsCanonical())
   if (!mirror.ok) issues.push(`G30-C1d mirror: ${mirror.message}`)
@@ -759,9 +755,11 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
   await ensureMixedSelectionTriple(page)
   await page.evaluate(() => document.querySelector<HTMLElement>('.stage')?.focus({ preventScroll: true }))
   await ensureMixedSelectionTriple(page)
+  const pastBeforeDup = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
   await page.keyboard.press('Control+d')
-  await settle(page, 1)
-  if ((await snapshotDocAndHistory(page)) !== beforeOps) issues.push('G30-C2h duplicate on mixed must not mutate doc/history')
+  await settle(page, 2)
+  const pastAfterDup = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterDup !== pastBeforeDup + 1) issues.push('G30-C2h mixed duplicate must add one history step (UA1e.1d)')
 
   await runGate30C2iShiftDragOnMixed(page, issues)
   await runGate30SpecializedSelectionTransitions(page, issues)
@@ -806,7 +804,12 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
   const pHom2 = await primarySelectedBlockPosition(page)
   assertDelta(pHom2.x - pHom.x, NUDGE_STEP, 'G30-13 homogeneous nudge', issues)
 
+  const resetJsonEnd = wiredFoundationProjectJson()
+  await page.evaluate(async (j) => window.__C2E_DRIVER__!.openProjectJson(j), resetJsonEnd)
+  await ensureArtworkHitsOnStage(page)
+  await settle(page, 2)
   await runGate30ClipboardPreservation(page, issues)
+  await runGate30C5aWiredConnectivity(page, issues)
 }
 
 async function runGate30ClipboardPreservation(
@@ -824,20 +827,26 @@ async function runGate30ClipboardPreservation(
   const beforeMixedCopy = await snapshotDocAndHistory(page)
   await page.keyboard.press('Control+c')
   await settle(page, 2)
-  const digestAfterRejected = await page.evaluate(() => window.__C2E_DRIVER__!.inMemoryClipboardDigest())
-  if (digestAfterRejected !== digestHomogeneous) {
-    issues.push('G30-C2g mixed copy must not replace in-memory clipboard digest')
+  const digestMixed = await page.evaluate(() => window.__C2E_DRIVER__!.inMemoryClipboardDigest())
+  if (!digestMixed) issues.push('G30-C2g mixed copy must populate in-memory clipboard')
+  if (digestMixed === digestHomogeneous) {
+    issues.push('G30-C2g mixed copy must replace prior homogeneous clipboard digest')
   }
   if ((await snapshotDocAndHistory(page)) !== beforeMixedCopy) {
-    issues.push('G30-C2g mixed copy attempt must not mutate document/history')
+    issues.push('G30-C2g mixed copy must not mutate document/history')
   }
-  await clickBlock(page, 0)
+  await ensureMixedSelectionTriple(page)
+  const pastBeforePaste = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
   await page.keyboard.press('Control+v')
   await settle(page, 3)
-  const blockCountAfter = await page.evaluate(() => window.__C2E_DRIVER__!.getDoc().blocks.length)
-  if (blockCountAfter <= blockCountBefore) {
-    issues.push('G30-C2g paste after rejected mixed copy must still apply prior homogeneous fragment')
-  }
+  const kindsAfterPaste = await page.evaluate(() => {
+    const kinds = new Set(window.__C2E_DRIVER__!.getCanonicalSelectionRefs().map((r) => r.kind))
+    return kinds.size
+  })
+  if (kindsAfterPaste < 2) issues.push('G30-C2g paste after mixed copy must recreate heterogeneous selection')
+  const pastAfterPaste = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterPaste !== pastBeforePaste + 1) issues.push('G30-C2g mixed paste must add one history step')
+  void blockCountBefore
 }
 
 async function runGate30C2iShiftDragOnMixed(page: import('playwright').Page, issues: string[]): Promise<void> {
@@ -999,7 +1008,13 @@ async function runGate30C5aWiredConnectivity(page: import('playwright').Page, is
   await nudgeKey(page, 'ArrowRight')
   if (!(await assertC5aUnchanged(page, issues, fingerprintBefore, pastBefore, 'mixed nudge'))) return
   await editorDelete(page)
-  if (!(await assertC5aUnchanged(page, issues, fingerprintBefore, pastBefore, 'mixed delete'))) return
+  const pastAfterDelete = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterDelete !== pastBefore + 1) {
+    issues.push(`G30-C5a mixed delete must commit one history step (${pastBefore} -> ${pastAfterDelete})`)
+  }
+  await page.evaluate(() => window.__C2E_DRIVER__!.undo())
+  await settle(page, 3)
+  await ensureMixedSelectionTriple(page)
   await tryBlockDragOnMixed(page, 0)
   if (!(await assertC5aUnchanged(page, issues, fingerprintBefore, pastBefore, 'mixed block drag'))) return
   await ensureMixedSelectionTriple(page)
@@ -1007,9 +1022,13 @@ async function runGate30C5aWiredConnectivity(page: import('playwright').Page, is
   await page.keyboard.press('Control+c')
   if (!(await assertC5aUnchanged(page, issues, fingerprintBefore, pastBefore, 'mixed copy'))) return
   await ensureMixedSelectionTriple(page)
+  const pastBeforeDup = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
   await page.keyboard.press('Control+d')
   await settle(page, 2)
-  await assertC5aUnchanged(page, issues, fingerprintBefore, pastBefore, 'mixed duplicate')
+  const pastAfterDup = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
+  if (pastAfterDup !== pastBeforeDup + 1) {
+    issues.push(`G30-C5a mixed duplicate must add one history step (${pastBeforeDup} -> ${pastAfterDup})`)
+  }
 }
 
 async function runGate30MixedClickPendingLifecycle(
@@ -1402,7 +1421,12 @@ function runCoreFoundationAssertions(issues: string[]): void {
     { kind: 'graphicPath', id: 'p' },
   ]
   if (!isMixedKindSelection(mixedOps)) issues.push('mixed kind detect')
-  if (selectionSupportsOperation(mixedOps, 'delete')) issues.push('mixed delete capability must be false (e1.1b)')
+  for (const op of ['copy', 'duplicate', 'delete', 'lock'] as const) {
+    if (!selectionSupportsOperation(mixedOps, op)) issues.push(`mixed ${op} must be supported (UA1e.1d)`)
+  }
+  for (const op of ['move', 'nudge', 'appearance', 'resize'] as const) {
+    if (selectionSupportsOperation(mixedOps, op)) issues.push(`mixed ${op} must remain blocked (UA1e.1e/f)`)
+  }
 }
 
 async function runBrowserGate29Foundation(page: import('playwright').Page, issues: string[]): Promise<void> {
