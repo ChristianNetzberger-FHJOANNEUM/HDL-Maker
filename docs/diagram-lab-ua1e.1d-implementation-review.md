@@ -2,7 +2,7 @@
 
 **Status:** **ACCEPTED** — see [acceptance](diagram-lab-ua1e.1d-acceptance.md).  
 **Baseline:** UA1e.1c **`9d9f1a9`**.  
-**Product commit:** **`46eee85`**.  
+**Product commit:** **`45049c0`** (`feat(diagram-lab): complete UA1e.1d universal object operations`, not pushed).  
 **Not pushed.**
 
 ---

@@ -1,7 +1,7 @@
 # Diagram Lab — UA1e.1d Universal Object Operations
 
 **Status:** **ACCEPTED** (manual + automated sign-off 2026-12-08).  
-**Product baseline:** UA1e.1c **`9d9f1a9`** → UA1e.1d **`46eee85`** (see [implementation review](diagram-lab-ua1e.1d-implementation-review.md)).  
+**Product baseline:** UA1e.1c **`9d9f1a9`** → UA1e.1d **`45049c0`** (see [implementation review](diagram-lab-ua1e.1d-implementation-review.md)).  
 **Not pushed.**
 
 ---
