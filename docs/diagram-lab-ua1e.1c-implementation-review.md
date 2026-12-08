@@ -203,10 +203,47 @@ See [acceptance](diagram-lab-ua1e.1c-acceptance.md) — **10/10** M-c, **8/8** F
 
 ## 14. Product checkpoint commit
 
-**Hash:** `9981655` (local; not pushed). Includes product, permanent tests, runners, UA1e.1c docs.
+**Authoritative hash:** **`9d9f1a9`** (local; not pushed). Single UA1e.1c product checkpoint on baseline `780668e`.
+
+Earlier short hashes in draft notes (`9981655`, `d482ad4`, …) are **obsolete amend-chain artifacts** — do not use for baselines.
+
+---
+
+## 15. Fix C (post–Fix-1-F1 closure) — documentation addendum
+
+**Not** covered by manual F1-1…F1-8 sign-off (Fix C landed after that matrix).
+
+| Item | Detail |
+| --- | --- |
+| **Root cause** | `onFile` handler for `.project.json` set `navigation.value` but left `sheetTabs` empty until a later `ensureOpenSheetTab` (e.g. hierarchy open). Root sheet had no tab UI → **VM10** could not exercise real tab switching after File → Open. |
+| **Before** | Project File → Open: navigation bound, `sheetTabs = []`, first navigation added tabs ad hoc. |
+| **After** | `resetSheetTabsForLocation(navigation.value)` immediately after `navigation.value = rootLocation(nextProject)` (same pattern as new-project / sample load at ~5233, ~5521). |
+| **Semantics** | Aligns project open with other project-entry paths: always one tab for the active location; `ensureOpenSheetTab` / hierarchy open unchanged; view-memory keys remain document-id tabs (`sheetTabs.ts`). No HDL or selection-owner change. |
+| **Automated proof** | `d5d0-ua1e1c-hierarchy-view-memory-user-path.ts` — **VM10** requires `>=2` tabs, clicks tab, asserts selection restore (preview + dev). Gates 1–31 include this script. |
+| **Manual follow-up** | Compact check recommended: **M-c6-FixC** — File → Open foundation project on `/`, confirm ≥1 visible sheet tab before hierarchy; switch tabs with mixed selection (same as M-c6 sheet-tab path). **Not** yet classified as user-signed manual PASS. |
+
+---
+
+## 16. Snapshot lifecycle — evidence map (precise)
+
+Do **not** treat **F1-8** as proof of every Esc / cancel / mid-gesture edge without the rows below.
+
+| Scenario | Automated | Manual |
+| --- | --- | --- |
+| Idle / after load — no pending snapshot | `d5d0-ua1e1c-snapshot-lifecycle-bench.ts` (`hierarchySnapshotProbe`) | — |
+| Consume on successful hierarchy open | Same bench (`navigateOpenInstance` driver path) | F1-8 **PASS** |
+| Clear on project switch | Same bench | F1-8 **PASS** |
+| Full hierarchy mixed restore (parent selection) | `d5d0-ua1e1c-hierarchy-view-memory-user-path.ts` VM1 | F1-1 **PASS** |
+| Parent vs child different selections | Hierarchy user-path VM2 UI + vm-bench | F1-2 **PASS** |
+| Sheet tab switch + view memory | Hierarchy user-path VM10 | F1-5 **PASS** |
+| Single click without dblclick | — | F1-8 **PASS** (no spurious restore) |
+| Selection changed before dblclick | — | F1-8 **PASS** |
+| Dblclick different block / Esc / cancel | — | F1-8 **PASS** only (no dedicated automated Esc test) |
+
+Gap: **Esc / cancelled hierarchy gesture** — manual F1-8 only; no permanent bench test yet (acceptable per closure; optional Gate 32+ hardening).
 
 ---
 
 ## STOP
 
-UA1e.1c **ACCEPTED**. No UA1e.1d implementation in this checkpoint.
+UA1e.1c **ACCEPTED** (`9d9f1a9`). UA1e.1d = preflight only until freigabe.

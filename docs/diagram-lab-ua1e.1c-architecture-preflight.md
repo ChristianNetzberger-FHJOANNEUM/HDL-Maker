@@ -1,8 +1,8 @@
 # Diagram Lab — UA1e.1c Universal Marquee and Select All (Architecture Preflight)
 
-**Status:** Architecture **ACCEPTED** — **implementation authorized** 2026-12-08; product **PENDING** manual M-c sign-off ([acceptance](diagram-lab-ua1e.1c-acceptance.md)).  
+**Status:** **ACCEPTED** — product checkpoint **`9d9f1a9`** ([acceptance](diagram-lab-ua1e.1c-acceptance.md)).  
 **Parent:** [UA1e.1 universal selection architecture](diagram-lab-ua1e.1-universal-selection-architecture-preflight.md) (slice **e1.1c**).  
-**Baseline product:** UA1e.1b **ACCEPTED** — commit **`780668e`** ([acceptance](diagram-lab-ua1e.1b-acceptance.md), [implementation review](diagram-lab-ua1e.1b-implementation-review.md)).  
+**Baseline product:** UA1e.1b **`780668e`**; UA1e.1c **`9d9f1a9`**.  
 **Out of scope:** mixed object operations (e1.1d–f), final legacy cutover (e1.1g), audio/TCP pilots, new dependencies, roadmap reorder.  
 **No push.**
 

@@ -1,7 +1,7 @@
 # Diagram Lab — UA1e.1c Universal Marquee, Select All, Sheet View Memory
 
 **Status:** **ACCEPTED** (2026-12-08) — consolidated manual **10/10 PASS**; Fix 1 re-acceptance **8/8 PASS**; full automated regression **PASS**.  
-**Product commit:** UA1e.1c local product checkpoint on `main` (baseline UA1e.1b `780668e`; hash recorded in implementation review §14).  
+**Product commit:** **`9d9f1a9`** (local; baseline UA1e.1b `780668e`).  
 **Docs checkpoint:** `a5fe7f8` (strategic docs).  
 **Decisions D1–D6:** APPROVED (see preflight). **No push.**
 
@@ -19,7 +19,7 @@
 
 - **A** — `showLocation` required `sameDocument && memory` for selection restore while viewport restored from `memory` alone; cross-document return from child → parent cleared selection.
 - **B** — Click before double-click on hierarchy open reduced mixed selection to one block; `rememberView()` on leave stored only that block. Mitigation: `hierarchyOpenSelectionSnapshot` + `stashViewMemoryForHierarchyOpen` in `openInstance`.
-- **C** (closure) — `File → Open` for `.project.json` did not call `resetSheetTabsForLocation`; sheet tabs empty until hierarchy open (blocked VM10 real tab switch).
+- **C** (closure) — `File → Open` for `.project.json` did not call `resetSheetTabsForLocation`; sheet tabs empty until hierarchy open (blocked VM10 real tab switch). Introduced after F1 sign-off — see implementation review §15; compact manual **M-c6-FixC** recommended.
 
 ### Fix 1 re-acceptance (F1-1…F1-8)
 
