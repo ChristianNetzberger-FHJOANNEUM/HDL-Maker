@@ -170,7 +170,7 @@ Existing **Architecture Decision Gate** after UA1e.1g unchanged. Additional ques
 - **Path A:** New audio block from library/type definition.  
 - **Path B:** Specialize existing generic block.
 
-Evaluate: identity/appearance, typed attrs/ports, inspector reuse, selection/ops, copy/paste, lock, undo, core churn, avoidance of new selection domains, **no silent runtime start**. Pilot **not** auto-authorized.
+Evaluate: identity/appearance, typed attrs/ports, inspector reuse, selection/ops, copy/paste, lock, undo, core churn, avoidance of new selection domains, **no silent runtime start**. Full staged validation path: [Real-Time Audio Processing Laboratory pilot (AP0–AP7)](diagram-lab-real-time-audio-processing-laboratory-vertical-pilot-vision.md) — this thought experiment informs **AP1**. Pilot **not** auto-authorized.
 
 ---
 

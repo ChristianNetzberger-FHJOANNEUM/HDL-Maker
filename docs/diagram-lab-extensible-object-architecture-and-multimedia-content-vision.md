@@ -193,7 +193,9 @@ Such an “explanation region” should be reusable as a **heterogeneous unit** 
 
 ## A8 — Architecture validation pilot (passive audio objects)
 
-**Decision gate:** only **after UA1e.1g** (universal selection cutover) — **not** authorized by this document. Ordering relative to **UA1d** remains an open program decision.
+**Full vertical pilot (documentation):** [Real-Time Audio Processing Laboratory — AP0–AP7](diagram-lab-real-time-audio-processing-laboratory-vertical-pilot-vision.md). **This section (A8) is stage AP1** — passive configurables only; later stages add runtime, DSP, and instrumentation under the same core spine.
+
+**Decision gate:** only **after Core Architecture Baseline 1.0** (and UA1e.1g cutover on the binding roadmap) — **not** authorized by this document. Ordering relative to **UA1d** remains an open program decision.
 
 **Proposed library (illustrative):** *Audio & Signal Processing* with passive configurables only:
 

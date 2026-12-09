@@ -661,7 +661,7 @@ No linear schedule for §15. Illustrative **dependencies** and **gates** (protot
 
 **Principle:** *Education First – Engineering Capable.* Post-baseline, prefer extending the shared spine for didactic/scientific pilots rather than parallel stacks.
 
-**Optional pilot (decision only after baseline):** Passive Audio Components (semantic types, symbol, inspector, ports, persistence — **no** audio runtime, mic, or network). Optional second probe: specialise a generic block to a semantic audio object ([semantic object evolution](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md)). **No** pilot auto-authorization.
+**Optional vertical pilot (decision only after baseline):** [Real-Time Audio Processing Laboratory](diagram-lab-real-time-audio-processing-laboratory-vertical-pilot-vision.md) — stages **AP0–AP7** from architecture preflight through passive audio objects (**AP1**, legacy passive scope), executable graph, real-time DSP, virtual instrumentation, communications lab, performance validation, and a complete educational application. Browser Web Audio / AudioWorklet is the preferred first runtime candidate; **no** auto-start on document open; **no** audio samples via Vue/Pinia reactivity. Passive-only scope remains [extensible object A8](diagram-lab-extensible-object-architecture-and-multimedia-content-vision.md#a8--architecture-validation-pilot-passive-audio-objects); generic-block specialization: [semantic object evolution §15](diagram-lab-semantic-object-evolution-and-progressive-design-refinement-vision.md). **No** pilot auto-authorization.
 
 Independent editor roadmap unchanged: UA1d, UA1e.2, D5e, DLP1, DLP2 ([§Ecosystem priority](#ecosystem-priority-dec-2026)).
 

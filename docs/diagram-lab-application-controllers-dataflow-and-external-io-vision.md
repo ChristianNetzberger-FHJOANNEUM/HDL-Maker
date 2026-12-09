@@ -210,6 +210,8 @@ Shared abstractions: graph topology, buffer descriptors, **explicit** start/paus
 
 ## 7. Real-time audio I/O (A8)
 
+**Staged validation pilot (documentation):** [Real-Time Audio Processing Laboratory AP0–AP7](diagram-lab-real-time-audio-processing-laboratory-vertical-pilot-vision.md) — AP3+ exercises this section under load; AP1 remains passive types only.
+
 Audio source/sink as **adapter blocks** at the runtime boundary — **not** in generic diagram core.
 
 **Time scales (example):** 48 kHz audio, 128-sample blocks (~2.67 ms/block) vs 30 Hz GUI — **no** per-sample Vue reactivity or document transactions.
