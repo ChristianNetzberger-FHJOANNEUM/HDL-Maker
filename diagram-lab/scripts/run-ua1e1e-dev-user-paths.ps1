@@ -65,6 +65,24 @@ try {
   npx tsx scripts/d5d0-ua1e1e-p3-connectivity-user-path.ts
   if ($LASTEXITCODE -ne 0) { throw "33 P3 user-path dev failed exit $LASTEXITCODE" }
 
+  Write-Host "=== Dev user-path: ua1e1e P4 mixed shift+drag duplicate ===" -ForegroundColor Cyan
+  npx tsx scripts/d5d0-ua1e1e-p4-mixed-duplicate-pack.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P4 pack dev failed exit $LASTEXITCODE" }
+  npx tsx scripts/d5d0-ua1e1e-p4-mixed-duplicate-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P4 user-path dev failed exit $LASTEXITCODE" }
+  npx tsx scripts/d5d0-ua1e1e-p4-fix1-pack.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P4 Fix1 pack dev failed exit $LASTEXITCODE" }
+  npx tsx scripts/d5d0-ua1e1e-p4-fix1-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P4 Fix1 user-path dev failed exit $LASTEXITCODE" }
+  npx tsx scripts/d5d0-ua1e1e-p4-fix2-pack.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P4 Fix2 pack dev failed exit $LASTEXITCODE" }
+  npx tsx scripts/d5d0-ua1e1e-p4-fix2-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P4 Fix2 user-path dev failed exit $LASTEXITCODE" }
+  npx tsx scripts/d5d0-ua1e1e-p4-fix3-pack.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P4 Fix3 pack dev failed exit $LASTEXITCODE" }
+  npx tsx scripts/d5d0-ua1e1e-p4-fix3-user-path.ts
+  if ($LASTEXITCODE -ne 0) { throw "33 P4 Fix3 user-path dev failed exit $LASTEXITCODE" }
+
   Write-Host "All UA1e.1e dev user-path gates PASS on $url" -ForegroundColor Green
 } finally {
   Stop-Vite

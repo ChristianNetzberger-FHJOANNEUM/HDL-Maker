@@ -497,6 +497,7 @@ async function tryPathDragOnMixed(page: import('playwright').Page): Promise<void
   await settle(page, 2)
 }
 
+/** Sub-threshold Shift+drag — must not commit move/duplicate (UA1e.1e P4 gesture arbitration). */
 async function tryShiftDragBlockOnMixed(page: import('playwright').Page, blockIndex: number): Promise<void> {
   const center = await page.evaluate((i) => window.__C2E_DRIVER__!.nodeDragCenter(i), blockIndex)
   if (!center) throw new Error('nodeDragCenter for shift drag')
@@ -504,7 +505,7 @@ async function tryShiftDragBlockOnMixed(page: import('playwright').Page, blockIn
   try {
     await page.mouse.move(center.x, center.y)
     await page.mouse.down()
-    await page.mouse.move(center.x + 40, center.y + 10, { steps: 5 })
+    await page.mouse.move(center.x + 2, center.y + 1, { steps: 2 })
     await page.mouse.up()
     await settle(page, 2)
   } finally {
@@ -937,6 +938,8 @@ async function runGate30MixedSelectionTests(page: import('playwright').Page, iss
   await settle(page, 2)
   const pastAfterDup = await page.evaluate(() => window.__C2E_DRIVER__!.history().past)
   if (pastAfterDup !== pastBeforeDup + 1) issues.push('G30-C2h mixed duplicate must add one history step (UA1e.1d)')
+  await page.keyboard.press('Control+z')
+  await settle(page, 2)
 
   await runGate30C2iShiftDragOnMixed(page, issues)
   await runGate30SpecializedSelectionTransitions(page, issues)

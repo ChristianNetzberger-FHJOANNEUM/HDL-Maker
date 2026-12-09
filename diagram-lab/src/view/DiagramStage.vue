@@ -449,11 +449,15 @@ import {
 } from '../core/sheetTabs'
 import { GestureCloseLatch, actionForRedoWhileGesturing } from './gestureGuard'
 import {
+  applyMixedShiftDragDuplicateCommit,
+  applyMixedShiftDragDuplicatePreview,
+  captureSelectionFragment,
   captureSelectionForCopy,
   planDelete,
   planDuplicate,
   planLockUnlock,
   planPaste,
+  type MixedShiftDragDuplicatePreviewState,
   type OperationApplyResult,
   type OperationPlan,
 } from '../core/universalObjectOperations'
@@ -985,11 +989,16 @@ let mixedKindClickPending: {
   clientY: number
   locked: boolean
   maxMove: number
+  /** Frozen at pointerdown — later Shift changes do not retarget the gesture. */
+  gestureIntent: 'move' | 'duplicate'
+  /** Shift+duplicate pending: additive click already applied on pointerdown (P4 Fix-2). */
+  additiveSelectionOnPointerDown: boolean
 } | null = null
 /** After a mixed block pointer gesture exceeds drag threshold, ignore the following Vue Flow node-click. */
 let mixedBlockGestureClickSuppressed = false
 let lastMixedBlockPointerDown: { x: number; y: number } | null = null
 let mixedBodyDrag: {
+  mode: 'move' | 'duplicate'
   movable: ObjectRef[]
   baselines: MixedMoveBaselines
   baselineAnchor: MovableBBox
@@ -999,6 +1008,8 @@ let mixedBodyDrag: {
   lastDx: number
   lastDy: number
   pointerId: number
+  sourceSelectionRefs?: ObjectRef[]
+  duplicatePreview?: MixedShiftDragDuplicatePreviewState
 } | null = null
 const mixedKindClickWindowCapture = { capture: true }
 const mixedBodyWindowCapture = { capture: true }
@@ -1403,6 +1414,34 @@ const frame = ref<{ mode: 'fit' | 'set'; x: number; y: number; width: number; he
 const viewMemory = new Map<string, { viewport: { x: number; y: number; zoom: number }; selection: ObjectRef[] }>()
 /** Pre–click selection preserved when opening a child diagram via double-click (clicks run before navigation). */
 let hierarchyOpenSelectionSnapshot: ObjectRef[] | null = null
+/** Suppress hierarchy open from node dblclick after modifier-driven mixed selection on openable blocks. */
+let hierarchyNavSuppressUntil = 0
+
+function modifierBlocksHierarchyNavigation(event: MouseEvent): boolean {
+  return (
+    event.shiftKey ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    mixedKindClickPending !== null ||
+    mixedBodyDrag !== null
+  )
+}
+
+function markHierarchyNavSuppressedAfterModifierGesture(event: PointerEvent | MouseEvent): void {
+  if (event.shiftKey || event.altKey) hierarchyNavSuppressUntil = Date.now() + 500
+}
+
+/** Keep the broadest parent mixed selection when dblclick legs shrink selection before navigation. */
+function preserveParentMixedHierarchySnapshot(): void {
+  const current = normalizeRefs(canonicalSelection.value)
+  const prev = hierarchyOpenSelectionSnapshot
+  if (!prev?.length) {
+    hierarchyOpenSelectionSnapshot = current
+    return
+  }
+  if (current.length >= prev.length) hierarchyOpenSelectionSnapshot = current
+}
 const navPast: HierarchyLocation[] = []
 const navFuture: HierarchyLocation[] = []
 const rebindChoice = ref<Record<string, string>>({})
@@ -3245,30 +3284,16 @@ function stopMixedBodyGestures(): void {
   clearMixedBodyDragListeners()
 }
 
-function beginMixedBodyDrag(event: PointerEvent): boolean {
+function mixedSelectionDuplicateRefs(): ObjectRef[] {
   const refs = normalizeRefs(canonicalSelection.value)
-  if (!selectionSupportsOperation(refs, 'move')) return false
-  const movable = refsPermittedForOperation(doc.value, refs, 'move')
-  if (movable.length === 0) return false
-  const baselines = captureMixedMoveBaselines(doc.value, movable)
-  const baselineAnchor = movableUnionTopLeft(doc.value, movable)
-  if (!baselineAnchor) return false
-  if (edits().isGesturing) cancelActiveDocumentGesture()
-  const pointerOrigin = clientToWorld(event)
-  mixedBodyDrag = {
-    movable,
-    baselines,
-    baselineAnchor,
-    pointerOrigin,
-    documentId: doc.value.id,
-    cancelled: false,
-    lastDx: 0,
-    lastDy: 0,
-    pointerId: event.pointerId,
-  }
-  beginSheetLocalDocumentGesture('Move selection')
-  const blockIds = movable.filter((r) => r.kind === 'block').map((r) => r.id)
-  if (blockIds.length > 0) setBlockPlacementPreviewMovedIds(new Set(blockIds))
+  return refs.filter((r) => selectionSupportsOperation([r], 'duplicate'))
+}
+
+function mixedSelectionIsSelectedRef(ref: ObjectRef): boolean {
+  return canonicalSelection.value.some((item) => item.kind === ref.kind && item.id === ref.id)
+}
+
+function attachMixedBodyDragListeners(event: PointerEvent): void {
   window.addEventListener('pointermove', onMixedBodyMove, mixedBodyWindowCapture)
   window.addEventListener('pointerup', onMixedBodyEnd, mixedBodyWindowCapture)
   window.addEventListener('pointercancel', onMixedBodyCancel, mixedBodyWindowCapture)
@@ -3278,6 +3303,74 @@ function beginMixedBodyDrag(event: PointerEvent): boolean {
   } catch {
     /* ignore */
   }
+}
+
+function mixedBodyDragPointerOrigin(event: PointerEvent): Point {
+  const pending = mixedKindClickPending
+  if (pending) return clientToWorld({ clientX: pending.clientX, clientY: pending.clientY })
+  return clientToWorld(event)
+}
+
+function beginMixedBodyDrag(event: PointerEvent): boolean {
+  const refs = normalizeRefs(canonicalSelection.value)
+  if (!selectionSupportsOperation(refs, 'move')) return false
+  const movable = refsPermittedForOperation(doc.value, refs, 'move')
+  if (movable.length === 0) return false
+  const baselines = captureMixedMoveBaselines(doc.value, movable)
+  const baselineAnchor = movableUnionTopLeft(doc.value, movable)
+  if (!baselineAnchor) return false
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  mixedBodyDrag = {
+    mode: 'move',
+    movable,
+    baselines,
+    baselineAnchor,
+    pointerOrigin: mixedBodyDragPointerOrigin(event),
+    documentId: doc.value.id,
+    cancelled: false,
+    lastDx: 0,
+    lastDy: 0,
+    pointerId: event.pointerId,
+  }
+  beginSheetLocalDocumentGesture('Move selection')
+  const blockIds = movable.filter((r) => r.kind === 'block').map((r) => r.id)
+  if (blockIds.length > 0) setBlockPlacementPreviewMovedIds(new Set(blockIds))
+  attachMixedBodyDragListeners(event)
+  return true
+}
+
+function beginMixedBodyDuplicateDrag(event: PointerEvent): boolean {
+  const sourceSelectionRefs = mixedSelectionDuplicateRefs()
+  if (sourceSelectionRefs.length === 0) return false
+  const fragment = captureSelectionFragment(doc.value, sourceSelectionRefs)
+  if (!fragment || !fragmentHasPasteableContent(fragment)) return false
+  if (edits().isGesturing) cancelActiveDocumentGesture()
+  const emptyBaselines: MixedMoveBaselines = { blocks: new Map(), paths: new Map(), strokes: new Map() }
+  const duplicatePreview: MixedShiftDragDuplicatePreviewState = {
+    fragment,
+    pasteIdentity: null,
+    duplicateBaseDx: 0,
+    duplicateBaseDy: 0,
+    createdMovable: [],
+    baselines: emptyBaselines,
+  }
+  mixedBodyDrag = {
+    mode: 'duplicate',
+    movable: [],
+    baselines: emptyBaselines,
+    baselineAnchor: { minX: 0, minY: 0 },
+    pointerOrigin: mixedBodyDragPointerOrigin(event),
+    documentId: doc.value.id,
+    cancelled: false,
+    lastDx: 0,
+    lastDy: 0,
+    pointerId: event.pointerId,
+    sourceSelectionRefs,
+    duplicatePreview,
+  }
+  beginSheetLocalDocumentGesture('Duplicate selection')
+  status.value = 'Duplicating… release to place, Esc to cancel.'
+  attachMixedBodyDragListeners(event)
   return true
 }
 
@@ -3289,6 +3382,21 @@ function onMixedBodyMove(event: PointerEvent): void {
   const dy = world.y - dragState.pointerOrigin.y
   dragState.lastDx = dx
   dragState.lastDy = dy
+  if (dragState.mode === 'duplicate') {
+    const preview = dragState.duplicatePreview
+    if (!preview) return
+    let adoptRefs: ObjectRef[] | null = null
+    edits().preview((draft) => {
+      const { selectionRefs, firstInstance } = applyMixedShiftDragDuplicatePreview(draft, preview, dx, dy)
+      if (firstInstance) {
+        const anchor = movableUnionTopLeft(draft, selectionRefs)
+        if (anchor) dragState.baselineAnchor = anchor
+        adoptRefs = selectionRefs
+      }
+    })
+    if (adoptRefs) applyCanonicalObjectRefs(adoptRefs)
+    return
+  }
   edits().preview((draft) => {
     applyMixedMoveFromBaselines(draft, dragState.movable, dragState.baselines, dx, dy)
   })
@@ -3299,22 +3407,71 @@ function finishMixedBodyGesture(commit: boolean): void {
   clearMixedBodyDragListeners()
   setBlockPlacementPreviewMovedIds(null)
   if (!dragState || dragState.cancelled || gestureLatch.isClosing) {
+    const sourceRefs = dragState?.sourceSelectionRefs
     mixedBodyDrag = null
     if (edits().isGesturing) cancelActiveDocumentGesture()
+    if (sourceRefs?.length) applyCanonicalObjectRefs(sourceRefs)
     return
   }
+  const mode = dragState.mode
   const movable = dragState.movable
   const baselines = dragState.baselines
   const baselineAnchor = dragState.baselineAnchor
   const rawDx = dragState.lastDx
   const rawDy = dragState.lastDy
+  const sourceSelectionRefs = dragState.sourceSelectionRefs
+  const duplicatePreview = dragState.duplicatePreview
   mixedBodyDrag = null
   if (!commit) {
-    cancelActiveDocumentGesture('Move cancelled.')
+    cancelActiveDocumentGesture('Gesture cancelled.')
+    if (sourceSelectionRefs?.length) applyCanonicalObjectRefs(sourceSelectionRefs)
     return
   }
   if (!duplicateDragMoved(rawDx, rawDy)) {
     cancelActiveDocumentGesture()
+    if (mode === 'duplicate' && sourceSelectionRefs?.length) {
+      applyCanonicalObjectRefs(sourceSelectionRefs)
+    }
+    return
+  }
+  if (mode === 'duplicate') {
+    if (!duplicatePreview?.pasteIdentity) {
+      cancelActiveDocumentGesture()
+      if (sourceSelectionRefs?.length) applyCanonicalObjectRefs(sourceSelectionRefs)
+      return
+    }
+    const moveRawDx = rawDx - duplicatePreview.duplicateBaseDx
+    const moveRawDy = rawDy - duplicatePreview.duplicateBaseDy
+    const { dx, dy } = effectivePointerMoveDelta(
+      baselineAnchor,
+      moveRawDx,
+      moveRawDy,
+      activeSnapEnabled(),
+      activeSnapSpacing(),
+    )
+    if (dx === 0 && dy === 0 && moveRawDx === 0 && moveRawDy === 0) {
+      cancelActiveDocumentGesture()
+      if (sourceSelectionRefs?.length) applyCanonicalObjectRefs(sourceSelectionRefs)
+      return
+    }
+    const recorded = commitDocumentGesture((draft) => {
+      applyMixedShiftDragDuplicateCommit(
+        draft,
+        duplicatePreview,
+        rawDx,
+        rawDy,
+        baselineAnchor,
+        activeSnapEnabled(),
+        activeSnapSpacing(),
+      )
+    })
+    if (recorded) {
+      applyCanonicalObjectRefs(duplicatePreview.createdMovable)
+      const count = duplicatePreview.createdMovable.length
+      status.value = count === 1 ? 'Object duplicated.' : `Duplicated ${count} objects.`
+    } else if (sourceSelectionRefs?.length) {
+      applyCanonicalObjectRefs(sourceSelectionRefs)
+    }
     return
   }
   const { dx, dy } = effectivePointerMoveDelta(
@@ -3349,10 +3506,12 @@ function onMixedBodyCancel(): void {
 function tryBeginMixedBodyDragFromPending(event: PointerEvent): boolean {
   const pending = mixedKindClickPending
   if (!pending) return false
-  if (blockDragMode(pointerShiftKey(event)) === 'duplicate') return false
-  const started = beginMixedBodyDrag(event)
-  if (started) clearMixedKindClickPending()
-  else if (duplicateDragMoved(pending.maxMove, 0)) mixedBlockGestureClickSuppressed = true
+  const started =
+    pending.gestureIntent === 'duplicate' ? beginMixedBodyDuplicateDrag(event) : beginMixedBodyDrag(event)
+  if (started) {
+    clearMixedKindClickPending()
+    if (mixedBodyDrag?.mode === 'duplicate') onMixedBodyMove(event)
+  } else if (duplicateDragMoved(pending.maxMove, 0)) mixedBlockGestureClickSuppressed = true
   return started
 }
 
@@ -3377,6 +3536,7 @@ function onMixedKindClickPointerUp(event: PointerEvent): void {
     mixedBlockGestureClickSuppressed = true
     return
   }
+  if (pending.additiveSelectionOnPointerDown) return
   applyCanonicalObjectClick(canonicalClickInput(pending.ref, event, pending.locked))
 }
 
@@ -3389,11 +3549,18 @@ function handleMixedKindObjectPointerDown(clickRef: ObjectRef, event: PointerEve
   preview.value = null
   const shift = event.shiftKey || event.getModifierState('Shift')
   const alt = explicitLockedSelectionRequested(event.altKey)
-  if (shift || alt) {
+  const gestureIntent: 'move' | 'duplicate' =
+    shift && !alt && blockDragMode(true) === 'duplicate' ? 'duplicate' : 'move'
+  if (alt || (shift && gestureIntent === 'move')) {
     clearMixedKindClickPending()
     applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
     event.preventDefault()
     return
+  }
+  let additiveSelectionOnPointerDown = false
+  if (shift && gestureIntent === 'duplicate' && !mixedSelectionIsSelectedRef(clickRef)) {
+    applyCanonicalObjectClick(canonicalClickInput(clickRef, event, locked))
+    additiveSelectionOnPointerDown = true
   }
   clearMixedKindClickPending()
   mixedKindClickPending = {
@@ -3402,6 +3569,8 @@ function handleMixedKindObjectPointerDown(clickRef: ObjectRef, event: PointerEve
     clientY: event.clientY,
     locked,
     maxMove: 0,
+    gestureIntent,
+    additiveSelectionOnPointerDown,
   }
   window.addEventListener('pointermove', onMixedKindClickPointerMove, mixedKindClickWindowCapture)
   window.addEventListener('pointerup', onMixedKindClickPointerUp, mixedKindClickWindowCapture)
@@ -5995,7 +6164,10 @@ function addFrom(template: BlockTemplate): void {
   status.value = 'Block added.'
 }
 
-function onNodeDoubleClick(payload: { node: { id: string } }): void {
+function onNodeDoubleClick(payload: { node: { id: string }; event: MouseEvent | TouchEvent }): void {
+  if (payload.event instanceof MouseEvent) {
+    if (Date.now() < hierarchyNavSuppressUntil || modifierBlocksHierarchyNavigation(payload.event)) return
+  }
   if (!project.value) {
     status.value = 'Open as needs a project. Use New project.'
     return
@@ -6006,7 +6178,7 @@ function onNodeDoubleClick(payload: { node: { id: string } }): void {
     return
   }
   if ((kind === 'diagram' || kind === 'other') && mixedKindSelectionActive.value) {
-    hierarchyOpenSelectionSnapshot = normalizeRefs(canonicalSelection.value)
+    preserveParentMixedHierarchySnapshot()
   }
   if (kind === 'diagram' || kind === 'other') openInstance(payload.node.id)
 }
@@ -6019,11 +6191,18 @@ function onBlockBodyPointerDown(blockId: string, event: PointerEvent): void {
   event.preventDefault()
   lastMixedBlockPointerDown = { x: event.clientX, y: event.clientY }
   const openKind = blockOpenKind(blockId)
+  const shift = event.shiftKey || event.getModifierState('Shift')
+  const alt = explicitLockedSelectionRequested(event.altKey)
   if (openKind === 'diagram' || openKind === 'other') {
-    hierarchyOpenSelectionSnapshot = normalizeRefs(canonicalSelection.value)
+    preserveParentMixedHierarchySnapshot()
+    if (shift || alt) {
+      handleMixedKindObjectPointerDown({ kind: 'block', id: blockId }, event, block.locked === true)
+      markHierarchyNavSuppressedAfterModifierGesture(event)
+    }
     return
   }
   handleMixedKindObjectPointerDown({ kind: 'block', id: blockId }, event, block.locked === true)
+  markHierarchyNavSuppressedAfterModifierGesture(event)
 }
 
 function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchEvent }): void {
@@ -6031,11 +6210,11 @@ function onNodeClick(payload: { node: { id: string }; event: MouseEvent | TouchE
   if (!(payload.event instanceof MouseEvent)) return
   if (mixedKindSelectionActive.value) {
     const id = payload.node.id
+    if (payload.event instanceof MouseEvent) markHierarchyNavSuppressedAfterModifierGesture(payload.event)
     if (payload.event.detail === 1) {
       const openKind = blockOpenKind(id)
-      if (openKind === 'diagram' || openKind === 'other') {
-        hierarchyOpenSelectionSnapshot = normalizeRefs(canonicalSelection.value)
-      } else hierarchyOpenSelectionSnapshot = null
+      if (openKind === 'diagram' || openKind === 'other') preserveParentMixedHierarchySnapshot()
+      else hierarchyOpenSelectionSnapshot = null
     }
     if (mixedBlockGestureClickSuppressed) {
       mixedBlockGestureClickSuppressed = false

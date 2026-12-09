@@ -1,6 +1,6 @@
 # UA1e.1e — P4 Architecture Readiness (Mixed Shift+Drag Duplicate)
 
-**Status:** **READINESS ONLY** — not implementation authorization.  
+**Status:** **ACCEPTED** — P4 + Fix 1–3 complete; see [P4 closure report](diagram-lab-ua1e1e-p4-closure-report.md). P5 prep: [universal interaction readiness](diagram-lab-ua1e1e-p5-universal-interaction-readiness.md).  
 **P3:** **ACCEPTED** — [P3 closure](diagram-lab-ua1e1e-p3-closure-report.md).  
 **P5:** **Consolidation & Stability Review** (not Extended Transforms; no preset Restore Registry).
 

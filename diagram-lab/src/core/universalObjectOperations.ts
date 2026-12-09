@@ -13,8 +13,17 @@ import {
   DUPLICATE_OFFSET,
   fragmentHasPasteableContent,
   pasteFragment,
+  pasteFragmentWithIdentity,
   type Fragment,
+  type FragmentPasteIdentity,
 } from './edit'
+import {
+  applyMixedMoveFromBaselines,
+  captureMixedMoveBaselines,
+  effectivePointerMoveDelta,
+  type MixedMoveBaselines,
+  type MovableBBox,
+} from './universalGeometryOperations'
 import {
   permissionForRef,
   refsPermittedForOperation,
@@ -112,6 +121,89 @@ export function refsFromCreatedIds(doc: DiagramDocument, createdIds: string[]): 
     else if (doc.strokes.some((s) => s.id === id)) out.push({ kind: 'stroke', id })
   }
   return normalizeRefs(out)
+}
+
+/** Remove a prior preview paste so stable ids can be re-materialized without duplicate rows (P4 Fix-1). */
+function removeFragmentPasteInstances(draft: DiagramDocument, identity: FragmentPasteIdentity): void {
+  const blockIds = [...identity.blockMap.values()]
+  if (blockIds.length > 0) deleteBlocks(draft, blockIds)
+  const pathIds = [...identity.graphicPathMap.values()]
+  if (pathIds.length > 0) removeGraphicPaths(draft, pathIds)
+  const strokeIds = [...identity.strokeMap.values()]
+  if (strokeIds.length > 0) removeStrokes(draft, strokeIds)
+}
+
+/** Live state for mixed shift+drag duplicate preview (stable identities across pointer updates). */
+export type MixedShiftDragDuplicatePreviewState = {
+  fragment: Fragment
+  pasteIdentity: FragmentPasteIdentity | null
+  duplicateBaseDx: number
+  duplicateBaseDy: number
+  createdMovable: ObjectRef[]
+  baselines: MixedMoveBaselines
+}
+
+/** Paste duplicate once, then rigid-move copies for subsequent preview frames (UA1e.1e P4). */
+export function applyMixedShiftDragDuplicatePreview(
+  draft: DiagramDocument,
+  state: MixedShiftDragDuplicatePreviewState,
+  pointerDx: number,
+  pointerDy: number,
+): { selectionRefs: ObjectRef[]; firstInstance: boolean } {
+  if (!state.pasteIdentity) {
+    const { created, identity } = pasteFragmentWithIdentity(draft, state.fragment, pointerDx, pointerDy)
+    unlockFreshInstances(draft, created)
+    state.pasteIdentity = identity
+    state.duplicateBaseDx = pointerDx
+    state.duplicateBaseDy = pointerDy
+    state.createdMovable = refsFromCreatedIds(draft, created)
+    state.baselines = captureMixedMoveBaselines(draft, state.createdMovable)
+    return { selectionRefs: state.createdMovable, firstInstance: true }
+  }
+  removeFragmentPasteInstances(draft, state.pasteIdentity)
+  pasteFragmentWithIdentity(
+    draft,
+    state.fragment,
+    state.duplicateBaseDx,
+    state.duplicateBaseDy,
+    state.pasteIdentity,
+  )
+  unlockFreshInstances(
+    draft,
+    state.createdMovable.map((ref) => ref.id),
+  )
+  const mdx = pointerDx - state.duplicateBaseDx
+  const mdy = pointerDy - state.duplicateBaseDy
+  applyMixedMoveFromBaselines(draft, state.createdMovable, state.baselines, mdx, mdy)
+  return { selectionRefs: state.createdMovable, firstInstance: false }
+}
+
+/**
+ * Commit helper: re-paste at threshold offset, then move leg only (P4 Fix-1).
+ * `rawPointerDx/Dy` are total pointer deltas from gesture origin; not snapped.
+ */
+export function applyMixedShiftDragDuplicateCommit(
+  draft: DiagramDocument,
+  state: MixedShiftDragDuplicatePreviewState,
+  rawPointerDx: number,
+  rawPointerDy: number,
+  moveAnchor: MovableBBox,
+  snapEnabled: boolean,
+  snapSpacing: number,
+): ObjectRef[] {
+  if (!state.pasteIdentity) return []
+  const moveRawDx = rawPointerDx - state.duplicateBaseDx
+  const moveRawDy = rawPointerDy - state.duplicateBaseDy
+  const { dx, dy } = effectivePointerMoveDelta(
+    moveAnchor,
+    moveRawDx,
+    moveRawDy,
+    snapEnabled,
+    snapSpacing,
+  )
+  // Live draft already reflects the last preview frame — snap only (no second paste).
+  applyMixedMoveFromBaselines(draft, state.createdMovable, state.baselines, dx, dy)
+  return state.createdMovable
 }
 
 function existsOnSheet(doc: DiagramDocument, ref: ObjectRef): boolean {

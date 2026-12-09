@@ -1247,13 +1247,61 @@ export function captureFragment(doc: DiagramDocument, blockIds: string[]): Fragm
   }
 }
 
+/** Stable id maps for shift-drag duplicate preview (re-paste from gesture baseline without new identities). */
+export type FragmentPasteIdentity = {
+  blockMap: Map<string, string>
+  portMap: Map<string, string>
+  junctionMap: Map<string, string>
+  netMap: Map<string, string>
+  segmentMap: Map<string, string>
+  labelMap: Map<string, string>
+  graphicPathMap: Map<string, string>
+  strokeMap: Map<string, string>
+  groupId: string | null
+}
+
+function idForFragmentPaste(map: Map<string, string>, fragmentId: string, prefix: string): string {
+  let id = map.get(fragmentId)
+  if (!id) {
+    id = createId(prefix)
+    map.set(fragmentId, id)
+  }
+  return id
+}
+
 export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: number, dy: number): string[] {
-  const blockMap = new Map<string, string>()
-  const portMap = new Map<string, string>()
+  return pasteFragmentWithIdentity(doc, fragment, dx, dy).created
+}
+
+export function pasteFragmentWithIdentity(
+  doc: DiagramDocument,
+  fragment: Fragment,
+  dx: number,
+  dy: number,
+  existing?: FragmentPasteIdentity | null,
+): { created: string[]; identity: FragmentPasteIdentity } {
+  const blockMap = existing?.blockMap ?? new Map<string, string>()
+  const portMap = existing?.portMap ?? new Map<string, string>()
+  const junctionMap = existing?.junctionMap ?? new Map<string, string>()
+  const netMap = existing?.netMap ?? new Map<string, string>()
+  const segmentMap = existing?.segmentMap ?? new Map<string, string>()
+  const labelMap = existing?.labelMap ?? new Map<string, string>()
+  const graphicPathMap = existing?.graphicPathMap ?? new Map<string, string>()
+  const strokeMap = existing?.strokeMap ?? new Map<string, string>()
+  const identity: FragmentPasteIdentity = {
+    blockMap,
+    portMap,
+    junctionMap,
+    netMap,
+    segmentMap,
+    labelMap,
+    graphicPathMap,
+    strokeMap,
+    groupId: existing?.groupId ?? null,
+  }
   const created: string[] = []
   for (const block of fragment.blocks) {
-    const id = createId('blk')
-    blockMap.set(block.id, id)
+    const id = idForFragmentPaste(blockMap, block.id, 'blk')
     created.push(id)
     doc.blocks.push({ ...block, id, x: block.x + dx, y: block.y + dy })
   }
@@ -1267,16 +1315,12 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
         (segment.end.kind === 'port' && segment.end.portId === port.id),
     )
     if (source?.componentId && port.symbolPortId && !port.interfacePortId && !wired) continue
-    const id = createId('prt')
-    portMap.set(port.id, id)
+    const id = idForFragmentPaste(portMap, port.id, 'prt')
     doc.ports.push({ ...port, id, blockId })
   }
-  const junctionMap = new Map<string, string>()
   for (const junction of fragment.junctions ?? []) {
-    junctionMap.set(junction.id, createId('jnc'))
+    idForFragmentPaste(junctionMap, junction.id, 'jnc')
   }
-  const netMap = new Map<string, string>()
-  const segmentMap = new Map<string, string>()
   const allocNet = (fragmentNetId: string, name: string): string => {
     let netId = netMap.get(fragmentNetId)
     if (!netId) {
@@ -1293,8 +1337,7 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
       if (!remapped) continue
       const net = fragment.nets.find((item) => item.id === segment.netId)
       const netId = ensureNetByName(doc, net?.name ?? '')
-      const segmentId = createId('seg')
-      segmentMap.set(segment.id, segmentId)
+      const segmentId = idForFragmentPaste(segmentMap, segment.id, 'seg')
       doc.segments.push({
         id: segmentId,
         netId,
@@ -1310,8 +1353,7 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
     if (!start || !end) continue
     const net = fragment.nets.find((item) => item.id === segment.netId)
     const netId = allocNet(segment.netId, net?.name ?? 'net')
-    const segmentId = createId('seg')
-    segmentMap.set(segment.id, segmentId)
+    const segmentId = idForFragmentPaste(segmentMap, segment.id, 'seg')
     doc.segments.push({
       id: segmentId,
       netId,
@@ -1337,7 +1379,7 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
     const segmentId = segmentMap.get(label.anchor.segmentId)
     if (!segmentId) continue
     doc.labels.push({
-      id: createId('lbl'),
+      id: idForFragmentPaste(labelMap, label.id, 'lbl'),
       text: label.text,
       role: label.role,
       ...(typeof label.displayText === 'string' ? { displayText: label.displayText } : {}),
@@ -1359,12 +1401,14 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
         ? groupMeta.blockIds.map((id) => blockMap.get(id)).filter((id): id is string => Boolean(id))
         : created
     if (blockIds.length >= 2) {
-      doc.groups.push({ id: createId('grp'), name: groupMeta.name, blockIds })
+      const groupId = identity.groupId ?? createId('grp')
+      identity.groupId = groupId
+      doc.groups.push({ id: groupId, name: groupMeta.name, blockIds })
     }
   }
   refreshDocumentSegmentsById(doc, [...segmentMap.values()])
   for (const path of fragment.graphicPaths ?? []) {
-    const id = createId('gph')
+    const id = idForFragmentPaste(graphicPathMap, path.id, 'gph')
     created.push(id)
     const copy: GraphicPath = {
       id,
@@ -1378,7 +1422,7 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
     doc.graphicPaths.push(copy)
   }
   for (const stroke of fragment.strokes ?? []) {
-    const id = createId('stk')
+    const id = idForFragmentPaste(strokeMap, stroke.id, 'stk')
     created.push(id)
     doc.strokes.push({
       ...stroke,
@@ -1386,7 +1430,7 @@ export function pasteFragment(doc: DiagramDocument, fragment: Fragment, dx: numb
       points: stroke.points.map((p) => ({ x: p.x + dx, y: p.y + dy, pressure: p.pressure })),
     })
   }
-  return created
+  return { created, identity }
 }
 
 function mapFragmentEndpoint(
